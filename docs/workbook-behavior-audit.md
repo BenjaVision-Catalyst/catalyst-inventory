@@ -506,3 +506,14 @@ The workbook records 0–15 m as +25% Critical Hit Damage, 15–25 m
 as +10% Critical Hit Chance and Damage, and 25 m+ as +25%
 Critical Hit Chance. Boundary tie-breaking at 15 and 25 m,
 duration, stacking, and roll distributions remain unspecified.
+
+## Catalyst
+
+Gear Named + Exotics F74:K74 specifies 1.5–15% Weapon Damage,
+5–10% Hazard Protection, 5–10% Status Effects, and one gear mod
+socket. Chemical Agent records the Catalysis stack rates, cap,
+and per-stack benefits, Reactant bonuses at the cap, and the
+Stabilizer aiming exception while burning. The decay sentence
+is ambiguous about the condition when the wearer is affected,
+so the typed data records the delay and rate without choosing a
+condition. Reactant refresh and roll distributions remain unspecified.

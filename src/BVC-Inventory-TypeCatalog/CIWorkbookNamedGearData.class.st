@@ -237,6 +237,40 @@ CIWorkbookNamedGearData class >> registerExoticMasksIn: catalog [
 				#midCriticalHitDamage -> 0.10.
 				#farDistanceMetres -> 25.
 				#farCriticalHitChance -> 0.25} asDictionary
+		in: catalog.
+	self
+		registerFixedTalentGear: (catalog namedGearReferenceAt: 'Catalyst')
+		minors: {CIGearAttributeSlot
+					id: 'minor1'
+					role: #minor
+					choices: {attributes definitionAt: 'gear.minor.hazardProtection'}
+					fixed: nil
+					minimum: 0.05
+					maximum: 0.10.
+				CIGearAttributeSlot
+					id: 'minor2'
+					role: #minor
+					choices: {attributes definitionAt: 'gear.minor.statusEffects'}
+					fixed: nil
+					minimum: 0.05
+					maximum: 0.10}
+		sockets: sockets
+		talentId: 'chemicalAgent'
+		parameters: {#eligibleStatuses
+					-> #(burn bleed shock emp disrupt poison blind disorient).
+				#maximumStacks -> 12.
+				#weaponDamagePerStack -> 0.02.
+				#statusEffectsPerStack -> 0.02.
+				#enemyRadiusMetres -> 25.
+				#stacksPerEnemyPerSecond -> 1.
+				#stacksWhileAffectedPerSecond -> 2.
+				#decayDelaySeconds -> 5.
+				#decayStacksPerSecond -> 1.
+				#reactantTrigger -> #statusAffectedEnemyKilledAtMaximumStacks.
+				#reactantDurationSeconds -> 5.
+				#reactantBonusArmor -> 0.25.
+				#reactantReloadSpeed -> 0.20.
+				#maintainsAimDownSightsWhileBurning -> true} asDictionary
 		in: catalog
 ]
 
