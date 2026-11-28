@@ -33,11 +33,6 @@ CIItemTalent class >> id: anId name: aName eligibility: aKind parameters: aDicti
 		yourself
 ]
 
-{ #category : 'gt' }
-CIItemTalent >> asGtMagritteViewModel [
-	^ CIInventoryMagritte for: self otherwise: [ super asGtMagritteViewModel ]
-]
-
 { #category : 'accessing' }
 CIItemTalent >> comment [
 	^ comment ifNil: [ '' ] ifNotNil: [ comment copy ]
@@ -53,32 +48,6 @@ CIItemTalent >> commentDescription [
 		yourself)
 		priority: 40;
 		yourself
-]
-
-{ #category : 'descriptions' }
-CIItemTalent >> descriptionContainerCompactIdentity: container [
-	<magritteContainer>
-	(container respondsTo: #compactIdentityReference:)
-		ifTrue: [ container compactIdentityReference: self displayNameDescription asContainer ].
-	^ container
-]
-
-{ #category : 'descriptions' }
-CIItemTalent >> descriptionContainerDetailPresentation: container [
-	<magritteContainer>
-	(container respondsTo: #blocPresentationStencil:)
-		ifTrue: [ Smalltalk
-				at: #CFMaDetailPresentation
-				ifPresent: [ :presentation | container blocPresentationStencil: [ :memento | presentation new ] ] ].
-	^ container
-]
-
-{ #category : 'descriptions' }
-CIItemTalent >> descriptionContainerParameters: container [
-	<magritteContainer>
-	(CIInventoryMagritte parameterDescriptionsFor: self parameters)
-		do: [ :description | container add: description ].
-	^ container
 ]
 
 { #category : 'accessing' }
@@ -118,11 +87,6 @@ CIItemTalent >> eligibilityTextDescription [
 		yourself)
 		priority: 30;
 		yourself
-]
-
-{ #category : 'gt' }
-CIItemTalent >> hasMagritteDescription [
-	^ true
 ]
 
 { #category : 'accessing' }
@@ -177,6 +141,24 @@ CIItemTalent >> parameters [
 	^ parameters copy
 ]
 
+{ #category : 'descriptions' }
+CIItemTalent >> parametersDescription [
+	<magritteDescription>
+	^ MAMemoDescription new
+		accessor: (MAPluggableAccessor
+				read: [ :model | 
+					| values |
+					values := model parameters.
+					String cr
+						join: (values keys sorted
+								collect: [ :key | key asString , ' = ' , (values at: key) printString ]) ]
+				write: nil);
+		label: 'Parameters';
+		beReadOnly;
+		priority: 85;
+		yourself
+]
+
 { #category : 'accessing' }
 CIItemTalent >> parametersForMode: mode [
 	| profile resolved |
@@ -207,6 +189,9 @@ CIItemTalent >> pvpDescription [
 		accessor: #pvpInspectionProfile;
 		label: 'PvP profile';
 		classes: {CITalentModeProfile};
+		reference: (MAStringDescription new
+				accessor: #statusLabel;
+				yourself) asContainer;
 		beReadOnly;
 		yourself)
 		priority: 90;

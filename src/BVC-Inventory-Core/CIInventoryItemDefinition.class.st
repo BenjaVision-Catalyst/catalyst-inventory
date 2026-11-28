@@ -20,14 +20,6 @@ CIInventoryItemDefinition class >> id: anId name: aName icon: anIcon [
 ]
 
 { #category : 'descriptions' }
-CIInventoryItemDefinition >> descriptionContainerCompactIdentity: container [
-	<magritteContainer>
-	(container respondsTo: #compactIdentityReference:)
-		ifTrue: [ container compactIdentityReference: self inventoryNameDescription asContainer ].
-	^ container
-]
-
-{ #category : 'descriptions' }
 CIInventoryItemDefinition >> descriptionTierId [
 	^ MANumberDescription new
 		accessor: #tierId;

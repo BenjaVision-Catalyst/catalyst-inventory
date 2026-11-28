@@ -23,14 +23,6 @@ CIInventoryModSlotSummary class >> slot: identifier factoryMod: modId [
 	^ (self slot: identifier equippedMod: modId) lock
 ]
 
-{ #category : 'descriptions' }
-CIInventoryModSlotSummary >> descriptionContainerCompactIdentity: container [
-	<magritteContainer>
-	(container respondsTo: #compactIdentityReference:)
-		ifTrue: [ container compactIdentityReference: self slotIdentifierDescription asContainer ].
-	^ container
-]
-
 { #category : 'accessing' }
 CIInventoryModSlotSummary >> equippedModIdentifier [
 	^ equippedModIdentifier copy

@@ -13,7 +13,7 @@ Class {
 CIModCatalogue >> catalogNameDescription [
 	<magritteDescription>
 	^ MAStringDescription new
-		accessor: #magritteCatalogName;
+		accessor: (MAPluggableAccessor read: [ :catalog | 'Mod catalog' ] write: nil);
 		label: 'Name';
 		beReadOnly;
 		yourself
@@ -40,24 +40,11 @@ CIModCatalogue >> definitionAt: identifier ifAbsent: fallback [
 	^ definitions at: identifier ifAbsent: fallback
 ]
 
-{ #category : 'descriptions' }
-CIModCatalogue >> descriptionContainerCompactIdentity: container [
-	<magritteContainer>
-	(container respondsTo: #compactIdentityReference:)
-		ifTrue: [ container compactIdentityReference: self catalogNameDescription asContainer ].
-	^ container
-]
-
 { #category : 'initialization' }
 CIModCatalogue >> initialize [
 	super initialize.
 	definitions := Dictionary new.
 	socketsByItem := Dictionary new
-]
-
-{ #category : 'accessing' }
-CIModCatalogue >> magritteCatalogName [
-	^ 'Mod catalog'
 ]
 
 { #category : 'registration' }

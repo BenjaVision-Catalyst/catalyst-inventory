@@ -30,14 +30,6 @@ CIWeaponFalloffPoint >> damageFractionDescription [
 		yourself
 ]
 
-{ #category : 'descriptions' }
-CIWeaponFalloffPoint >> descriptionContainerCompactIdentity: container [
-	<magritteContainer>
-	(container respondsTo: #compactIdentityReference:)
-		ifTrue: [ container compactIdentityReference: self falloffLabelDescription asContainer ].
-	^ container
-]
-
 { #category : 'accessing' }
 CIWeaponFalloffPoint >> distanceMetres [
 	^ distanceMetres
@@ -52,26 +44,6 @@ CIWeaponFalloffPoint >> distanceMetresDescription [
 		priority: 10;
 		beReadOnly;
 		yourself
-]
-
-{ #category : 'accessing' }
-CIWeaponFalloffPoint >> falloffLabel [
-	^ self distanceMetres asString , ' m · '
-		, (self damageFraction * 100) rounded asString , '%'
-]
-
-{ #category : 'descriptions' }
-CIWeaponFalloffPoint >> falloffLabelDescription [
-	^ MAStringDescription new
-		accessor: #falloffLabel;
-		label: 'Falloff point';
-		beReadOnly;
-		yourself
-]
-
-{ #category : 'gt' }
-CIWeaponFalloffPoint >> hasMagritteDescription [
-	^ true
 ]
 
 { #category : 'initialization' }

@@ -20,14 +20,6 @@ CIGearFamily class >> id: anId manufacturer: aManufacturer tiers: someTiers [
 		tiers: someTiers
 ]
 
-{ #category : 'descriptions' }
-CIGearFamily >> descriptionContainerCompactIdentity: container [
-	<magritteContainer>
-	(container respondsTo: #compactIdentityReference:)
-		ifTrue: [ container compactIdentityReference: self inventoryNameDescription asContainer ].
-	^ container
-]
-
 { #category : 'accessing' }
 CIGearFamily >> id [
 	^ id

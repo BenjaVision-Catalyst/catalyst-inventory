@@ -18,27 +18,6 @@ CITalentModeProfile class >> status: aStatus parameters: overrides sources: work
 		sources: workbookCells
 ]
 
-{ #category : 'descriptions' }
-CITalentModeProfile >> descriptionContainerCompactIdentity: container [
-	<magritteContainer>
-	(container respondsTo: #compactIdentityReference:)
-		ifTrue: [ container compactIdentityReference: self statusLabelDescription asContainer ].
-	^ container
-]
-
-{ #category : 'descriptions' }
-CITalentModeProfile >> descriptionContainerParameters: container [
-	<magritteContainer>
-	(CIInventoryMagritte parameterDescriptionsFor: self parameters)
-		do: [ :description | container add: description ].
-	^ container
-]
-
-{ #category : 'gt' }
-CITalentModeProfile >> hasMagritteDescription [
-	^ true
-]
-
 { #category : 'initialization' }
 CITalentModeProfile >> initializeStatus: aStatus parameters: overrides sources: workbookCells [
 	(#(documented conflicting unspecified) includes: aStatus)
@@ -57,6 +36,24 @@ CITalentModeProfile >> isResolved [
 { #category : 'accessing' }
 CITalentModeProfile >> parameters [
 	^ parameters copy
+]
+
+{ #category : 'descriptions' }
+CITalentModeProfile >> parametersDescription [
+	<magritteDescription>
+	^ MAMemoDescription new
+		accessor: (MAPluggableAccessor
+				read: [ :model | 
+					| values |
+					values := model parameters.
+					String cr
+						join: (values keys sorted
+								collect: [ :key | key asString , ' = ' , (values at: key) printString ]) ]
+				write: nil);
+		label: 'Parameters';
+		beReadOnly;
+		priority: 85;
+		yourself
 ]
 
 { #category : 'accessing' }

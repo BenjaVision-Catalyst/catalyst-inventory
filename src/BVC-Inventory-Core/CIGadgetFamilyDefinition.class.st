@@ -14,14 +14,6 @@ CIGadgetFamilyDefinition class >> named: label variants: definitions [
 	^ self new initializeName: label variants: definitions
 ]
 
-{ #category : 'descriptions' }
-CIGadgetFamilyDefinition >> descriptionContainerCompactIdentity: container [
-	<magritteContainer>
-	(container respondsTo: #compactIdentityReference:)
-		ifTrue: [ container compactIdentityReference: self inventoryNameDescription asContainer ].
-	^ container
-]
-
 { #category : 'initialization' }
 CIGadgetFamilyDefinition >> initializeName: label variants: definitions [
 	name := label copy.

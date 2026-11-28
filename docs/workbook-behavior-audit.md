@@ -192,20 +192,17 @@ superseding Optimist change. A separate PvP value remains unspecified.
   **UE presentation**, **Damage falloff**, **Generation fields**, **Sockets**,
   and **Talent pool**. Follow a relationship to inspect that object's
   description. Exact Pathfinder attachment interfaces remain unspecified.
-- Use **Open next revision draft** and the Magritte Save action to edit a
-  draft. The socket and talent fields select objects. To offer all
-  eligible talent definitions as candidates, open the draft with
-  `catalog draftForWeapon: 'weapon.ranged.pathfinder'`. Use `writeDraftTo:`
+- Open a draft with `catalog draftForWeapon: 'weapon.ranged.pathfinder'`.
+  The socket and talent descriptions select objects. Use `writeDraftTo:`
   and `CIWeaponDefinitionRevision readDraftFrom:` to save and reopen a local
   STON draft file.
 - A Pathfinder row fetched from the inventory store describes its pinned
   revision, rolled talent, generated rolls, and mod slots in Magritte.
   Legacy rows without a pinned snapshot retain the prior catalog lookup.
 - The catalog and Pathfinder fields compose from `<magritteDescription>`
-  methods. Typed relations use the child's compact identity. The standard
-  Foundation detail presenter is selected through the container hook when
-  Foundation GT support is loaded. Inventory Core keeps its existing
-  superclass hierarchy and baseline dependencies.
+  methods. Standard relation descriptions declare the related classes and
+  reference fields. Inventory Core keeps its existing superclass hierarchy
+  and baseline dependencies.
 - Registration of a completed draft activates it in that catalog and keeps
   its older revisions addressable. This slice seeds revision 1 from GT
   source. Durable publication of later catalog revisions and UE asset/cook

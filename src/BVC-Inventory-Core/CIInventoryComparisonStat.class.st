@@ -18,14 +18,6 @@ CIInventoryComparisonStat class >> identifier: identifier label: label value: aN
 		value: aNumber
 ]
 
-{ #category : 'descriptions' }
-CIInventoryComparisonStat >> descriptionContainerCompactIdentity: container [
-	<magritteContainer>
-	(container respondsTo: #compactIdentityReference:)
-		ifTrue: [ container compactIdentityReference: self displayNameDescription asContainer ].
-	^ container
-]
-
 { #category : 'accessing' }
 CIInventoryComparisonStat >> displayName [
 	^ displayName copy

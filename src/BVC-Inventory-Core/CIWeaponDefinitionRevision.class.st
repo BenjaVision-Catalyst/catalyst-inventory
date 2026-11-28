@@ -55,15 +55,15 @@ CIWeaponDefinitionRevision >> accuracy: value [
 { #category : 'descriptions' }
 CIWeaponDefinitionRevision >> accuracyDescription [
 	<magritteDescription>
-	^ self
-		draftField: (MANumberDescription new
-				accessor: #accuracy;
-				label: 'Accuracy (0–100)';
-				priority: 100;
-				beRequired;
-				min: 0;
-				max: 100;
-				yourself)
+	^ MANumberDescription new
+		accessor: #accuracy;
+		label: 'Accuracy (0–100)';
+		priority: 100;
+		beRequired;
+		min: 0;
+		max: 100;
+		readOnly: self isDraft not;
+		yourself
 ]
 
 { #category : 'accessing' }
@@ -80,29 +80,18 @@ CIWeaponDefinitionRevision >> ammunitionName: value [
 { #category : 'descriptions' }
 CIWeaponDefinitionRevision >> ammunitionNameDescription [
 	<magritteDescription>
-	^ self
-		draftField: (MAStringDescription new
-				accessor: #ammunitionName;
-				label: 'Ammunition name';
-				priority: 70;
-				beRequired;
-				yourself)
+	^ MAStringDescription new
+		accessor: #ammunitionName;
+		label: 'Ammunition name';
+		priority: 70;
+		beRequired;
+		readOnly: self isDraft not;
+		yourself
 ]
 
 { #category : 'publishing' }
 CIWeaponDefinitionRevision >> asBaseline [
 	^ self snapshotAs: #baseline
-]
-
-{ #category : 'gt' }
-CIWeaponDefinitionRevision >> asGtMagritteViewModel [
-	| model |
-	model := CIInventoryMagritte
-			for: self
-			otherwise: [ super asGtMagritteViewModel ].
-	self isDraft
-		ifTrue: [ model addAction: (Smalltalk at: #GtMagritteBuilderUtility) newSaveButton ].
-	^ model
 ]
 
 { #category : 'publishing' }
@@ -164,39 +153,6 @@ CIWeaponDefinitionRevision >> definitionIdentifierDescription [
 		yourself
 ]
 
-{ #category : 'descriptions' }
-CIWeaponDefinitionRevision >> descriptionContainerCompactIdentity: container [
-	<magritteContainer>
-	(container respondsTo: #compactIdentityReference:)
-		ifTrue: [ container compactIdentityReference: self displayNameDescription asContainer ].
-	^ container
-]
-
-{ #category : 'descriptions' }
-CIWeaponDefinitionRevision >> descriptionContainerDetailPresentation: container [
-	<magritteContainer>
-	(container respondsTo: #blocPresentationStencil:)
-		ifTrue: [ Smalltalk
-				at: #CFMaDetailPresentation
-				ifPresent: [ :presentation | container blocPresentationStencil: [ :memento | presentation new ] ] ].
-	^ container
-]
-
-{ #category : 'descriptions' }
-CIWeaponDefinitionRevision >> descriptionContainerDraftChoices: container [
-	<magritteContainer>
-	self isDraft
-		ifTrue: [ container
-				add: (self socketPickerDescription
-						priority: 195;
-						yourself).
-			container
-				add: (self talentPickerDescription
-						priority: 205;
-						yourself) ].
-	^ container
-]
-
 { #category : 'accessing' }
 CIWeaponDefinitionRevision >> displayName [
 	^ displayName copy
@@ -211,19 +167,13 @@ CIWeaponDefinitionRevision >> displayName: value [
 { #category : 'descriptions' }
 CIWeaponDefinitionRevision >> displayNameDescription [
 	<magritteDescription>
-	^ self
-		draftField: (MAStringDescription new
-				accessor: #displayName;
-				label: 'Name';
-				priority: 50;
-				beRequired;
-				yourself)
-]
-
-{ #category : 'descriptions' }
-CIWeaponDefinitionRevision >> draftField: description [
-	self isDraft ifFalse: [ description beReadOnly ].
-	^ description
+	^ MAStringDescription new
+		accessor: #displayName;
+		label: 'Name';
+		priority: 50;
+		beRequired;
+		readOnly: self isDraft not;
+		yourself
 ]
 
 { #category : 'editing' }
@@ -239,6 +189,9 @@ CIWeaponDefinitionRevision >> falloffDescription [
 		label: 'Damage falloff';
 		classes: {CIWeaponFalloffPoint};
 		beOrdered;
+		reference: (MAStringDescription new
+				accessor: #distanceMetres;
+				yourself) asContainer;
 		beReadOnly;
 		yourself)
 		priority: 170;
@@ -292,38 +245,22 @@ CIWeaponDefinitionRevision >> fromSton: reader [
 		ifTrue: [ self error: 'Open a new Pathfinder draft to resolve the old talent IDs' ]
 ]
 
-{ #category : 'accessing' }
-CIWeaponDefinitionRevision >> generationFields [
-	^ self asWeaponType inventoryItemDescription children
-		collect: [ :field | CIWeaponGenerationField fromDescription: field ]
-]
-
 { #category : 'descriptions' }
 CIWeaponDefinitionRevision >> generationFieldsDescription [
 	<magritteDescription>
-	^ (MAToManyRelationDescription new
-		accessor: #generationFields;
+	^ MAToManyRelationDescription new
+		accessor: (MAPluggableAccessor
+				read: [ :revision | revision asWeaponType inventoryItemDescription children ]
+				write: nil);
 		label: 'Generation fields';
-		classes: {CIWeaponGenerationField};
+		classes: {MAElementDescription};
+		reference: (MAStringDescription new
+				accessor: #label;
+				yourself) asContainer;
 		beOrdered;
 		beReadOnly;
-		yourself)
 		priority: 180;
 		yourself
-]
-
-{ #category : 'gt' }
-CIWeaponDefinitionRevision >> gtOpenDraftFor: anAction [
-	<gtAction>
-	self isDraft ifTrue: [ ^ anAction noAction ].
-	^ anAction button
-		label: 'Open next revision draft';
-		action: [ :button | button phlow spawnObject: self draftForNextRevision ]
-]
-
-{ #category : 'gt' }
-CIWeaponDefinitionRevision >> hasMagritteDescription [
-	^ true
 ]
 
 { #category : 'initialization' }
@@ -369,15 +306,15 @@ CIWeaponDefinitionRevision >> magazineCapacity: value [
 { #category : 'descriptions' }
 CIWeaponDefinitionRevision >> magazineCapacityDescription [
 	<magritteDescription>
-	^ self
-		draftField: (MANumberDescription new
-				accessor: #magazineCapacity;
-				label: 'Magazine capacity (rounds)';
-				priority: 80;
-				beRequired;
-				min: 1;
-				beInteger;
-				yourself)
+	^ MANumberDescription new
+		accessor: #magazineCapacity;
+		label: 'Magazine capacity (rounds)';
+		priority: 80;
+		beRequired;
+		min: 1;
+		beInteger;
+		readOnly: self isDraft not;
+		yourself
 ]
 
 { #category : 'accessing' }
@@ -394,13 +331,13 @@ CIWeaponDefinitionRevision >> manufacturer: value [
 { #category : 'descriptions' }
 CIWeaponDefinitionRevision >> manufacturerDescription [
 	<magritteDescription>
-	^ self
-		draftField: (MAStringDescription new
-				accessor: #manufacturer;
-				label: 'Manufacturer';
-				priority: 60;
-				beRequired;
-				yourself)
+	^ MAStringDescription new
+		accessor: #manufacturer;
+		label: 'Manufacturer';
+		priority: 60;
+		beRequired;
+		readOnly: self isDraft not;
+		yourself
 ]
 
 { #category : 'editing' }
@@ -427,24 +364,14 @@ CIWeaponDefinitionRevision >> optimalRangeMetres: value [
 { #category : 'descriptions' }
 CIWeaponDefinitionRevision >> optimalRangeMetresDescription [
 	<magritteDescription>
-	^ self
-		draftField: (MANumberDescription new
-				accessor: #optimalRangeMetres;
-				label: 'Optimal range (m)';
-				priority: 90;
-				beRequired;
-				min: 1;
-				beInteger;
-				yourself)
-]
-
-{ #category : 'descriptions' }
-CIWeaponDefinitionRevision >> positiveNumberDescriptionFor: selector label: aLabel [
 	^ MANumberDescription new
-		accessor: selector;
-		label: aLabel;
+		accessor: #optimalRangeMetres;
+		label: 'Optimal range (m)';
+		priority: 90;
 		beRequired;
-		addCondition: [ :value | value > 0 ] labelled: 'Must be greater than zero';
+		min: 1;
+		beInteger;
+		readOnly: self isDraft not;
 		yourself
 ]
 
@@ -490,12 +417,12 @@ CIWeaponDefinitionRevision >> provenanceText: text [
 { #category : 'descriptions' }
 CIWeaponDefinitionRevision >> provenanceTextDescription [
 	<magritteDescription>
-	^ self
-		draftField: (MAMemoDescription new
-				accessor: #provenanceText;
-				label: 'Balance sources';
-				priority: 120;
-				yourself)
+	^ MAMemoDescription new
+		accessor: #provenanceText;
+		label: 'Balance sources';
+		priority: 120;
+		readOnly: self isDraft not;
+		yourself
 ]
 
 { #category : 'accessing' }
@@ -512,10 +439,14 @@ CIWeaponDefinitionRevision >> reloadSeconds: value [
 { #category : 'descriptions' }
 CIWeaponDefinitionRevision >> reloadSecondsDescription [
 	<magritteDescription>
-	^ self
-		draftField: ((self positiveNumberDescriptionFor: #reloadSeconds label: 'Reload time (s)')
-				priority: 96;
-				yourself)
+	^ MANumberDescription new
+		accessor: #reloadSeconds;
+		label: 'Reload time (s)';
+		beRequired;
+		addCondition: [ :value | value > 0 ] labelled: 'Must be greater than zero';
+		readOnly: self isDraft not;
+		priority: 96;
+		yourself
 ]
 
 { #category : 'private' }
@@ -564,12 +495,14 @@ CIWeaponDefinitionRevision >> roundsPerMinute: value [
 { #category : 'descriptions' }
 CIWeaponDefinitionRevision >> roundsPerMinuteDescription [
 	<magritteDescription>
-	^ self
-		draftField: ((self
-				positiveNumberDescriptionFor: #roundsPerMinute
-				label: 'Fire rate (rounds/min)')
-				priority: 78;
-				yourself)
+	^ MANumberDescription new
+		accessor: #roundsPerMinute;
+		label: 'Fire rate (rounds/min)';
+		beRequired;
+		addCondition: [ :value | value > 0 ] labelled: 'Must be greater than zero';
+		readOnly: self isDraft not;
+		priority: 78;
+		yourself
 ]
 
 { #category : 'accessing' }
@@ -608,11 +541,14 @@ CIWeaponDefinitionRevision >> socketChoices [
 
 { #category : 'descriptions' }
 CIWeaponDefinitionRevision >> socketPickerDescription [
+	<magritteDescription>
+	self isDraft ifFalse: [ ^ nil ].
 	^ MAMultipleOptionDescription new
 		accessor: #sockets;
 		label: 'Sockets';
 		options: self socketChoices;
 		beOrdered;
+		priority: 195;
 		yourself
 ]
 
@@ -646,6 +582,9 @@ CIWeaponDefinitionRevision >> socketsDescription [
 		label: (self isDraft ifTrue: [ 'Socket definitions' ] ifFalse: [ 'Sockets' ]);
 		classes: {CIWeaponSocket};
 		beOrdered;
+		reference: (MAStringDescription new
+				accessor: #mountKindName;
+				yourself) asContainer;
 		beReadOnly;
 		yourself)
 		priority: 190;
@@ -666,15 +605,15 @@ CIWeaponDefinitionRevision >> stability: value [
 { #category : 'descriptions' }
 CIWeaponDefinitionRevision >> stabilityDescription [
 	<magritteDescription>
-	^ self
-		draftField: (MANumberDescription new
-				accessor: #stability;
-				label: 'Stability (0–100)';
-				priority: 110;
-				beRequired;
-				min: 0;
-				max: 100;
-				yourself)
+	^ MANumberDescription new
+		accessor: #stability;
+		label: 'Stability (0–100)';
+		priority: 110;
+		beRequired;
+		min: 0;
+		max: 100;
+		readOnly: self isDraft not;
+		yourself
 ]
 
 { #category : 'accessing' }
@@ -711,11 +650,14 @@ CIWeaponDefinitionRevision >> talentChoices [
 
 { #category : 'descriptions' }
 CIWeaponDefinitionRevision >> talentPickerDescription [
+	<magritteDescription>
+	self isDraft ifFalse: [ ^ nil ].
 	^ MAMultipleOptionDescription new
 		accessor: #talents;
 		label: 'Talent pool';
 		options: self talentChoices;
 		beOrdered;
+		priority: 205;
 		yourself
 ]
 
@@ -747,6 +689,9 @@ CIWeaponDefinitionRevision >> talentsDescription [
 		label: (self isDraft ifTrue: [ 'Talent definitions' ] ifFalse: [ 'Talent pool' ]);
 		classes: {CIItemTalent};
 		beOrdered;
+		reference: (MAStringDescription new
+				accessor: #displayName;
+				yourself) asContainer;
 		beReadOnly;
 		yourself)
 		priority: 200;
@@ -790,10 +735,14 @@ CIWeaponDefinitionRevision >> weaponDamage: value [
 { #category : 'descriptions' }
 CIWeaponDefinitionRevision >> weaponDamageDescription [
 	<magritteDescription>
-	^ self
-		draftField: ((self positiveNumberDescriptionFor: #weaponDamage label: 'Base damage per hit')
-				priority: 77;
-				yourself)
+	^ MANumberDescription new
+		accessor: #weaponDamage;
+		label: 'Base damage per hit';
+		beRequired;
+		addCondition: [ :value | value > 0 ] labelled: 'Must be greater than zero';
+		readOnly: self isDraft not;
+		priority: 77;
+		yourself
 ]
 
 { #category : 'editing' }

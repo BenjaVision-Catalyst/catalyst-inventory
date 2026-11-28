@@ -39,14 +39,6 @@ CIWeaponSocket >> attachmentInterfaceLabelDescription [
 ]
 
 { #category : 'descriptions' }
-CIWeaponSocket >> descriptionContainerCompactIdentity: container [
-	<magritteContainer>
-	(container respondsTo: #compactIdentityReference:)
-		ifTrue: [ container compactIdentityReference: self mountKindNameDescription asContainer ].
-	^ container
-]
-
-{ #category : 'descriptions' }
 CIWeaponSocket >> fixedModIdentifierDescription [
 	<magritteDescription>
 	^ MAStringDescription new
@@ -55,11 +47,6 @@ CIWeaponSocket >> fixedModIdentifierDescription [
 		priority: 40;
 		beReadOnly;
 		yourself
-]
-
-{ #category : 'gt' }
-CIWeaponSocket >> hasMagritteDescription [
-	^ true
 ]
 
 { #category : 'descriptions' }

@@ -177,6 +177,9 @@ CIInventoryEquipmentSummary >> modSlotsDescription [
 		label: 'Mod slots';
 		classes: {CIInventoryModSlotSummary};
 		beOrdered;
+		reference: (MAStringDescription new
+				accessor: #slotIdentifier;
+				yourself) asContainer;
 		beReadOnly;
 		yourself)
 		priority: 70;

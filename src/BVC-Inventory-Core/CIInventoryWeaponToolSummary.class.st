@@ -14,11 +14,6 @@ Class {
 	#package : 'BVC-Inventory-Core'
 }
 
-{ #category : 'gt' }
-CIInventoryWeaponToolSummary >> asGtMagritteViewModel [
-	^ CIInventoryMagritte for: self otherwise: [ super asGtMagritteViewModel ]
-]
-
 { #category : 'accessing' }
 CIInventoryWeaponToolSummary >> availableWeaponSlotNames [
 	^ availableEquipmentSlotIdentifiers
@@ -50,6 +45,9 @@ CIInventoryWeaponToolSummary >> comparisonStatsDescription [
 		label: 'Generated rolls';
 		classes: {CIInventoryComparisonStat};
 		beOrdered;
+		reference: (MAStringDescription new
+				accessor: #displayName;
+				yourself) asContainer;
 		beReadOnly;
 		yourself)
 		priority: 100;
@@ -71,16 +69,6 @@ CIInventoryWeaponToolSummary >> consumableTypeIdentifierDescription [
 		yourself)
 		priority: 90;
 		yourself
-]
-
-{ #category : 'descriptions' }
-CIInventoryWeaponToolSummary >> descriptionContainerDetailPresentation: container [
-	<magritteContainer>
-	(container respondsTo: #blocPresentationStencil:)
-		ifTrue: [ Smalltalk
-				at: #CFMaDetailPresentation
-				ifPresent: [ :presentation | container blocPresentationStencil: [ :memento | presentation new ] ] ].
-	^ container
 ]
 
 { #category : 'descriptions' }
@@ -110,11 +98,6 @@ CIInventoryWeaponToolSummary >> equippedSlotKnownDescription [
 		yourself)
 		priority: 94;
 		yourself
-]
-
-{ #category : 'gt' }
-CIInventoryWeaponToolSummary >> hasMagritteDescription [
-	^ true
 ]
 
 { #category : 'initialization' }
@@ -232,6 +215,9 @@ CIInventoryWeaponToolSummary >> rolledWeaponTalentDescription [
 		accessor: #rolledWeaponTalent;
 		label: 'Rolled weapon talent';
 		classes: {CIItemTalent};
+		reference: (MAStringDescription new
+				accessor: #displayName;
+				yourself) asContainer;
 		beReadOnly;
 		yourself)
 		priority: 104;
@@ -263,6 +249,9 @@ CIInventoryWeaponToolSummary >> weaponDefinitionRevisionDescription [
 		accessor: #weaponDefinitionRevision;
 		label: 'Pinned weapon revision';
 		classes: {CIWeaponDefinitionRevision};
+		reference: (MAStringDescription new
+				accessor: #displayName;
+				yourself) asContainer;
 		beReadOnly;
 		yourself)
 		priority: 103;

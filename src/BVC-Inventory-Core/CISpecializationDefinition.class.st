@@ -14,14 +14,6 @@ CISpecializationDefinition class >> name: label perks: entries [
 	^ self new initializeName: label perks: entries
 ]
 
-{ #category : 'descriptions' }
-CISpecializationDefinition >> descriptionContainerCompactIdentity: container [
-	<magritteContainer>
-	(container respondsTo: #compactIdentityReference:)
-		ifTrue: [ container compactIdentityReference: self inventoryNameDescription asContainer ].
-	^ container
-]
-
 { #category : 'initialization' }
 CISpecializationDefinition >> initializeName: label perks: entries [
 	name := label copy.

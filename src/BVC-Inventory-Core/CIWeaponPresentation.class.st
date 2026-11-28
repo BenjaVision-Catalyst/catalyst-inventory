@@ -96,41 +96,6 @@ CIWeaponPresentation >> ammoClassDescription [
 	^ description
 ]
 
-{ #category : 'gt' }
-CIWeaponPresentation >> asGtMagritteViewModel [
-	| model |
-	model := super asGtMagritteViewModel.
-	draft
-		ifTrue: [ model addAction: (Smalltalk at: #GtMagritteBuilderUtility) newSaveButton ].
-	^ model
-]
-
-{ #category : 'accessing' }
-CIWeaponPresentation >> bindingStatus [
-	| missing |
-	missing := self missingBindings size.
-	^ missing = 0
-		ifTrue: [ 'Bindings entered' ]
-		ifFalse: [ missing asString , ' required bindings missing' ]
-]
-
-{ #category : 'descriptions' }
-CIWeaponPresentation >> bindingStatusDescription [
-	^ MAStringDescription new
-		accessor: #bindingStatus;
-		label: 'Binding status';
-		beReadOnly;
-		yourself
-]
-
-{ #category : 'descriptions' }
-CIWeaponPresentation >> descriptionContainerCompactIdentity: container [
-	<magritteContainer>
-	(container respondsTo: #compactIdentityReference:)
-		ifTrue: [ container compactIdentityReference: self bindingStatusDescription asContainer ].
-	^ container
-]
-
 { #category : 'private' }
 CIWeaponPresentation >> editCopy [
 	draft := true.
@@ -218,11 +183,6 @@ CIWeaponPresentation >> handSocketDescription [
 			yourself.
 	draft ifFalse: [ description beReadOnly ].
 	^ description
-]
-
-{ #category : 'gt' }
-CIWeaponPresentation >> hasMagritteDescription [
-	^ true
 ]
 
 { #category : 'accessing' }

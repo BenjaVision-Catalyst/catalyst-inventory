@@ -476,22 +476,18 @@ CIThatGameLaunchInventoryTest >> testCapacitorAndLibertyHitStacksUseWorkbookPara
 ]
 
 { #category : 'tests' }
-CIThatGameLaunchInventoryTest >> testCatalogMagritteUsesDetailPresentationAndReadableRelationCaptions [
-	| catalog memento definition rifle model presentation |
-	(Smalltalk includesKey: #CFMaDetailPresentation) ifFalse: [ ^ self ].
+CIThatGameLaunchInventoryTest >> testCatalogMagritteComposesStandardRelationDescriptions [
+	| catalog definition rifle |
 	catalog := CIGameItemTypes buildCatalog.
-	model := catalog asGtMagritteViewModel.
-	memento := (Smalltalk at: #CFMaMemento) model: catalog.
-	definition := memento magritteDescription children
+	self deny: (catalog class includesSelector: #magritteDescription).
+	self deny: (catalog class includesSelector: #asGtMagritteViewModel).
+	definition := catalog magritteDescription children
 			detect: [ :field | field label = 'Definitions' ].
+	self assert: (definition isKindOf: MAToManyRelationDescription).
 	rifle := (definition read: catalog)
 			detect: [ :item | item displayName = 'Pathfinder Carbine' ].
-	model presentationDo: [ :current | presentation := current ].
-	model preparedElementForMemento: memento.
-	self assert: presentation class name equals: #CFMaDetailPresentation.
 	self
-		assert: ((memento childMementoFor: rifle inRelation: definition) magritteDescription
-				compactIdentityReference children first read: rifle)
+		assert: (definition reference children first read: rifle)
 		equals: 'Pathfinder Carbine'
 ]
 
@@ -1997,7 +1993,7 @@ CIThatGameLaunchInventoryTest >> testPathfinderGrantPinsDefinitionAndRolledTalen
 
 { #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testPathfinderMagritteDescribesTheCatalogDefinitionAndOwnedRifle [
-	| catalog revision draft rifle field relationKeys generation talent |
+	| catalog revision draft rifle field relationKeys generation inputs talent |
 	catalog := CIGameItemTypes buildCatalog.
 	revision := catalog activeWeaponRevisionFor: 'weapon.ranged.pathfinder'.
 	field := catalog magritteDescription children
@@ -2010,14 +2006,15 @@ CIThatGameLaunchInventoryTest >> testPathfinderMagritteDescribesTheCatalogDefini
 					detect: [ :each | each label = label ].
 			self assert: (field isKindOf: MARelationDescription).
 			self assert: (field read: revision) notNil ].
-	generation := revision generationFields
-			detect: [ :entry | entry identifier = 'weaponDamage' ].
+	field := revision magritteDescription children
+			detect: [ :each | each label = 'Generation fields' ].
+	inputs := field read: revision.
+	generation := inputs detect: [ :entry | entry accessor key = 'weaponDamage' ].
 	self assert: generation isRequired.
-	self assert: generation minimum equals: 0.
-	self assert: generation maximum equals: 0.15.
+	self assert: generation min equals: 0.
+	self assert: generation max equals: 0.15.
 	self
-		assert: (revision generationFields detect: [ :entry | entry identifier = 'optic' ])
-				maximum isNil.
+		deny: (inputs detect: [ :entry | entry accessor key = 'optic' ]) isRequired.
 	draft := catalog draftForWeapon: revision definitionIdentifier.
 	field := draft magritteDescription children
 			detect: [ :each | each label = 'UE presentation' ].
@@ -2037,8 +2034,8 @@ CIThatGameLaunchInventoryTest >> testPathfinderMagritteDescribesTheCatalogDefini
 	talent := field read: rifle.
 	self assert: talent displayName equals: 'Optimist'.
 	field := talent magritteDescription children
-			detect: [ :each | each label = 'damagePerStep' ].
-	self assert: (field read: talent) equals: 0.035
+			detect: [ :each | each label = 'Parameters' ].
+	self assert: ((field read: talent) includesSubstring: 'damagePerStep = 0.035')
 ]
 
 { #category : 'tests' }

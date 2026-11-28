@@ -34,11 +34,6 @@ CIItemTypeCatalog >> activeWeaponRevisionFor: identifier [
 		ifNotNil: [ activeWeaponRevisions at: identifier ifAbsent: [ nil ] ]
 ]
 
-{ #category : 'gt' }
-CIItemTypeCatalog >> asGtMagritteViewModel [
-	^ CIInventoryMagritte for: self otherwise: [ super asGtMagritteViewModel ]
-]
-
 { #category : 'accessing' }
 CIItemTypeCatalog >> attributeCatalogue [
 	^ attributeCatalogue ifNil: [ attributeCatalogue := CIAttributeCatalogue new ]
@@ -66,20 +61,13 @@ CIItemTypeCatalog >> definitionsDescription [
 		classes: {CIItemType.
 				CIWeaponDefinitionRevision};
 		beOrdered;
+		reference: (MAStringDescription new
+				accessor: #displayName;
+				yourself) asContainer;
 		beReadOnly;
 		yourself)
 		priority: 10;
 		yourself
-]
-
-{ #category : 'descriptions' }
-CIItemTypeCatalog >> descriptionContainerDetailPresentation: container [
-	<magritteContainer>
-	(container respondsTo: #blocPresentationStencil:)
-		ifTrue: [ Smalltalk
-				at: #CFMaDetailPresentation
-				ifPresent: [ :presentation | container blocPresentationStencil: [ :memento | presentation new ] ] ].
-	^ container
 ]
 
 { #category : 'editing' }
@@ -107,6 +95,9 @@ CIItemTypeCatalog >> gadgetFamiliesDescription [
 		label: 'Gadget families';
 		classes: {CIGadgetFamilyDefinition};
 		beOrdered;
+		reference: (MAStringDescription new
+				accessor: #name;
+				yourself) asContainer;
 		beReadOnly;
 		yourself)
 		priority: 80;
@@ -133,6 +124,9 @@ CIItemTypeCatalog >> gearFamiliesDescription [
 		label: 'Gear families';
 		classes: {CIGearFamily};
 		beOrdered;
+		reference: (MAStringDescription new
+				accessor: #id;
+				yourself) asContainer;
 		beReadOnly;
 		yourself)
 		priority: 70;
@@ -157,11 +151,6 @@ CIItemTypeCatalog >> gearFamilyReferences [
 	^ (familyReferencesByName values sorted: [ :a :b | a name < b name ]) asArray
 ]
 
-{ #category : 'gt' }
-CIItemTypeCatalog >> hasMagritteDescription [
-	^ true
-]
-
 { #category : 'descriptions' }
 CIItemTypeCatalog >> historyDescription [
 	<magritteDescription>
@@ -170,6 +159,9 @@ CIItemTypeCatalog >> historyDescription [
 		label: 'Superseded weapon revisions';
 		classes: {CIWeaponDefinitionRevision};
 		beOrdered;
+		reference: (MAStringDescription new
+				accessor: #revision;
+				yourself) asContainer;
 		beReadOnly;
 		yourself)
 		priority: 20;
@@ -398,6 +390,9 @@ CIItemTypeCatalog >> specializationsDescription [
 		label: 'Specializations';
 		classes: {CISpecializationDefinition};
 		beOrdered;
+		reference: (MAStringDescription new
+				accessor: #name;
+				yourself) asContainer;
 		beReadOnly;
 		yourself)
 		priority: 90;
@@ -492,6 +487,9 @@ CIItemTypeCatalog >> talentsDescription [
 		label: 'Talents';
 		classes: {CIItemTalent};
 		beOrdered;
+		reference: (MAStringDescription new
+				accessor: #displayName;
+				yourself) asContainer;
 		beReadOnly;
 		yourself)
 		priority: 30;
