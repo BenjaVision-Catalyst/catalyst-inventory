@@ -1070,7 +1070,9 @@ CIThatGameLaunchInventoryTest >> testFixedNamedWeaponAttributesGenerateWithoutAR
 			comparison := item comparisonStats
 					detect: [ :stat | stat statIdentifier = row second ].
 			self assert: comparison value equals: row third.
-			self assert: item talentIdentifier isNil.
+			self
+				assert: item talentIdentifier
+				equals: (row first = 'theWhiteDeath' ifTrue: [ 'ranger' ]).
 			roll at: row second put: 0.05.
 			self
 				should: [ generator
@@ -4917,6 +4919,53 @@ CIThatGameLaunchInventoryTest >> testWeaponTalentBoundariesAndPerfectVariants [
 				critical: true
 				at: 1 ].
 	self assert: reload reloadSpeedBonus equals: 2
+]
+
+{ #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testWhiteDeathGeneratesFixedHeadshotDamageAndRollsItsMarksmanTalent [
+	| catalog type policy fixed field store path item restored stats |
+	catalog := CIGameItemTypes buildCatalog.
+	type := catalog typeAt: 'weapon.workbook.theWhiteDeath'.
+	field := type magritteDescription children
+			detect: [ :description | description label = 'Generation policy' ].
+	policy := field read: type.
+	self
+		assert: (policy talents collect: #id)
+		equals: #('ranger' 'preservation' 'inSync').
+	field := policy magritteDescription children
+			detect: [ :description | description label = 'Fixed attributes' ].
+	fixed := (field read: policy) first.
+	self assert: fixed statIdentifier equals: 'headshotDamage'.
+	self assert: fixed magnitude equals: 1.37.
+	self assert: fixed evidence equals: 'Weapons Named + Exotics!E76'.
+	self
+		assert: (fixed magritteDescription children
+				anySatisfy: [ :description | description label = 'Magnitude' ]).
+	path := (directory / 'white-death-policy.ston') fullName.
+	store := CIInventorySnapshotStore at: path.
+	item := store
+			grantItem: 'white-death'
+			type: type id
+			values: {'weaponDamage' -> 0.10} asDictionary
+			from: catalog
+			forOwner: 'white-death-owner'
+			using: [ 0.5 ].
+	self assert: item talentIdentifier equals: 'preservation'.
+	restored := ((CIInventorySnapshotStore at: path)
+			allRowsForOwner: 'white-death-owner') first.
+	self assert: restored weaponGeneration talent id equals: 'preservation'.
+	self
+		assert: restored namedWeaponGenerationPolicy fixedAttributes first magnitude
+		equals: 1.37.
+	self
+		assert: (catalog
+				talentForEquipment: restored
+				ifAbsent: [ self error: 'Missing rolled talent' ]) id
+		equals: 'preservation'.
+	stats := restored comparisonStats
+			select: [ :stat | stat statIdentifier = 'headshotDamage' ].
+	self assert: stats size equals: 1.
+	self assert: stats first value equals: 1.37
 ]
 
 { #category : 'tests' }

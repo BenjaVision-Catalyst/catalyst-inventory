@@ -240,3 +240,15 @@ F112. The release lists 15% critical hit chance and 20% critical hit
 damage. F112 still supplies the 11-round magazine bonus and 10% weapon
 handling underbarrel bonus. Exact factory attachment interfaces and
 undocumented roll minima and distributions remain unspecified.
+
+
+## The White Death object model
+
+Weapons Named + Exotics E76 defines a fixed 137% headshot damage secondary
+attribute. The White Death's generation policy owns that attribute and
+rejects a supplied headshot roll. The workbook row supplies no fixed
+talent. Generation selects a talent using ThatGame's existing marksman
+rifle pool (Ranger, Preservation and In Sync). The selected talent and
+policy persist with newly generated items. The catalog leaves any
+White Death-specific talent weights and unresolved attachment interfaces
+unspecified.

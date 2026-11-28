@@ -4,7 +4,8 @@ Class {
 	#instVars : [
 		'damageRollRule',
 		'talents',
-		'sockets'
+		'sockets',
+		'fixedAttributes'
 	],
 	#category : 'BVC-Inventory-Core',
 	#package : 'BVC-Inventory-Core'
@@ -16,6 +17,14 @@ CIWeaponGenerationPolicy class >> damage: rule talents: talentDefinitions socket
 		initializeDamage: rule
 		talents: talentDefinitions
 		sockets: socketDefinitions
+]
+
+{ #category : 'instance creation' }
+CIWeaponGenerationPolicy class >> damage: rule talents: talentDefinitions sockets: socketDefinitions fixedAttributes: attributes [
+	^ (self
+		damage: rule
+		talents: talentDefinitions
+		sockets: socketDefinitions) initializeFixedAttributes: attributes
 ]
 
 { #category : 'accessing' }
@@ -31,6 +40,27 @@ CIWeaponGenerationPolicy >> damageRollRuleDescription [
 		label: 'Weapon damage roll';
 		classes: {CIWeaponDamageRollRule};
 		priority: 10;
+		beReadOnly;
+		yourself
+]
+
+{ #category : 'accessing' }
+CIWeaponGenerationPolicy >> fixedAttributes [
+	^ fixedAttributes ifNil: [ #() ] ifNotNil: #copy
+]
+
+{ #category : 'descriptions' }
+CIWeaponGenerationPolicy >> fixedAttributesDescription [
+	<magritteDescription>
+	^ MAToManyRelationDescription new
+		accessor: #fixedAttributes;
+		label: 'Fixed attributes';
+		classes: {CIWeaponFixedAttribute};
+		reference: (MAStringDescription new
+				accessor: #label;
+				yourself) asContainer;
+		beOrdered;
+		priority: 40;
 		beReadOnly;
 		yourself
 ]
@@ -51,6 +81,15 @@ CIWeaponGenerationPolicy >> initializeDamage: rule talents: talentDefinitions so
 	damageRollRule := rule.
 	talents := talentDefinitions collect: #copy as: Array.
 	sockets := socketDefinitions asArray copy.
+	^ self
+]
+
+{ #category : 'initialization' }
+CIWeaponGenerationPolicy >> initializeFixedAttributes: attributes [
+	(attributes
+		allSatisfy: [ :attribute | attribute isKindOf: CIWeaponFixedAttribute ])
+		ifFalse: [ self error: 'Expected fixed weapon attribute objects' ].
+	fixedAttributes := attributes asArray copy.
 	^ self
 ]
 

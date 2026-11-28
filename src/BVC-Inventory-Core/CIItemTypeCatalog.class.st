@@ -428,6 +428,9 @@ CIItemTypeCatalog >> talentDefinitions [
 CIItemTypeCatalog >> talentForEquipment: item ifAbsent: absent [
 	| id definition |
 	id := item talentIdentifier ifNil: [ ^ absent value ].
+	((item isKindOf: CIInventoryWeaponToolSummary)
+		and: [ item namedWeaponGenerationPolicy notNil ])
+		ifTrue: [ ^ item rolledWeaponTalent ifNil: absent ].
 	definition := (item respondsTo: #weaponDefinitionRevision)
 			ifTrue: [ item weaponDefinitionRevision ].
 	^ definition

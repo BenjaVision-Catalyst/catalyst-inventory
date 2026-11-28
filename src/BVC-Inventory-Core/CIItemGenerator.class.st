@@ -28,20 +28,23 @@ CIItemGenerator >> completeValues: suppliedValues for: type [
 
 { #category : 'generating' }
 CIItemGenerator >> generate: itemIdentifier type: typeIdentifier values: suppliedValues from: catalog using: randomSample [
-	| revision type values item talent generation exotic |
+	| revision type values item talent generation exotic policy |
 	revision := catalog activeWeaponRevisionFor: typeIdentifier.
 	type := revision
 			ifNil: [ catalog typeAt: typeIdentifier ]
 			ifNotNil: #asWeaponType.
 	exotic := (type isKindOf: CIWeaponType) ifTrue: [ type exoticGenerationPolicy ].
-	revision
+	policy := revision
+			ifNil: [ (type isKindOf: CIWeaponType) ifTrue: [ type weaponGenerationPolicy ] ]
+			ifNotNil: #generationPolicy.
+	policy
 		ifNil: [ values := self completeValues: suppliedValues for: type.
 			talent := exotic
 					ifNil: [ catalog rollTalentFor: typeIdentifier using: randomSample ]
 					ifNotNil: [ exotic fixedTalent id ] ]
 		ifNotNil: [ generation := self
 					generateWeaponFrom: suppliedValues
-					policy: revision generationPolicy
+					policy: policy
 					using: randomSample.
 			values := {'weaponDamage' -> generation damageRoll} asDictionary.
 			talent := generation talent ifNotNil: #id ].
@@ -49,9 +52,11 @@ CIItemGenerator >> generate: itemIdentifier type: typeIdentifier values: supplie
 			inventoryItem: itemIdentifier
 			values: values
 			talentIdentifier: talent.
-	revision
-		ifNotNil: [ item pinWeaponDefinitionRevision: revision.
-			item pinWeaponGeneration: generation ].
+	policy
+		ifNotNil: [ revision
+				ifNil: [ item pinNamedWeaponGeneration: generation policy: policy ]
+				ifNotNil: [ item pinWeaponDefinitionRevision: revision.
+					item pinWeaponGeneration: generation ] ].
 	exotic
 		ifNotNil: [ exotic factoryAttachments do: [ :attachment | attachment installOn: item ].
 			item pinExoticGenerationPolicy: exotic.

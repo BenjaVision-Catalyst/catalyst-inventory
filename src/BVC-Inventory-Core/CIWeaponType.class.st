@@ -11,7 +11,8 @@ Class {
 		'fixedAttributes',
 		'minorAttributeRule',
 		'weaponDamageRollRule',
-		'exoticGenerationPolicy'
+		'exoticGenerationPolicy',
+		'weaponGenerationPolicy'
 	],
 	#category : 'BVC-Inventory-Core',
 	#package : 'BVC-Inventory-Core'
@@ -150,7 +151,9 @@ CIWeaponType >> exoticGenerationPolicyDescription [
 
 { #category : 'accessing' }
 CIWeaponType >> fixedAttributes [
-	^ fixedAttributes ifNil: [ #() ] ifNotNil: #copy
+	^ weaponGenerationPolicy
+		ifNil: [ fixedAttributes ifNil: [ #() ] ifNotNil: #copy ]
+		ifNotNil: #fixedAttributes
 ]
 
 { #category : 'initialization' }
@@ -368,4 +371,29 @@ CIWeaponType >> weaponDamageMaximum [
 { #category : 'accessing' }
 CIWeaponType >> weaponDamageRollRule: rule [
 	weaponDamageRollRule := rule
+]
+
+{ #category : 'accessing' }
+CIWeaponType >> weaponGenerationPolicy [
+	^ weaponGenerationPolicy
+]
+
+{ #category : 'initialization' }
+CIWeaponType >> weaponGenerationPolicy: policy [
+	weaponGenerationPolicy := policy.
+	weaponDamageRollRule := policy damageRollRule.
+	fixedAttributes := nil
+]
+
+{ #category : 'descriptions' }
+CIWeaponType >> weaponGenerationPolicyDescription [
+	<magritteDescription>
+	weaponGenerationPolicy ifNil: [ ^ nil ].
+	^ MAToOneRelationDescription new
+		accessor: #weaponGenerationPolicy;
+		label: 'Generation policy';
+		classes: {CIWeaponGenerationPolicy};
+		priority: 105;
+		beReadOnly;
+		yourself
 ]

@@ -10,7 +10,8 @@ Class {
 		'talentIdentifiers',
 		'weaponDefinitionRevision',
 		'weaponGeneration',
-		'exoticGenerationPolicy'
+		'exoticGenerationPolicy',
+		'namedWeaponGenerationPolicy'
 	],
 	#category : 'BVC-Inventory-Core',
 	#package : 'BVC-Inventory-Core'
@@ -195,9 +196,37 @@ CIInventoryWeaponToolSummary >> maximumAttributesDescription [
 		yourself
 ]
 
+{ #category : 'accessing' }
+CIInventoryWeaponToolSummary >> namedWeaponGenerationPolicy [
+	^ namedWeaponGenerationPolicy
+]
+
+{ #category : 'descriptions' }
+CIInventoryWeaponToolSummary >> namedWeaponGenerationPolicyDescription [
+	<magritteDescription>
+	namedWeaponGenerationPolicy ifNil: [ ^ nil ].
+	^ MAToOneRelationDescription new
+		accessor: #namedWeaponGenerationPolicy;
+		label: 'Generation policy';
+		classes: {CIWeaponGenerationPolicy};
+		priority: 107;
+		beReadOnly;
+		yourself
+]
+
 { #category : 'initialization' }
 CIInventoryWeaponToolSummary >> pinExoticGenerationPolicy: policy [
 	exoticGenerationPolicy := policy
+]
+
+{ #category : 'initialization' }
+CIInventoryWeaponToolSummary >> pinNamedWeaponGeneration: generation policy: policy [
+	(weaponGeneration isNil
+		and: [ namedWeaponGenerationPolicy isNil
+				and: [ generation isKindOf: CIWeaponGeneration ] ])
+		ifFalse: [ self error: 'Cannot pin the named weapon generation result' ].
+	namedWeaponGenerationPolicy := policy.
+	weaponGeneration := generation
 ]
 
 { #category : 'initialization' }

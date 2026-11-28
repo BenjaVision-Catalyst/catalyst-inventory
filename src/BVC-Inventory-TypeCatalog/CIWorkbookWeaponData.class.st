@@ -188,7 +188,7 @@ CIWorkbookWeaponData class >> registerFixedMountNotesIn: catalog [
 
 { #category : 'registration' }
 CIWorkbookWeaponData class >> registerFixedNamedWeaponItemsIn: catalog [
-	#(#('C8' 'C4' 'firstSight' #('innateHeadshotDamage' 'Innate headshot damage' 0.85 fraction intrinsic always) headshotDamage) #('C142' 'C49' 'slingshot' #('optimalRangeMetres' 'Optimal range (m)' 60 metres intrinsic always) optimalRangeMetres) #('C165' 'C59' 'backupBoomstick' #('weaponDamage' 'Shotgun damage' 0.17 fraction primaryCore always)) #('C195' 'C64' 'theMop' #('armorOnKill' 'Armor on kill' 0.10 fraction secondary always)) #('C269' 'C76' 'theWhiteDeath' #('headshotDamage' 'Headshot damage' 1.37 fraction secondary always)) #('C268' 'C77' 'ohCarol' #('headshotDamage' 'Headshot damage' 1.37 fraction secondary always)) #('C318' 'C97' 'tdiKardCustom' #('skillTier' 'Skill tier while active' 1 count secondary whileActiveWeapon)))
+	#(#('C8' 'C4' 'firstSight' #('innateHeadshotDamage' 'Innate headshot damage' 0.85 fraction intrinsic always) headshotDamage) #('C142' 'C49' 'slingshot' #('optimalRangeMetres' 'Optimal range (m)' 60 metres intrinsic always) optimalRangeMetres) #('C165' 'C59' 'backupBoomstick' #('weaponDamage' 'Shotgun damage' 0.17 fraction primaryCore always)) #('C195' 'C64' 'theMop' #('armorOnKill' 'Armor on kill' 0.10 fraction secondary always)) #('C268' 'C77' 'ohCarol' #('headshotDamage' 'Headshot damage' 1.37 fraction secondary always)) #('C318' 'C97' 'tdiKardCustom' #('skillTier' 'Skill tier while active' 1 count secondary whileActiveWeapon)))
 		do: [ :row | 
 			| statistics named weapon typeId |
 			statistics := catalog weaponReferenceAt: 'Weapons!' , row first.
@@ -209,7 +209,8 @@ CIWorkbookWeaponData class >> registerFixedNamedWeaponItemsIn: catalog [
 									ifTrue: [ statistics evidenceForField: row fifth ]
 									ifFalse: [ named evidenceForField: #talentOrAttribute ])}.
 			catalog register: weapon ].
-	self registerFirstSightReloadIn: catalog
+	self registerFirstSightReloadIn: catalog.
+	self registerWhiteDeathIn: catalog
 ]
 
 { #category : 'registration' }
@@ -328,6 +329,37 @@ CIWorkbookWeaponData class >> registerVariantGenerationRulesIn: catalog [
 	self registerCapacitorCoreOverrideIn: catalog.
 	self registerExoticMinorRulesIn: catalog.
 	self registerCapacitorGenerationIn: catalog
+]
+
+{ #category : 'registration' }
+CIWorkbookWeaponData class >> registerWhiteDeathIn: catalog [
+	| identifier statistics named weapon headshot |
+	identifier := 'weapon.workbook.theWhiteDeath'.
+	statistics := catalog weaponReferenceAt: 'Weapons!C269'.
+	named := catalog weaponReferenceAt: 'Weapons Named + Exotics!C76'.
+	statistics linkItemDefinition: identifier.
+	named linkItemDefinition: identifier.
+	weapon := CIWorkbookNamedWeaponType statistics: statistics named: named.
+	headshot := CIWeaponFixedAttribute
+			stat: 'headshotDamage'
+			label: 'Headshot damage'
+			magnitude: 1.37
+			unit: #fraction
+			role: #secondary
+			condition: #always
+			evidence: (named evidenceForField: #talentOrAttribute).
+	catalog register: weapon.
+	CIGameItemTypes
+		configureTalentPoolFor: identifier
+		profile: named weaponClass
+		in: catalog.
+	weapon
+		weaponGenerationPolicy: (CIWeaponGenerationPolicy
+				damage: (CIWeaponDamageRollRule minimum: 0.0 maximum: 0.15)
+				talents: ((catalog talentPoolFor: identifier)
+						collect: [ :id | catalog talentAt: id ])
+				sockets: #()
+				fixedAttributes: {headshot})
 ]
 
 { #category : 'workbook data' }
