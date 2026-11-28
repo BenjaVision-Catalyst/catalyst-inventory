@@ -39,6 +39,22 @@ CIWorkbookNamedGearType >> generationLayout [
 	^ layout
 ]
 
+{ #category : 'descriptions' }
+CIWorkbookNamedGearType >> generationLayoutDescription [
+	<magritteDescription>
+	^ (MAToOneRelationDescription new
+		accessor: #generationLayout;
+		label: 'Generation layout';
+		classes: {CIGearGenerationLayout};
+		reference: (MAStringDescription new
+				accessor: #evidence;
+				yourself) asContainer;
+		yourself)
+		priority: 105;
+		beReadOnly;
+		yourself
+]
+
 { #category : 'initialization' }
 CIWorkbookNamedGearType >> initializeLayout: itemLayout information: information [
 	layout := itemLayout.
@@ -59,14 +75,19 @@ CIWorkbookNamedGearType >> inventoryFamilyMetadata [
 
 { #category : 'spawning' }
 CIWorkbookNamedGearType >> inventoryItem: itemIdentifier values: values talentIdentifier: aTalentIdentifier [
-	| sockets |
-	sockets := socketIdentifiers
-			collect: [ :id | CIInventoryModSlotSummary slot: id equippedMod: nil ].
-	^ self
-		inventoryItem: itemIdentifier
-		attributes: (layout attributesFor: values)
-		sockets: sockets
-		talentIdentifier: aTalentIdentifier
+	| typedSockets socketIds item |
+	typedSockets := layout modSockets.
+	socketIds := typedSockets
+			ifEmpty: [ socketIdentifiers ]
+			ifNotEmpty: [ typedSockets collect: #id ].
+	item := self
+			inventoryItem: itemIdentifier
+			attributes: (layout attributesFor: values)
+			sockets: (socketIds
+					collect: [ :id | CIInventoryModSlotSummary slot: id equippedMod: nil ])
+			talentIdentifier: aTalentIdentifier.
+	typedSockets ifNotEmpty: [ item pinGenerationLayout: layout ].
+	^ item
 ]
 
 { #category : 'accessing' }

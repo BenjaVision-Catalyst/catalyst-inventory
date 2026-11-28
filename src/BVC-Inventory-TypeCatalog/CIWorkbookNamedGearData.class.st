@@ -55,6 +55,7 @@ CIWorkbookNamedGearData class >> register: identifier name: name in: catalog slo
 
 { #category : 'registration' }
 CIWorkbookNamedGearData class >> registerAdditionalIn: catalog [
+	self registerChillOutIn: catalog.
 	#(#('The Courier' 'perfectCreepingDeath') #('Force Multiplier' 'perfectCombinedArms') #('Bulldog' 'perfectComposure') #('Zero F’s' 'perfectUnbreakable') #('Ferocious Calm' 'perfectOverwatch') #('Equalizer' 'perfectObliterate') #('Proxy' 'perfectlyTamperProof') #('Percussive Maintenance' 'perfectTechSupport') #('Hermano' 'perfectOverclock'))
 		do: [ :spec | 
 			| reference |
@@ -90,6 +91,42 @@ CIWorkbookNamedGearData class >> registerAdditionalIn: catalog [
 				sockets: #()
 				talent: nil
 				in: catalog ]
+]
+
+{ #category : 'registration' }
+CIWorkbookNamedGearData class >> registerChillOutIn: catalog [
+	| reference identifier layout minor information |
+	reference := catalog namedGearReferenceAt: 'Chill Out'.
+	identifier := reference itemDefinitionIdentifier.
+	minor := CIGearAttributeSlot
+			id: 'minor1'
+			role: #minor
+			choices: (catalog attributeCatalogue definitionsIn: #gearMinor)
+			fixed: nil
+			minimum: nil
+			maximum: nil.
+	layout := CIGearGenerationLayout
+			slots: {self coreSlotFor: reference in: catalog.
+					minor}
+			modSockets: {CIItemSocket id: 'gearMod1' interface: #gearMod.
+					CIItemSocket id: 'gearMod2' interface: #gearMod}
+			evidence: 'Gear Named + Exotics!H4:K4, Attribute Info!E23'.
+	information := {#brand -> (reference fieldAt: #brand).
+			#description -> (reference fieldAt: #description).
+			#acquisition -> (reference fieldAt: #acquisition).
+			#flavour -> 'Revenge is a dish best served cold.'.
+			#note -> 'Someone who remembers you'.
+			#evidence -> 'Gear Named + Exotics!C4:N4'} asDictionary.
+	catalog
+		register: (CIWorkbookNamedGearType
+				id: identifier
+				name: reference name
+				slot: reference slot
+				layout: layout
+				sockets: #()
+				information: information).
+	layout modSockets
+		do: [ :socket | catalog modCatalogue registerSocket: socket forItem: identifier ]
 ]
 
 { #category : 'registration' }
@@ -131,33 +168,6 @@ CIWorkbookNamedGearData class >> registerIn: catalog [
 					-> 'If the first shot doesn''t drop ''em, the second one will. Or the third, third''s usually good.'.
 				#evidence -> 'Gear Named + Exotics!C2:N2'.
 				#layoutEvidence -> 'Gear Named + Exotics!H2:K2, Attribute Info!A66'}
-				asDictionary.
-	self
-		register: 'gear.workbook.chillOut'
-		name: 'Chill Out'
-		in: catalog
-		slots: {CIGearAttributeSlot
-					id: 'core'
-					role: #core
-					choices: {attributes definitionAt: 'gear.core.armor'}
-					fixed: nil
-					minimum: 16594
-					maximum: 170000.
-				CIGearAttributeSlot
-					id: 'minor1'
-					role: #minor
-					choices: minor
-					fixed: nil
-					minimum: nil
-					maximum: nil}
-		sockets: #('gearMod1' 'gearMod2')
-		information: {#brand -> 'Gila Guard'.
-				#description -> 'Has 2 Mod Slots and only 1 Minor Stat'.
-				#acquisition -> 'Special Event Hoarder'.
-				#flavour -> 'Revenge is a dish best served cold.'.
-				#note -> 'Someone who remembers you'.
-				#evidence -> 'Gear Named + Exotics!C4:N4'.
-				#layoutEvidence -> 'Gear Named + Exotics!H4:K4, Attribute Info!E23'}
 				asDictionary
 ]
 

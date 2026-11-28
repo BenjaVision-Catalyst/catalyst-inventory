@@ -252,3 +252,14 @@ rifle pool (Ranger, Preservation and In Sync). The selected talent and
 policy persist with newly generated items. The catalog leaves any
 White Death-specific talent weights and unresolved attachment interfaces
 unspecified.
+
+
+## Chill Out object model
+
+Gear Named + Exotics H4:K4 defines Chill Out's armor core, one basic minor
+attribute, and two gear mod sockets. The generation layout owns the
+attribute slot and both socket objects. The mod catalog uses those same
+socket definitions for compatibility, and the generated mask persists the
+layout with the resolved minor and its two installable socket entries.
+Attribute Info supplies the caps of eligible basic attributes. A
+Chill Out-specific minor minimum and roll distribution remain unspecified.

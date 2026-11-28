@@ -21,6 +21,18 @@ CIInventoryGearSummary >> brandName [
 	^ brandName copy
 ]
 
+{ #category : 'descriptions' }
+CIInventoryGearSummary >> brandNameDescription [
+	<magritteDescription>
+	^ (MAStringDescription new
+		accessor: #brandName;
+		label: 'Brand name';
+		yourself)
+		priority: 90;
+		beReadOnly;
+		yourself
+]
+
 { #category : 'accessing' }
 CIInventoryGearSummary >> equippedSlotIdentifier [
 	^ equippedSlotKnown == true
@@ -40,6 +52,18 @@ CIInventoryGearSummary >> flagAt: key in: metadata [
 { #category : 'accessing' }
 CIInventoryGearSummary >> gearSlotIdentifier [
 	^ gearSlotIdentifier copy
+]
+
+{ #category : 'descriptions' }
+CIInventoryGearSummary >> gearSlotIdentifierDescription [
+	<magritteDescription>
+	^ (MAStringDescription new
+		accessor: #gearSlotIdentifier;
+		label: 'Gear slot';
+		yourself)
+		priority: 91;
+		beReadOnly;
+		yourself
 ]
 
 { #category : 'initialization' }
@@ -76,9 +100,33 @@ CIInventoryGearSummary >> isFavorite [
 	^ isFavorite
 ]
 
+{ #category : 'descriptions' }
+CIInventoryGearSummary >> isFavoriteDescription [
+	<magritteDescription>
+	^ (MABooleanDescription new
+		accessor: #isFavorite;
+		label: 'Favorite';
+		yourself)
+		priority: 94;
+		beReadOnly;
+		yourself
+]
+
 { #category : 'accessing' }
 CIInventoryGearSummary >> isJunk [
 	^ isJunk
+]
+
+{ #category : 'descriptions' }
+CIInventoryGearSummary >> isJunkDescription [
+	<magritteDescription>
+	^ (MABooleanDescription new
+		accessor: #isJunk;
+		label: 'Marked as junk';
+		yourself)
+		priority: 93;
+		beReadOnly;
+		yourself
 ]
 
 { #category : 'accessing' }
@@ -87,48 +135,15 @@ CIInventoryGearSummary >> isProficient [
 ]
 
 { #category : 'descriptions' }
-CIInventoryGearSummary >> magritteDescription [
-	^ MAContainer
-		withAll: super magritteDescription children asArray
-				, {self
-							readOnly: (MAStringDescription new
-									accessor: #brandName;
-									label: 'Brand name';
-									yourself).
-						self
-							readOnly: (MAStringDescription new
-									accessor: #gearSlotIdentifier;
-									label: 'Gear slot';
-									yourself).
-						self
-							readOnly: (MANumberDescription new
-									accessor: #requiredPlayerLevel;
-									label: 'Required player level';
-									min: 0;
-									yourself).
-						self
-							readOnly: (MABooleanDescription new
-									accessor: #isJunk;
-									label: 'Marked as junk';
-									yourself).
-						self
-							readOnly: (MABooleanDescription new
-									accessor: #isFavorite;
-									label: 'Favorite';
-									yourself).
-						self
-							readOnly: (MABooleanDescription new
-									accessor: #isProficient;
-									label: 'Proficient';
-									yourself).
-						self
-							readOnly: (MAToOneRelationDescription new
-									accessor: #primaryAttribute;
-									label: 'Primary attribute';
-									classes: {CIInventoryGearAttributeSummary};
-									yourself).
-						self attributeField: #maximumAttributes label: 'Maximum attributes'.
-						self attributeField: #talentIdentifiers label: 'Talents'}
+CIInventoryGearSummary >> isProficientDescription [
+	<magritteDescription>
+	^ (MABooleanDescription new
+		accessor: #isProficient;
+		label: 'Proficient';
+		yourself)
+		priority: 95;
+		beReadOnly;
+		yourself
 ]
 
 { #category : 'accessing' }
@@ -136,9 +151,33 @@ CIInventoryGearSummary >> maximumAttributes [
 	^ maximumAttributes collect: #copy
 ]
 
+{ #category : 'descriptions' }
+CIInventoryGearSummary >> maximumAttributesDescription [
+	<magritteDescription>
+	^ (self attributeField: #maximumAttributes label: 'Maximum attributes')
+		priority: 97;
+		yourself
+]
+
 { #category : 'accessing' }
 CIInventoryGearSummary >> primaryAttribute [
 	^ primaryAttribute
+]
+
+{ #category : 'descriptions' }
+CIInventoryGearSummary >> primaryAttributeDescription [
+	<magritteDescription>
+	^ (MAToOneRelationDescription new
+		accessor: #primaryAttribute;
+		label: 'Primary attribute';
+		classes: {CIInventoryGearAttributeSummary};
+		reference: (MAStringDescription new
+				accessor: #displayName;
+				yourself) asContainer;
+		yourself)
+		priority: 96;
+		beReadOnly;
+		yourself
 ]
 
 { #category : 'accessing' }
@@ -146,7 +185,28 @@ CIInventoryGearSummary >> requiredPlayerLevel [
 	^ requiredPlayerLevel
 ]
 
+{ #category : 'descriptions' }
+CIInventoryGearSummary >> requiredPlayerLevelDescription [
+	<magritteDescription>
+	^ (MANumberDescription new
+		accessor: #requiredPlayerLevel;
+		label: 'Required player level';
+		min: 0;
+		yourself)
+		priority: 92;
+		beReadOnly;
+		yourself
+]
+
 { #category : 'accessing' }
 CIInventoryGearSummary >> talentIdentifiers [
 	^ talentIdentifiers collect: #copy
+]
+
+{ #category : 'descriptions' }
+CIInventoryGearSummary >> talentIdentifiersDescription [
+	<magritteDescription>
+	^ (self attributeField: #talentIdentifiers label: 'Talents')
+		priority: 98;
+		yourself
 ]

@@ -30,13 +30,59 @@ CIGearAttributeSlot >> eligibleAttributeIds [
 ]
 
 { #category : 'accessing' }
+CIGearAttributeSlot >> eligibleAttributes [
+	^ self eligibleAttributeIds collect: [ :identifier | choices at: identifier ]
+]
+
+{ #category : 'descriptions' }
+CIGearAttributeSlot >> eligibleAttributesDescription [
+	<magritteDescription>
+	^ (MAToManyRelationDescription new
+		accessor: #eligibleAttributes;
+		label: 'Eligible attributes';
+		classes: {CIAttributeDefinition};
+		beOrdered;
+		reference: (MAStringDescription new
+				accessor: #label;
+				yourself) asContainer;
+		yourself)
+		priority: 30;
+		beReadOnly;
+		yourself
+]
+
+{ #category : 'accessing' }
 CIGearAttributeSlot >> fixedValue [
 	^ fixedValue
+]
+
+{ #category : 'descriptions' }
+CIGearAttributeSlot >> fixedValueDescription [
+	<magritteDescription>
+	^ (MANumberDescription new
+		accessor: #fixedValue;
+		label: 'Fixed value';
+		yourself)
+		priority: 40;
+		beReadOnly;
+		yourself
 ]
 
 { #category : 'accessing' }
 CIGearAttributeSlot >> id [
 	^ id copy
+]
+
+{ #category : 'descriptions' }
+CIGearAttributeSlot >> idDescription [
+	<magritteDescription>
+	^ (MAStringDescription new
+		accessor: #id;
+		label: 'Slot ID';
+		yourself)
+		priority: 10;
+		beReadOnly;
+		yourself
 ]
 
 { #category : 'initialization' }
@@ -59,6 +105,18 @@ CIGearAttributeSlot >> maximum [
 	^ maximum
 ]
 
+{ #category : 'descriptions' }
+CIGearAttributeSlot >> maximumDescription [
+	<magritteDescription>
+	^ (MANumberDescription new
+		accessor: #maximum;
+		label: 'Slot maximum';
+		yourself)
+		priority: 60;
+		beReadOnly;
+		yourself
+]
+
 { #category : 'accessing' }
 CIGearAttributeSlot >> maximumFor: definition [
 	| documented |
@@ -71,6 +129,18 @@ CIGearAttributeSlot >> maximumFor: definition [
 { #category : 'accessing' }
 CIGearAttributeSlot >> minimum [
 	^ minimum
+]
+
+{ #category : 'descriptions' }
+CIGearAttributeSlot >> minimumDescription [
+	<magritteDescription>
+	^ (MANumberDescription new
+		accessor: #minimum;
+		label: 'Slot minimum';
+		yourself)
+		priority: 50;
+		beReadOnly;
+		yourself
 ]
 
 { #category : 'generating' }
@@ -99,6 +169,20 @@ CIGearAttributeSlot >> resolve: supplied [
 { #category : 'accessing' }
 CIGearAttributeSlot >> role [
 	^ role
+]
+
+{ #category : 'descriptions' }
+CIGearAttributeSlot >> roleDescription [
+	<magritteDescription>
+	^ (MAStringDescription new
+		accessor: (MAPluggableAccessor
+				read: [ :attributeSlot | attributeSlot role asString ]
+				write: nil);
+		label: 'Role';
+		yourself)
+		priority: 20;
+		beReadOnly;
+		yourself
 ]
 
 { #category : 'generating' }

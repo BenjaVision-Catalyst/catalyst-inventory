@@ -591,6 +591,94 @@ CIThatGameLaunchInventoryTest >> testChatterboxReloadAndRefillUseEffectiveMagazi
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testChillOutUsesOneMinorAndTwoIndependentGearSockets [
+	| catalog type layout minor values store path item restored description |
+	catalog := CIGameItemTypes buildCatalog.
+	type := catalog typeAt: 'gear.workbook.chillOut'.
+	description := type magritteDescription children
+			detect: [ :field | field label = 'Generation layout' ].
+	layout := description read: type.
+	self assert: (layout slots collect: #role) equals: #(core minor).
+	minor := layout slots second.
+	self assert: minor fixedValue isNil.
+	self assert: minor minimum isNil.
+	self
+		assert: (minor eligibleAttributes collect: #id) asSet
+		equals: ((catalog attributeCatalogue definitionsIn: #gearMinor) collect: #id) asSet.
+	self assert: (layout modSockets collect: #id) equals: #('gearMod1' 'gearMod2').
+	layout modSockets
+		do: [ :socket | 
+			self assert: socket interface equals: #gearMod.
+			self assert: socket fixedModIdentifier isNil.
+			self
+				assert: (catalog modCatalogue socketAt: socket id forItem: type id)
+				identicalTo: socket ].
+	values := {'core' -> 170000.
+			'minor1'
+				-> (CIGearAttributeRoll attribute: 'gear.minor.criticalHitChance' value: 0.06)}
+			asDictionary.
+	self
+		should: [ layout completeValues: {'core' -> 170000} asDictionary ]
+		raise: Error.
+	self
+		should: [ layout
+				completeValues: (values copy
+						at: 'minor2' put: (values at: 'minor1');
+						yourself) ]
+		raise: Error.
+	path := (directory / 'chill-out-policy.ston') fullName.
+	store := CIInventorySnapshotStore at: path.
+	item := store
+			grantItem: 'chill'
+			type: type id
+			values: values
+			from: catalog
+			forOwner: 'chill-owner'.
+	self assert: item rolledAttributes size equals: 1.
+	self
+		assert: (item modSlots allSatisfy: [ :entry | entry equippedModIdentifier isNil ]).
+	store
+		grantGearMod: 'first-mod'
+		definition: 'gearMod.criticalHitChance'
+		tier: 2
+		value: 0.03
+		from: catalog
+		forOwner: 'chill-owner'.
+	store
+		grantGearMod: 'second-mod'
+		definition: 'gearMod.criticalHitChance'
+		tier: 2
+		value: 0.04
+		from: catalog
+		forOwner: 'chill-owner'.
+	store
+		installMod: 'first-mod'
+		on: 'chill'
+		socket: 'gearMod1'
+		from: catalog
+		forOwner: 'chill-owner'.
+	store
+		installMod: 'second-mod'
+		on: 'chill'
+		socket: 'gearMod2'
+		from: catalog
+		forOwner: 'chill-owner'.
+	restored := ((CIInventorySnapshotStore at: path) allRowsForOwner: 'chill-owner')
+			detect: [ :entry | entry itemIdentifier = 'chill' ].
+	self
+		assert: restored rolledAttributes first generationSlotIdentifier
+		equals: 'minor1'.
+	self
+		assert: (restored modSlots collect: #equippedModIdentifier)
+		equals: #('first-mod' 'second-mod').
+	description := restored magritteDescription children
+			detect: [ :field | field label = 'Generation layout' ].
+	self
+		assert: ((description read: restored) modSockets collect: #id)
+		equals: #('gearMod1' 'gearMod2')
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testClassifiedUpgradesFollowEquippedSlots [
 	| catalog evaluator rows chest backup red jupiter |
 	catalog := CIGameItemTypes buildCatalog.

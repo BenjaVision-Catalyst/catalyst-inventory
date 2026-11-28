@@ -30,14 +30,53 @@ CIInventoryGearAttributeSummary >> attributeIdentifier [
 	^ attributeIdentifier copy
 ]
 
+{ #category : 'descriptions' }
+CIInventoryGearAttributeSummary >> attributeIdentifierDescription [
+	<magritteDescription>
+	^ (MAStringDescription new
+		accessor: #attributeIdentifier;
+		label: 'Attribute identifier';
+		beRequired;
+		yourself)
+		priority: 10;
+		beReadOnly;
+		yourself
+]
+
 { #category : 'accessing' }
 CIInventoryGearAttributeSummary >> attributeType [
 	^ attributeType copy
 ]
 
+{ #category : 'descriptions' }
+CIInventoryGearAttributeSummary >> attributeTypeDescription [
+	<magritteDescription>
+	^ (MAStringDescription new
+		accessor: #attributeType;
+		label: 'Attribute type';
+		beRequired;
+		yourself)
+		priority: 30;
+		beReadOnly;
+		yourself
+]
+
 { #category : 'accessing' }
 CIInventoryGearAttributeSummary >> displayName [
 	^ displayName copy
+]
+
+{ #category : 'descriptions' }
+CIInventoryGearAttributeSummary >> displayNameDescription [
+	<magritteDescription>
+	^ (MAStringDescription new
+		accessor: #displayName;
+		label: 'Display name';
+		beRequired;
+		yourself)
+		priority: 20;
+		beReadOnly;
+		yourself
 ]
 
 { #category : 'accessing' }
@@ -48,6 +87,18 @@ CIInventoryGearAttributeSummary >> generationSlotIdentifier [
 { #category : 'initialization' }
 CIInventoryGearAttributeSummary >> generationSlotIdentifier: identifier [
 	generationSlotIdentifier := identifier copy
+]
+
+{ #category : 'descriptions' }
+CIInventoryGearAttributeSummary >> generationSlotIdentifierDescription [
+	<magritteDescription>
+	^ (MAStringDescription new
+		accessor: #generationSlotIdentifier;
+		label: 'Generation slot';
+		yourself)
+		priority: 70;
+		beReadOnly;
+		yourself
 ]
 
 { #category : 'initialization' }
@@ -79,43 +130,15 @@ CIInventoryGearAttributeSummary >> isMaximum [
 ]
 
 { #category : 'descriptions' }
-CIInventoryGearAttributeSummary >> magritteDescription [
-	^ MAContainer
-		withAll: {MAStringDescription new
-					accessor: #attributeIdentifier;
-					label: 'Attribute identifier';
-					readOnly: true;
-					beRequired;
-					yourself.
-				MAStringDescription new
-					accessor: #displayName;
-					label: 'Display name';
-					readOnly: true;
-					beRequired;
-					yourself.
-				MAStringDescription new
-					accessor: #attributeType;
-					label: 'Attribute type';
-					readOnly: true;
-					beRequired;
-					yourself.
-				MANumberDescription new
-					accessor: #value;
-					label: 'Value';
-					readOnly: true;
-					beRequired;
-					yourself.
-				MAStringDescription new
-					accessor: #valueFormat;
-					label: 'Value format';
-					readOnly: true;
-					beRequired;
-					yourself.
-				MABooleanDescription new
-					accessor: #isMaximum;
-					label: 'At maximum';
-					readOnly: true;
-					yourself}
+CIInventoryGearAttributeSummary >> isMaximumDescription [
+	<magritteDescription>
+	^ (MABooleanDescription new
+		accessor: #isMaximum;
+		label: 'At maximum';
+		yourself)
+		priority: 60;
+		beReadOnly;
+		yourself
 ]
 
 { #category : 'accessing' }
@@ -123,7 +146,33 @@ CIInventoryGearAttributeSummary >> value [
 	^ value
 ]
 
+{ #category : 'descriptions' }
+CIInventoryGearAttributeSummary >> valueDescription [
+	<magritteDescription>
+	^ (MANumberDescription new
+		accessor: #value;
+		label: 'Value';
+		beRequired;
+		yourself)
+		priority: 40;
+		beReadOnly;
+		yourself
+]
+
 { #category : 'accessing' }
 CIInventoryGearAttributeSummary >> valueFormat [
 	^ valueFormat copy
+]
+
+{ #category : 'descriptions' }
+CIInventoryGearAttributeSummary >> valueFormatDescription [
+	<magritteDescription>
+	^ (MAStringDescription new
+		accessor: #valueFormat;
+		label: 'Value format';
+		beRequired;
+		yourself)
+		priority: 50;
+		beReadOnly;
+		yourself
 ]
