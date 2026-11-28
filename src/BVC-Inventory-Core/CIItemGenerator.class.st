@@ -28,14 +28,17 @@ CIItemGenerator >> completeValues: suppliedValues for: type [
 
 { #category : 'generating' }
 CIItemGenerator >> generate: itemIdentifier type: typeIdentifier values: suppliedValues from: catalog using: randomSample [
-	| revision type values item talent generation |
+	| revision type values item talent generation exotic |
 	revision := catalog activeWeaponRevisionFor: typeIdentifier.
 	type := revision
 			ifNil: [ catalog typeAt: typeIdentifier ]
 			ifNotNil: #asWeaponType.
+	exotic := (type isKindOf: CIWeaponType) ifTrue: [ type exoticGenerationPolicy ].
 	revision
 		ifNil: [ values := self completeValues: suppliedValues for: type.
-			talent := catalog rollTalentFor: typeIdentifier using: randomSample ]
+			talent := exotic
+					ifNil: [ catalog rollTalentFor: typeIdentifier using: randomSample ]
+					ifNotNil: [ exotic fixedTalent id ] ]
 		ifNotNil: [ generation := self
 					generateWeaponFrom: suppliedValues
 					policy: revision generationPolicy
@@ -49,6 +52,10 @@ CIItemGenerator >> generate: itemIdentifier type: typeIdentifier values: supplie
 	revision
 		ifNotNil: [ item pinWeaponDefinitionRevision: revision.
 			item pinWeaponGeneration: generation ].
+	exotic
+		ifNotNil: [ exotic factoryAttachments do: [ :attachment | attachment installOn: item ].
+			item pinExoticGenerationPolicy: exotic.
+			^ item ].
 	(item isKindOf: CIInventoryEquipmentSummary)
 		ifTrue: [ (catalog modCatalogue socketsFor: typeIdentifier)
 				do: [ :socket | 

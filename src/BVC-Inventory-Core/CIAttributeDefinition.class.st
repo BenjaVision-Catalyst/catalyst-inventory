@@ -29,9 +29,35 @@ CIAttributeDefinition >> context [
 	^ context
 ]
 
+{ #category : 'descriptions' }
+CIAttributeDefinition >> contextDescription [
+	<magritteDescription>
+	^ (MAStringDescription new
+		accessor: (MAPluggableAccessor
+				read: [ :object | object context ifNotNil: #asString ]
+				write: nil);
+		label: 'Context';
+		yourself)
+		priority: 20;
+		beReadOnly;
+		yourself
+]
+
 { #category : 'accessing' }
 CIAttributeDefinition >> group [
 	^ group copy
+]
+
+{ #category : 'descriptions' }
+CIAttributeDefinition >> groupDescription [
+	<magritteDescription>
+	^ (MAStringDescription new
+		accessor: #group;
+		label: 'Group';
+		yourself)
+		priority: 30;
+		beReadOnly;
+		yourself
 ]
 
 { #category : 'accessing' }
@@ -55,9 +81,51 @@ CIAttributeDefinition >> label [
 	^ label copy
 ]
 
+{ #category : 'descriptions' }
+CIAttributeDefinition >> labelDescription [
+	<magritteDescription>
+	^ (MAStringDescription new
+		accessor: #label;
+		label: 'Name';
+		yourself)
+		priority: 10;
+		beReadOnly;
+		yourself
+]
+
 { #category : 'accessing' }
 CIAttributeDefinition >> notes [
 	^ notes collect: #copy
+]
+
+{ #category : 'descriptions' }
+CIAttributeDefinition >> prototypeMaximumDescription [
+	<magritteDescription>
+	^ (MAToOneRelationDescription new
+		accessor: (MAPluggableAccessor
+				read: [ :definition | definition valueFor: #prototypeMaximum ]
+				write: nil);
+		label: 'Prototype maximum';
+		classes: {CIAttributeValue};
+		yourself)
+		priority: 50;
+		beReadOnly;
+		yourself
+]
+
+{ #category : 'descriptions' }
+CIAttributeDefinition >> standardMaximumDescription [
+	<magritteDescription>
+	^ (MAToOneRelationDescription new
+		accessor: (MAPluggableAccessor
+				read: [ :definition | definition valueFor: #standardMaximum ]
+				write: nil);
+		label: 'Standard maximum';
+		classes: {CIAttributeValue};
+		yourself)
+		priority: 40;
+		beReadOnly;
+		yourself
 ]
 
 { #category : 'accessing' }

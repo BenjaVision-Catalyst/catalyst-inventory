@@ -31,8 +31,43 @@ CIExoticWeaponMinorRule >> attributeIdentifiers [
 ]
 
 { #category : 'accessing' }
+CIExoticWeaponMinorRule >> eligibleAttributes [
+	^ self attributeIdentifiers
+		collect: [ :identifier | self attributeAt: identifier ]
+]
+
+{ #category : 'descriptions' }
+CIExoticWeaponMinorRule >> eligibleAttributesDescription [
+	<magritteDescription>
+	^ (MAToManyRelationDescription new
+		accessor: #eligibleAttributes;
+		label: 'Eligible attributes';
+		classes: {CIAttributeDefinition};
+		beOrdered;
+		reference: (MAStringDescription new
+				accessor: #label;
+				yourself) asContainer;
+		yourself)
+		priority: 10;
+		beReadOnly;
+		yourself
+]
+
+{ #category : 'accessing' }
 CIExoticWeaponMinorRule >> evidence [
 	^ evidence copy
+]
+
+{ #category : 'descriptions' }
+CIExoticWeaponMinorRule >> evidenceDescription [
+	<magritteDescription>
+	^ (MAStringDescription new
+		accessor: #evidence;
+		label: 'Source';
+		yourself)
+		priority: 20;
+		beReadOnly;
+		yourself
 ]
 
 { #category : 'initialization' }

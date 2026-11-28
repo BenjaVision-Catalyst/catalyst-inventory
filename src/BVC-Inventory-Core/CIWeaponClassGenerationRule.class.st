@@ -32,9 +32,37 @@ CIWeaponClassGenerationRule >> attribute [
 	^ attribute
 ]
 
+{ #category : 'descriptions' }
+CIWeaponClassGenerationRule >> attributeDescription [
+	<magritteDescription>
+	^ (MAToOneRelationDescription new
+		accessor: #attribute;
+		label: 'Secondary core';
+		classes: {CIAttributeDefinition};
+		reference: (MAStringDescription new
+				accessor: #label;
+				yourself) asContainer;
+		yourself)
+		priority: 20;
+		beReadOnly;
+		yourself
+]
+
 { #category : 'accessing' }
 CIWeaponClassGenerationRule >> evidence [
 	^ evidence copy
+]
+
+{ #category : 'descriptions' }
+CIWeaponClassGenerationRule >> evidenceDescription [
+	<magritteDescription>
+	^ (MAStringDescription new
+		accessor: #evidence;
+		label: 'Source';
+		yourself)
+		priority: 50;
+		beReadOnly;
+		yourself
 ]
 
 { #category : 'initialization' }
@@ -50,6 +78,18 @@ CIWeaponClassGenerationRule >> initializeWeaponClass: classId attribute: definit
 { #category : 'accessing' }
 CIWeaponClassGenerationRule >> innateHeadshotDamage [
 	^ innateHeadshotDamage
+]
+
+{ #category : 'descriptions' }
+CIWeaponClassGenerationRule >> innateHeadshotDamageDescription [
+	<magritteDescription>
+	^ (MANumberDescription new
+		accessor: #innateHeadshotDamage;
+		label: 'Innate headshot damage fraction';
+		yourself)
+		priority: 40;
+		beReadOnly;
+		yourself
 ]
 
 { #category : 'accessing' }
@@ -70,7 +110,33 @@ CIWeaponClassGenerationRule >> statLabel [
 	^ statLabel ifNotNil: #copy
 ]
 
+{ #category : 'descriptions' }
+CIWeaponClassGenerationRule >> statLabelDescription [
+	<magritteDescription>
+	^ (MAStringDescription new
+		accessor: #statLabel;
+		label: 'Stat';
+		yourself)
+		priority: 30;
+		beReadOnly;
+		yourself
+]
+
 { #category : 'accessing' }
 CIWeaponClassGenerationRule >> weaponClass [
 	^ weaponClass
+]
+
+{ #category : 'descriptions' }
+CIWeaponClassGenerationRule >> weaponClassDescription [
+	<magritteDescription>
+	^ (MAStringDescription new
+		accessor: (MAPluggableAccessor
+				read: [ :object | object weaponClass ifNotNil: #asString ]
+				write: nil);
+		label: 'Weapon class';
+		yourself)
+		priority: 10;
+		beReadOnly;
+		yourself
 ]

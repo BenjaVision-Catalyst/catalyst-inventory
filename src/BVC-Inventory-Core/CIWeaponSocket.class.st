@@ -17,6 +17,11 @@ CIWeaponSocket class >> id: identifier mountKind: kind [
 ]
 
 { #category : 'instance creation' }
+CIWeaponSocket class >> id: identifier mountKind: kind factoryMod: modId [
+	^ (self id: identifier mountKind: kind) initializeFixedMod: modId
+]
+
+{ #category : 'instance creation' }
 CIWeaponSocket class >> id: identifier mountKind: kind interface: attachmentInterface [
 	^ (self id: identifier interface: attachmentInterface)
 		initializeMountKind: kind

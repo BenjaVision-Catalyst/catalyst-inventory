@@ -10,7 +10,8 @@ Class {
 		'classGenerationRule',
 		'fixedAttributes',
 		'minorAttributeRule',
-		'weaponDamageRollRule'
+		'weaponDamageRollRule',
+		'exoticGenerationPolicy'
 	],
 	#category : 'BVC-Inventory-Core',
 	#package : 'BVC-Inventory-Core'
@@ -43,7 +44,7 @@ CIWeaponType >> baseMagazineCapacity [
 
 { #category : 'accessing' }
 CIWeaponType >> classGenerationRule [
-	^ classGenerationRule
+	^ exoticGenerationPolicy ifNil: [ classGenerationRule ] ifNotNil: #classRule
 ]
 
 { #category : 'initialization' }
@@ -53,14 +54,16 @@ CIWeaponType >> classGenerationRule: rule [
 
 { #category : 'inventory' }
 CIWeaponType >> comparisonStatsForValues: values [
-	| stats |
+	| stats classRule minorRule |
+	classRule := self classGenerationRule.
+	minorRule := self minorAttributeRule.
 	stats := OrderedCollection
 			with: (CIInventoryComparisonStat
 					identifier: 'weaponDamage'
 					label: self weaponDamageField label
 					value: (values at: 'weaponDamage')).
-	classGenerationRule
-		ifNotNil: [ classGenerationRule statIdentifier
+	classRule
+		ifNotNil: [ classRule statIdentifier
 				ifNotNil: [ :key | 
 					values
 						at: key
@@ -68,7 +71,7 @@ CIWeaponType >> comparisonStatsForValues: values [
 							stats
 								add: (CIInventoryComparisonStat
 										identifier: key
-										label: classGenerationRule statLabel
+										label: classRule statLabel
 										value: value) ] ] ].
 	self fixedAttributes
 		do: [ :attribute | 
@@ -84,7 +87,7 @@ CIWeaponType >> comparisonStatsForValues: values [
 			stats
 				add: (CIInventoryComparisonStat
 						identifier: id
-						label: (minorAttributeRule attributeAt: id) label
+						label: (minorRule attributeAt: id) label
 						value: (values at: 'minorAttributeValue')) ].
 	^ stats asArray
 ]
@@ -118,6 +121,31 @@ CIWeaponType >> damageFalloffPolicy [
 { #category : 'initialization' }
 CIWeaponType >> disableDamageFalloff [
 	damageFalloff := #none
+]
+
+{ #category : 'accessing' }
+CIWeaponType >> exoticGenerationPolicy [
+	^ exoticGenerationPolicy
+]
+
+{ #category : 'initialization' }
+CIWeaponType >> exoticGenerationPolicy: policy [
+	exoticGenerationPolicy := policy.
+	classGenerationRule := nil.
+	minorAttributeRule := nil
+]
+
+{ #category : 'descriptions' }
+CIWeaponType >> exoticGenerationPolicyDescription [
+	<magritteDescription>
+	self exoticGenerationPolicy ifNil: [ ^ nil ].
+	^ MAToOneRelationDescription new
+		accessor: #exoticGenerationPolicy;
+		label: 'Exotic generation policy';
+		classes: {CIExoticWeaponGenerationPolicy};
+		priority: 106;
+		beReadOnly;
+		yourself
 ]
 
 { #category : 'accessing' }
@@ -236,18 +264,19 @@ CIWeaponType >> inventoryItem: id values: values talentIdentifier: aTalentIdenti
 
 { #category : 'descriptions' }
 CIWeaponType >> inventoryItemDescription [
-	| fields maximum |
+	| fields maximum classRule |
+	classRule := self classGenerationRule.
 	fields := OrderedCollection with: self weaponDamageField.
-	classGenerationRule
-		ifNotNil: [ maximum := classGenerationRule maximumFor: #standardMaximum.
+	classRule
+		ifNotNil: [ maximum := classRule maximumFor: #standardMaximum.
 			maximum
 				ifNotNil: [ fields
 						add: (MANumberDescription new
-								accessor: (MADictionaryAccessor key: classGenerationRule statIdentifier);
-								label: classGenerationRule statLabel;
+								accessor: (MADictionaryAccessor key: classRule statIdentifier);
+								label: classRule statLabel;
 								max: maximum;
 								yourself) ] ].
-	minorAttributeRule
+	self minorAttributeRule
 		ifNotNil: [ fields
 				add: (MAStringDescription new
 						accessor: (MADictionaryAccessor key: 'minorAttributeIdentifier');
@@ -269,7 +298,7 @@ CIWeaponType >> inventoryItemDescription [
 
 { #category : 'accessing' }
 CIWeaponType >> minorAttributeRule [
-	^ minorAttributeRule
+	^ exoticGenerationPolicy ifNil: [ minorAttributeRule ] ifNotNil: #minorRule
 ]
 
 { #category : 'initialization' }
@@ -295,15 +324,16 @@ CIWeaponType >> talentEligibility [
 
 { #category : 'validation' }
 CIWeaponType >> validateInventoryItemValues: values [
-	| hasIdentifier hasMagnitude |
+	| hasIdentifier hasMagnitude minorRule |
+	minorRule := self minorAttributeRule.
 	super validateInventoryItemValues: values.
-	minorAttributeRule ifNil: [ ^ self ].
+	minorRule ifNil: [ ^ self ].
 	hasIdentifier := values includesKey: 'minorAttributeIdentifier'.
 	hasMagnitude := values includesKey: 'minorAttributeValue'.
 	hasIdentifier = hasMagnitude
 		ifFalse: [ self error: 'An exotic minor attribute requires both its identifier and value' ].
 	hasIdentifier
-		ifTrue: [ minorAttributeRule
+		ifTrue: [ minorRule
 				validateIdentifier: (values at: 'minorAttributeIdentifier')
 				magnitude: (values at: 'minorAttributeValue') ]
 ]

@@ -222,3 +222,21 @@ remain unspecified. The generator rejects initial attachment overrides
 and leaves the sockets empty. New owned rifles persist their typed damage
 roll and selected talent alongside the pinned revision. Older inventory
 snapshots still expose their existing comparison roll and pinned talent.
+
+
+## Capacitor object model
+
+Capacitor's exotic generation policy holds a reference to its fixed
+Capacitance talent, its class override, its allowed minor attribute rule,
+and four factory attachments. The Damage to Armor secondary core retains
+a 12% standard maximum. The minor pool excludes Damage to Armor. The
+factory sockets and their effects are first-class objects. Generated items
+retain the policy and project locked sockets into the existing inventory
+and mod evaluators.
+
+The [Spearfall release balance sheet, page 4](https://canopy.ubisoft.com/AssetLink/q717ot55m3eb6d360764v05ho2gxm871.pdf#page=4)
+supersedes the optics and muzzle values from Weapons Named + Exotics
+F112. The release lists 15% critical hit chance and 20% critical hit
+damage. F112 still supplies the 11-round magazine bonus and 10% weapon
+handling underbarrel bonus. Exact factory attachment interfaces and
+undocumented roll minima and distributions remain unspecified.

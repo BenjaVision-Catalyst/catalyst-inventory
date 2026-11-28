@@ -76,6 +76,60 @@ CIWorkbookWeaponData class >> registerCapacitorCoreOverrideIn: catalog [
 ]
 
 { #category : 'registration' }
+CIWorkbookWeaponData class >> registerCapacitorGenerationIn: catalog [
+	| weapon attachments |
+	weapon := catalog typeAt: 'weapon.launch.capacitor'.
+	attachments := {CIWeaponFactoryAttachment
+				socket: (CIWeaponSocket
+						id: 'optics'
+						mountKind: #optics
+						factoryMod: weapon id , '.factory.optics')
+				effects: {CIWeaponAttachmentEffect
+							stat: #criticalHitChance
+							unit: #percent
+							magnitude: 0.15}
+				evidence: 'Spearfall release gear balance, page 4 (Weapons Named + Exotics!F112 reports 10%)'.
+			CIWeaponFactoryAttachment
+				socket: (CIWeaponSocket
+						id: 'magazine'
+						mountKind: #magazine
+						factoryMod: weapon id , '.factory.magazine')
+				effects: {CIWeaponAttachmentEffect
+							stat: #magazineCapacity
+							unit: #flat
+							magnitude: 11}
+				evidence: 'Weapons Named + Exotics!F112'.
+			CIWeaponFactoryAttachment
+				socket: (CIWeaponSocket
+						id: 'muzzle'
+						mountKind: #muzzle
+						factoryMod: weapon id , '.factory.muzzle')
+				effects: {CIWeaponAttachmentEffect
+							stat: #criticalHitDamage
+							unit: #percent
+							magnitude: 0.20}
+				evidence: 'Spearfall release gear balance, page 4 (Weapons Named + Exotics!F112 reports 30%)'.
+			CIWeaponFactoryAttachment
+				socket: (CIWeaponSocket
+						id: 'underbarrel'
+						mountKind: #underbarrel
+						factoryMod: weapon id , '.factory.underbarrel')
+				effects: {CIWeaponAttachmentEffect
+							stat: #weaponHandling
+							unit: #percent
+							magnitude: 0.10}
+				evidence: 'Weapons Named + Exotics!F112'}.
+	attachments
+		do: [ :attachment | attachment registerIn: catalog modCatalogue forWeapon: weapon id ].
+	weapon
+		exoticGenerationPolicy: (CIExoticWeaponGenerationPolicy
+				talent: (catalog talentAt: 'capacitance')
+				classRule: weapon classGenerationRule
+				minorRule: weapon minorAttributeRule
+				factoryAttachments: attachments)
+]
+
+{ #category : 'registration' }
 CIWorkbookWeaponData class >> registerExoticMinorRulesIn: catalog [
 	| definitions |
 	definitions := catalog attributeCatalogue definitionsIn: #weaponMinor.
@@ -272,7 +326,8 @@ CIWorkbookWeaponData class >> registerVariantGenerationRulesIn: catalog [
 	self registerFixedNamedWeaponItemsIn: catalog.
 	self registerSheriffIn: catalog.
 	self registerCapacitorCoreOverrideIn: catalog.
-	self registerExoticMinorRulesIn: catalog
+	self registerExoticMinorRulesIn: catalog.
+	self registerCapacitorGenerationIn: catalog
 ]
 
 { #category : 'workbook data' }

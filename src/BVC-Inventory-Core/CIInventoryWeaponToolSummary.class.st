@@ -9,7 +9,8 @@ Class {
 		'maximumAttributes',
 		'talentIdentifiers',
 		'weaponDefinitionRevision',
-		'weaponGeneration'
+		'weaponGeneration',
+		'exoticGenerationPolicy'
 	],
 	#category : 'BVC-Inventory-Core',
 	#package : 'BVC-Inventory-Core'
@@ -101,6 +102,24 @@ CIInventoryWeaponToolSummary >> equippedSlotKnownDescription [
 		yourself
 ]
 
+{ #category : 'accessing' }
+CIInventoryWeaponToolSummary >> exoticGenerationPolicy [
+	^ exoticGenerationPolicy
+]
+
+{ #category : 'descriptions' }
+CIInventoryWeaponToolSummary >> exoticGenerationPolicyDescription [
+	<magritteDescription>
+	self exoticGenerationPolicy ifNil: [ ^ nil ].
+	^ MAToOneRelationDescription new
+		accessor: #exoticGenerationPolicy;
+		label: 'Exotic generation policy';
+		classes: {CIExoticWeaponGenerationPolicy};
+		priority: 106;
+		beReadOnly;
+		yourself
+]
+
 { #category : 'initialization' }
 CIInventoryWeaponToolSummary >> initializeMetadata: metadata [
 	super initializeMetadata: metadata.
@@ -177,6 +196,11 @@ CIInventoryWeaponToolSummary >> maximumAttributesDescription [
 ]
 
 { #category : 'initialization' }
+CIInventoryWeaponToolSummary >> pinExoticGenerationPolicy: policy [
+	exoticGenerationPolicy := policy
+]
+
+{ #category : 'initialization' }
 CIInventoryWeaponToolSummary >> pinWeaponDefinitionRevision: definition [
 	(weaponDefinitionRevision isNil
 		and: [ definition isDraft not
@@ -215,6 +239,7 @@ CIInventoryWeaponToolSummary >> requiredPlayerLevelDescription [
 { #category : 'accessing' }
 CIInventoryWeaponToolSummary >> rolledWeaponTalent [
 	weaponGeneration ifNotNil: [ ^ weaponGeneration talent ].
+	exoticGenerationPolicy ifNotNil: [ ^ exoticGenerationPolicy fixedTalent ].
 	^ weaponDefinitionRevision
 		ifNotNil: [ :definition | definition talentAt: self talentIdentifier ]
 ]

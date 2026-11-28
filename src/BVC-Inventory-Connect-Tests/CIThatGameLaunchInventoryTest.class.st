@@ -476,6 +476,62 @@ CIThatGameLaunchInventoryTest >> testCapacitorAndLibertyHitStacksUseWorkbookPara
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testCapacitorGenerationUsesTypedFixedTalentAndFactoryAttachments [
+	| catalog type policy generationField store path item restored report |
+	catalog := CIGameItemTypes buildCatalog.
+	type := catalog typeAt: 'weapon.launch.capacitor'.
+	generationField := type magritteDescription children
+			detect: [ :description | description label = 'Exotic generation policy' ].
+	policy := generationField read: type.
+	self assert: policy fixedTalent id equals: 'capacitance'.
+	self assert: policy classRule identicalTo: type classGenerationRule.
+	self assert: (policy classRule maximumFor: #standardMaximum) equals: 0.12.
+	self assert: (policy classRule maximumFor: #prototypeMaximum) isNil.
+	self
+		deny: (policy minorRule attributeIdentifiers includes: 'weapon.minor.damageToArmor').
+	self
+		assert: (policy factoryAttachments
+				collect: [ :attachment | attachment socket mountKind ])
+		equals: #(optics magazine muzzle underbarrel).
+	self
+		assert: (policy factoryAttachments
+				collect: [ :attachment | attachment effects first magnitude ])
+		equals: #(0.15 11 0.20 0.10).
+	self
+		assert: (policy factoryAttachments
+				allSatisfy: [ :attachment | attachment socket interface isNil ]).
+	path := (directory / 'capacitor-policy.ston') fullName.
+	store := CIInventorySnapshotStore at: path.
+	item := store
+			grantItem: 'capacitor'
+			type: type id
+			values: {'weaponDamage' -> 0.1.
+					'damageToArmor' -> 0.11} asDictionary
+			from: catalog
+			forOwner: 'capacitor-owner'
+			using: [ self error: 'Fixed talent used the sampler' ].
+	self assert: item modSlots size equals: 4.
+	self assert: (item modSlots allSatisfy: #isLocked).
+	restored := ((CIInventorySnapshotStore at: path)
+			allRowsForOwner: 'capacitor-owner') first.
+	self assert: restored rolledWeaponTalent id equals: 'capacitance'.
+	self assert: restored exoticGenerationPolicy factoryAttachments size equals: 4.
+	report := CIEquipmentModEvaluator new
+			evaluateEquipment: {restored}
+			owned: #()
+			catalogue: catalog modCatalogue.
+	self
+		assert: (report magazineCapacityFor: restored base: type baseMagazineCapacity)
+		equals: 41.
+	self
+		assert: (report contributionsFor: #criticalHitChance on: 'capacitor') first value
+		equals: 0.15.
+	self
+		assert: (report contributionsFor: #criticalHitDamage on: 'capacitor') first value
+		equals: 0.20
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testCatalogMagritteComposesStandardRelationDescriptions [
 	| catalog definition rifle |
 	catalog := CIGameItemTypes buildCatalog.
@@ -4910,7 +4966,7 @@ CIThatGameLaunchInventoryTest >> testWorkbookFactoryAttachmentsAreLockedAndPersi
 	store := CIInventorySnapshotStore at: path.
 	self assert: CIWorkbookModData weaponAttachments size equals: 94.
 	self assert: CIWorkbookModData gearMods size equals: 11.
-	self assert: CIWorkbookModData factoryAttachments size equals: 7.
+	self assert: CIWorkbookModData factoryAttachments size equals: 6.
 	self
 		assert: (mods definitionAt: 'attachment.workbook72') modelRestriction
 		equals: 'Stoner only and Dare Only'.
