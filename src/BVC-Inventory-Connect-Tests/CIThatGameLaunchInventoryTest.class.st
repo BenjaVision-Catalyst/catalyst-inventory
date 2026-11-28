@@ -1271,7 +1271,7 @@ CIThatGameLaunchInventoryTest >> testFixedTalentBackpacksGenerateAndReload [
 			'minor2'
 				-> (CIGearAttributeRoll attribute: 'gear.minor.criticalHitDamage' value: 0.10)}
 			asDictionary.
-	cases := #(#('gear.workbook.liquidEngineer' 'perfectBloodsucker' bonusArmorPerStack 0.12 10) #('gear.workbook.backbone' 'perfectlyUnstoppableForce' totalWeaponDamagePerStack 0.07 15) #('gear.workbook.anarchistsCookbook' 'perfectlyWicked' totalWeaponDamage 0.18 27) #('gear.workbook.strategicAlignment' 'perfectShockAndAwe' totalGadgetDamage 0.20 27) #('gear.workbook.lavoisier' 'perfectGalvanize' bonusArmorFractionOfWearerArmor 0.50 10) #('gear.workbook.matador' 'perfectAdrenalineRush' bonusArmorPerStack 0.23 5) #('gear.workbook.theGift' 'perfectVigilance' totalWeaponDamage 0.25 nil) #('gear.workbook.vigil' 'perfectVersatile' closeAmplification 0.45 10) #('gear.workbook.devilsDue' 'perfectClutch' missingArmorRepairFraction 0.025 nil)).
+	cases := #(#('gear.workbook.liquidEngineer' 'perfectBloodsucker' bonusArmorPerStack 0.12 10) #('gear.workbook.backbone' 'perfectlyUnstoppableForce' totalWeaponDamagePerStack 0.07 15) #('gear.workbook.anarchistsCookbook' 'perfectlyWicked' totalWeaponDamage 0.18 27) #('gear.workbook.strategicAlignment' 'perfectShockAndAwe' totalGadgetDamage 0.20 27) #('gear.workbook.lavoisier' 'perfectGalvanize' bonusArmorFractionOfWearerArmor 0.50 10) #('gear.workbook.matador' 'perfectAdrenalineRush' bonusArmorPerStack 0.23 5) #('gear.workbook.theGift' 'perfectVigilance' totalWeaponDamage 0.25 nil) #('gear.workbook.vigil' 'perfectVersatile' closeAmplification 0.45 10) #('gear.workbook.devilsDue' 'perfectClutch' missingArmorRepairFraction 0.025 nil) #('gear.workbook.batteryPack' 'perfectlyCalculated' cooldownReductionFraction 0.15 nil) #('gear.workbook.theSetup' 'perfectlyOpportunistic' damageTakenAmplification 0.15 5) #('gear.workbook.axel' 'perfectEnergize' gadgetTierIncrease 1 15)).
 	cases
 		do: [ :spec | 
 			| type talent layout item core grantValues |
@@ -1287,7 +1287,7 @@ CIThatGameLaunchInventoryTest >> testFixedTalentBackpacksGenerateAndReload [
 			self assert: (layout slots collect: #role) equals: #(core minor minor).
 			core := layout slots first.
 			grantValues := values copy.
-			(#('gear.workbook.strategicAlignment' 'gear.workbook.lavoisier')
+			(#('gear.workbook.strategicAlignment' 'gear.workbook.lavoisier' 'gear.workbook.batteryPack' 'gear.workbook.axel')
 				includes: type id)
 				ifTrue: [ self assert: core fixedValue equals: 1 ]
 				ifFalse: [ (#('gear.workbook.matador' 'gear.workbook.theGift' 'gear.workbook.vigil' 'gear.workbook.devilsDue')
@@ -2259,7 +2259,7 @@ CIThatGameLaunchInventoryTest >> testNamedGearReferencesPreserveSplitRowsAndExpo
 	self assert: (rows count: [ :each | each kind = #exotic ]) equals: 32.
 	self
 		assert: (rows count: [ :each | each itemDefinitionIdentifier notNil ])
-		equals: 34.
+		equals: 37.
 	reference := catalog namedGearReferenceAt: 'Vile'.
 	self assert: (reference fieldAt: #talent) equals: 'Toxic Delivery'.
 	self

@@ -38,10 +38,10 @@ CIGameItemTypes class >> buildCatalog [
 	CIWorkbookGadgetData registerItemTypesIn: catalog.
 	CIWorkbookAttributeData registerIn: catalog attributeCatalogue.
 	CIWorkbookNamedGearReferences registerIn: catalog.
-	CIWorkbookNamedGearData registerAdditionalIn: catalog.
 	CIWorkbookWeaponData registerIn: catalog.
 	CIWorkbookFamilyData registerIn: catalog.
 	CIWorkbookTalentData registerIn: catalog.
+	CIWorkbookNamedGearData registerAdditionalIn: catalog.
 	CIWorkbookSpecializationData registerIn: catalog.
 	CIWorkbookGadgetData registerExpertiseRulesIn: catalog.
 	CIWorkbookAttributeData linkWeaponClassGenerationRulesIn: catalog.

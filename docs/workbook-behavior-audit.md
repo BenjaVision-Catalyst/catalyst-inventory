@@ -366,3 +366,14 @@ beyond 25 m for rifles and marksman rifles. Perfect Clutch repairs
 the repair for four seconds plus one second per red core, capped at
 ten seconds. Its documented repair floor is 0% Armor. Undocumented
 roll distributions and details of combat timing remain unspecified.
+
+Gear Named + Exotics F19:K20 and F23:K23 give Battery Pack and Axel
++1 Gadget Tier, and The Setup 16,594–170,000 Armor. Each has two basic
+minor slots and one gear mod socket. Battery Pack uses the existing
+Perfectly Calculated definition, reducing Gadget cooldowns by 15%
+on kills from cover. Perfectly Opportunistic amplifies damage taken
+from all sources by 15% for five seconds after a shotgun or marksman
+rifle hit. Perfect Energize grants +1 Gadget Tier for 15 seconds on
+armor kit use, grants Overcharge at tier six, and has a 30-second
+cooldown. The named reference retains its existing Energize rule.
+Undocumented roll distributions and talent refresh rules are unspecified.

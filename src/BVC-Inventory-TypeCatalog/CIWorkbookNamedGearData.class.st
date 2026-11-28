@@ -350,6 +350,35 @@ CIWorkbookNamedGearData class >> registerFixedTalentBackpacksIn: catalog [
 				#baseDurationSeconds -> 4.
 				#secondsPerRedCore -> 1.
 				#maximumDurationSeconds -> 10} asDictionary
+		in: catalog.
+	self
+		registerFixedTalentGear: (catalog namedGearReferenceAt: 'Battery Pack')
+		minors: minors
+		sockets: sockets
+		talentId: 'perfectlyCalculated'
+		parameters: Dictionary new
+		in: catalog.
+	self
+		registerFixedTalentGear: (catalog namedGearReferenceAt: 'The Setup')
+		minors: minors
+		sockets: sockets
+		talentId: 'perfectlyOpportunistic'
+		parameters: {#trigger -> #weaponHit.
+				#weaponClasses -> #(shotgun marksmanRifle).
+				#damageTakenAmplification -> 0.15.
+				#allDamageSources -> true.
+				#durationSeconds -> 5} asDictionary
+		in: catalog.
+	self
+		registerFixedTalentGear: (catalog namedGearReferenceAt: 'Axel')
+		minors: minors
+		sockets: sockets
+		talentId: 'perfectEnergize'
+		parameters: {#trigger -> #armorKitUsed.
+				#gadgetTierIncrease -> 1.
+				#durationSeconds -> 15.
+				#overchargeAtTier -> 6.
+				#cooldownSeconds -> 30} asDictionary
 		in: catalog
 ]
 
@@ -373,12 +402,14 @@ CIWorkbookNamedGearData class >> registerFixedTalentGear: reference minors: mino
 			information: information
 			in: catalog.
 	talent := catalog
-			registerTalent: (CIItemTalent
-					id: talentId
-					name: (reference fieldAt: #talent)
-					eligibility: type talentEligibility
-					parameters: parameters
-					comment: (reference fieldAt: #description)).
+			talentAt: talentId
+			ifAbsent: [ catalog
+					registerTalent: (CIItemTalent
+							id: talentId
+							name: (reference fieldAt: #talent)
+							eligibility: type talentEligibility
+							parameters: parameters
+							comment: (reference fieldAt: #description)) ].
 	type fixedTalent: talent.
 	catalog talentPool: {talent id} for: type id
 ]
