@@ -16,11 +16,12 @@ Class {
 		'accuracy',
 		'stability',
 		'falloffPoints',
-		'socketIdentifiers',
-		'talentIdentifiers',
+		'sockets',
 		'talentDefinitions',
 		'presentation',
-		'provenance'
+		'provenance',
+		'talentChoices',
+		'socketChoices'
 	],
 	#category : 'BVC-Inventory-Core',
 	#package : 'BVC-Inventory-Core'
@@ -63,8 +64,8 @@ CIWeaponDefinitionRevision >> ammunitionName: value [
 ]
 
 { #category : 'publishing' }
-CIWeaponDefinitionRevision >> asBaselineIn: catalog [
-	^ self snapshotAs: #baseline in: catalog
+CIWeaponDefinitionRevision >> asBaseline [
+	^ self snapshotAs: #baseline
 ]
 
 { #category : 'gt' }
@@ -77,8 +78,8 @@ CIWeaponDefinitionRevision >> asGtMagritteViewModel [
 ]
 
 { #category : 'publishing' }
-CIWeaponDefinitionRevision >> asReleaseIn: catalog [
-	^ self snapshotAs: #released in: catalog
+CIWeaponDefinitionRevision >> asRelease [
+	^ self snapshotAs: #released
 ]
 
 { #category : 'integration' }
@@ -102,13 +103,19 @@ CIWeaponDefinitionRevision >> asWeaponType [
 						accuracy}.
 					{'Stability'.
 						stability}}
-			sockets: self socketIdentifiers.
+			sockets: (self sockets collect: #id).
 	type
 		inspectorIdentity: {'inspectorManufacturer' -> self manufacturer.
 				'inspectorCategory' -> 'Carbine'.
 				'inspectorConsumable' -> self ammunitionName.
 				'inspectorConsumableIcon' -> 'cartridge'} asDictionary.
-	self falloffPoints ifNotEmpty: [ :points | type damageFalloff: points ].
+	self falloffPoints
+		ifNotEmpty: [ :points | 
+			type
+				damageFalloff: (points
+						collect: [ :point | 
+							{point distanceMetres.
+								(point damageFraction * 100) rounded} ]) ].
 	^ type
 ]
 
@@ -135,15 +142,22 @@ CIWeaponDefinitionRevision >> draftForNextRevision [
 
 { #category : 'accessing' }
 CIWeaponDefinitionRevision >> falloffPoints [
-	^ falloffPoints
-		ifNil: [ #() ]
-		ifNotNil: [ falloffPoints collect: #copy as: Array ]
+	falloffPoints ifNil: [ ^ #() ].
+	(falloffPoints anySatisfy: #isArray)
+		ifTrue: [ falloffPoints := falloffPoints
+					collect: [ :point | 
+						CIWeaponFalloffPoint
+							distanceMetres: point first
+							damageFraction: point second / 100.0 ] ].
+	^ falloffPoints copy
 ]
 
 { #category : 'accessing' }
-CIWeaponDefinitionRevision >> falloffPoints: values [
+CIWeaponDefinitionRevision >> falloffPoints: points [
 	self requireDraft.
-	falloffPoints := values collect: #copy as: Array
+	(points allSatisfy: [ :point | point isKindOf: CIWeaponFalloffPoint ])
+		ifFalse: [ self error: 'A weapon revision requires damage falloff point objects' ].
+	falloffPoints := points asArray copy
 ]
 
 { #category : 'private' }
@@ -151,8 +165,36 @@ CIWeaponDefinitionRevision >> freezeAs: aState talents: talents [
 	self requireDraft.
 	presentation := presentation immutableCopy.
 	talentDefinitions := talents collect: #copy.
+	talentChoices := nil.
+	socketChoices := nil.
 	state := aState.
 	^ self
+]
+
+{ #category : 'serialization' }
+CIWeaponDefinitionRevision >> fromSton: reader [
+	"Read the first Pathfinder snapshot format as well as object definitions."
+
+	| oldTalentIds |
+	reader
+		parseMapDo: [ :key :value | 
+			key asString
+				caseOf: {[ 'talentIdentifiers' ] -> [ oldTalentIds := value ].
+						[ 'socketIdentifiers' ] -> [ sockets := value ]}
+				otherwise: [ self instVarNamed: key asString put: value ] ].
+	(oldTalentIds notNil
+		and: [ self isDraft and: [ oldTalentIds ~= (self talents collect: #id) ] ])
+		ifTrue: [ self error: 'Open a new Pathfinder draft to resolve the old talent IDs' ]
+]
+
+{ #category : 'gt' }
+CIWeaponDefinitionRevision >> gtFalloffPointsFor: aView [
+	<gtView>
+	^ aView columnedList
+		title: 'Damage falloff';
+		items: [ self falloffPoints ];
+		column: 'Distance (m)' text: #distanceMetres;
+		column: 'Damage fraction' text: #damageFraction
 ]
 
 { #category : 'gt' }
@@ -183,13 +225,31 @@ CIWeaponDefinitionRevision >> gtRelatedObjectsFor: aView [
 		priority: 20;
 		items: [ {'UE presentation' -> presentation.
 				'Falloff (metres / percent)' -> self falloffPoints.
-				'Sockets' -> self socketIdentifiers.
-				'Talent IDs' -> self talentIdentifiers.
-				'Talent definitions' -> self talentDefinitions.
 				'Sources' -> self provenance} ];
 		column: 'Field' text: #key;
 		column: 'Value' text: [ :row | row value printString ];
 		send: #value
+]
+
+{ #category : 'gt' }
+CIWeaponDefinitionRevision >> gtSocketsFor: aView [
+	<gtView>
+	^ aView columnedList
+		title: 'Sockets';
+		items: [ self sockets ];
+		column: 'Socket' text: #id;
+		column: 'Mount kind' text: #mountKindName;
+		column: 'Attachment interface' text: #attachmentInterfaceLabel
+]
+
+{ #category : 'gt' }
+CIWeaponDefinitionRevision >> gtTalentsFor: aView [
+	<gtView>
+	^ aView columnedList
+		title: 'Talent pool';
+		items: [ self talents ];
+		column: 'Talent' text: #displayName;
+		column: 'Effect' text: #comment
 ]
 
 { #category : 'gt' }
@@ -214,6 +274,9 @@ CIWeaponDefinitionRevision >> initializeNextDraft [
 	self isDraft ifTrue: [ self error: 'This weapon revision is already a draft' ].
 	revision := revision + 1.
 	state := #draft.
+	talentDefinitions := self talents collect: #copy.
+	talentChoices := talentDefinitions copy.
+	socketChoices := self sockets.
 	presentation := presentation editableCopy.
 	^ self
 ]
@@ -289,14 +352,8 @@ CIWeaponDefinitionRevision >> magritteDescription [
 				accessor: #provenanceText;
 				label: 'Balance sources';
 				yourself.
-			MAMemoDescription new
-				accessor: #socketIdentifiersText;
-				label: 'Sockets (one ID per line)';
-				yourself.
-			MAMemoDescription new
-				accessor: #talentIdentifiersText;
-				label: 'Talent pool (one ID per line)';
-				yourself}.
+			self socketPickerDescription.
+			self talentPickerDescription}.
 	self isDraft ifFalse: [ editableFields do: #beReadOnly ].
 	^ MAContainer
 		withAll: {MAStringDescription new
@@ -330,6 +387,16 @@ CIWeaponDefinitionRevision >> manufacturer [
 CIWeaponDefinitionRevision >> manufacturer: value [
 	self requireDraft.
 	manufacturer := value copy
+]
+
+{ #category : 'editing' }
+CIWeaponDefinitionRevision >> offerTalentChoices: candidates [
+	| selected ids |
+	self requireDraft.
+	selected := self talents.
+	ids := (selected collect: #id) asSet.
+	talentChoices := selected
+			, (candidates reject: [ :talent | ids includes: talent id ]) asArray
 ]
 
 { #category : 'accessing' }
@@ -404,7 +471,7 @@ CIWeaponDefinitionRevision >> revision [
 { #category : 'generation' }
 CIWeaponDefinitionRevision >> rollTalentUsing: randomSample [
 	| pool |
-	pool := self talentIdentifiers.
+	pool := self talents.
 	pool isEmpty ifTrue: [ ^ nil ].
 	pool size = 1 ifTrue: [ ^ pool first ].
 	^ pool at: (randomSample value * pool size) floor + 1
@@ -427,7 +494,7 @@ CIWeaponDefinitionRevision >> slotIdentifier [
 ]
 
 { #category : 'publishing' }
-CIWeaponDefinitionRevision >> snapshotAs: aState in: catalog [
+CIWeaponDefinitionRevision >> snapshotAs: aState [
 	| snapshot |
 	self requireDraft.
 	self validateBalance.
@@ -435,32 +502,44 @@ CIWeaponDefinitionRevision >> snapshotAs: aState in: catalog [
 		ifTrue: [ presentation missingBindings
 				ifNotEmpty: [ :missing | self error: 'Missing required UE bindings: ' , (', ' join: missing) ] ].
 	snapshot := self copy.
-	^ snapshot
-		freezeAs: aState
-		talents: (self talentIdentifiers collect: [ :id | catalog talentAt: id ])
+	^ snapshot freezeAs: aState talents: self talents
 ]
 
 { #category : 'accessing' }
-CIWeaponDefinitionRevision >> socketIdentifiers [
-	^ socketIdentifiers
-		ifNil: [ #() ]
-		ifNotNil: [ socketIdentifiers collect: #copy as: Array ]
+CIWeaponDefinitionRevision >> socketChoices [
+	^ socketChoices ifNil: [ self sockets ] ifNotNil: #copy
+]
+
+{ #category : 'descriptions' }
+CIWeaponDefinitionRevision >> socketPickerDescription [
+	^ MAMultipleOptionDescription new
+		accessor: #sockets;
+		label: 'Sockets';
+		options: self socketChoices;
+		beOrdered;
+		yourself
 ]
 
 { #category : 'accessing' }
-CIWeaponDefinitionRevision >> socketIdentifiers: values [
+CIWeaponDefinitionRevision >> sockets [
+	sockets ifNil: [ ^ #() ].
+	(sockets anySatisfy: #isString)
+		ifTrue: [ sockets := sockets
+					collect: [ :id | 
+						CIWeaponSocket
+							id: id
+							mountKind: (id = 'optic' ifTrue: [ #optics ] ifFalse: [ id asSymbol ]) ] ].
+	^ sockets copy
+]
+
+{ #category : 'accessing' }
+CIWeaponDefinitionRevision >> sockets: definitions [
 	self requireDraft.
-	socketIdentifiers := values collect: #copy as: Array
-]
-
-{ #category : 'descriptions' }
-CIWeaponDefinitionRevision >> socketIdentifiersText [
-	^ String cr join: self socketIdentifiers
-]
-
-{ #category : 'descriptions' }
-CIWeaponDefinitionRevision >> socketIdentifiersText: text [
-	self socketIdentifiers: ((text lines collect: #trimBoth) reject: #isEmpty)
+	(definitions allSatisfy: [ :socket | socket isKindOf: CIWeaponSocket ])
+		ifFalse: [ self error: 'A weapon revision requires weapon socket objects' ].
+	(definitions collect: #id) asSet size = definitions size
+		ifFalse: [ self error: 'Duplicate weapon socket' ].
+	sockets := definitions asArray copy
 ]
 
 { #category : 'accessing' }
@@ -486,39 +565,42 @@ CIWeaponDefinitionRevision >> stateLabel [
 
 { #category : 'accessing' }
 CIWeaponDefinitionRevision >> talentAt: identifier [
-	^ self talentDefinitions
-		detect: [ :talent | talent id = identifier ]
-		ifNone: [ nil ]
+	^ self talents detect: [ :talent | talent id = identifier ] ifNone: [ nil ]
 ]
 
 { #category : 'accessing' }
-CIWeaponDefinitionRevision >> talentDefinitions [
+CIWeaponDefinitionRevision >> talentChoices [
+	^ talentChoices ifNil: [ self talents ] ifNotNil: #copy
+]
+
+{ #category : 'descriptions' }
+CIWeaponDefinitionRevision >> talentPickerDescription [
+	^ MAMultipleOptionDescription new
+		accessor: #talents;
+		label: 'Talent pool';
+		options: self talentChoices;
+		beOrdered;
+		yourself
+]
+
+{ #category : 'accessing' }
+CIWeaponDefinitionRevision >> talents [
 	^ talentDefinitions
 		ifNil: [ #() ]
-		ifNotNil: [ talentDefinitions collect: #copy ]
+		ifNotNil: [ self isDraft
+				ifTrue: [ talentDefinitions copy ]
+				ifFalse: [ talentDefinitions collect: #copy ] ]
 ]
 
 { #category : 'accessing' }
-CIWeaponDefinitionRevision >> talentIdentifiers [
-	^ talentIdentifiers
-		ifNil: [ #() ]
-		ifNotNil: [ talentIdentifiers collect: #copy as: Array ]
-]
-
-{ #category : 'accessing' }
-CIWeaponDefinitionRevision >> talentIdentifiers: values [
+CIWeaponDefinitionRevision >> talents: definitions [
 	self requireDraft.
-	talentIdentifiers := values collect: #copy as: Array
-]
-
-{ #category : 'descriptions' }
-CIWeaponDefinitionRevision >> talentIdentifiersText [
-	^ String cr join: self talentIdentifiers
-]
-
-{ #category : 'descriptions' }
-CIWeaponDefinitionRevision >> talentIdentifiersText: text [
-	self talentIdentifiers: ((text lines collect: #trimBoth) reject: #isEmpty)
+	(definitions
+		allSatisfy: [ :talent | (talent isKindOf: CIItemTalent) and: [ talent eligibility = #weapon ] ])
+		ifFalse: [ self error: 'A weapon talent pool requires weapon talent objects' ].
+	(definitions collect: #id) asSet size = definitions size
+		ifFalse: [ self error: 'Duplicate weapon talent' ].
+	talentDefinitions := definitions asArray copy
 ]
 
 { #category : 'validation' }

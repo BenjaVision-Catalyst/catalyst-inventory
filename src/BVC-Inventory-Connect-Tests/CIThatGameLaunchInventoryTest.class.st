@@ -1976,6 +1976,41 @@ CIThatGameLaunchInventoryTest >> testPathfinderGrantPinsDefinitionAndRolledTalen
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testPathfinderUsesSocketTalentAndFalloffObjects [
+	| catalog id revision draft talentPicker socketPicker alternate persisted legacy |
+	catalog := CIGameItemTypes buildCatalog.
+	id := 'weapon.ranged.pathfinder'.
+	revision := catalog activeWeaponRevisionFor: id.
+	self
+		assert: (revision sockets collect: #mountKind)
+		equals: #(optics magazine muzzle).
+	self
+		assert: (revision sockets allSatisfy: [ :socket | socket interface isNil ]).
+	self
+		assert: (revision talents allSatisfy: [ :talent | talent isKindOf: CIItemTalent ]).
+	self assert: (revision rollTalentUsing: [ 0 ]) id equals: 'optimist'.
+	self assert: revision falloffPoints first damageFraction equals: 0.65.
+	draft := catalog draftForWeapon: id.
+	talentPicker := draft magritteDescription children
+			detect: [ :field | field label = 'Talent pool' ].
+	socketPicker := draft magritteDescription children
+			detect: [ :field | field label = 'Sockets' ].
+	alternate := talentPicker options detect: [ :talent | talent id = 'ranger' ].
+	talentPicker write: {alternate} to: draft.
+	socketPicker write: {socketPicker options first} to: draft.
+	self should: [ draft sockets: #('optic') ] raise: Error.
+	self should: [ draft talents: #('optimist') ] raise: Error.
+	persisted := STON fromString: (STON toString: draft).
+	self assert: persisted sockets first mountKind equals: #optics.
+	self assert: persisted talents first id equals: 'ranger'.
+	self assert: revision talents first id equals: 'optimist'.
+	legacy := STON
+			fromString: 'CIWeaponDefinitionRevision{#state:#baseline,#socketIdentifiers:[''optic''],#falloffPoints:[[72,65]]}'.
+	self assert: legacy sockets first mountKind equals: #optics.
+	self assert: legacy falloffPoints first damageFraction equals: 0.65
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testPrototypeConversionRequiresEligibleQualityLevelAndGrade [
 	| catalog rule capacitor |
 	catalog := CIGameItemTypes buildCatalog.

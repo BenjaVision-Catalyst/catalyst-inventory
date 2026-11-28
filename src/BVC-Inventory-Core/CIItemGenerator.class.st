@@ -36,7 +36,7 @@ CIItemGenerator >> generate: itemIdentifier type: typeIdentifier values: supplie
 	values := self completeValues: suppliedValues for: type.
 	talent := revision
 			ifNil: [ catalog rollTalentFor: typeIdentifier using: randomSample ]
-			ifNotNil: [ revision rollTalentUsing: randomSample ].
+			ifNotNil: [ (revision rollTalentUsing: randomSample) ifNotNil: #id ].
 	item := type
 			inventoryItem: itemIdentifier
 			values: values

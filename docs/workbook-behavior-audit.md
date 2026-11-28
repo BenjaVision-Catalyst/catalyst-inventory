@@ -188,12 +188,18 @@ superseding Optimist change. A separate PvP value remains unspecified.
   select Pathfinder Carbine. **Weapon revisions** lists the baselines and
   revisions registered in that catalog. **Related catalogs** leads to the
   other current catalog objects.
-- Open **Definition details** for the typed UE binding object, talents,
-  sockets and sources. Open **Generation fields** for the normal grant
-  requirements. Use **Open next revision draft** and the Magritte Save
-  action to edit the draft. Use `writeDraftTo:` and
-  `CIWeaponDefinitionRevision readDraftFrom:` to save and reopen a local
-  STON draft file.
+- Open **Sockets**, **Talent pool**, and **Damage falloff** to inspect
+  individual domain objects. A weapon socket describes its mount kind and
+  attachment interface independently. Pathfinder's exact attachment
+  interfaces remain unspecified. **Definition details** leads to the UE
+  bindings and evidence. **Generation fields** shows the normal grant
+  requirements.
+- Use **Open next revision draft** and the Magritte Save action to edit
+  the draft. The socket and talent fields select objects. To offer all
+  compatible talent definitions as candidates, open the draft with
+  `catalog draftForWeapon: 'weapon.ranged.pathfinder'`. Use `writeDraftTo:`
+  and `CIWeaponDefinitionRevision readDraftFrom:` to save and reopen a
+  local STON draft file.
 - Inspect a Pathfinder row fetched from the inventory store. **Weapon
   definition** follows the persisted revision and rolled talent. The row
   records its generated rolls and installed mods. Legacy rows without a

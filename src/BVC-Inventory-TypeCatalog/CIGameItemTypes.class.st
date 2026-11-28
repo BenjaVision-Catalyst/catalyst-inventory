@@ -29,7 +29,7 @@ CIGameItemTypes class >> buildCatalog [
 		configureTalentPoolFor: 'weapon.sidearm.relay'
 		profile: #pistol
 		in: catalog.
-	catalog registerWeaponRevision: (self pathfinderDraft asBaselineIn: catalog).
+	catalog registerWeaponRevision: (self pathfinderDraftIn: catalog) asBaseline.
 	CIThatGameLaunchCatalog registerIn: catalog.
 	self registerLootIn: catalog.
 	self registerModsIn: catalog.
@@ -115,11 +115,11 @@ CIGameItemTypes class >> launchFamilyTierFrom: spec [
 
 { #category : 'catalog' }
 CIGameItemTypes class >> pathfinderCarbine [
-	^ self pathfinderDraft asWeaponType
+	^ self buildCatalog typeAt: 'weapon.ranged.pathfinder'
 ]
 
 { #category : 'catalog' }
-CIGameItemTypes class >> pathfinderDraft [
+CIGameItemTypes class >> pathfinderDraftIn: catalog [
 	^ (CIWeaponDefinitionRevision id: 'weapon.ranged.pathfinder' revision: 1)
 		displayName: 'Pathfinder Carbine';
 		manufacturer: 'Meridian Range';
@@ -131,9 +131,15 @@ CIGameItemTypes class >> pathfinderDraft [
 		reloadSeconds: 2.1;
 		accuracy: 82;
 		stability: 68;
-		falloffPoints: #(#(72 65) #(100 65));
-		socketIdentifiers: #('optic' 'magazine' 'muzzle');
-		talentIdentifiers: #('optimist' 'fastHands' 'preservation' 'inSync');
+		falloffPoints: {CIWeaponFalloffPoint distanceMetres: 72 damageFraction: 0.65.
+				CIWeaponFalloffPoint distanceMetres: 100 damageFraction: 0.65};
+		sockets: {CIWeaponSocket id: 'optic' mountKind: #optics.
+				CIWeaponSocket id: 'magazine' mountKind: #magazine.
+				CIWeaponSocket id: 'muzzle' mountKind: #muzzle};
+		talents: {catalog talentAt: 'optimist'.
+				catalog talentAt: 'fastHands'.
+				catalog talentAt: 'preservation'.
+				catalog talentAt: 'inSync'};
 		provenance: #('Pathfinder base stats, handling, falloff and sockets: ThatGame Pathfinder catalog definition, inventory commits 001783d8 and 2e91c0ee (2026-11-27). No external Division 2 weapon mapping established.' 'Optimist: Weapon Talents!B5:D5, 3.5% per 10% missing for standard and 4.5% for Perfect. TU22 (2024-10-29) superseded 3% and 4%. Rechecked against the published Spearfall changes (2026-11-26).' 'https://docs.google.com/spreadsheets/d/1JTLivI7FDB0HeHIX0GePMLJd4bD-xarH3ZpNxPCX218/edit' 'https://canopy.ubisoft.com/AssetLink/q717ot55m3eb6d360764v05ho2gxm871.pdf');
 		yourself
 ]

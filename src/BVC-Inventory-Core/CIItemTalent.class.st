@@ -152,3 +152,8 @@ CIItemTalent >> postCopy [
 	super postCopy.
 	modeProfiles := modeProfiles ifNotNil: #copy
 ]
+
+{ #category : 'printing' }
+CIItemTalent >> printOn: stream [
+	stream nextPutAll: self displayName
+]

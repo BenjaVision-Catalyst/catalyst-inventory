@@ -33,6 +33,17 @@ CIItemTypeCatalog >> attributeCatalogue [
 	^ attributeCatalogue ifNil: [ attributeCatalogue := CIAttributeCatalogue new ]
 ]
 
+{ #category : 'editing' }
+CIItemTypeCatalog >> draftForWeapon: identifier [
+	| current draft |
+	current := self activeWeaponRevisionFor: identifier.
+	current ifNil: [ self error: 'No versioned weapon with that identifier' ].
+	draft := current draftForNextRevision.
+	draft
+		offerTalentChoices: (talentsById values select: [ :talent | talent eligibility = #weapon ]).
+	^ draft
+]
+
 { #category : 'accessing' }
 CIItemTypeCatalog >> gadgetFamilies [
 	gadgetFamiliesByName ifNil: [ ^ #() ].
@@ -146,7 +157,7 @@ CIItemTypeCatalog >> namedGearReferences [
 
 { #category : 'registration' }
 CIItemTypeCatalog >> publishWeaponDraft: draft [
-	^ self registerWeaponRevision: (draft asReleaseIn: self)
+	^ self registerWeaponRevision: draft asRelease
 ]
 
 { #category : 'accessing' }
@@ -248,14 +259,7 @@ CIItemTypeCatalog >> registerWeaponRevision: definition [
 	(current notNil and: [ definition revision <= current revision ])
 		ifTrue: [ self error: 'Weapon revisions must increase' ].
 	type := definition asWeaponType.
-	pool := definition talentIdentifiers.
-	pool asSet size = pool size ifFalse: [ self error: 'Duplicate talent in pool' ].
-	(pool
-		allSatisfy: [ :each | 
-			(definition talentAt: each)
-				ifNil: [ false ]
-				ifNotNil: [ :talent | talent eligibility = type talentEligibility ] ])
-		ifFalse: [ self error: 'Ineligible talent in weapon revision' ].
+	pool := definition talents collect: #id.
 	weaponRevisions ifNil: [ weaponRevisions := Dictionary new ].
 	activeWeaponRevisions ifNil: [ activeWeaponRevisions := Dictionary new ].
 	weaponRevisions
