@@ -341,3 +341,14 @@ Force gives +7% total weapon damage per stack for 15 seconds, up to
 five, with two stacks for grenade kills. Perfectly Wicked gives +18%
 total weapon damage for 27 seconds after applying a status effect.
 Unspecified refresh behavior, roll weights, and distributions remain open.
+
+Gear Named + Exotics F12:K14 adds Strategic Alignment and Lavoisier
+with +1 Gadget Tier each, and Matador with 1.5–15% Weapon Damage.
+Each has two basic minors and one gear mod socket. Perfect Shock and
+Awe grants +20% total Gadget damage and repair for 27 seconds on
+applying a status effect to an enemy. Perfect Galvanize grants 50%
+of the wearer's Armor as bonus armor for 10 seconds to the wearer
+and allies within 30 m of an enemy inflicted with Blind, Ensnare,
+Confuse, or Shock. Perfect Adrenaline Rush grants +23% bonus armor
+for 5 seconds within 10 m of an enemy, up to three stacks, with a
+5-second cooldown. Undocumented refresh and roll rules are unspecified.

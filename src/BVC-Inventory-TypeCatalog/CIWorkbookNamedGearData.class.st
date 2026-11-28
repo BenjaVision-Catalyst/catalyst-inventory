@@ -274,6 +274,40 @@ CIWorkbookNamedGearData class >> registerFixedTalentBackpacksIn: catalog [
 		parameters: {#trigger -> #statusEffectApplied.
 				#totalWeaponDamage -> 0.18.
 				#durationSeconds -> 27} asDictionary
+		in: catalog.
+	self
+		registerFixedTalentGear: (catalog namedGearReferenceAt: 'Strategic Alignment')
+		minors: minors
+		sockets: sockets
+		talentId: 'perfectShockAndAwe'
+		parameters: {#trigger -> #statusEffectAppliedToEnemy.
+				#totalGadgetDamage -> 0.20.
+				#totalGadgetRepair -> 0.20.
+				#durationSeconds -> 27} asDictionary
+		in: catalog.
+	self
+		registerFixedTalentGear: (catalog namedGearReferenceAt: 'Lavoisier')
+		minors: minors
+		sockets: sockets
+		talentId: 'perfectGalvanize'
+		parameters: {#trigger -> #statusEffectAppliedToEnemy.
+				#eligibleStatuses -> #(blind ensnare confuse shock).
+				#bonusArmorFractionOfWearerArmor -> 0.50.
+				#includesWearer -> true.
+				#allyRadiusFromEnemyMetres -> 30.
+				#durationSeconds -> 10} asDictionary
+		in: catalog.
+	self
+		registerFixedTalentGear: (catalog namedGearReferenceAt: 'Matador')
+		minors: minors
+		sockets: sockets
+		talentId: 'perfectAdrenalineRush'
+		parameters: {#trigger -> #enemyProximity.
+				#radiusMetres -> 10.
+				#bonusArmorPerStack -> 0.23.
+				#durationSeconds -> 5.
+				#maximumStacks -> 3.
+				#cooldownSeconds -> 5} asDictionary
 		in: catalog
 ]
 

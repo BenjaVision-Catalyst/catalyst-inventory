@@ -1266,16 +1266,15 @@ CIThatGameLaunchInventoryTest >> testFixedTalentBackpacksGenerateAndReload [
 			asSet.
 	path := (directory / 'fixed-talent-backpacks.ston') fullName.
 	store := CIInventorySnapshotStore at: path.
-	values := {'core' -> 50000.
-			'minor1'
+	values := {'minor1'
 				-> (CIGearAttributeRoll attribute: 'gear.minor.criticalHitChance' value: 0.05).
 			'minor2'
 				-> (CIGearAttributeRoll attribute: 'gear.minor.criticalHitDamage' value: 0.10)}
 			asDictionary.
-	cases := #(#('gear.workbook.liquidEngineer' 'perfectBloodsucker' bonusArmorPerStack 0.12 10) #('gear.workbook.backbone' 'perfectlyUnstoppableForce' totalWeaponDamagePerStack 0.07 15) #('gear.workbook.anarchistsCookbook' 'perfectlyWicked' totalWeaponDamage 0.18 27)).
+	cases := #(#('gear.workbook.liquidEngineer' 'perfectBloodsucker' bonusArmorPerStack 0.12 10) #('gear.workbook.backbone' 'perfectlyUnstoppableForce' totalWeaponDamagePerStack 0.07 15) #('gear.workbook.anarchistsCookbook' 'perfectlyWicked' totalWeaponDamage 0.18 27) #('gear.workbook.strategicAlignment' 'perfectShockAndAwe' totalGadgetDamage 0.20 27) #('gear.workbook.lavoisier' 'perfectGalvanize' bonusArmorFractionOfWearerArmor 0.50 10) #('gear.workbook.matador' 'perfectAdrenalineRush' bonusArmorPerStack 0.23 5)).
 	cases
 		do: [ :spec | 
-			| type talent layout item |
+			| type talent layout item core grantValues |
 			type := catalog typeAt: spec first.
 			talent := (type magritteDescription children
 					detect: [ :description | description label = 'Fixed talent' ]) read: type.
@@ -1284,8 +1283,18 @@ CIThatGameLaunchInventoryTest >> testFixedTalentBackpacksGenerateAndReload [
 			self assert: (talent parameters at: #durationSeconds) equals: spec fifth.
 			layout := type generationLayout.
 			self assert: (layout slots collect: #role) equals: #(core minor minor).
-			self assert: layout slots first minimum equals: 16594.
-			self assert: layout slots first maximum equals: 170000.
+			core := layout slots first.
+			grantValues := values copy.
+			(#('gear.workbook.strategicAlignment' 'gear.workbook.lavoisier')
+				includes: type id)
+				ifTrue: [ self assert: core fixedValue equals: 1 ]
+				ifFalse: [ type id = 'gear.workbook.matador'
+						ifTrue: [ self assert: core minimum equals: 0.015.
+							self assert: core maximum equals: 0.15.
+							grantValues at: 'core' put: 0.10 ]
+						ifFalse: [ self assert: core minimum equals: 16594.
+							self assert: core maximum equals: 170000.
+							grantValues at: 'core' put: 50000 ] ].
 			layout slots allButFirst
 				do: [ :slot | 
 					self assert: slot eligibleAttributeIds asSet equals: basic.
@@ -1294,7 +1303,7 @@ CIThatGameLaunchInventoryTest >> testFixedTalentBackpacksGenerateAndReload [
 			item := store
 					grantItem: type id
 					type: type id
-					values: values
+					values: grantValues
 					from: catalog
 					forOwner: 'backpacks-owner'.
 			self assert: item talentIdentifier equals: spec second ].
@@ -2247,7 +2256,7 @@ CIThatGameLaunchInventoryTest >> testNamedGearReferencesPreserveSplitRowsAndExpo
 	self assert: (rows count: [ :each | each kind = #exotic ]) equals: 32.
 	self
 		assert: (rows count: [ :each | each itemDefinitionIdentifier notNil ])
-		equals: 28.
+		equals: 31.
 	reference := catalog namedGearReferenceAt: 'Vile'.
 	self assert: (reference fieldAt: #talent) equals: 'Toxic Delivery'.
 	self
