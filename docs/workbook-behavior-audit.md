@@ -307,3 +307,14 @@ minor and an explicitly empty gear mod socket layout. Motherly Love
 has a fixed +1 Gadget Tier core. The other two have Weapon Damage
 cores from 1.5% to 15%. Undocumented remaining-roll minima, weights,
 and distributions remain unspecified.
+
+## Emperor’s Guard, Grease, and Cloak
+
+Gear Named + Exotics H64:K66 specifies fixed +1 Gadget Tier for
+Emperor’s Guard and Grease and fixed +15% Weapon Damage for Cloak.
+Their fixed minors are +1% Armor Regeneration (distinct from the
+flat basic minor), +16% Status Effects, and +50% Reduced Threat.
+Each has one remaining basic minor and zero gear mod sockets.
+Grease uses the catalog’s existing rule excluding the fixed attribute
+from the remaining roll. The workbook describes that roll as “Any Basic.”
+Remaining-roll minima, weights, and distributions are unspecified.

@@ -22,7 +22,7 @@ CIWorkbookNamedGearData class >> basicMinorSlotsIn: catalog [
 CIWorkbookNamedGearData class >> coreSlotFor: reference in: catalog [
 	| attributeData text definition |
 	text := reference fieldAt: #core.
-	attributeData := #(#('Weapon damage / 1.5% - 15%' 'gear.core.weaponDamage' nil 0.015 0.15) #('Armour / 16,594 - 170.000' 'gear.core.armor' nil 16594 170000) #('>+1< / Skill tier' 'gear.core.skillTier' 1 nil nil))
+	attributeData := #(#('Weapon damage / 1.5% - 15%' 'gear.core.weaponDamage' nil 0.015 0.15) #('Armour / 16,594 - 170.000' 'gear.core.armor' nil 16594 170000) #('>+1< / Skill tier' 'gear.core.skillTier' 1 nil nil) #('15% Weapon Damage' 'gear.core.weaponDamage' 0.15 nil nil))
 			detect: [ :spec | spec first = text ]
 			ifNone: [ self error: 'Unresolved named gear core: ' , reference name ].
 	definition := catalog attributeCatalogue definitionAt: attributeData second.
@@ -126,7 +126,14 @@ CIWorkbookNamedGearData class >> registerFixedMinorGear: reference attribute: at
 { #category : 'registration' }
 CIWorkbookNamedGearData class >> registerFixedMinorGlovesAndKneesIn: catalog [
 	self
-		registerNamedFixedMinorSpecs: #(#('Contractor’s Gloves' 'gear.named.contractorsGloves.damageToArmor' 'Damage to Armor' 'Offensive' '8%' 0.08) #('Motherly Love' 'gear.named.motherlyLove.gadgetHealth' 'Gadget Health' 'Utility' '25%' 0.25) #('Fox’s Prayer' 'gear.named.foxsPrayer.damageToTargetsOutOfCover' 'Damage to Targets Out of Cover' 'Offensive' '8%' 0.08))
+		registerNamedFixedMinorSpecs: #(#('Contractor’s Gloves' 'gear.named.contractorsGloves.damageToArmor' 'Damage to Armor' 'Offensive' '8%' 0.08) #('Motherly Love' 'gear.named.motherlyLove.gadgetHealth' 'Gadget Health' 'Utility' '25%' 0.25) #('Fox’s Prayer' 'gear.named.foxsPrayer.damageToTargetsOutOfCover' 'Damage to Targets Out of Cover' 'Offensive' '8%' 0.08) #('Emperor’s Guard' 'gear.named.emperorsGuard.armorRegenerationPercent' 'Armor Regeneration' 'Defensive' '1%' 0.01) #('Cloak' 'gear.named.cloak.reducedThreat' 'Reduced Threat' 'Defensive' '50%' 0.50))
+		sockets: #()
+		in: catalog.
+	self
+		registerFixedMinorGear: (catalog namedGearReferenceAt: 'Grease')
+		attribute: (catalog attributeCatalogue
+				definitionAt: 'gear.minor.statusEffects')
+		value: 0.16
 		sockets: #()
 		in: catalog
 ]
