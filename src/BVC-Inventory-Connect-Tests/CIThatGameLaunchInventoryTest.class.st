@@ -1262,6 +1262,9 @@ CIThatGameLaunchInventoryTest >> testFixedNamedWeaponAttributesGenerateWithoutAR
 CIThatGameLaunchInventoryTest >> testFixedTalentBackpacksGenerateAndReload [
 	| catalog basic path store values cases |
 	catalog := CIGameItemTypes buildCatalog.
+	self
+		assert: (catalog attributeCatalogue definitionAt: 'gear.core.skillTier') label
+		equals: 'Utility'.
 	basic := ((catalog attributeCatalogue definitionsIn: #gearMinor) collect: #id)
 			asSet.
 	path := (directory / 'fixed-talent-backpacks.ston') fullName.
@@ -1271,7 +1274,7 @@ CIThatGameLaunchInventoryTest >> testFixedTalentBackpacksGenerateAndReload [
 			'minor2'
 				-> (CIGearAttributeRoll attribute: 'gear.minor.criticalHitDamage' value: 0.10)}
 			asDictionary.
-	cases := #(#('gear.workbook.liquidEngineer' 'perfectBloodsucker' bonusArmorPerStack 0.12 10) #('gear.workbook.backbone' 'perfectlyUnstoppableForce' totalWeaponDamagePerStack 0.07 15) #('gear.workbook.anarchistsCookbook' 'perfectlyWicked' totalWeaponDamage 0.18 27) #('gear.workbook.strategicAlignment' 'perfectShockAndAwe' totalGadgetDamage 0.20 27) #('gear.workbook.lavoisier' 'perfectGalvanize' bonusArmorFractionOfWearerArmor 0.50 10) #('gear.workbook.matador' 'perfectAdrenalineRush' bonusArmorPerStack 0.23 5) #('gear.workbook.theGift' 'perfectVigilance' totalWeaponDamage 0.25 nil) #('gear.workbook.vigil' 'perfectVersatile' closeAmplification 0.45 10) #('gear.workbook.devilsDue' 'perfectClutch' missingArmorRepairFraction 0.025 nil) #('gear.workbook.batteryPack' 'perfectlyCalculated' cooldownReductionFraction 0.15 nil) #('gear.workbook.theSetup' 'perfectlyOpportunistic' damageTakenAmplification 0.15 5) #('gear.workbook.axel' 'perfectEnergize' gadgetTierIncrease 1 15)).
+	cases := #(#('gear.workbook.liquidEngineer' 'perfectBloodsucker' bonusArmorPerStack 0.12 10) #('gear.workbook.backbone' 'perfectlyUnstoppableForce' totalWeaponDamagePerStack 0.07 15) #('gear.workbook.anarchistsCookbook' 'perfectlyWicked' totalWeaponDamage 0.18 27) #('gear.workbook.strategicAlignment' 'perfectShockAndAwe' totalGadgetDamage 0.20 27) #('gear.workbook.lavoisier' 'perfectGalvanize' bonusArmorFractionOfWearerArmor 0.50 10) #('gear.workbook.matador' 'perfectAdrenalineRush' bonusArmorPerStack 0.23 5) #('gear.workbook.theGift' 'perfectVigilance' totalWeaponDamage 0.25 nil) #('gear.workbook.vigil' 'perfectVersatile' closeAmplification 0.45 10) #('gear.workbook.devilsDue' 'perfectClutch' missingArmorRepairFraction 0.025 nil) #('gear.workbook.batteryPack' 'perfectlyCalculated' cooldownReductionFraction 0.15 nil) #('gear.workbook.theSetup' 'perfectlyOpportunistic' damageTakenAmplification 0.15 5) #('gear.workbook.axel' 'perfectEnergize' gadgetTierIncrease 1 15) #('gear.workbook.capn' 'perfectLeadership' bonusArmorFractionOfWearerArmor 0.20 10) #('gear.workbook.mommaBadger' 'perfectSafeguard' totalGadgetRepairIncrease 1.60 nil) #('gear.workbook.festiveDelivery' 'fireworksShow' pvpDamageFraction 0.15 nil)).
 	cases
 		do: [ :spec | 
 			| type talent layout item core grantValues |
@@ -1287,10 +1290,10 @@ CIThatGameLaunchInventoryTest >> testFixedTalentBackpacksGenerateAndReload [
 			self assert: (layout slots collect: #role) equals: #(core minor minor).
 			core := layout slots first.
 			grantValues := values copy.
-			(#('gear.workbook.strategicAlignment' 'gear.workbook.lavoisier' 'gear.workbook.batteryPack' 'gear.workbook.axel')
+			(#('gear.workbook.strategicAlignment' 'gear.workbook.lavoisier' 'gear.workbook.batteryPack' 'gear.workbook.axel' 'gear.workbook.mommaBadger')
 				includes: type id)
 				ifTrue: [ self assert: core fixedValue equals: 1 ]
-				ifFalse: [ (#('gear.workbook.matador' 'gear.workbook.theGift' 'gear.workbook.vigil' 'gear.workbook.devilsDue')
+				ifFalse: [ (#('gear.workbook.matador' 'gear.workbook.theGift' 'gear.workbook.vigil' 'gear.workbook.devilsDue' 'gear.workbook.capn' 'gear.workbook.festiveDelivery')
 						includes: type id)
 						ifTrue: [ self assert: core minimum equals: 0.015.
 							self assert: core maximum equals: 0.15.
@@ -2259,7 +2262,7 @@ CIThatGameLaunchInventoryTest >> testNamedGearReferencesPreserveSplitRowsAndExpo
 	self assert: (rows count: [ :each | each kind = #exotic ]) equals: 32.
 	self
 		assert: (rows count: [ :each | each itemDefinitionIdentifier notNil ])
-		equals: 37.
+		equals: 40.
 	reference := catalog namedGearReferenceAt: 'Vile'.
 	self assert: (reference fieldAt: #talent) equals: 'Toxic Delivery'.
 	self

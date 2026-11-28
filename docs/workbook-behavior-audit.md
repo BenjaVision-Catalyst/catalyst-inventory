@@ -377,3 +377,17 @@ rifle hit. Perfect Energize grants +1 Gadget Tier for 15 seconds on
 armor kit use, grants Overcharge at tier six, and has a 30-second
 cooldown. The named reference retains its existing Energize rule.
 Undocumented roll distributions and talent refresh rules are unspecified.
+
+Gear Named + Exotics F24:K24 and F26:K27 give Cap’n and Festive
+Delivery a 1.5–15% Weapon Damage core and Momma Badger +1 Utility.
+Each has two basic minor slots and one gear mod socket. Perfect
+Leadership grants 20% of the wearer’s Armor as bonus armor to the
+wearer and allies for ten seconds after a cover-to-cover move. It
+triples if the move ends within 10 m of an enemy and has a ten-second
+cooldown. Perfect Safeguard (spelled “Peerfect” in the workbook)
+increases total Gadget repair by 160% at full Armor. Fireworks Show
+replaces Concussion Grenades with Festive Grenades and causes
+explosions around two other enemies within 20 m on an enemy hit.
+The PvP radius is 10 m, and the workbook records 15% PvP damage.
+Damage basis, PvE damage, and target selection remain unspecified.
+The Utility label uses the existing core attribute identifier.

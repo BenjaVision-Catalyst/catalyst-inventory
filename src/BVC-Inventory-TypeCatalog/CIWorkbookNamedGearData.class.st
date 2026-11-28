@@ -379,6 +379,41 @@ CIWorkbookNamedGearData class >> registerFixedTalentBackpacksIn: catalog [
 				#durationSeconds -> 15.
 				#overchargeAtTier -> 6.
 				#cooldownSeconds -> 30} asDictionary
+		in: catalog.
+	self
+		registerFixedTalentGear: (catalog namedGearReferenceAt: 'Cap''n')
+		minors: minors
+		sockets: sockets
+		talentId: 'perfectLeadership'
+		parameters: {#trigger -> #coverToCover.
+				#bonusArmorFractionOfWearerArmor -> 0.20.
+				#includesWearer -> true.
+				#includesAllAllies -> true.
+				#durationSeconds -> 10.
+				#enemyRadiusAtDestinationMetres -> 10.
+				#nearEnemyMultiplier -> 3.
+				#cooldownSeconds -> 10} asDictionary
+		in: catalog.
+	self
+		registerFixedTalentGear: (catalog namedGearReferenceAt: 'Momma Badger')
+		minors: minors
+		sockets: sockets
+		talentId: 'perfectSafeguard'
+		parameters: {#condition -> #fullArmor.
+				#totalGadgetRepairIncrease -> 1.60} asDictionary
+		in: catalog.
+	self
+		registerFixedTalentGear: (catalog namedGearReferenceAt: 'Festive Delivery')
+		minors: minors
+		sockets: sockets
+		talentId: 'fireworksShow'
+		parameters: {#replacesGrenade -> #concussionGrenade.
+				#replacementGrenade -> #festiveGrenade.
+				#trigger -> #festiveGrenadeEnemyHit.
+				#otherEnemyCount -> 2.
+				#radiusMetres -> 20.
+				#pvpRadiusMetres -> 10.
+				#pvpDamageFraction -> 0.15} asDictionary
 		in: catalog
 ]
 
