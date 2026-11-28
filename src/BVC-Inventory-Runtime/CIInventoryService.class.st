@@ -115,6 +115,36 @@ CIInventoryService >> equipSavedSet: setIdentifier forVerifiedUser: identity [
 				sets: sets ]
 ]
 
+{ #category : 'writing' }
+CIInventoryService >> equipWeapon: itemIdentifier inSlot: slotIdentifier forVerifiedUser: identity [
+	^ savedSetsLock
+		critical: [ | owned weapon definition updated equipped |
+			owned := readStore allRowsForOwner: identity.
+			weapon := owned
+					detect: [ :row | row itemIdentifier = itemIdentifier ]
+					ifNone: [ self error: 'Weapon is not owned' ].
+			((weapon isKindOf: CIInventoryWeaponToolSummary)
+				and: [ weapon presentationKind = 'weapon' ])
+				ifFalse: [ self error: 'Item is not a weapon' ].
+			definition := itemTypeCatalog
+					typeForInventoryItem: weapon
+					ifAbsent: [ self error: 'Weapon definition is unavailable' ].
+			((slotIdentifier isString and: [ slotIdentifier = definition slotIdentifier ])
+				and: [ weapon permitsCapturedEquipmentSlot: slotIdentifier ])
+				ifFalse: [ self error: 'Weapon cannot be equipped in this slot' ].
+			weapon equippedSlotIdentifier = slotIdentifier ifTrue: [ ^ weapon copy ].
+			updated := readStore
+					rowsAfterEquipping: {{slotIdentifier.
+								itemIdentifier}}
+					forOwner: identity
+					outfit: false.
+			equipped := updated detect: [ :row | row itemIdentifier = itemIdentifier ].
+			equipped equippedSlotIdentifier = slotIdentifier
+				ifFalse: [ self error: 'Weapon equip could not be applied' ].
+			readStore replaceRows: updated forOwner: identity.
+			equipped copy ]
+]
+
 { #category : 'reading' }
 CIInventoryService >> exoticWeaponEncounterFor: weaponId forVerifiedUser: identity [
 	^ savedSetsLock

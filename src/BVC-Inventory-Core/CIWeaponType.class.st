@@ -283,6 +283,11 @@ CIWeaponType >> optimalRangeMetres [
 ]
 
 { #category : 'accessing' }
+CIWeaponType >> slotIdentifier [
+	^ slotIdentifier ifNotNil: #copy
+]
+
+{ #category : 'accessing' }
 CIWeaponType >> talentEligibility [
 	^ #weapon
 ]

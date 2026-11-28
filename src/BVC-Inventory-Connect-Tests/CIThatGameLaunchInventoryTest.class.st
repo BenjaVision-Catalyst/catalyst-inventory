@@ -4428,6 +4428,77 @@ CIThatGameLaunchInventoryTest >> testVerifiedSpecializationReturnsOnlySelectedUp
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testVerifiedWeaponEquipPersistsPathfinderAndRejectsInvalidRequests [
+	| owner first rifle accepted rows restored |
+	owner := 'pathfinder-owner'.
+	self startInventory.
+	first := service
+			grantItem: 'previous-rifle'
+			type: 'weapon.ranged.pathfinder'
+			values: {'weaponDamage' -> 0.01} asDictionary
+			forVerifiedUser: owner.
+	rifle := service
+			grantItem: 'pathfinder'
+			type: 'weapon.ranged.pathfinder'
+			values: {'weaponDamage' -> 0.05} asDictionary
+			forVerifiedUser: owner.
+	service
+		equipWeapon: first itemIdentifier
+		inSlot: 'RangedWeapon'
+		forVerifiedUser: owner.
+	self
+		should: [ service
+				equipWeapon: rifle itemIdentifier
+				inSlot: 'RangedWeapon'
+				forVerifiedUser: 'other-owner' ]
+		raise: Error.
+	self
+		should: [ service
+				equipWeapon: rifle itemIdentifier
+				inSlot: 'LeftHandWeapon'
+				forVerifiedUser: owner ]
+		raise: Error.
+	rows := service
+			rowsForVerifiedUser: owner
+			offset: 0
+			limit: 10.
+	self
+		assert: (rows detect: [ :row | row itemIdentifier = first itemIdentifier ])
+				equippedSlotIdentifier
+		equals: 'RangedWeapon'.
+	self
+		assert: (rows detect: [ :row | row itemIdentifier = rifle itemIdentifier ])
+				equippedSlotIdentifier isNil.
+	accepted := service
+			equipWeapon: rifle itemIdentifier
+			inSlot: 'RangedWeapon'
+			forVerifiedUser: owner.
+	self assert: accepted itemIdentifier equals: rifle itemIdentifier.
+	self assert: accepted equippedSlotIdentifier equals: 'RangedWeapon'.
+	self assert: accepted weaponDefinitionRevision revision equals: 1.
+	self assert: accepted talentIdentifier equals: rifle talentIdentifier.
+	self
+		assert: (service
+				equipWeapon: rifle itemIdentifier
+				inSlot: 'RangedWeapon'
+				forVerifiedUser: owner) talentIdentifier
+		equals: accepted talentIdentifier.
+	service stop.
+	self startInventory.
+	rows := service
+			rowsForVerifiedUser: owner
+			offset: 0
+			limit: 10.
+	self
+		assert: (rows detect: [ :row | row itemIdentifier = first itemIdentifier ])
+				equippedSlotIdentifier isNil.
+	restored := rows detect: [ :row | row itemIdentifier = rifle itemIdentifier ].
+	self assert: restored equippedSlotIdentifier equals: 'RangedWeapon'.
+	self assert: restored weaponDefinitionRevision revision equals: 1.
+	self assert: restored talentIdentifier equals: accepted talentIdentifier
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testVersionOneInventorySnapshotCanStoreSpecialization [
 	| path owner item old new selection |
 	path := (directory / 'legacy-selection.ston') fullName.
