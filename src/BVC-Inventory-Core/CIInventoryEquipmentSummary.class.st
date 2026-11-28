@@ -56,9 +56,29 @@ CIInventoryEquipmentSummary >> brandIdentifier [
 	^ brandIdentifier copy
 ]
 
+{ #category : 'descriptions' }
+CIInventoryEquipmentSummary >> brandIdentifierDescription [
+	<magritteDescription>
+	^ (MAStringDescription new
+		accessor: #brandIdentifier;
+		label: 'Brand';
+		beReadOnly;
+		yourself)
+		priority: 80;
+		yourself
+]
+
 { #category : 'accessing' }
 CIInventoryEquipmentSummary >> defensiveAttributes [
 	^ defensiveAttributes collect: #copy
+]
+
+{ #category : 'descriptions' }
+CIInventoryEquipmentSummary >> defensiveAttributesDescription [
+	<magritteDescription>
+	^ (self attributeField: #defensiveAttributes label: 'Defensive attributes')
+		priority: 76;
+		yourself
 ]
 
 { #category : 'accessing' }
@@ -75,6 +95,19 @@ CIInventoryEquipmentSummary >> equippedSlotIdentifier: slot [
 { #category : 'accessing' }
 CIInventoryEquipmentSummary >> expertiseLevel [
 	^ expertiseLevel
+]
+
+{ #category : 'descriptions' }
+CIInventoryEquipmentSummary >> expertiseLevelDescription [
+	<magritteDescription>
+	^ (MANumberDescription new
+		accessor: #expertiseLevel;
+		label: 'Expertise';
+		min: 0;
+		beReadOnly;
+		yourself)
+		priority: 82;
+		yourself
 ]
 
 { #category : 'initialization' }
@@ -118,47 +151,17 @@ CIInventoryEquipmentSummary >> inventoryTypeCount: aCount [
 ]
 
 { #category : 'descriptions' }
-CIInventoryEquipmentSummary >> magritteDescription [
-	| fields |
-	fields := super magritteDescription children asArray.
-	presentationKind = 'gadget'
-		ifTrue: [ fields := fields reject: [ :each | each accessor readSelector = #tierId ] ].
-	^ MAContainer
-		withAll: fields
-				, {self readOnlyField: #presentationKind label: 'Presentation kind'.
-						self
-							readOnly: (MANumberDescription new
-									accessor: #inventoryTypeCount;
-									label: 'Items of this type';
-									min: 0;
-									beRequired;
-									yourself).
-						self
-							readOnly: (MAToManyRelationDescription new
-									accessor: #modSlots;
-									label: 'Mod slots';
-									classes: {CIInventoryModSlotSummary};
-									beOrdered;
-									yourself).
-						self attributeField: #offensiveAttributes label: 'Offensive attributes'.
-						self attributeField: #defensiveAttributes label: 'Defensive attributes'.
-						self attributeField: #utilityAttributes label: 'Utility attributes'.
-						self
-							readOnly: (MAStringDescription new
-									accessor: #brandIdentifier;
-									label: 'Brand';
-									yourself).
-						self
-							readOnly: (MAStringDescription new
-									accessor: #talentIdentifier;
-									label: 'Talent';
-									yourself).
-						self
-							readOnly: (MANumberDescription new
-									accessor: #expertiseLevel;
-									label: 'Expertise';
-									min: 0;
-									yourself)}
+CIInventoryEquipmentSummary >> inventoryTypeCountDescription [
+	<magritteDescription>
+	^ (MANumberDescription new
+		accessor: #inventoryTypeCount;
+		label: 'Items of this type';
+		min: 0;
+		beRequired;
+		beReadOnly;
+		yourself)
+		priority: 60;
+		yourself
 ]
 
 { #category : 'accessing' }
@@ -166,9 +169,31 @@ CIInventoryEquipmentSummary >> modSlots [
 	^ modSlots copy
 ]
 
+{ #category : 'descriptions' }
+CIInventoryEquipmentSummary >> modSlotsDescription [
+	<magritteDescription>
+	^ (MAToManyRelationDescription new
+		accessor: #modSlots;
+		label: 'Mod slots';
+		classes: {CIInventoryModSlotSummary};
+		beOrdered;
+		beReadOnly;
+		yourself)
+		priority: 70;
+		yourself
+]
+
 { #category : 'accessing' }
 CIInventoryEquipmentSummary >> offensiveAttributes [
 	^ offensiveAttributes collect: #copy
+]
+
+{ #category : 'descriptions' }
+CIInventoryEquipmentSummary >> offensiveAttributesDescription [
+	<magritteDescription>
+	^ (self attributeField: #offensiveAttributes label: 'Offensive attributes')
+		priority: 75;
+		yourself
 ]
 
 { #category : 'initialization' }
@@ -184,6 +209,18 @@ CIInventoryEquipmentSummary >> optionalIdentifierAt: key in: metadata [
 { #category : 'accessing' }
 CIInventoryEquipmentSummary >> presentationKind [
 	^ presentationKind copy
+]
+
+{ #category : 'descriptions' }
+CIInventoryEquipmentSummary >> presentationKindDescription [
+	<magritteDescription>
+	^ (MAStringDescription new
+		accessor: #presentationKind;
+		label: 'Presentation kind';
+		beReadOnly;
+		yourself)
+		priority: 50;
+		yourself
 ]
 
 { #category : 'descriptions' }
@@ -210,15 +247,41 @@ CIInventoryEquipmentSummary >> talentIdentifier [
 	^ talentIdentifier copy
 ]
 
+{ #category : 'descriptions' }
+CIInventoryEquipmentSummary >> talentIdentifierDescription [
+	<magritteDescription>
+	^ (MAStringDescription new
+		accessor: #talentIdentifier;
+		label: 'Talent';
+		beReadOnly;
+		yourself)
+		priority: 81;
+		yourself
+]
+
 { #category : 'accessing' }
 CIInventoryEquipmentSummary >> tierId [
 	presentationKind = 'gadget' ifTrue: [ ^ nil ].
 	^ super tierId
 ]
 
+{ #category : 'descriptions' }
+CIInventoryEquipmentSummary >> tierIdDescription [
+	<magritteDescription>
+	^ presentationKind = 'gadget' ifFalse: [ super tierIdDescription ]
+]
+
 { #category : 'accessing' }
 CIInventoryEquipmentSummary >> utilityAttributes [
 	^ utilityAttributes collect: #copy
+]
+
+{ #category : 'descriptions' }
+CIInventoryEquipmentSummary >> utilityAttributesDescription [
+	<magritteDescription>
+	^ (self attributeField: #utilityAttributes label: 'Utility attributes')
+		priority: 77;
+		yourself
 ]
 
 { #category : 'modding' }

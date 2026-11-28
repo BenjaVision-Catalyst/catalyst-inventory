@@ -18,9 +18,29 @@ CIInventoryComparisonStat class >> identifier: identifier label: label value: aN
 		value: aNumber
 ]
 
+{ #category : 'descriptions' }
+CIInventoryComparisonStat >> descriptionContainerCompactIdentity: container [
+	<magritteContainer>
+	(container respondsTo: #compactIdentityReference:)
+		ifTrue: [ container compactIdentityReference: self displayNameDescription asContainer ].
+	^ container
+]
+
 { #category : 'accessing' }
 CIInventoryComparisonStat >> displayName [
 	^ displayName copy
+]
+
+{ #category : 'descriptions' }
+CIInventoryComparisonStat >> displayNameDescription [
+	<magritteDescription>
+	^ MAStringDescription new
+		accessor: #displayName;
+		label: 'Display name';
+		priority: 20;
+		beRequired;
+		beReadOnly;
+		yourself
 ]
 
 { #category : 'initialization' }
@@ -37,35 +57,36 @@ CIInventoryComparisonStat >> initializeIdentifier: identifier label: label value
 	^ self
 ]
 
-{ #category : 'descriptions' }
-CIInventoryComparisonStat >> magritteDescription [
-	^ MAContainer
-		withAll: {MAStringDescription new
-					accessor: #statIdentifier;
-					label: 'Stat identifier';
-					readOnly: true;
-					beRequired;
-					yourself.
-				MAStringDescription new
-					accessor: #displayName;
-					label: 'Display name';
-					readOnly: true;
-					beRequired;
-					yourself.
-				MANumberDescription new
-					accessor: #value;
-					label: 'Value';
-					readOnly: true;
-					beRequired;
-					yourself}
-]
-
 { #category : 'accessing' }
 CIInventoryComparisonStat >> statIdentifier [
 	^ statIdentifier copy
 ]
 
+{ #category : 'descriptions' }
+CIInventoryComparisonStat >> statIdentifierDescription [
+	<magritteDescription>
+	^ MAStringDescription new
+		accessor: #statIdentifier;
+		label: 'Stat identifier';
+		priority: 10;
+		beRequired;
+		beReadOnly;
+		yourself
+]
+
 { #category : 'accessing' }
 CIInventoryComparisonStat >> value [
 	^ value
+]
+
+{ #category : 'descriptions' }
+CIInventoryComparisonStat >> valueDescription [
+	<magritteDescription>
+	^ MANumberDescription new
+		accessor: #value;
+		label: 'Value';
+		priority: 30;
+		beRequired;
+		beReadOnly;
+		yourself
 ]

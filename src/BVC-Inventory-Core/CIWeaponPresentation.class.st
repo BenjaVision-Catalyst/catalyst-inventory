@@ -35,6 +35,19 @@ CIWeaponPresentation >> acfItemClass: value [
 	acfItemClass := value ifNotNil: #copy
 ]
 
+{ #category : 'descriptions' }
+CIWeaponPresentation >> acfItemClassDescription [
+	<magritteDescription>
+	| description |
+	description := MAStringDescription new
+			accessor: #acfItemClass;
+			label: 'ACF item class';
+			priority: 130;
+			yourself.
+	draft ifFalse: [ description beReadOnly ].
+	^ description
+]
+
 { #category : 'accessing' }
 CIWeaponPresentation >> aimAnimation [
 	^ aimAnimation ifNotNil: #copy
@@ -44,6 +57,19 @@ CIWeaponPresentation >> aimAnimation [
 CIWeaponPresentation >> aimAnimation: value [
 	draft ifFalse: [ self error: 'Open a draft before editing UE bindings' ].
 	aimAnimation := value ifNotNil: #copy
+]
+
+{ #category : 'descriptions' }
+CIWeaponPresentation >> aimAnimationDescription [
+	<magritteDescription>
+	| description |
+	description := MAStringDescription new
+			accessor: #aimAnimation;
+			label: 'Aim animation or stance';
+			priority: 70;
+			yourself.
+	draft ifFalse: [ description beReadOnly ].
+	^ description
 ]
 
 { #category : 'accessing' }
@@ -57,6 +83,19 @@ CIWeaponPresentation >> ammoClass: value [
 	ammoClass := value ifNotNil: #copy
 ]
 
+{ #category : 'descriptions' }
+CIWeaponPresentation >> ammoClassDescription [
+	<magritteDescription>
+	| description |
+	description := MAStringDescription new
+			accessor: #ammoClass;
+			label: 'ACF ammunition class';
+			priority: 140;
+			yourself.
+	draft ifFalse: [ description beReadOnly ].
+	^ description
+]
+
 { #category : 'gt' }
 CIWeaponPresentation >> asGtMagritteViewModel [
 	| model |
@@ -64,6 +103,32 @@ CIWeaponPresentation >> asGtMagritteViewModel [
 	draft
 		ifTrue: [ model addAction: (Smalltalk at: #GtMagritteBuilderUtility) newSaveButton ].
 	^ model
+]
+
+{ #category : 'accessing' }
+CIWeaponPresentation >> bindingStatus [
+	| missing |
+	missing := self missingBindings size.
+	^ missing = 0
+		ifTrue: [ 'Bindings entered' ]
+		ifFalse: [ missing asString , ' required bindings missing' ]
+]
+
+{ #category : 'descriptions' }
+CIWeaponPresentation >> bindingStatusDescription [
+	^ MAStringDescription new
+		accessor: #bindingStatus;
+		label: 'Binding status';
+		beReadOnly;
+		yourself
+]
+
+{ #category : 'descriptions' }
+CIWeaponPresentation >> descriptionContainerCompactIdentity: container [
+	<magritteContainer>
+	(container respondsTo: #compactIdentityReference:)
+		ifTrue: [ container compactIdentityReference: self bindingStatusDescription asContainer ].
+	^ container
 ]
 
 { #category : 'private' }
@@ -88,6 +153,19 @@ CIWeaponPresentation >> fireActionTag: value [
 	fireActionTag := value ifNotNil: #copy
 ]
 
+{ #category : 'descriptions' }
+CIWeaponPresentation >> fireActionTagDescription [
+	<magritteDescription>
+	| description |
+	description := MAStringDescription new
+			accessor: #fireActionTag;
+			label: 'Fire action tag';
+			priority: 150;
+			yourself.
+	draft ifFalse: [ description beReadOnly ].
+	^ description
+]
+
 { #category : 'accessing' }
 CIWeaponPresentation >> fireAudio [
 	^ fireAudio ifNotNil: #copy
@@ -97,6 +175,19 @@ CIWeaponPresentation >> fireAudio [
 CIWeaponPresentation >> fireAudio: value [
 	draft ifFalse: [ self error: 'Open a draft before editing UE bindings' ].
 	fireAudio := value ifNotNil: #copy
+]
+
+{ #category : 'descriptions' }
+CIWeaponPresentation >> fireAudioDescription [
+	<magritteDescription>
+	| description |
+	description := MAStringDescription new
+			accessor: #fireAudio;
+			label: 'Fire audio';
+			priority: 100;
+			yourself.
+	draft ifFalse: [ description beReadOnly ].
+	^ description
 ]
 
 { #category : 'private' }
@@ -116,6 +207,19 @@ CIWeaponPresentation >> handSocket: value [
 	handSocket := value ifNotNil: #copy
 ]
 
+{ #category : 'descriptions' }
+CIWeaponPresentation >> handSocketDescription [
+	<magritteDescription>
+	| description |
+	description := MAStringDescription new
+			accessor: #handSocket;
+			label: 'Hand socket';
+			priority: 50;
+			yourself.
+	draft ifFalse: [ description beReadOnly ].
+	^ description
+]
+
 { #category : 'gt' }
 CIWeaponPresentation >> hasMagritteDescription [
 	^ true
@@ -130,6 +234,19 @@ CIWeaponPresentation >> icon [
 CIWeaponPresentation >> icon: value [
 	draft ifFalse: [ self error: 'Open a draft before editing UE bindings' ].
 	icon := value ifNotNil: #copy
+]
+
+{ #category : 'descriptions' }
+CIWeaponPresentation >> iconDescription [
+	<magritteDescription>
+	| description |
+	description := MAStringDescription new
+			accessor: #icon;
+			label: 'Inventory icon';
+			priority: 10;
+			yourself.
+	draft ifFalse: [ description beReadOnly ].
+	^ description
 ]
 
 { #category : 'copying' }
@@ -155,74 +272,16 @@ CIWeaponPresentation >> logo: value [
 ]
 
 { #category : 'descriptions' }
-CIWeaponPresentation >> magritteDescription [
-	| fields |
-	fields := {MAStringDescription new
-				accessor: #icon;
-				label: 'Inventory icon';
-				yourself.
-			MAStringDescription new
-				accessor: #logo;
-				label: 'Manufacturer logo';
-				yourself.
-			MAStringDescription new
-				accessor: #mesh;
-				label: 'Weapon mesh';
-				yourself.
-			MAStringDescription new
-				accessor: #materials;
-				label: 'Material asset or preset';
-				yourself.
-			MAStringDescription new
-				accessor: #handSocket;
-				label: 'Hand socket';
-				yourself.
-			MAStringDescription new
-				accessor: #muzzleSocket;
-				label: 'Muzzle socket';
-				yourself.
-			MAStringDescription new
-				accessor: #aimAnimation;
-				label: 'Aim animation or stance';
-				yourself.
-			MAStringDescription new
-				accessor: #reloadAnimation;
-				label: 'Reload animation';
-				yourself.
-			MAStringDescription new
-				accessor: #reticle;
-				label: 'Reticle';
-				yourself.
-			MAStringDescription new
-				accessor: #fireAudio;
-				label: 'Fire audio';
-				yourself.
-			MAStringDescription new
-				accessor: #reloadAudio;
-				label: 'Reload audio';
-				yourself.
-			MAStringDescription new
-				accessor: #muzzleEffect;
-				label: 'Muzzle effect';
-				yourself.
-			MAStringDescription new
-				accessor: #acfItemClass;
-				label: 'ACF item class';
-				yourself.
-			MAStringDescription new
-				accessor: #ammoClass;
-				label: 'ACF ammunition class';
-				yourself.
-			MAStringDescription new
-				accessor: #fireActionTag;
-				label: 'Fire action tag';
-				yourself.
-			MAStringDescription new
-				accessor: #reloadActionTag;
-				label: 'Reload action tag';
-				yourself}.
-	draft ifFalse: [ fields do: #beReadOnly ].
-	^ MAContainer withAll: fields
+CIWeaponPresentation >> logoDescription [
+	<magritteDescription>
+	| description |
+	description := MAStringDescription new
+			accessor: #logo;
+			label: 'Manufacturer logo';
+			priority: 20;
+			yourself.
+	draft ifFalse: [ description beReadOnly ].
+	^ description
 ]
 
 { #category : 'accessing' }
@@ -236,6 +295,19 @@ CIWeaponPresentation >> materials: value [
 	materials := value ifNotNil: #copy
 ]
 
+{ #category : 'descriptions' }
+CIWeaponPresentation >> materialsDescription [
+	<magritteDescription>
+	| description |
+	description := MAStringDescription new
+			accessor: #materials;
+			label: 'Material asset or preset';
+			priority: 40;
+			yourself.
+	draft ifFalse: [ description beReadOnly ].
+	^ description
+]
+
 { #category : 'accessing' }
 CIWeaponPresentation >> mesh [
 	^ mesh ifNotNil: #copy
@@ -245,6 +317,19 @@ CIWeaponPresentation >> mesh [
 CIWeaponPresentation >> mesh: value [
 	draft ifFalse: [ self error: 'Open a draft before editing UE bindings' ].
 	mesh := value ifNotNil: #copy
+]
+
+{ #category : 'descriptions' }
+CIWeaponPresentation >> meshDescription [
+	<magritteDescription>
+	| description |
+	description := MAStringDescription new
+			accessor: #mesh;
+			label: 'Weapon mesh';
+			priority: 30;
+			yourself.
+	draft ifFalse: [ description beReadOnly ].
+	^ description
 ]
 
 { #category : 'validation' }
@@ -268,6 +353,19 @@ CIWeaponPresentation >> muzzleEffect: value [
 	muzzleEffect := value ifNotNil: #copy
 ]
 
+{ #category : 'descriptions' }
+CIWeaponPresentation >> muzzleEffectDescription [
+	<magritteDescription>
+	| description |
+	description := MAStringDescription new
+			accessor: #muzzleEffect;
+			label: 'Muzzle effect';
+			priority: 120;
+			yourself.
+	draft ifFalse: [ description beReadOnly ].
+	^ description
+]
+
 { #category : 'accessing' }
 CIWeaponPresentation >> muzzleSocket [
 	^ muzzleSocket ifNotNil: #copy
@@ -277,6 +375,19 @@ CIWeaponPresentation >> muzzleSocket [
 CIWeaponPresentation >> muzzleSocket: value [
 	draft ifFalse: [ self error: 'Open a draft before editing UE bindings' ].
 	muzzleSocket := value ifNotNil: #copy
+]
+
+{ #category : 'descriptions' }
+CIWeaponPresentation >> muzzleSocketDescription [
+	<magritteDescription>
+	| description |
+	description := MAStringDescription new
+			accessor: #muzzleSocket;
+			label: 'Muzzle socket';
+			priority: 60;
+			yourself.
+	draft ifFalse: [ description beReadOnly ].
+	^ description
 ]
 
 { #category : 'accessing' }
@@ -290,6 +401,19 @@ CIWeaponPresentation >> reloadActionTag: value [
 	reloadActionTag := value ifNotNil: #copy
 ]
 
+{ #category : 'descriptions' }
+CIWeaponPresentation >> reloadActionTagDescription [
+	<magritteDescription>
+	| description |
+	description := MAStringDescription new
+			accessor: #reloadActionTag;
+			label: 'Reload action tag';
+			priority: 160;
+			yourself.
+	draft ifFalse: [ description beReadOnly ].
+	^ description
+]
+
 { #category : 'accessing' }
 CIWeaponPresentation >> reloadAnimation [
 	^ reloadAnimation ifNotNil: #copy
@@ -299,6 +423,19 @@ CIWeaponPresentation >> reloadAnimation [
 CIWeaponPresentation >> reloadAnimation: value [
 	draft ifFalse: [ self error: 'Open a draft before editing UE bindings' ].
 	reloadAnimation := value ifNotNil: #copy
+]
+
+{ #category : 'descriptions' }
+CIWeaponPresentation >> reloadAnimationDescription [
+	<magritteDescription>
+	| description |
+	description := MAStringDescription new
+			accessor: #reloadAnimation;
+			label: 'Reload animation';
+			priority: 80;
+			yourself.
+	draft ifFalse: [ description beReadOnly ].
+	^ description
 ]
 
 { #category : 'accessing' }
@@ -312,6 +449,19 @@ CIWeaponPresentation >> reloadAudio: value [
 	reloadAudio := value ifNotNil: #copy
 ]
 
+{ #category : 'descriptions' }
+CIWeaponPresentation >> reloadAudioDescription [
+	<magritteDescription>
+	| description |
+	description := MAStringDescription new
+			accessor: #reloadAudio;
+			label: 'Reload audio';
+			priority: 110;
+			yourself.
+	draft ifFalse: [ description beReadOnly ].
+	^ description
+]
+
 { #category : 'accessing' }
 CIWeaponPresentation >> reticle [
 	^ reticle ifNotNil: #copy
@@ -321,4 +471,17 @@ CIWeaponPresentation >> reticle [
 CIWeaponPresentation >> reticle: value [
 	draft ifFalse: [ self error: 'Open a draft before editing UE bindings' ].
 	reticle := value ifNotNil: #copy
+]
+
+{ #category : 'descriptions' }
+CIWeaponPresentation >> reticleDescription [
+	<magritteDescription>
+	| description |
+	description := MAStringDescription new
+			accessor: #reticle;
+			label: 'Reticle';
+			priority: 90;
+			yourself.
+	draft ifFalse: [ description beReadOnly ].
+	^ description
 ]

@@ -25,9 +25,35 @@ CIInventoryWeaponToolSummary >> availableWeaponSlotNames [
 		ifNotNil: [ :slots | ', ' join: slots sorted ]
 ]
 
+{ #category : 'descriptions' }
+CIInventoryWeaponToolSummary >> availableWeaponSlotNamesDescription [
+	<magritteDescription>
+	^ (MAMemoDescription new
+		accessor: #availableWeaponSlotNames;
+		label: 'Available equipment slots';
+		beReadOnly;
+		yourself)
+		priority: 96;
+		yourself
+]
+
 { #category : 'accessing' }
 CIInventoryWeaponToolSummary >> comparisonStats [
 	^ comparisonStats copy
+]
+
+{ #category : 'descriptions' }
+CIInventoryWeaponToolSummary >> comparisonStatsDescription [
+	<magritteDescription>
+	^ (MAToManyRelationDescription new
+		accessor: #comparisonStats;
+		label: 'Generated rolls';
+		classes: {CIInventoryComparisonStat};
+		beOrdered;
+		beReadOnly;
+		yourself)
+		priority: 100;
+		yourself
 ]
 
 { #category : 'accessing' }
@@ -35,9 +61,55 @@ CIInventoryWeaponToolSummary >> consumableTypeIdentifier [
 	^ consumableTypeIdentifier copy
 ]
 
+{ #category : 'descriptions' }
+CIInventoryWeaponToolSummary >> consumableTypeIdentifierDescription [
+	<magritteDescription>
+	^ (MAStringDescription new
+		accessor: #consumableTypeIdentifier;
+		label: 'Consumable type';
+		beReadOnly;
+		yourself)
+		priority: 90;
+		yourself
+]
+
+{ #category : 'descriptions' }
+CIInventoryWeaponToolSummary >> descriptionContainerDetailPresentation: container [
+	<magritteContainer>
+	(container respondsTo: #blocPresentationStencil:)
+		ifTrue: [ Smalltalk
+				at: #CFMaDetailPresentation
+				ifPresent: [ :presentation | container blocPresentationStencil: [ :memento | presentation new ] ] ].
+	^ container
+]
+
+{ #category : 'descriptions' }
+CIInventoryWeaponToolSummary >> equippedSlotIdentifierDescription [
+	<magritteDescription>
+	^ (MAStringDescription new
+		accessor: #equippedSlotIdentifier;
+		label: 'Equipped slot';
+		beReadOnly;
+		yourself)
+		priority: 93;
+		yourself
+]
+
 { #category : 'accessing' }
 CIInventoryWeaponToolSummary >> equippedSlotKnown [
 	^ equippedSlotKnown = true
+]
+
+{ #category : 'descriptions' }
+CIInventoryWeaponToolSummary >> equippedSlotKnownDescription [
+	<magritteDescription>
+	^ (MABooleanDescription new
+		accessor: #equippedSlotKnown;
+		label: 'Equipped slot recorded';
+		beReadOnly;
+		yourself)
+		priority: 94;
+		yourself
 ]
 
 { #category : 'gt' }
@@ -84,41 +156,40 @@ CIInventoryWeaponToolSummary >> isProficient [
 ]
 
 { #category : 'descriptions' }
-CIInventoryWeaponToolSummary >> magritteDescription [
-	^ MAContainer
-		withAll: super magritteDescription children asArray
-				, {self
-							readOnly: (MAStringDescription new
-									accessor: #consumableTypeIdentifier;
-									label: 'Consumable type';
-									yourself).
-						self
-							readOnly: (MANumberDescription new
-									accessor: #requiredPlayerLevel;
-									label: 'Required player level';
-									min: 0;
-									yourself).
-						self
-							readOnly: (MABooleanDescription new
-									accessor: #isProficient;
-									label: 'Proficient';
-									yourself).
-						self
-							readOnly: (MAToManyRelationDescription new
-									accessor: #comparisonStats;
-									label: 'Generated rolls';
-									display: #displayName;
-									classes: {CIInventoryComparisonStat};
-									beOrdered;
-									yourself).
-						self attributeField: #maximumAttributes label: 'Maximum attributes'.
-						self attributeField: #talentIdentifiers label: 'Talents'}
-				, self weaponInspectionDescriptions
+CIInventoryWeaponToolSummary >> isProficientDescription [
+	<magritteDescription>
+	^ (MABooleanDescription new
+		accessor: #isProficient;
+		label: 'Proficient';
+		beReadOnly;
+		yourself)
+		priority: 92;
+		yourself
+]
+
+{ #category : 'descriptions' }
+CIInventoryWeaponToolSummary >> lootPoolIdentifierDescription [
+	<magritteDescription>
+	^ (MAStringDescription new
+		accessor: #lootPoolIdentifier;
+		label: 'Loot pool ID';
+		beReadOnly;
+		yourself)
+		priority: 95;
+		yourself
 ]
 
 { #category : 'accessing' }
 CIInventoryWeaponToolSummary >> maximumAttributes [
 	^ maximumAttributes collect: #copy
+]
+
+{ #category : 'descriptions' }
+CIInventoryWeaponToolSummary >> maximumAttributesDescription [
+	<magritteDescription>
+	^ (self attributeField: #maximumAttributes label: 'Maximum attributes')
+		priority: 101;
+		yourself
 ]
 
 { #category : 'initialization' }
@@ -135,15 +206,49 @@ CIInventoryWeaponToolSummary >> requiredPlayerLevel [
 	^ requiredPlayerLevel
 ]
 
+{ #category : 'descriptions' }
+CIInventoryWeaponToolSummary >> requiredPlayerLevelDescription [
+	<magritteDescription>
+	^ (MANumberDescription new
+		accessor: #requiredPlayerLevel;
+		label: 'Required player level';
+		min: 0;
+		beReadOnly;
+		yourself)
+		priority: 91;
+		yourself
+]
+
 { #category : 'accessing' }
 CIInventoryWeaponToolSummary >> rolledWeaponTalent [
 	^ weaponDefinitionRevision
 		ifNotNil: [ :definition | definition talentAt: self talentIdentifier ]
 ]
 
+{ #category : 'descriptions' }
+CIInventoryWeaponToolSummary >> rolledWeaponTalentDescription [
+	<magritteDescription>
+	^ (MAToOneRelationDescription new
+		accessor: #rolledWeaponTalent;
+		label: 'Rolled weapon talent';
+		classes: {CIItemTalent};
+		beReadOnly;
+		yourself)
+		priority: 104;
+		yourself
+]
+
 { #category : 'accessing' }
 CIInventoryWeaponToolSummary >> talentIdentifiers [
 	^ talentIdentifiers collect: #copy
+]
+
+{ #category : 'descriptions' }
+CIInventoryWeaponToolSummary >> talentIdentifiersDescription [
+	<magritteDescription>
+	^ (self attributeField: #talentIdentifiers label: 'Talents')
+		priority: 102;
+		yourself
 ]
 
 { #category : 'accessing' }
@@ -152,35 +257,14 @@ CIInventoryWeaponToolSummary >> weaponDefinitionRevision [
 ]
 
 { #category : 'descriptions' }
-CIInventoryWeaponToolSummary >> weaponInspectionDescriptions [
-	^ {CIInventoryMagritte
-			one: #weaponDefinitionRevision
-			label: 'Pinned weapon revision'
-			class: CIWeaponDefinitionRevision
-			display: [ :definition | definition displayName , ' · revision ' , definition revision asString ].
-		CIInventoryMagritte
-			one: #rolledWeaponTalent
-			label: 'Rolled weapon talent'
-			class: CIItemTalent
-			display: #displayName.
-		MAStringDescription new
-			accessor: #equippedSlotIdentifier;
-			label: 'Equipped slot';
-			beReadOnly;
-			yourself.
-		MABooleanDescription new
-			accessor: #equippedSlotKnown;
-			label: 'Equipped slot recorded';
-			beReadOnly;
-			yourself.
-		MAStringDescription new
-			accessor: #lootPoolIdentifier;
-			label: 'Loot pool ID';
-			beReadOnly;
-			yourself.
-		MAMemoDescription new
-			accessor: #availableWeaponSlotNames;
-			label: 'Available equipment slots';
-			beReadOnly;
-			yourself}
+CIInventoryWeaponToolSummary >> weaponDefinitionRevisionDescription [
+	<magritteDescription>
+	^ (MAToOneRelationDescription new
+		accessor: #weaponDefinitionRevision;
+		label: 'Pinned weapon revision';
+		classes: {CIWeaponDefinitionRevision};
+		beReadOnly;
+		yourself)
+		priority: 103;
+		yourself
 ]

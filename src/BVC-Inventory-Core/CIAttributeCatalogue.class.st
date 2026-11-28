@@ -9,6 +9,16 @@ Class {
 	#package : 'BVC-Inventory-Core'
 }
 
+{ #category : 'descriptions' }
+CIAttributeCatalogue >> catalogNameDescription [
+	<magritteDescription>
+	^ MAStringDescription new
+		accessor: #magritteCatalogName;
+		label: 'Name';
+		beReadOnly;
+		yourself
+]
+
 { #category : 'accessing' }
 CIAttributeCatalogue >> definitionAt: identifier [
 	^ definitions at: identifier
@@ -20,11 +30,24 @@ CIAttributeCatalogue >> definitionsIn: aContext [
 		sorted: [ :a :b | a id < b id ]) asArray
 ]
 
+{ #category : 'descriptions' }
+CIAttributeCatalogue >> descriptionContainerCompactIdentity: container [
+	<magritteContainer>
+	(container respondsTo: #compactIdentityReference:)
+		ifTrue: [ container compactIdentityReference: self catalogNameDescription asContainer ].
+	^ container
+]
+
 { #category : 'initialization' }
 CIAttributeCatalogue >> initialize [
 	super initialize.
 	definitions := Dictionary new.
 	rules := Dictionary new
+]
+
+{ #category : 'accessing' }
+CIAttributeCatalogue >> magritteCatalogName [
+	^ 'Attribute catalog'
 ]
 
 { #category : 'registration' }

@@ -19,9 +19,54 @@ CIWeaponFalloffPoint >> damageFraction [
 	^ damageFraction
 ]
 
+{ #category : 'descriptions' }
+CIWeaponFalloffPoint >> damageFractionDescription [
+	<magritteDescription>
+	^ MANumberDescription new
+		accessor: #damageFraction;
+		label: 'Damage fraction';
+		priority: 20;
+		beReadOnly;
+		yourself
+]
+
+{ #category : 'descriptions' }
+CIWeaponFalloffPoint >> descriptionContainerCompactIdentity: container [
+	<magritteContainer>
+	(container respondsTo: #compactIdentityReference:)
+		ifTrue: [ container compactIdentityReference: self falloffLabelDescription asContainer ].
+	^ container
+]
+
 { #category : 'accessing' }
 CIWeaponFalloffPoint >> distanceMetres [
 	^ distanceMetres
+]
+
+{ #category : 'descriptions' }
+CIWeaponFalloffPoint >> distanceMetresDescription [
+	<magritteDescription>
+	^ MANumberDescription new
+		accessor: #distanceMetres;
+		label: 'Distance (m)';
+		priority: 10;
+		beReadOnly;
+		yourself
+]
+
+{ #category : 'accessing' }
+CIWeaponFalloffPoint >> falloffLabel [
+	^ self distanceMetres asString , ' m · '
+		, (self damageFraction * 100) rounded asString , '%'
+]
+
+{ #category : 'descriptions' }
+CIWeaponFalloffPoint >> falloffLabelDescription [
+	^ MAStringDescription new
+		accessor: #falloffLabel;
+		label: 'Falloff point';
+		beReadOnly;
+		yourself
 ]
 
 { #category : 'gt' }
@@ -37,19 +82,4 @@ CIWeaponFalloffPoint >> initializeDistanceMetres: metres damageFraction: fractio
 	distanceMetres := metres.
 	damageFraction := fraction.
 	^ self
-]
-
-{ #category : 'descriptions' }
-CIWeaponFalloffPoint >> magritteDescription [
-	^ MAContainer
-		withAll: {MANumberDescription new
-					accessor: #distanceMetres;
-					label: 'Distance (m)';
-					beReadOnly;
-					yourself.
-				MANumberDescription new
-					accessor: #damageFraction;
-					label: 'Damage fraction';
-					beReadOnly;
-					yourself}
 ]

@@ -490,7 +490,8 @@ CIThatGameLaunchInventoryTest >> testCatalogMagritteUsesDetailPresentationAndRea
 	model preparedElementForMemento: memento.
 	self assert: presentation class name equals: #CFMaDetailPresentation.
 	self
-		assert: (definition reference children first read: rifle)
+		assert: ((memento childMementoFor: rifle inRelation: definition) magritteDescription
+				compactIdentityReference children first read: rifle)
 		equals: 'Pathfinder Carbine'
 ]
 

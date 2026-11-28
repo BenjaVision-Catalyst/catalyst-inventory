@@ -201,6 +201,11 @@ superseding Optimist change. A separate PvP value remains unspecified.
 - A Pathfinder row fetched from the inventory store describes its pinned
   revision, rolled talent, generated rolls, and mod slots in Magritte.
   Legacy rows without a pinned snapshot retain the prior catalog lookup.
+- The catalog and Pathfinder fields compose from `<magritteDescription>`
+  methods. Typed relations use the child's compact identity. The standard
+  Foundation detail presenter is selected through the container hook when
+  Foundation GT support is loaded. Inventory Core keeps its existing
+  superclass hierarchy and baseline dependencies.
 - Registration of a completed draft activates it in that catalog and keeps
   its older revisions addressable. This slice seeds revision 1 from GT
   source. Durable publication of later catalog revisions and UE asset/cook

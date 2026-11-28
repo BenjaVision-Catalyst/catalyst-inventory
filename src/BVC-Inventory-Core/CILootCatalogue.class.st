@@ -8,10 +8,33 @@ Class {
 	#package : 'BVC-Inventory-Core'
 }
 
+{ #category : 'descriptions' }
+CILootCatalogue >> catalogNameDescription [
+	<magritteDescription>
+	^ MAStringDescription new
+		accessor: #magritteCatalogName;
+		label: 'Name';
+		beReadOnly;
+		yourself
+]
+
+{ #category : 'descriptions' }
+CILootCatalogue >> descriptionContainerCompactIdentity: container [
+	<magritteContainer>
+	(container respondsTo: #compactIdentityReference:)
+		ifTrue: [ container compactIdentityReference: self catalogNameDescription asContainer ].
+	^ container
+]
+
 { #category : 'initialization' }
 CILootCatalogue >> initialize [
 	super initialize.
 	poolsById := Dictionary new
+]
+
+{ #category : 'accessing' }
+CILootCatalogue >> magritteCatalogName [
+	^ 'Loot catalog'
 ]
 
 { #category : 'accessing' }

@@ -20,6 +20,14 @@ CIGearFamily class >> id: anId manufacturer: aManufacturer tiers: someTiers [
 		tiers: someTiers
 ]
 
+{ #category : 'descriptions' }
+CIGearFamily >> descriptionContainerCompactIdentity: container [
+	<magritteContainer>
+	(container respondsTo: #compactIdentityReference:)
+		ifTrue: [ container compactIdentityReference: self inventoryNameDescription asContainer ].
+	^ container
+]
+
 { #category : 'accessing' }
 CIGearFamily >> id [
 	^ id
@@ -32,6 +40,16 @@ CIGearFamily >> initializeId: anId manufacturer: aManufacturer tiers: someTiers 
 	id := anId.
 	manufacturer := aManufacturer.
 	tiers := (someTiers sorted: [ :a :b | a pieceCount < b pieceCount ]) asArray
+]
+
+{ #category : 'descriptions' }
+CIGearFamily >> inventoryNameDescription [
+	<magritteDescription>
+	^ MAStringDescription new
+		accessor: #id;
+		label: 'Identifier';
+		beReadOnly;
+		yourself
 ]
 
 { #category : 'accessing' }

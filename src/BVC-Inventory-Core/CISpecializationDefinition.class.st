@@ -14,6 +14,14 @@ CISpecializationDefinition class >> name: label perks: entries [
 	^ self new initializeName: label perks: entries
 ]
 
+{ #category : 'descriptions' }
+CISpecializationDefinition >> descriptionContainerCompactIdentity: container [
+	<magritteContainer>
+	(container respondsTo: #compactIdentityReference:)
+		ifTrue: [ container compactIdentityReference: self inventoryNameDescription asContainer ].
+	^ container
+]
+
 { #category : 'initialization' }
 CISpecializationDefinition >> initializeName: label perks: entries [
 	name := label copy.
@@ -24,6 +32,16 @@ CISpecializationDefinition >> initializeName: label perks: entries [
 				ifTrue: [ self error: 'Duplicate specialization perk' ].
 			perks at: perk id put: perk ].
 	^ self
+]
+
+{ #category : 'descriptions' }
+CISpecializationDefinition >> inventoryNameDescription [
+	<magritteDescription>
+	^ MAStringDescription new
+		accessor: #name;
+		label: 'Name';
+		beReadOnly;
+		yourself
 ]
 
 { #category : 'accessing' }

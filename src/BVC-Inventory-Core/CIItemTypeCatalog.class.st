@@ -44,6 +44,44 @@ CIItemTypeCatalog >> attributeCatalogue [
 	^ attributeCatalogue ifNil: [ attributeCatalogue := CIAttributeCatalogue new ]
 ]
 
+{ #category : 'descriptions' }
+CIItemTypeCatalog >> attributesDescription [
+	<magritteDescription>
+	^ (MAToOneRelationDescription new
+		accessor: #attributeCatalogue;
+		label: 'Attributes';
+		classes: {CIAttributeCatalogue};
+		beReadOnly;
+		yourself)
+		priority: 40;
+		yourself
+]
+
+{ #category : 'descriptions' }
+CIItemTypeCatalog >> definitionsDescription [
+	<magritteDescription>
+	^ (MAToManyRelationDescription new
+		accessor: #activeDefinitions;
+		label: 'Definitions';
+		classes: {CIItemType.
+				CIWeaponDefinitionRevision};
+		beOrdered;
+		beReadOnly;
+		yourself)
+		priority: 10;
+		yourself
+]
+
+{ #category : 'descriptions' }
+CIItemTypeCatalog >> descriptionContainerDetailPresentation: container [
+	<magritteContainer>
+	(container respondsTo: #blocPresentationStencil:)
+		ifTrue: [ Smalltalk
+				at: #CFMaDetailPresentation
+				ifPresent: [ :presentation | container blocPresentationStencil: [ :memento | presentation new ] ] ].
+	^ container
+]
+
 { #category : 'editing' }
 CIItemTypeCatalog >> draftForWeapon: identifier [
 	| current draft |
@@ -61,6 +99,20 @@ CIItemTypeCatalog >> gadgetFamilies [
 	^ (gadgetFamiliesByName values sorted: [ :a :b | a name < b name ]) asArray
 ]
 
+{ #category : 'descriptions' }
+CIItemTypeCatalog >> gadgetFamiliesDescription [
+	<magritteDescription>
+	^ (MAToManyRelationDescription new
+		accessor: #gadgetFamilies;
+		label: 'Gadget families';
+		classes: {CIGadgetFamilyDefinition};
+		beOrdered;
+		beReadOnly;
+		yourself)
+		priority: 80;
+		yourself
+]
+
 { #category : 'accessing' }
 CIItemTypeCatalog >> gadgetFamilyNamed: label [
 	gadgetFamiliesByName ifNil: [ self error: 'No gadget families registered' ].
@@ -71,6 +123,20 @@ CIItemTypeCatalog >> gadgetFamilyNamed: label [
 CIItemTypeCatalog >> gearFamilies [
 	gearFamiliesById ifNil: [ ^ #() ].
 	^ (gearFamiliesById values sorted: [ :a :b | a id < b id ]) asArray
+]
+
+{ #category : 'descriptions' }
+CIItemTypeCatalog >> gearFamiliesDescription [
+	<magritteDescription>
+	^ (MAToManyRelationDescription new
+		accessor: #gearFamilies;
+		label: 'Gear families';
+		classes: {CIGearFamily};
+		beOrdered;
+		beReadOnly;
+		yourself)
+		priority: 70;
+		yourself
 ]
 
 { #category : 'accessing' }
@@ -96,6 +162,20 @@ CIItemTypeCatalog >> hasMagritteDescription [
 	^ true
 ]
 
+{ #category : 'descriptions' }
+CIItemTypeCatalog >> historyDescription [
+	<magritteDescription>
+	^ (MAToManyRelationDescription new
+		accessor: #supersededWeaponRevisions;
+		label: 'Superseded weapon revisions';
+		classes: {CIWeaponDefinitionRevision};
+		beOrdered;
+		beReadOnly;
+		yourself)
+		priority: 20;
+		yourself
+]
+
 { #category : 'initialization' }
 CIItemTypeCatalog >> initialize [
 	super initialize.
@@ -110,58 +190,34 @@ CIItemTypeCatalog >> lootCatalogue [
 ]
 
 { #category : 'descriptions' }
-CIItemTypeCatalog >> magritteDescription [
-	^ MAContainer
-		withAll: {CIInventoryMagritte
-					many: #activeDefinitions
-					label: 'Definitions'
-					class: Object
-					display: #displayName.
-				CIInventoryMagritte
-					many: #supersededWeaponRevisions
-					label: 'Superseded weapon revisions'
-					class: CIWeaponDefinitionRevision
-					display: [ :definition | definition displayName , ' · revision ' , definition revision asString ].
-				CIInventoryMagritte
-					many: #talentDefinitions
-					label: 'Talents'
-					class: CIItemTalent
-					display: #displayName.
-				CIInventoryMagritte
-					one: #attributeCatalogue
-					label: 'Attributes'
-					class: CIAttributeCatalogue
-					display: [ :each | 'Attribute catalog' ].
-				CIInventoryMagritte
-					one: #modCatalogue
-					label: 'Mods'
-					class: CIModCatalogue
-					display: [ :each | 'Mod catalog' ].
-				CIInventoryMagritte
-					one: #lootCatalogue
-					label: 'Loot'
-					class: CILootCatalogue
-					display: [ :each | 'Loot catalog' ].
-				CIInventoryMagritte
-					many: #gearFamilies
-					label: 'Gear families'
-					class: Object
-					display: #displayString.
-				CIInventoryMagritte
-					many: #gadgetFamilies
-					label: 'Gadget families'
-					class: CIGadgetFamilyDefinition
-					display: #name.
-				CIInventoryMagritte
-					many: #specializations
-					label: 'Specializations'
-					class: Object
-					display: #displayString}
+CIItemTypeCatalog >> lootDescription [
+	<magritteDescription>
+	^ (MAToOneRelationDescription new
+		accessor: #lootCatalogue;
+		label: 'Loot';
+		classes: {CILootCatalogue};
+		beReadOnly;
+		yourself)
+		priority: 60;
+		yourself
 ]
 
 { #category : 'accessing' }
 CIItemTypeCatalog >> modCatalogue [
 	^ modCatalogue ifNil: [ modCatalogue := CIModCatalogue new ]
+]
+
+{ #category : 'descriptions' }
+CIItemTypeCatalog >> modsDescription [
+	<magritteDescription>
+	^ (MAToOneRelationDescription new
+		accessor: #modCatalogue;
+		label: 'Mods';
+		classes: {CIModCatalogue};
+		beReadOnly;
+		yourself)
+		priority: 50;
+		yourself
 ]
 
 { #category : 'accessing' }
@@ -334,6 +390,20 @@ CIItemTypeCatalog >> specializations [
 	^ (specializationsByName values sorted: [ :a :b | a name < b name ]) asArray
 ]
 
+{ #category : 'descriptions' }
+CIItemTypeCatalog >> specializationsDescription [
+	<magritteDescription>
+	^ (MAToManyRelationDescription new
+		accessor: #specializations;
+		label: 'Specializations';
+		classes: {CISpecializationDefinition};
+		beOrdered;
+		beReadOnly;
+		yourself)
+		priority: 90;
+		yourself
+]
+
 { #category : 'accessing' }
 CIItemTypeCatalog >> supersededWeaponRevisions [
 	^ (self weaponRevisions
@@ -412,6 +482,20 @@ CIItemTypeCatalog >> talentReferencesNamed: label [
 				or: [ reference perfectName
 						ifNil: [ false ]
 						ifNotNil: [ :perfectName | perfectName sameAs: label ] ] ]
+]
+
+{ #category : 'descriptions' }
+CIItemTypeCatalog >> talentsDescription [
+	<magritteDescription>
+	^ (MAToManyRelationDescription new
+		accessor: #talentDefinitions;
+		label: 'Talents';
+		classes: {CIItemTalent};
+		beOrdered;
+		beReadOnly;
+		yourself)
+		priority: 30;
+		yourself
 ]
 
 { #category : 'accessing' }

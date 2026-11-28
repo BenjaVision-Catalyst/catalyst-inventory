@@ -23,9 +23,28 @@ CIInventoryModSlotSummary class >> slot: identifier factoryMod: modId [
 	^ (self slot: identifier equippedMod: modId) lock
 ]
 
+{ #category : 'descriptions' }
+CIInventoryModSlotSummary >> descriptionContainerCompactIdentity: container [
+	<magritteContainer>
+	(container respondsTo: #compactIdentityReference:)
+		ifTrue: [ container compactIdentityReference: self slotIdentifierDescription asContainer ].
+	^ container
+]
+
 { #category : 'accessing' }
 CIInventoryModSlotSummary >> equippedModIdentifier [
 	^ equippedModIdentifier copy
+]
+
+{ #category : 'descriptions' }
+CIInventoryModSlotSummary >> equippedModIdentifierDescription [
+	<magritteDescription>
+	^ MAStringDescription new
+		accessor: #equippedModIdentifier;
+		label: 'Equipped mod';
+		priority: 20;
+		beReadOnly;
+		yourself
 ]
 
 { #category : 'initialization' }
@@ -51,27 +70,19 @@ CIInventoryModSlotSummary >> lock [
 	^ self
 ]
 
-{ #category : 'descriptions' }
-CIInventoryModSlotSummary >> magritteDescription [
-	| fields |
-	fields := {MAStringDescription new
-				accessor: #slotIdentifier;
-				label: 'Mod slot';
-				beRequired;
-				yourself.
-			MAStringDescription new
-				accessor: #equippedModIdentifier;
-				label: 'Equipped mod';
-				yourself}.
-	fields
-		do: [ :field |
-			(field respondsTo: #readOnly:)
-				ifTrue: [ field readOnly: true ]
-				ifFalse: [ field readonly: true ] ].
-	^ MAContainer withAll: fields
-]
-
 { #category : 'accessing' }
 CIInventoryModSlotSummary >> slotIdentifier [
 	^ slotIdentifier copy
+]
+
+{ #category : 'descriptions' }
+CIInventoryModSlotSummary >> slotIdentifierDescription [
+	<magritteDescription>
+	^ MAStringDescription new
+		accessor: #slotIdentifier;
+		label: 'Mod slot';
+		priority: 10;
+		beRequired;
+		beReadOnly;
+		yourself
 ]

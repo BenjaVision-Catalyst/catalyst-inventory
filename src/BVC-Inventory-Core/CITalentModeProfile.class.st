@@ -18,6 +18,22 @@ CITalentModeProfile class >> status: aStatus parameters: overrides sources: work
 		sources: workbookCells
 ]
 
+{ #category : 'descriptions' }
+CITalentModeProfile >> descriptionContainerCompactIdentity: container [
+	<magritteContainer>
+	(container respondsTo: #compactIdentityReference:)
+		ifTrue: [ container compactIdentityReference: self statusLabelDescription asContainer ].
+	^ container
+]
+
+{ #category : 'descriptions' }
+CITalentModeProfile >> descriptionContainerParameters: container [
+	<magritteContainer>
+	(CIInventoryMagritte parameterDescriptionsFor: self parameters)
+		do: [ :description | container add: description ].
+	^ container
+]
+
 { #category : 'gt' }
 CITalentModeProfile >> hasMagritteDescription [
 	^ true
@@ -38,21 +54,6 @@ CITalentModeProfile >> isResolved [
 	^ status = #documented
 ]
 
-{ #category : 'descriptions' }
-CITalentModeProfile >> magritteDescription [
-	^ MAContainer
-		withAll: {MAStringDescription new
-					accessor: #statusLabel;
-					label: 'Status';
-					beReadOnly;
-					yourself.
-				MAMemoDescription new
-					accessor: #sourceText;
-					label: 'Sources';
-					beReadOnly;
-					yourself} , (CIInventoryMagritte parameterDescriptionsFor: self parameters)
-]
-
 { #category : 'accessing' }
 CITalentModeProfile >> parameters [
 	^ parameters copy
@@ -63,6 +64,17 @@ CITalentModeProfile >> sourceText [
 	^ String cr
 		join: (sources keys sorted
 				collect: [ :key | (sources at: key) ifNil: [ key ] ifNotNil: [ :value | key , ' · ' , value ] ])
+]
+
+{ #category : 'descriptions' }
+CITalentModeProfile >> sourceTextDescription [
+	<magritteDescription>
+	^ MAMemoDescription new
+		accessor: #sourceText;
+		label: 'Sources';
+		priority: 20;
+		beReadOnly;
+		yourself
 ]
 
 { #category : 'accessing' }
@@ -78,4 +90,15 @@ CITalentModeProfile >> status [
 { #category : 'accessing' }
 CITalentModeProfile >> statusLabel [
 	^ status asString
+]
+
+{ #category : 'descriptions' }
+CITalentModeProfile >> statusLabelDescription [
+	<magritteDescription>
+	^ MAStringDescription new
+		accessor: #statusLabel;
+		label: 'Status';
+		priority: 10;
+		beReadOnly;
+		yourself
 ]

@@ -43,9 +43,59 @@ CIItemTalent >> comment [
 	^ comment ifNil: [ '' ] ifNotNil: [ comment copy ]
 ]
 
+{ #category : 'descriptions' }
+CIItemTalent >> commentDescription [
+	<magritteDescription>
+	^ (MAMemoDescription new
+		accessor: #comment;
+		label: 'Effect';
+		beReadOnly;
+		yourself)
+		priority: 40;
+		yourself
+]
+
+{ #category : 'descriptions' }
+CIItemTalent >> descriptionContainerCompactIdentity: container [
+	<magritteContainer>
+	(container respondsTo: #compactIdentityReference:)
+		ifTrue: [ container compactIdentityReference: self displayNameDescription asContainer ].
+	^ container
+]
+
+{ #category : 'descriptions' }
+CIItemTalent >> descriptionContainerDetailPresentation: container [
+	<magritteContainer>
+	(container respondsTo: #blocPresentationStencil:)
+		ifTrue: [ Smalltalk
+				at: #CFMaDetailPresentation
+				ifPresent: [ :presentation | container blocPresentationStencil: [ :memento | presentation new ] ] ].
+	^ container
+]
+
+{ #category : 'descriptions' }
+CIItemTalent >> descriptionContainerParameters: container [
+	<magritteContainer>
+	(CIInventoryMagritte parameterDescriptionsFor: self parameters)
+		do: [ :description | container add: description ].
+	^ container
+]
+
 { #category : 'accessing' }
 CIItemTalent >> displayName [
 	^ displayName copy
+]
+
+{ #category : 'descriptions' }
+CIItemTalent >> displayNameDescription [
+	<magritteDescription>
+	^ (MAStringDescription new
+		accessor: #displayName;
+		label: 'Name';
+		beReadOnly;
+		yourself)
+		priority: 20;
+		yourself
 ]
 
 { #category : 'accessing' }
@@ -58,6 +108,18 @@ CIItemTalent >> eligibilityText [
 	^ self eligibility asString
 ]
 
+{ #category : 'descriptions' }
+CIItemTalent >> eligibilityTextDescription [
+	<magritteDescription>
+	^ (MAStringDescription new
+		accessor: #eligibilityText;
+		label: 'Eligibility';
+		beReadOnly;
+		yourself)
+		priority: 30;
+		yourself
+]
+
 { #category : 'gt' }
 CIItemTalent >> hasMagritteDescription [
 	^ true
@@ -66,6 +128,18 @@ CIItemTalent >> hasMagritteDescription [
 { #category : 'accessing' }
 CIItemTalent >> id [
 	^ id copy
+]
+
+{ #category : 'descriptions' }
+CIItemTalent >> idDescription [
+	<magritteDescription>
+	^ (MAStringDescription new
+		accessor: #id;
+		label: 'Talent ID';
+		beReadOnly;
+		yourself)
+		priority: 10;
+		yourself
 ]
 
 { #category : 'initialization' }
@@ -84,36 +158,6 @@ CIItemTalent >> initializeId: anId name: aName eligibility: aKind parameters: aD
 	eligibility := aKind.
 	parameters := aDictionary copy.
 	^ self
-]
-
-{ #category : 'descriptions' }
-CIItemTalent >> magritteDescription [
-	^ MAContainer
-		withAll: {MAStringDescription new
-					accessor: #id;
-					label: 'Talent ID';
-					beReadOnly;
-					yourself.
-				MAStringDescription new
-					accessor: #displayName;
-					label: 'Name';
-					beReadOnly;
-					yourself.
-				MAStringDescription new
-					accessor: #eligibilityText;
-					label: 'Eligibility';
-					beReadOnly;
-					yourself.
-				MAMemoDescription new
-					accessor: #comment;
-					label: 'Effect';
-					beReadOnly;
-					yourself} , (CIInventoryMagritte parameterDescriptionsFor: self parameters)
-				, {CIInventoryMagritte
-							one: #pvpInspectionProfile
-							label: 'PvP profile'
-							class: CITalentModeProfile
-							display: #statusLabel}
 ]
 
 { #category : 'initialization' }
@@ -154,6 +198,19 @@ CIItemTalent >> postCopy [
 { #category : 'printing' }
 CIItemTalent >> printOn: stream [
 	stream nextPutAll: self displayName
+]
+
+{ #category : 'descriptions' }
+CIItemTalent >> pvpDescription [
+	<magritteDescription>
+	^ (MAToOneRelationDescription new
+		accessor: #pvpInspectionProfile;
+		label: 'PvP profile';
+		classes: {CITalentModeProfile};
+		beReadOnly;
+		yourself)
+		priority: 90;
+		yourself
 ]
 
 { #category : 'accessing' }

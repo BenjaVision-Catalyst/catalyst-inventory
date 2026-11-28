@@ -9,6 +9,16 @@ Class {
 	#package : 'BVC-Inventory-Core'
 }
 
+{ #category : 'descriptions' }
+CIModCatalogue >> catalogNameDescription [
+	<magritteDescription>
+	^ MAStringDescription new
+		accessor: #magritteCatalogName;
+		label: 'Name';
+		beReadOnly;
+		yourself
+]
+
 { #category : 'compatibility' }
 CIModCatalogue >> compatibleModsFor: itemDefinitionId socket: socketId [
 	| sockets socket |
@@ -30,11 +40,24 @@ CIModCatalogue >> definitionAt: identifier ifAbsent: fallback [
 	^ definitions at: identifier ifAbsent: fallback
 ]
 
+{ #category : 'descriptions' }
+CIModCatalogue >> descriptionContainerCompactIdentity: container [
+	<magritteContainer>
+	(container respondsTo: #compactIdentityReference:)
+		ifTrue: [ container compactIdentityReference: self catalogNameDescription asContainer ].
+	^ container
+]
+
 { #category : 'initialization' }
 CIModCatalogue >> initialize [
 	super initialize.
 	definitions := Dictionary new.
 	socketsByItem := Dictionary new
+]
+
+{ #category : 'accessing' }
+CIModCatalogue >> magritteCatalogName [
+	^ 'Mod catalog'
 ]
 
 { #category : 'registration' }

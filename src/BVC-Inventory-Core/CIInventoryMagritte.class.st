@@ -9,36 +9,8 @@ Class {
 CIInventoryMagritte class >> for: object otherwise: fallback [
 	^ Smalltalk
 		at: #CFMaViewModel
-		ifPresent: [ :renderer | 
-			(renderer forObject: object)
-				elementBuilderDo: [ (Smalltalk at: #CFMaDetailPresentation) new ];
-				yourself ]
+		ifPresent: [ :renderer | renderer forObject: object ]
 		ifAbsent: fallback
-]
-
-{ #category : 'descriptions' }
-CIInventoryMagritte class >> many: selector label: aLabel class: relatedClass display: display [
-	^ MAToManyRelationDescription new
-		accessor: selector;
-		label: aLabel;
-		classes: {relatedClass};
-		display: display;
-		reference: (self relationReferenceFor: display);
-		beOrdered;
-		beReadOnly;
-		yourself
-]
-
-{ #category : 'descriptions' }
-CIInventoryMagritte class >> one: selector label: aLabel class: relatedClass display: display [
-	^ MAToOneRelationDescription new
-		accessor: selector;
-		label: aLabel;
-		classes: {relatedClass};
-		display: display;
-		reference: (self relationReferenceFor: display);
-		beReadOnly;
-		yourself
 ]
 
 { #category : 'descriptions' }
@@ -64,14 +36,4 @@ CIInventoryMagritte class >> parameterDescriptionsFor: parameters [
 				label: key asString;
 				beReadOnly;
 				yourself ]
-]
-
-{ #category : 'descriptions' }
-CIInventoryMagritte class >> relationReferenceFor: display [
-	^ (MAStringDescription new
-		accessor: (MAPluggableAccessor
-				read: [ :related | (display value: related) asString ]
-				write: [ :related :value | self error: 'Relation captions are read only' ]);
-		beReadOnly;
-		yourself) asContainer
 ]

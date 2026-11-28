@@ -20,6 +20,14 @@ CIInventoryItemDefinition class >> id: anId name: aName icon: anIcon [
 ]
 
 { #category : 'descriptions' }
+CIInventoryItemDefinition >> descriptionContainerCompactIdentity: container [
+	<magritteContainer>
+	(container respondsTo: #compactIdentityReference:)
+		ifTrue: [ container compactIdentityReference: self inventoryNameDescription asContainer ].
+	^ container
+]
+
+{ #category : 'descriptions' }
 CIInventoryItemDefinition >> descriptionTierId [
 	^ MANumberDescription new
 		accessor: #tierId;
@@ -51,6 +59,16 @@ CIInventoryItemDefinition >> initializeId: anId name: aName icon: anIcon [
 	id := anId.
 	displayName := aName.
 	icon := anIcon
+]
+
+{ #category : 'descriptions' }
+CIInventoryItemDefinition >> inventoryNameDescription [
+	<magritteDescription>
+	^ MAStringDescription new
+		accessor: #displayName;
+		label: 'Name';
+		beReadOnly;
+		yourself
 ]
 
 { #category : 'accessing' }

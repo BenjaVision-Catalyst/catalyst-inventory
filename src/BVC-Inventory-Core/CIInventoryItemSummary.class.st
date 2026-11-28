@@ -45,9 +45,25 @@ CIInventoryItemSummary >> definitionIdentifier [
 	^ definitionIdentifier copy
 ]
 
+{ #category : 'descriptions' }
+CIInventoryItemSummary >> definitionIdentifierDescription [
+	<magritteDescription>
+	^ (self readOnlyField: #definitionIdentifier label: 'Definition identifier')
+		priority: 20;
+		yourself
+]
+
 { #category : 'accessing' }
 CIInventoryItemSummary >> displayName [
 	^ displayName copy
+]
+
+{ #category : 'descriptions' }
+CIInventoryItemSummary >> displayNameDescription [
+	<magritteDescription>
+	^ (self readOnlyField: #displayName label: 'Name')
+		priority: 30;
+		yourself
 ]
 
 { #category : 'initialization' }
@@ -68,6 +84,14 @@ CIInventoryItemSummary >> itemIdentifier [
 	^ itemIdentifier copy
 ]
 
+{ #category : 'descriptions' }
+CIInventoryItemSummary >> itemIdentifierDescription [
+	<magritteDescription>
+	^ (self readOnlyField: #itemIdentifier label: 'Item identifier')
+		priority: 10;
+		yourself
+]
+
 { #category : 'accessing' }
 CIInventoryItemSummary >> lootPoolIdentifier [
 	^ lootPoolIdentifier ifNotNil: #copy
@@ -76,26 +100,6 @@ CIInventoryItemSummary >> lootPoolIdentifier [
 { #category : 'initialization' }
 CIInventoryItemSummary >> lootPoolIdentifier: identifier [
 	lootPoolIdentifier := identifier ifNotNil: #copy
-]
-
-{ #category : 'descriptions' }
-CIInventoryItemSummary >> magritteDescription [
-	| tier |
-	tier := MANumberDescription new
-			accessor: #tierId;
-			label: 'Tier';
-			min: 1;
-			max: 6;
-			beRequired;
-			yourself.
-	(tier respondsTo: #readOnly:)
-		ifTrue: [ tier readOnly: true ]
-		ifFalse: [ tier readonly: true ].
-	^ MAContainer
-		withAll: {self readOnlyField: #itemIdentifier label: 'Item identifier'.
-				self readOnlyField: #definitionIdentifier label: 'Definition identifier'.
-				self readOnlyField: #displayName label: 'Name'.
-				tier}
 ]
 
 { #category : 'testing' }
@@ -121,4 +125,18 @@ CIInventoryItemSummary >> readOnlyField: aSelector label: aLabel [
 { #category : 'accessing' }
 CIInventoryItemSummary >> tierId [
 	^ tierId ifNil: [ 1 ]
+]
+
+{ #category : 'descriptions' }
+CIInventoryItemSummary >> tierIdDescription [
+	<magritteDescription>
+	^ MANumberDescription new
+		accessor: #tierId;
+		label: 'Tier';
+		min: 1;
+		max: 6;
+		beRequired;
+		beReadOnly;
+		priority: 40;
+		yourself
 ]
