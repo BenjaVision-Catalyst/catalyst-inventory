@@ -189,7 +189,7 @@ superseding Optimist change. A separate PvP value remains unspecified.
   other definitions. Related catalogs and superseded revisions appear as
   relationships in the same form.
 - Pathfinder's Magritte form describes its stats and evidence and links to
-  **UE presentation**, **Damage falloff**, **Generation fields**, **Sockets**,
+  **UE presentation**, **Damage falloff**, **Generation policy**, **Sockets**,
   and **Talent pool**. Follow a relationship to inspect that object's
   description. Exact Pathfinder attachment interfaces remain unspecified.
 - Open a draft with `catalog draftForWeapon: 'weapon.ranged.pathfinder'`.
@@ -213,3 +213,12 @@ superseding Optimist change. A separate PvP value remains unspecified.
 [Ubisoft TU22 release context](https://www.ubisoft.com/en-gb/game/the-division/the-division-2/news-updates/6xHUrSJ9z828rDyJSwzG2V/year-6-season-2-shades-of-red)
 [TU22 detailed notes as reproduced](https://thedivisionweekly.wordpress.com/2024/10/28/division-2-tu22-shades-of-red-full-patch-notes-oct-29-thedivision2/)
 [Ubisoft Spearfall release balance attachment](https://canopy.ubisoft.com/AssetLink/q717ot55m3eb6d360764v05ho2gxm871.pdf)
+
+Pathfinder generation uses the revision's weapon damage rule, typed talent
+pool and weapon sockets. The caller supplies a damage roll within the
+existing 0%–15% bounds. The policy selects a talent using the existing
+sampler. Pathfinder's attachment interfaces and damage-roll distribution
+remain unspecified. The generator rejects initial attachment overrides
+and leaves the sockets empty. New owned rifles persist their typed damage
+roll and selected talent alongside the pinned revision. Older inventory
+snapshots still expose their existing comparison roll and pinned talent.

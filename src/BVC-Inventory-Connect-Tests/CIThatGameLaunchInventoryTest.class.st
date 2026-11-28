@@ -1975,6 +1975,8 @@ CIThatGameLaunchInventoryTest >> testPathfinderGrantPinsDefinitionAndRolledTalen
 			allRowsForOwner: 'rifle-test-owner') first.
 	self assert: restored itemIdentifier equals: 'pathfinder-instance'.
 	self assert: restored talentIdentifier equals: 'optimist'.
+	self assert: restored weaponGeneration damageRoll equals: 0.05.
+	self assert: restored weaponGeneration talent id equals: 'optimist'.
 	self assert: restored comparisonStats first value equals: 0.05.
 	revision := restored weaponDefinitionRevision.
 	self assert: revision definitionIdentifier equals: id.
@@ -1994,13 +1996,13 @@ CIThatGameLaunchInventoryTest >> testPathfinderGrantPinsDefinitionAndRolledTalen
 
 { #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testPathfinderMagritteDescribesTheCatalogDefinitionAndOwnedRifle [
-	| catalog revision draft rifle field relationKeys generation inputs talent |
+	| catalog revision draft rifle field relationKeys generation talent |
 	catalog := CIGameItemTypes buildCatalog.
 	revision := catalog activeWeaponRevisionFor: 'weapon.ranged.pathfinder'.
 	field := catalog magritteDescription children
 			detect: [ :each | each label = 'Definitions' ].
 	self assert: ((field read: catalog) includes: revision).
-	relationKeys := #('UE presentation' 'Damage falloff' 'Generation fields' 'Sockets' 'Talent pool').
+	relationKeys := #('UE presentation' 'Damage falloff' 'Generation policy' 'Sockets' 'Talent pool').
 	relationKeys
 		do: [ :label | 
 			field := revision magritteDescription children
@@ -2008,14 +2010,14 @@ CIThatGameLaunchInventoryTest >> testPathfinderMagritteDescribesTheCatalogDefini
 			self assert: (field isKindOf: MARelationDescription).
 			self assert: (field read: revision) notNil ].
 	field := revision magritteDescription children
-			detect: [ :each | each label = 'Generation fields' ].
-	inputs := field read: revision.
-	generation := inputs detect: [ :entry | entry accessor key = 'weaponDamage' ].
-	self assert: generation isRequired.
-	self assert: generation min equals: 0.
-	self assert: generation max equals: 0.15.
+			detect: [ :each | each label = 'Generation policy' ].
+	generation := field read: revision.
+	self assert: generation damageRollRule minimum equals: 0.
+	self assert: generation damageRollRule maximum equals: 0.15.
+	self assert: generation damageRollRule fixedValue isNil.
 	self
-		deny: (inputs detect: [ :entry | entry accessor key = 'optic' ]) isRequired.
+		assert: (generation sockets collect: #mountKind)
+		equals: #(optics magazine muzzle).
 	draft := catalog draftForWeapon: revision definitionIdentifier.
 	field := draft magritteDescription children
 			detect: [ :each | each label = 'UE presentation' ].
@@ -2037,6 +2039,50 @@ CIThatGameLaunchInventoryTest >> testPathfinderMagritteDescribesTheCatalogDefini
 	field := talent magritteDescription children
 			detect: [ :each | each label = 'Parameters' ].
 	self assert: ((field read: talent) includesSubstring: 'damagePerStep = 0.035')
+]
+
+{ #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testPathfinderPolicyValidatesRollsAndUnspecifiedAttachmentInputs [
+	| catalog revision generator result |
+	catalog := CIGameItemTypes buildCatalog.
+	revision := catalog activeWeaponRevisionFor: 'weapon.ranged.pathfinder'.
+	self
+		assert: (revision generationPolicy generateWithDamageRoll: 0 using: [ 0.25 ]) talent id
+		equals: 'fastHands'.
+	self
+		assert: (revision generationPolicy generateWithDamageRoll: 0.15 using: [ 0 ]) damageRoll
+		equals: 0.15.
+	self
+		should: [ revision generationPolicy
+				generateWithDamageRoll: 0.16
+				using: [ self error: 'Must validate before sampling' ] ]
+		raise: Error.
+	self
+		should: [ revision generationPolicy generateWithDamageRoll: nil using: [ 0 ] ]
+		raise: Error.
+	generator := CIItemGenerator new.
+	self
+		should: [ generator
+				generate: 'unsupported'
+				type: revision definitionIdentifier
+				values: {'weaponDamage' -> 0.05.
+						'optic' -> 'undocumented-attachment'} asDictionary
+				from: catalog
+				using: [ 0 ] ]
+		raise: Error.
+	result := generator
+			generate: 'known'
+			type: revision definitionIdentifier
+			values: {'weaponDamage' -> 0.05} asDictionary
+			from: catalog
+			using: [ 0 ].
+	self assert: result weaponGeneration damageRoll equals: 0.05.
+	self assert: result weaponGeneration talent id equals: 'optimist'.
+	self
+		assert: (result modSlots collect: #slotIdentifier) asSet
+		equals: #('optic' 'magazine' 'muzzle') asSet.
+	self
+		assert: (result modSlots allSatisfy: [ :socket | socket equippedModIdentifier isNil ])
 ]
 
 { #category : 'tests' }

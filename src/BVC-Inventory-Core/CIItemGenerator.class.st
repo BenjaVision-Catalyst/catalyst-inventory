@@ -28,20 +28,27 @@ CIItemGenerator >> completeValues: suppliedValues for: type [
 
 { #category : 'generating' }
 CIItemGenerator >> generate: itemIdentifier type: typeIdentifier values: suppliedValues from: catalog using: randomSample [
-	| revision type values item talent |
+	| revision type values item talent generation |
 	revision := catalog activeWeaponRevisionFor: typeIdentifier.
 	type := revision
 			ifNil: [ catalog typeAt: typeIdentifier ]
 			ifNotNil: #asWeaponType.
-	values := self completeValues: suppliedValues for: type.
-	talent := revision
-			ifNil: [ catalog rollTalentFor: typeIdentifier using: randomSample ]
-			ifNotNil: [ (revision rollTalentUsing: randomSample) ifNotNil: #id ].
+	revision
+		ifNil: [ values := self completeValues: suppliedValues for: type.
+			talent := catalog rollTalentFor: typeIdentifier using: randomSample ]
+		ifNotNil: [ generation := self
+					generateWeaponFrom: suppliedValues
+					policy: revision generationPolicy
+					using: randomSample.
+			values := {'weaponDamage' -> generation damageRoll} asDictionary.
+			talent := generation talent ifNotNil: #id ].
 	item := type
 			inventoryItem: itemIdentifier
 			values: values
 			talentIdentifier: talent.
-	revision ifNotNil: [ item pinWeaponDefinitionRevision: revision ].
+	revision
+		ifNotNil: [ item pinWeaponDefinitionRevision: revision.
+			item pinWeaponGeneration: generation ].
 	(item isKindOf: CIInventoryEquipmentSummary)
 		ifTrue: [ (catalog modCatalogue socketsFor: typeIdentifier)
 				do: [ :socket | 
@@ -54,4 +61,23 @@ CIItemGenerator >> generate: itemIdentifier type: typeIdentifier values: supplie
 								ifFalse: [ item
 										replaceModSocket: (CIInventoryModSlotSummary slot: socket id equippedMod: nil) ] ] ] ].
 	^ item
+]
+
+{ #category : 'generating' }
+CIItemGenerator >> generateWeaponFrom: suppliedValues policy: policy using: randomSample [
+	| socketIds |
+	(suppliedValues isKindOf: Dictionary)
+		ifFalse: [ self error: 'Inventory item values must be a dictionary' ].
+	socketIds := policy sockets collect: #id.
+	suppliedValues
+		keysAndValuesDo: [ :key :value | 
+			key = 'weaponDamage'
+				ifFalse: [ (socketIds includes: key)
+						ifFalse: [ self error: 'Unexpected inventory item field' ].
+					value
+						ifNotNil: [ self
+								error: 'Attachment compatibility is unspecified for this generation policy' ] ] ].
+	^ policy
+		generateWithDamageRoll: (suppliedValues at: 'weaponDamage' ifAbsent: [ nil ])
+		using: randomSample
 ]

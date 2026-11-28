@@ -21,7 +21,8 @@ Class {
 		'presentation',
 		'provenance',
 		'talentChoices',
-		'socketChoices'
+		'socketChoices',
+		'weaponDamageRollRule'
 	],
 	#category : 'BVC-Inventory-Core',
 	#package : 'BVC-Inventory-Core'
@@ -133,6 +134,7 @@ CIWeaponDefinitionRevision >> asWeaponType [
 						collect: [ :point | 
 							{point distanceMetres.
 								(point damageFraction * 100) rounded} ]) ].
+	type weaponDamageRollRule: self weaponDamageRollRule.
 	^ type
 ]
 
@@ -245,21 +247,23 @@ CIWeaponDefinitionRevision >> fromSton: reader [
 		ifTrue: [ self error: 'Open a new Pathfinder draft to resolve the old talent IDs' ]
 ]
 
+{ #category : 'accessing' }
+CIWeaponDefinitionRevision >> generationPolicy [
+	^ CIWeaponGenerationPolicy
+		damage: self weaponDamageRollRule
+		talents: self talents
+		sockets: self sockets
+]
+
 { #category : 'descriptions' }
-CIWeaponDefinitionRevision >> generationFieldsDescription [
+CIWeaponDefinitionRevision >> generationPolicyDescription [
 	<magritteDescription>
-	^ MAToManyRelationDescription new
-		accessor: (MAPluggableAccessor
-				read: [ :revision | revision asWeaponType inventoryItemDescription children ]
-				write: nil);
-		label: 'Generation fields';
-		classes: {MAElementDescription};
-		reference: (MAStringDescription new
-				accessor: #label;
-				yourself) asContainer;
-		beOrdered;
-		beReadOnly;
+	^ MAToOneRelationDescription new
+		accessor: #generationPolicy;
+		label: 'Generation policy';
+		classes: {CIWeaponGenerationPolicy};
 		priority: 180;
+		beReadOnly;
 		yourself
 ]
 
@@ -474,11 +478,7 @@ CIWeaponDefinitionRevision >> revisionDescription [
 
 { #category : 'generation' }
 CIWeaponDefinitionRevision >> rollTalentUsing: randomSample [
-	| pool |
-	pool := self talents.
-	pool isEmpty ifTrue: [ ^ nil ].
-	pool size = 1 ifTrue: [ ^ pool first ].
-	^ pool at: (randomSample value * pool size) floor + 1
+	^ self generationPolicy rollTalentUsing: randomSample
 ]
 
 { #category : 'accessing' }
@@ -718,6 +718,7 @@ CIWeaponDefinitionRevision >> validateBalance [
 		allSatisfy: [ :value | value isNumber and: [ value between: 0 and: 100 ] ])
 		ifFalse: [ self error: 'Handling values must be between zero and 100' ].
 	self provenance ifEmpty: [ self error: 'Weapon balance requires provenance' ].
+	self generationPolicy.
 	self asWeaponType
 ]
 
@@ -743,6 +744,23 @@ CIWeaponDefinitionRevision >> weaponDamageDescription [
 		readOnly: self isDraft not;
 		priority: 77;
 		yourself
+]
+
+{ #category : 'accessing' }
+CIWeaponDefinitionRevision >> weaponDamageRollRule [
+	"Older Pathfinder revisions used these same bounds through CIWeaponType."
+
+	^ weaponDamageRollRule
+		ifNil: [ definitionIdentifier = 'weapon.ranged.pathfinder'
+				ifTrue: [ CIWeaponDamageRollRule pathfinderBaseline ] ]
+]
+
+{ #category : 'accessing' }
+CIWeaponDefinitionRevision >> weaponDamageRollRule: rule [
+	self requireDraft.
+	(rule isKindOf: CIWeaponDamageRollRule)
+		ifFalse: [ self error: 'Expected a weapon damage roll rule' ].
+	weaponDamageRollRule := rule
 ]
 
 { #category : 'editing' }

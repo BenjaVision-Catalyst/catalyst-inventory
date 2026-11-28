@@ -8,7 +8,8 @@ Class {
 		'comparisonStats',
 		'maximumAttributes',
 		'talentIdentifiers',
-		'weaponDefinitionRevision'
+		'weaponDefinitionRevision',
+		'weaponGeneration'
 	],
 	#category : 'BVC-Inventory-Core',
 	#package : 'BVC-Inventory-Core'
@@ -184,6 +185,15 @@ CIInventoryWeaponToolSummary >> pinWeaponDefinitionRevision: definition [
 	weaponDefinitionRevision := definition
 ]
 
+{ #category : 'initialization' }
+CIInventoryWeaponToolSummary >> pinWeaponGeneration: generation [
+	(weaponGeneration isNil
+		and: [ weaponDefinitionRevision notNil
+				and: [ generation isKindOf: CIWeaponGeneration ] ])
+		ifFalse: [ self error: 'Cannot pin the weapon generation result' ].
+	weaponGeneration := generation
+]
+
 { #category : 'accessing' }
 CIInventoryWeaponToolSummary >> requiredPlayerLevel [
 	^ requiredPlayerLevel
@@ -204,6 +214,7 @@ CIInventoryWeaponToolSummary >> requiredPlayerLevelDescription [
 
 { #category : 'accessing' }
 CIInventoryWeaponToolSummary >> rolledWeaponTalent [
+	weaponGeneration ifNotNil: [ ^ weaponGeneration talent ].
 	^ weaponDefinitionRevision
 		ifNotNil: [ :definition | definition talentAt: self talentIdentifier ]
 ]
@@ -255,5 +266,22 @@ CIInventoryWeaponToolSummary >> weaponDefinitionRevisionDescription [
 		beReadOnly;
 		yourself)
 		priority: 103;
+		yourself
+]
+
+{ #category : 'accessing' }
+CIInventoryWeaponToolSummary >> weaponGeneration [
+	^ weaponGeneration
+]
+
+{ #category : 'descriptions' }
+CIInventoryWeaponToolSummary >> weaponGenerationDescription [
+	<magritteDescription>
+	^ MAToOneRelationDescription new
+		accessor: #weaponGeneration;
+		label: 'Generation result';
+		classes: {CIWeaponGeneration};
+		priority: 105;
+		beReadOnly;
 		yourself
 ]

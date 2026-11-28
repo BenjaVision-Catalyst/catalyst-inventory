@@ -125,6 +125,7 @@ CIGameItemTypes class >> pathfinderDraftIn: catalog [
 		manufacturer: 'Meridian Range';
 		ammunitionName: 'Carbine ammunition';
 		weaponDamage: 25;
+		weaponDamageRollRule: CIWeaponDamageRollRule pathfinderBaseline;
 		roundsPerMinute: 600;
 		magazineCapacity: 30;
 		optimalRangeMetres: 32;

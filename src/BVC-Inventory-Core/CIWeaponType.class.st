@@ -9,7 +9,8 @@ Class {
 		'damageFalloff',
 		'classGenerationRule',
 		'fixedAttributes',
-		'minorAttributeRule'
+		'minorAttributeRule',
+		'weaponDamageRollRule'
 	],
 	#category : 'BVC-Inventory-Core',
 	#package : 'BVC-Inventory-Core'
@@ -313,8 +314,12 @@ CIWeaponType >> weaponDamageField [
 	fixedDamage := self fixedAttributes
 			detect: [ :each | each statIdentifier = 'weaponDamage' ]
 			ifNone: [ nil ].
-	minimum := fixedDamage ifNil: [ 0.0 ] ifNotNil: #magnitude.
-	maximum := fixedDamage ifNil: [ self weaponDamageMaximum ] ifNotNil: #magnitude.
+	minimum := weaponDamageRollRule
+			ifNil: [ fixedDamage ifNil: [ 0.0 ] ifNotNil: #magnitude ]
+			ifNotNil: #minimum.
+	maximum := weaponDamageRollRule
+			ifNil: [ fixedDamage ifNil: [ self weaponDamageMaximum ] ifNotNil: #magnitude ]
+			ifNotNil: #maximum.
 	label := fixedDamage ifNil: [ 'Weapon damage' ] ifNotNil: #label.
 	^ MANumberDescription new
 		accessor: (MADictionaryAccessor key: 'weaponDamage');
@@ -327,5 +332,10 @@ CIWeaponType >> weaponDamageField [
 
 { #category : 'private' }
 CIWeaponType >> weaponDamageMaximum [
-	^ 0.15
+	^ weaponDamageRollRule ifNil: [ 0.15 ] ifNotNil: #maximum
+]
+
+{ #category : 'accessing' }
+CIWeaponType >> weaponDamageRollRule: rule [
+	weaponDamageRollRule := rule
 ]
