@@ -427,3 +427,15 @@ Cannon amplifies all damage dealt by 30% and all damage taken by
 60%. Perfect Spark grants +18% total weapon damage for 20 seconds
 after damaging an enemy with a Gadget. Undocumented roll
 distributions and Spark refresh behavior remain unspecified.
+
+## Caesar’s Guard, Closer, and Cherished
+
+Gear Named + Exotics F38:K40 gives Caesar’s Guard +1 Utility and
+Closer and Cherished 16,594–170,000 Armor. Each has two basic minors
+and one gear mod socket. Caesar’s Guard links to the existing Perfectly
+Skilled definition (30% Gadget cooldown reset chance on Gadget kills,
+25% in PvP from Gear Talents K21). Perfect Spotter amplifies total
+weapon and Gadget damage against pulsed enemies by 20%. Perfect Trauma
+applies Blind on a head hit and Bleed on a chest hit, with a documented
+20-second cooldown for each effect. Status durations, any interaction
+between the cooldowns, and roll distributions remain unspecified.

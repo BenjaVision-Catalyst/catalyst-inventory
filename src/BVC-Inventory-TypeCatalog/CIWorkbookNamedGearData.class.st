@@ -503,6 +503,32 @@ CIWorkbookNamedGearData class >> registerFixedTalentChestsIn: catalog [
 		parameters: {#trigger -> #enemyDamagedByGadget.
 				#totalWeaponDamage -> 0.18.
 				#durationSeconds -> 20} asDictionary
+		in: catalog.
+	self
+		registerFixedTalentGear: (catalog namedGearReferenceAt: 'Caesar''s Guard')
+		minors: minors
+		sockets: sockets
+		talentId: 'perfectlySkilled'
+		parameters: Dictionary new
+		in: catalog.
+	self
+		registerFixedTalentGear: (catalog namedGearReferenceAt: 'Closer')
+		minors: minors
+		sockets: sockets
+		talentId: 'perfectSpotter'
+		parameters: {#targetCondition -> #pulsed.
+				#totalWeaponDamageAmplification -> 0.20.
+				#totalGadgetDamageAmplification -> 0.20} asDictionary
+		in: catalog.
+	self
+		registerFixedTalentGear: (catalog namedGearReferenceAt: 'Cherished')
+		minors: minors
+		sockets: sockets
+		talentId: 'perfectTrauma'
+		parameters: {#headHitStatus -> #blind.
+				#headHitCooldownSeconds -> 20.
+				#chestHitStatus -> #bleed.
+				#chestHitCooldownSeconds -> 20} asDictionary
 		in: catalog
 ]
 
