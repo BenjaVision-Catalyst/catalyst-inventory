@@ -617,6 +617,49 @@ CIWorkbookNamedGearData class >> registerFixedTalentChestsIn: catalog [
 				sources: {'Gear Talents!K3'
 							-> ((catalog talentReferenceAt: 'Gear Talents!D3') fieldAt: #dzPvpDescription)}
 						asDictionary)
+		for: #pvp.
+	self
+		registerFixedTalentGear: (catalog namedGearReferenceAt: 'Robin')
+		minors: minors
+		sockets: sockets
+		talentId: 'perfectGunslinger'
+		parameters: {#trigger -> #weaponSwap.
+				#totalWeaponDamage -> 0.28.
+				#durationSeconds -> 5.
+				#suppressionTrigger -> #weaponSwapWhileActive.
+				#suppressionSeconds -> 5} asDictionary
+		in: catalog.
+	self
+		registerFixedTalentGear: (catalog namedGearReferenceAt: 'Benefactor')
+		minors: minors
+		sockets: sockets
+		talentId: 'perfectEmpathicResolve'
+		parameters: {#trigger -> #repair.
+				#affectedDamage -> #(totalWeaponDamage totalGadgetDamage).
+				#allyDamageBonusRange -> #(0.03 0.20).
+				#selfDamageBonusRange -> #(0.01 0.15).
+				#scalesWithUtility -> true.
+				#durationSeconds -> 10} asDictionary
+		in: catalog.
+	(catalog talentAt: 'perfectGunslinger')
+		modeProfile: (CITalentModeProfile
+				status: #documented
+				parameters: {#totalWeaponDamage -> 0.20.
+						#durationSeconds -> 4.
+						#suppressionSeconds -> 4} asDictionary
+				sources: {'Gear Talents!K4'
+							-> ((catalog talentReferenceAt: 'Gear Talents!D4') fieldAt: #dzPvpDescription)}
+						asDictionary)
+		for: #pvp.
+	(catalog talentAt: 'perfectEmpathicResolve')
+		modeProfile: (CITalentModeProfile
+				status: #documented
+				parameters: {#allyDamageBonusRange -> #(0.03 0.15).
+						#selfDamageBonusRange -> #(0.01 0.10).
+						#durationSeconds -> 7} asDictionary
+				sources: {'Gear Talents!K10'
+							-> ((catalog talentReferenceAt: 'Gear Talents!D10') fieldAt: #dzPvpDescription)}
+						asDictionary)
 		for: #pvp
 ]
 

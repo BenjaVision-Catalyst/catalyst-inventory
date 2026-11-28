@@ -470,3 +470,14 @@ per-tier damage curve remain unspecified. Impetus records per-Gadget
 stacks, the 18-stack limit, removal on cooldown, and documented PvE
 and PvP damage/repair values (Gear Talents F3 and K3). Stack gain
 cadence and undocumented roll distributions remain unspecified.
+
+## Robin and Benefactor
+
+Gear Named + Exotics F47:K48 gives Robin 1.5–15% Weapon Damage
+and Benefactor +1 Utility (TU 28). Each has two basic minors and
+one gear mod socket. The catalog uses the named-item rows for base
+values where Gear Talents F4 and F10 differ: Robin has +28% total
+weapon damage and Benefactor has a ten-second duration. Gear
+Talents K4 and K10 supply the explicit PvP overrides. Benefactor's
+exact Utility scaling curve and undocumented roll distributions
+remain unspecified.
