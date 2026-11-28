@@ -52,7 +52,8 @@ CIWorkbookNamedGearData class >> registerAdditionalIn: catalog [
 	self registerFixedMinorGlovesIn: catalog.
 	self registerFixedMinorMasksIn: catalog.
 	self registerFixedMinorGlovesAndKneesIn: catalog.
-	self registerEventKneepadsIn: catalog
+	self registerEventKneepadsIn: catalog.
+	self registerFixedTalentBackpacksIn: catalog
 ]
 
 { #category : 'registration' }
@@ -86,36 +87,6 @@ CIWorkbookNamedGearData class >> registerChillOutIn: catalog [
 ]
 
 { #category : 'registration' }
-CIWorkbookNamedGearData class >> registerEventKneepads: reference minors: minors talentId: talentId parameters: parameters in: catalog [
-	| layout information type talent |
-	layout := CIGearGenerationLayout
-			slots: {self coreSlotFor: reference in: catalog} , minors
-			modSockets: #()
-			evidence: (', '
-					join: (#(talent description core minor1 minor2 minor3)
-							collect: [ :field | reference evidenceForField: field ])).
-	information := Dictionary new.
-	#(brand description acquisition flavour release)
-		do: [ :field | 
-			(reference fieldAt: field)
-				ifNotNil: [ :value | information at: field put: value ] ].
-	type := self
-			registerTypedLayout: layout
-			forReference: reference
-			information: information
-			in: catalog.
-	talent := catalog
-			registerTalent: (CIItemTalent
-					id: talentId
-					name: (reference fieldAt: #talent)
-					eligibility: type talentEligibility
-					parameters: parameters
-					comment: (reference fieldAt: #description)).
-	type fixedTalent: talent.
-	catalog talentPool: {talent id} for: type id
-]
-
-{ #category : 'registration' }
 CIWorkbookNamedGearData class >> registerEventKneepadsIn: catalog [
 	| basic attributes snow turmoil |
 	attributes := catalog attributeCatalogue.
@@ -144,15 +115,17 @@ CIWorkbookNamedGearData class >> registerEventKneepadsIn: catalog [
 				minimum: nil
 				maximum: nil}.
 	self
-		registerEventKneepads: (catalog namedGearReferenceAt: 'Snow Machine')
+		registerFixedTalentGear: (catalog namedGearReferenceAt: 'Snow Machine')
 		minors: snow
+		sockets: #()
 		talentId: 'flurry'
 		parameters: {#trigger -> #statusEffectApplied.
 				#effect -> #snowfall} asDictionary
 		in: catalog.
 	self
-		registerEventKneepads: (catalog namedGearReferenceAt: 'Turmoil')
+		registerFixedTalentGear: (catalog namedGearReferenceAt: 'Turmoil')
 		minors: turmoil
+		sockets: #()
 		talentId: 'bewildered'
 		parameters: {#trigger -> #weaponDamage.
 				#redirectFraction -> 0.50.
@@ -263,6 +236,75 @@ CIWorkbookNamedGearData class >> registerFixedMinorMasksIn: catalog [
 		registerNamedFixedMinorSpecs: #(#('Nightwatcher' 'gear.named.nightwatcher.scannerPulseHaste' 'Scanner Pulse Haste' 'Utility' '100%' 1) #('Visionario' 'gear.named.visionario.optimalRange' 'Optimal Range' 'Offensive' '50%' 0.50) #('The Hollow Man' 'gear.named.theHollowMan.damageToHealth' 'Damage to Health' 'Offensive' '14%' 0.14))
 		sockets: {CIItemSocket id: 'gearMod1' interface: #gearMod}
 		in: catalog
+]
+
+{ #category : 'registration' }
+CIWorkbookNamedGearData class >> registerFixedTalentBackpacksIn: catalog [
+	| minors sockets |
+	minors := self basicMinorSlotsIn: catalog.
+	sockets := {CIItemSocket id: 'gearMod1' interface: #gearMod}.
+	self
+		registerFixedTalentGear: (catalog namedGearReferenceAt: 'Liquid Engineer')
+		minors: minors
+		sockets: sockets
+		talentId: 'perfectBloodsucker'
+		parameters: {#trigger -> #enemyKill.
+				#bonusArmorPerStack -> 0.12.
+				#durationSeconds -> 10.
+				#maximumStacks -> 10.
+				#refreshesStackDuration -> true} asDictionary
+		in: catalog.
+	self
+		registerFixedTalentGear: (catalog namedGearReferenceAt: 'Backbone')
+		minors: minors
+		sockets: sockets
+		talentId: 'perfectlyUnstoppableForce'
+		parameters: {#trigger -> #enemyKill.
+				#totalWeaponDamagePerStack -> 0.07.
+				#durationSeconds -> 15.
+				#maximumStacks -> 5.
+				#stacksPerGrenadeKill -> 2} asDictionary
+		in: catalog.
+	self
+		registerFixedTalentGear: (catalog
+				namedGearReferenceAt: 'Anarchist''s Cookbook')
+		minors: minors
+		sockets: sockets
+		talentId: 'perfectlyWicked'
+		parameters: {#trigger -> #statusEffectApplied.
+				#totalWeaponDamage -> 0.18.
+				#durationSeconds -> 27} asDictionary
+		in: catalog
+]
+
+{ #category : 'registration' }
+CIWorkbookNamedGearData class >> registerFixedTalentGear: reference minors: minors sockets: sockets talentId: talentId parameters: parameters in: catalog [
+	| layout information type talent |
+	layout := CIGearGenerationLayout
+			slots: {self coreSlotFor: reference in: catalog} , minors
+			modSockets: sockets
+			evidence: (', '
+					join: (#(talent description core minor1 minor2 minor3)
+							collect: [ :field | reference evidenceForField: field ])).
+	information := Dictionary new.
+	#(brand description acquisition flavour release)
+		do: [ :field | 
+			(reference fieldAt: field)
+				ifNotNil: [ :value | information at: field put: value ] ].
+	type := self
+			registerTypedLayout: layout
+			forReference: reference
+			information: information
+			in: catalog.
+	talent := catalog
+			registerTalent: (CIItemTalent
+					id: talentId
+					name: (reference fieldAt: #talent)
+					eligibility: type talentEligibility
+					parameters: parameters
+					comment: (reference fieldAt: #description)).
+	type fixedTalent: talent.
+	catalog talentPool: {talent id} for: type id
 ]
 
 { #category : 'registration' }

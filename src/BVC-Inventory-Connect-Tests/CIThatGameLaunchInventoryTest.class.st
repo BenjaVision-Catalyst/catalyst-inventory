@@ -1259,6 +1259,60 @@ CIThatGameLaunchInventoryTest >> testFixedNamedWeaponAttributesGenerateWithoutAR
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testFixedTalentBackpacksGenerateAndReload [
+	| catalog basic path store values cases |
+	catalog := CIGameItemTypes buildCatalog.
+	basic := ((catalog attributeCatalogue definitionsIn: #gearMinor) collect: #id)
+			asSet.
+	path := (directory / 'fixed-talent-backpacks.ston') fullName.
+	store := CIInventorySnapshotStore at: path.
+	values := {'core' -> 50000.
+			'minor1'
+				-> (CIGearAttributeRoll attribute: 'gear.minor.criticalHitChance' value: 0.05).
+			'minor2'
+				-> (CIGearAttributeRoll attribute: 'gear.minor.criticalHitDamage' value: 0.10)}
+			asDictionary.
+	cases := #(#('gear.workbook.liquidEngineer' 'perfectBloodsucker' bonusArmorPerStack 0.12 10) #('gear.workbook.backbone' 'perfectlyUnstoppableForce' totalWeaponDamagePerStack 0.07 15) #('gear.workbook.anarchistsCookbook' 'perfectlyWicked' totalWeaponDamage 0.18 27)).
+	cases
+		do: [ :spec | 
+			| type talent layout item |
+			type := catalog typeAt: spec first.
+			talent := (type magritteDescription children
+					detect: [ :description | description label = 'Fixed talent' ]) read: type.
+			self assert: talent identicalTo: (catalog talentAt: spec second).
+			self assert: (talent parameters at: spec third) equals: spec fourth.
+			self assert: (talent parameters at: #durationSeconds) equals: spec fifth.
+			layout := type generationLayout.
+			self assert: (layout slots collect: #role) equals: #(core minor minor).
+			self assert: layout slots first minimum equals: 16594.
+			self assert: layout slots first maximum equals: 170000.
+			layout slots allButFirst
+				do: [ :slot | 
+					self assert: slot eligibleAttributeIds asSet equals: basic.
+					self assert: slot minimum isNil ].
+			self assert: (layout modSockets collect: #id) equals: #('gearMod1').
+			item := store
+					grantItem: type id
+					type: type id
+					values: values
+					from: catalog
+					forOwner: 'backpacks-owner'.
+			self assert: item talentIdentifier equals: spec second ].
+	((CIInventorySnapshotStore at: path) allRowsForOwner: 'backpacks-owner')
+		do: [ :item | 
+			| layout |
+			layout := (item magritteDescription children
+					detect: [ :description | description label = 'Generation layout' ])
+					read: item.
+			self assert: (layout modSockets collect: #id) equals: #('gearMod1').
+			self assert: item modSlots size equals: 1.
+			self assert: (item rolledAttributes collect: #value) equals: #(0.05 0.10).
+			self
+				assert: item talentIdentifier
+				equals: (cases detect: [ :spec | spec first = item itemIdentifier ]) second ]
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testFullSpecializationSelectionsFitQualificationReplyBudget [
 	| owner catalog shared picks profile reply |
 	self startInventory.
@@ -2193,7 +2247,7 @@ CIThatGameLaunchInventoryTest >> testNamedGearReferencesPreserveSplitRowsAndExpo
 	self assert: (rows count: [ :each | each kind = #exotic ]) equals: 32.
 	self
 		assert: (rows count: [ :each | each itemDefinitionIdentifier notNil ])
-		equals: 25.
+		equals: 28.
 	reference := catalog namedGearReferenceAt: 'Vile'.
 	self assert: (reference fieldAt: #talent) equals: 'Toxic Delivery'.
 	self

@@ -330,3 +330,14 @@ exclude Armor Plates). Both kneepads have zero gear mod sockets.
 The catalog records these talent rules. Snowfall effects, duration,
 and Bewildered target selection among several eligible enemies are
 unspecified, as are unique roll minima, weights, and distributions.
+
+## Fixed talent backpacks
+
+Gear Named + Exotics F7:K7 and F10:K11 give Liquid Engineer, Backbone,
+and Anarchist’s Cookbook 16,594–170,000 Armor, two basic minor slots,
+and one gear mod socket each. Perfect Bloodsucker adds and refreshes
++12% bonus armor stacks for 10 seconds, up to 10. Perfectly Unstoppable
+Force gives +7% total weapon damage per stack for 15 seconds, up to
+five, with two stacks for grenade kills. Perfectly Wicked gives +18%
+total weapon damage for 27 seconds after applying a status effect.
+Unspecified refresh behavior, roll weights, and distributions remain open.
