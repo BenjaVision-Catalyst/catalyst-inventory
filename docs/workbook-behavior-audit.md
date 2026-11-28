@@ -315,6 +315,6 @@ Emperor’s Guard and Grease and fixed +15% Weapon Damage for Cloak.
 Their fixed minors are +1% Armor Regeneration (distinct from the
 flat basic minor), +16% Status Effects, and +50% Reduced Threat.
 Each has one remaining basic minor and zero gear mod sockets.
-Grease uses the catalog’s existing rule excluding the fixed attribute
-from the remaining roll. The workbook describes that roll as “Any Basic.”
+Grease’s “Any Basic” pool includes Status Effects. Duplicate handling
+is unspecified.
 Remaining-roll minima, weights, and distributions are unspecified.

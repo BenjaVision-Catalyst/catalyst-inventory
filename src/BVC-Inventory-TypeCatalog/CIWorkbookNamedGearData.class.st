@@ -86,7 +86,7 @@ CIWorkbookNamedGearData class >> registerChillOutIn: catalog [
 
 { #category : 'registration' }
 CIWorkbookNamedGearData class >> registerFixedMinorGear: reference attribute: attribute value: amount sockets: sockets in: catalog [
-	| fixedMinor remainingMinor layout information |
+	| fixedMinor remainingMinor layout information choices |
 	fixedMinor := CIGearAttributeSlot
 			id: 'minor1'
 			role: #minor
@@ -94,11 +94,13 @@ CIWorkbookNamedGearData class >> registerFixedMinorGear: reference attribute: at
 			fixed: amount
 			minimum: nil
 			maximum: nil.
+	choices := catalog attributeCatalogue definitionsIn: #gearMinor.
+	(reference fieldAt: #minor2) = 'Any Basic'
+		ifFalse: [ choices := choices reject: [ :each | each id = attribute id ] ].
 	remainingMinor := CIGearAttributeSlot
 			id: 'minor2'
 			role: #minor
-			choices: ((catalog attributeCatalogue definitionsIn: #gearMinor)
-					reject: [ :each | each id = attribute id ])
+			choices: choices
 			fixed: nil
 			minimum: nil
 			maximum: nil.

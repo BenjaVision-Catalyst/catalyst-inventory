@@ -1867,7 +1867,9 @@ CIThatGameLaunchInventoryTest >> testNamedFixedMinorGlovesKeepTypedRollsWithoutM
 			self assert: slots second eligibleAttributeIds equals: {spec second}.
 			self
 				assert: slots third eligibleAttributeIds asSet
-				equals: (basic reject: [ :id | id = spec second ]) asSet.
+				equals: (spec first = 'gear.workbook.grease'
+						ifTrue: [ basic asSet ]
+						ifFalse: [ (basic reject: [ :id | id = spec second ]) asSet ]).
 			self assert: slots third minimum isNil.
 			self assert: layout hasModSocketLayout.
 			self assertEmpty: layout modSockets.
@@ -1876,13 +1878,14 @@ CIThatGameLaunchInventoryTest >> testNamedFixedMinorGlovesKeepTypedRollsWithoutM
 					'minor2'
 						-> (CIGearAttributeRoll attribute: 'gear.minor.criticalHitChance' value: 0.05)}
 					asDictionary.
-			self
-				should: [ layout
-						completeValues: (values copy
-								at: 'minor2'
-									put: (CIGearAttributeRoll attribute: spec second value: spec third);
-								yourself) ]
-				raise: Error.
+			spec first = 'gear.workbook.grease'
+				ifFalse: [ self
+						should: [ layout
+								completeValues: (values copy
+										at: 'minor2'
+											put: (CIGearAttributeRoll attribute: spec second value: spec third);
+										yourself) ]
+						raise: Error ].
 			item := store
 					grantItem: type id
 					type: type id
