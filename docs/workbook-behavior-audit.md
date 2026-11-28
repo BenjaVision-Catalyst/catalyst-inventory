@@ -391,3 +391,17 @@ explosions around two other enemies within 20 m on an enemy hit.
 The PvP radius is 10 m, and the workbook records 15% PvP damage.
 Damage basis, PvE damage, and target selection remain unspecified.
 The Utility label uses the existing core attribute identifier.
+
+## Henri, Hunter-Killer, and Everyday Carrier
+
+Gear Named + Exotics F28:K30 gives Henri +1 Utility and the other two
+16,594–170,000 Armor. Each chest has two basic minors and one gear mod
+socket. Perfect Companion gives +20% total weapon damage within 10 m
+of an ally or Gadget. Perfect Intimidate adds three stacks per second
+while the wearer has bonus Armor, up to ten. Each stack grants +4%
+total weapon damage against enemies within 10 m. Losing bonus Armor
+clears the stacks. Perfectly Efficient gives a 75% chance to retain
+an armor kit on use and increases specialization armor kit bonuses
+by 100%. The talent requires ten seconds to arm. The workbook leaves
+the arming trigger, precise stack tick timing, and roll distributions
+unspecified.

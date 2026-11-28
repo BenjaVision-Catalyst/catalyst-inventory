@@ -53,7 +53,8 @@ CIWorkbookNamedGearData class >> registerAdditionalIn: catalog [
 	self registerFixedMinorMasksIn: catalog.
 	self registerFixedMinorGlovesAndKneesIn: catalog.
 	self registerEventKneepadsIn: catalog.
-	self registerFixedTalentBackpacksIn: catalog
+	self registerFixedTalentBackpacksIn: catalog.
+	self registerFixedTalentChestsIn: catalog
 ]
 
 { #category : 'registration' }
@@ -414,6 +415,44 @@ CIWorkbookNamedGearData class >> registerFixedTalentBackpacksIn: catalog [
 				#radiusMetres -> 20.
 				#pvpRadiusMetres -> 10.
 				#pvpDamageFraction -> 0.15} asDictionary
+		in: catalog
+]
+
+{ #category : 'registration' }
+CIWorkbookNamedGearData class >> registerFixedTalentChestsIn: catalog [
+	| minors sockets |
+	minors := self basicMinorSlotsIn: catalog.
+	sockets := {CIItemSocket id: 'gearMod1' interface: #gearMod}.
+	self
+		registerFixedTalentGear: (catalog namedGearReferenceAt: 'Henri')
+		minors: minors
+		sockets: sockets
+		talentId: 'perfectCompanion'
+		parameters: {#condition -> #allyOrGadgetProximity.
+				#radiusMetres -> 10.
+				#totalWeaponDamage -> 0.20} asDictionary
+		in: catalog.
+	self
+		registerFixedTalentGear: (catalog namedGearReferenceAt: 'Hunter-Killer')
+		minors: minors
+		sockets: sockets
+		talentId: 'perfectIntimidate'
+		parameters: {#condition -> #hasBonusArmor.
+				#stacksPerSecond -> 3.
+				#maximumStacks -> 10.
+				#totalWeaponDamagePerStack -> 0.04.
+				#enemyRadiusMetres -> 10.
+				#clearStacksOnBonusArmorLoss -> true} asDictionary
+		in: catalog.
+	self
+		registerFixedTalentGear: (catalog namedGearReferenceAt: 'Everyday Carrier')
+		minors: minors
+		sockets: sockets
+		talentId: 'perfectlyEfficient'
+		parameters: {#trigger -> #armorKitUsed.
+				#kitRetentionChance -> 0.75.
+				#specializationArmorKitBonusIncrease -> 1.0.
+				#armingSeconds -> 10} asDictionary
 		in: catalog
 ]
 
