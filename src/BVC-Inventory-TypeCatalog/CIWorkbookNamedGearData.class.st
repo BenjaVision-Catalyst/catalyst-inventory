@@ -559,7 +559,65 @@ CIWorkbookNamedGearData class >> registerFixedTalentChestsIn: catalog [
 				#minimumMagnification -> 8.
 				#totalWeaponDamagePerSecond -> 0.06.
 				#maximumTotalWeaponDamageBonus -> 0.60} asDictionary
-		in: catalog
+		in: catalog.
+	self
+		registerFixedTalentGear: (catalog namedGearReferenceAt: 'Sleight')
+		minors: minors
+		sockets: sockets
+		talentId: 'perfectProtectedReload'
+		parameters: {#condition -> #wearerReloading.
+				#selfBonusArmorFraction -> 0.40.
+				#allyCondition -> #otherAllyReloading.
+				#allyBonusArmorFractionRange -> #(0 0.30).
+				#allyBonusArmorBasis -> #wearerArmor.
+				#allyBonusArmorScalingCore -> #armor} asDictionary
+		in: catalog.
+	self
+		registerFixedTalentGear: (catalog namedGearReferenceAt: 'Combustor')
+		minors: minors
+		sockets: sockets
+		talentId: 'perfectlyExplosiveDelivery'
+		parameters: {#trigger -> #thrownGadgetLanded.
+				#initialDelaySeconds -> 1.5.
+				#radiusMetres -> 5.
+				#damageBasis -> #concussionGrenade.
+				#damageFractionRange -> #(0.25 1.0).
+				#damageScalesWithUtility -> true.
+				#eligibleGadgets
+					-> #(remotePulse allTurrets allHives explosiveSeeker clusterSeeker menderSeeker decoy allTraps)}
+				asDictionary
+		in: catalog.
+	self
+		registerFixedTalentGear: (catalog namedGearReferenceAt: 'Impetus')
+		minors: minors
+		sockets: sockets
+		talentId: 'perfectKineticMomentum'
+		parameters: {#requiresCombat -> true.
+				#gadgetCondition -> #activeOrOffCooldown.
+				#totalGadgetDamagePerStack -> 0.015.
+				#totalGadgetRepairPerStack -> 0.02.
+				#maximumStacksPerGadget -> 18.
+				#clearStacksOnCooldown -> true} asDictionary
+		in: catalog.
+	(catalog talentAt: 'perfectlyExplosiveDelivery')
+		modeProfile: (CITalentModeProfile
+				status: #documented
+				parameters: {#initialDelaySeconds -> 2.5.
+						#radiusMetres -> 3.
+						#damageFractionRange -> #(0.20 0.80)} asDictionary
+				sources: {'Gear Talents!K2'
+							-> ((catalog talentReferenceAt: 'Gear Talents!D2') fieldAt: #dzPvpDescription)}
+						asDictionary)
+		for: #pvp.
+	(catalog talentAt: 'perfectKineticMomentum')
+		modeProfile: (CITalentModeProfile
+				status: #documented
+				parameters: {#totalGadgetDamagePerStack -> 0.008.
+						#totalGadgetRepairPerStack -> 0.025} asDictionary
+				sources: {'Gear Talents!K3'
+							-> ((catalog talentReferenceAt: 'Gear Talents!D3') fieldAt: #dzPvpDescription)}
+						asDictionary)
+		for: #pvp
 ]
 
 { #category : 'registration' }

@@ -452,3 +452,21 @@ Perfect Entrench repairs 30% Armor on headshots from cover below
 weapon damage per second while aiming through a scope of at least
 8×, up to +60%. Undocumented roll distributions, grenade fuse timing,
 and Focus reset behavior remain unspecified.
+
+## Sleight, Combustor, and Impetus
+
+Gear Named + Exotics F44:K46 gives Sleight 1.5–15% Weapon Damage,
+Combustor 16,594–170,000 Armor, and Impetus +1 Utility. All three
+have two basic minors and one gear mod socket. Sleight records
+40% self bonus Armor while reloading and the 0–30% ally range
+scaled by blue cores. The exact curve and conflicting PvP entries
+remain unresolved (Gear Talents F16, H16, K16).
+
+Combustor records the eligible Gadgets, initial delay, radius,
+and Utility-scaled Concussion Grenade damage range in PvE and
+PvP (Gear Talents F2 and K2). The workbook describes both recurring
+explosions and one occurrence per Gadget, so recurrence and the
+per-tier damage curve remain unspecified. Impetus records per-Gadget
+stacks, the 18-stack limit, removal on cooldown, and documented PvE
+and PvP damage/repair values (Gear Talents F3 and K3). Stack gain
+cadence and undocumented roll distributions remain unspecified.
