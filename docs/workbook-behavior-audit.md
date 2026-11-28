@@ -318,3 +318,15 @@ Each has one remaining basic minor and zero gear mod sockets.
 Grease’s “Any Basic” pool includes Status Effects. Duplicate handling
 is unspecified.
 Remaining-roll minima, weights, and distributions are unspecified.
+
+## Snow Machine and Turmoil
+
+Gear Named + Exotics F62:K63 defines Snow Machine with +1 Gadget Tier,
+three basic minor slots, and Flurry (status effects apply snowfall).
+Turmoil has +15% Weapon Damage, +12% Critical Hit Damage, +6% Critical
+Hit Chance, and Bewildered (redirect half of weapon damage to one other
+enemy within 30 m, deal damage normally without another enemy, and
+exclude Armor Plates). Both kneepads have zero gear mod sockets.
+The catalog records these talent rules. Snowfall effects, duration,
+and Bewildered target selection among several eligible enemies are
+unspecified, as are unique roll minima, weights, and distributions.

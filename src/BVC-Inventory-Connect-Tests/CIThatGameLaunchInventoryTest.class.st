@@ -921,6 +921,88 @@ CIThatGameLaunchInventoryTest >> testEquippedCreepingDeathSpreadsWithCooldown [
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testEventKneepadsGenerateDocumentedTalentsAttributesAndSockets [
+	| catalog snow turmoil basic rolls store path snowItem turmoilItem restored |
+	catalog := CIGameItemTypes buildCatalog.
+	snow := catalog typeAt: 'gear.workbook.snowMachine'.
+	turmoil := catalog typeAt: 'gear.workbook.turmoil'.
+	basic := ((catalog attributeCatalogue definitionsIn: #gearMinor) collect: #id)
+			asSet.
+	{snow.
+		turmoil}
+		do: [ :type | 
+			| layout talent |
+			layout := type generationLayout.
+			talent := (type magritteDescription children
+					detect: [ :description | description label = 'Fixed talent' ]) read: type.
+			self assert: talent identicalTo: (catalog talentAt: talent id).
+			self assert: layout hasModSocketLayout.
+			self assertEmpty: layout modSockets.
+			self assertEmpty: (catalog modCatalogue socketsFor: type id) ].
+	self assert: snow fixedTalent id equals: 'flurry'.
+	self
+		assert: snow fixedTalent parameters
+		equals: {#trigger -> #statusEffectApplied.
+				#effect -> #snowfall} asDictionary.
+	self assert: turmoil fixedTalent id equals: 'bewildered'.
+	self assert: (turmoil fixedTalent parameters at: #redirectFraction) equals: 0.5.
+	self
+		assert: (turmoil fixedTalent parameters at: #maximumDistanceMetres)
+		equals: 30.
+	self assert: (turmoil fixedTalent parameters at: #excludesArmorPlates).
+	self
+		assert: (snow generationLayout slots collect: #role)
+		equals: #(core minor minor minor).
+	self assert: snow generationLayout slots first fixedValue equals: 1.
+	snow generationLayout slots allButFirst
+		do: [ :slot | 
+			self assert: slot eligibleAttributeIds asSet equals: basic.
+			self assert: slot fixedValue isNil.
+			self assert: slot minimum isNil ].
+	self
+		assert: (turmoil generationLayout slots collect: #fixedValue)
+		equals: #(0.15 0.12 0.06).
+	rolls := {'minor1'
+				-> (CIGearAttributeRoll attribute: 'gear.minor.criticalHitChance' value: 0.05).
+			'minor2'
+				-> (CIGearAttributeRoll attribute: 'gear.minor.criticalHitDamage' value: 0.10).
+			'minor3'
+				-> (CIGearAttributeRoll attribute: 'gear.minor.statusEffects' value: 0.08)}
+			asDictionary.
+	path := (directory / 'event-kneepads.ston') fullName.
+	store := CIInventorySnapshotStore at: path.
+	snowItem := store
+			grantItem: 'snow'
+			type: snow id
+			values: rolls
+			from: catalog
+			forOwner: 'event-owner'.
+	turmoilItem := store
+			grantItem: 'turmoil'
+			type: turmoil id
+			values: Dictionary new
+			from: catalog
+			forOwner: 'event-owner'.
+	self
+		assert: (snowItem rolledAttributes collect: #value)
+		equals: #(0.05 0.10 0.08).
+	self
+		assert: (turmoilItem rolledAttributes collect: #value)
+		equals: #(0.12 0.06).
+	restored := (CIInventorySnapshotStore at: path) allRowsForOwner: 'event-owner'.
+	self
+		assert: (restored collect: #talentIdentifier) asSet
+		equals: #('flurry' 'bewildered') asSet.
+	restored
+		do: [ :item | 
+			self assertEmpty: item modSlots.
+			self
+				assert: ((item magritteDescription children
+						detect: [ :description | description label = 'Generation layout' ])
+						read: item) hasModSocketLayout ]
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testExoticGenerationSeparatesCoreOverridesMinorRollsAndFactoryMods [
 	| catalog generator capacitor values item testSubject |
 	catalog := CIGameItemTypes buildCatalog.
@@ -2111,7 +2193,7 @@ CIThatGameLaunchInventoryTest >> testNamedGearReferencesPreserveSplitRowsAndExpo
 	self assert: (rows count: [ :each | each kind = #exotic ]) equals: 32.
 	self
 		assert: (rows count: [ :each | each itemDefinitionIdentifier notNil ])
-		equals: 23.
+		equals: 25.
 	reference := catalog namedGearReferenceAt: 'Vile'.
 	self assert: (reference fieldAt: #talent) equals: 'Toxic Delivery'.
 	self

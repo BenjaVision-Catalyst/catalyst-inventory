@@ -51,7 +51,8 @@ CIWorkbookNamedGearData class >> registerAdditionalIn: catalog [
 				in: catalog ].
 	self registerFixedMinorGlovesIn: catalog.
 	self registerFixedMinorMasksIn: catalog.
-	self registerFixedMinorGlovesAndKneesIn: catalog
+	self registerFixedMinorGlovesAndKneesIn: catalog.
+	self registerEventKneepadsIn: catalog
 ]
 
 { #category : 'registration' }
@@ -81,6 +82,84 @@ CIWorkbookNamedGearData class >> registerChillOutIn: catalog [
 		registerTypedLayout: layout
 		forReference: reference
 		information: information
+		in: catalog
+]
+
+{ #category : 'registration' }
+CIWorkbookNamedGearData class >> registerEventKneepads: reference minors: minors talentId: talentId parameters: parameters in: catalog [
+	| layout information type talent |
+	layout := CIGearGenerationLayout
+			slots: {self coreSlotFor: reference in: catalog} , minors
+			modSockets: #()
+			evidence: (', '
+					join: (#(talent description core minor1 minor2 minor3)
+							collect: [ :field | reference evidenceForField: field ])).
+	information := Dictionary new.
+	#(brand description acquisition flavour release)
+		do: [ :field | 
+			(reference fieldAt: field)
+				ifNotNil: [ :value | information at: field put: value ] ].
+	type := self
+			registerTypedLayout: layout
+			forReference: reference
+			information: information
+			in: catalog.
+	talent := catalog
+			registerTalent: (CIItemTalent
+					id: talentId
+					name: (reference fieldAt: #talent)
+					eligibility: type talentEligibility
+					parameters: parameters
+					comment: (reference fieldAt: #description)).
+	type fixedTalent: talent.
+	catalog talentPool: {talent id} for: type id
+]
+
+{ #category : 'registration' }
+CIWorkbookNamedGearData class >> registerEventKneepadsIn: catalog [
+	| basic attributes snow turmoil |
+	attributes := catalog attributeCatalogue.
+	basic := attributes definitionsIn: #gearMinor.
+	snow := (1 to: 3)
+			collect: [ :index | 
+				CIGearAttributeSlot
+					id: 'minor' , index asString
+					role: #minor
+					choices: basic
+					fixed: nil
+					minimum: nil
+					maximum: nil ].
+	turmoil := {CIGearAttributeSlot
+				id: 'minor1'
+				role: #minor
+				choices: {attributes definitionAt: 'gear.minor.criticalHitDamage'}
+				fixed: 0.12
+				minimum: nil
+				maximum: nil.
+			CIGearAttributeSlot
+				id: 'minor2'
+				role: #minor
+				choices: {attributes definitionAt: 'gear.minor.criticalHitChance'}
+				fixed: 0.06
+				minimum: nil
+				maximum: nil}.
+	self
+		registerEventKneepads: (catalog namedGearReferenceAt: 'Snow Machine')
+		minors: snow
+		talentId: 'flurry'
+		parameters: {#trigger -> #statusEffectApplied.
+				#effect -> #snowfall} asDictionary
+		in: catalog.
+	self
+		registerEventKneepads: (catalog namedGearReferenceAt: 'Turmoil')
+		minors: turmoil
+		talentId: 'bewildered'
+		parameters: {#trigger -> #weaponDamage.
+				#redirectFraction -> 0.50.
+				#maximumDistanceMetres -> 30.
+				#otherEnemyCount -> 1.
+				#withoutOtherEnemy -> #normalDamage.
+				#excludesArmorPlates -> true} asDictionary
 		in: catalog
 ]
 
@@ -283,16 +362,17 @@ CIWorkbookNamedGearData class >> registerReference: reference minorSlots: minorS
 
 { #category : 'registration' }
 CIWorkbookNamedGearData class >> registerTypedLayout: layout forReference: reference information: information in: catalog [
-	| identifier |
+	| identifier type |
 	identifier := reference itemDefinitionIdentifier.
-	catalog
-		register: (CIWorkbookNamedGearType
-				id: identifier
-				name: reference name
-				slot: reference slot
-				layout: layout
-				sockets: #()
-				information: information).
+	type := CIWorkbookNamedGearType
+			id: identifier
+			name: reference name
+			slot: reference slot
+			layout: layout
+			sockets: #()
+			information: information.
+	catalog register: type.
 	layout modSockets
-		do: [ :socket | catalog modCatalogue registerSocket: socket forItem: identifier ]
+		do: [ :socket | catalog modCatalogue registerSocket: socket forItem: identifier ].
+	^ type
 ]

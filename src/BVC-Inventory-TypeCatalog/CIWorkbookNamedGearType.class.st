@@ -3,7 +3,8 @@ Class {
 	#superclass : 'CIGearType',
 	#instVars : [
 		'layout',
-		'sourceInformation'
+		'sourceInformation',
+		'fixedTalent'
 	],
 	#category : 'BVC-Inventory-TypeCatalog',
 	#package : 'BVC-Inventory-TypeCatalog'
@@ -27,6 +28,31 @@ CIWorkbookNamedGearType class >> id: anId name: aName slot: gearSlot layout: ite
 		slot: gearSlot
 		attributes: #()
 		sockets: sockets) initializeLayout: itemLayout information: information
+]
+
+{ #category : 'accessing' }
+CIWorkbookNamedGearType >> fixedTalent [
+	^ fixedTalent
+]
+
+{ #category : 'initialization' }
+CIWorkbookNamedGearType >> fixedTalent: aTalent [
+	fixedTalent := aTalent
+]
+
+{ #category : 'descriptions' }
+CIWorkbookNamedGearType >> fixedTalentDescription [
+	<magritteDescription>
+	^ MAToOneRelationDescription new
+		accessor: #fixedTalent;
+		label: 'Fixed talent';
+		classes: {CIItemTalent};
+		reference: (MAStringDescription new
+				accessor: #displayName;
+				yourself) asContainer;
+		priority: 106;
+		beReadOnly;
+		yourself
 ]
 
 { #category : 'accessing' }
