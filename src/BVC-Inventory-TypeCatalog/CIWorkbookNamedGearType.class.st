@@ -57,7 +57,10 @@ CIWorkbookNamedGearType >> fixedTalentDescription [
 
 { #category : 'accessing' }
 CIWorkbookNamedGearType >> gearFamilyIdentifier [
-	^ CIWorkbookFamilyData brandIdentifierFor: (sourceInformation at: #brand)
+	^ sourceInformation
+		at: #brand
+		ifPresent: [ :brand | CIWorkbookFamilyData brandIdentifierFor: brand ]
+		ifAbsent: [ nil ]
 ]
 
 { #category : 'accessing' }
@@ -85,18 +88,18 @@ CIWorkbookNamedGearType >> generationLayoutDescription [
 CIWorkbookNamedGearType >> initializeLayout: itemLayout information: information [
 	layout := itemLayout.
 	sourceInformation := information collect: #copy.
-	self
-		inspectorIdentity: (Dictionary new
-				at: 'inspectorManufacturer' put: (sourceInformation at: #brand);
-				yourself).
+	sourceInformation
+		at: #brand
+		ifPresent: [ :brand | self inspectorIdentity: {'inspectorManufacturer' -> brand} asDictionary ].
 	^ self
 ]
 
 { #category : 'spawning' }
 CIWorkbookNamedGearType >> inventoryFamilyMetadata [
-	^ Dictionary new
-		at: #brandName put: (sourceInformation at: #brand);
-		yourself
+	^ sourceInformation
+		at: #brand
+		ifPresent: [ :brand | {#brandName -> brand} asDictionary ]
+		ifAbsent: [ Dictionary new ]
 ]
 
 { #category : 'spawning' }

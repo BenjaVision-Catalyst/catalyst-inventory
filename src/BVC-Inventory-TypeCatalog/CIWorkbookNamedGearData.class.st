@@ -22,7 +22,7 @@ CIWorkbookNamedGearData class >> basicMinorSlotsIn: catalog [
 CIWorkbookNamedGearData class >> coreSlotFor: reference in: catalog [
 	| attributeData text definition |
 	text := reference fieldAt: #core.
-	attributeData := #(#('Weapon damage / 1.5% - 15%' 'gear.core.weaponDamage' nil 0.015 0.15) #('Armour / 16,594 - 170.000' 'gear.core.armor' nil 16594 170000) #('>+1< / Skill tier' 'gear.core.skillTier' 1 nil nil) #('15% Weapon Damage' 'gear.core.weaponDamage' 0.15 nil nil))
+	attributeData := #(#('Weapon damage / 1.5% - 15%' 'gear.core.weaponDamage' nil 0.015 0.15) #('Armour / 16,594 - 170.000' 'gear.core.armor' nil 16594 170000) #('Armour / 16,594 - 170,000' 'gear.core.armor' nil 16594 170000) #('>+1< / Skill tier' 'gear.core.skillTier' 1 nil nil) #('15% Weapon Damage' 'gear.core.weaponDamage' 0.15 nil nil))
 			detect: [ :spec | spec first = text ]
 			ifNone: [ self error: 'Unresolved named gear core: ' , reference name ].
 	definition := catalog attributeCatalogue definitionAt: attributeData second.
@@ -54,7 +54,8 @@ CIWorkbookNamedGearData class >> registerAdditionalIn: catalog [
 	self registerFixedMinorGlovesAndKneesIn: catalog.
 	self registerEventKneepadsIn: catalog.
 	self registerFixedTalentBackpacksIn: catalog.
-	self registerFixedTalentChestsIn: catalog
+	self registerFixedTalentChestsIn: catalog.
+	self registerExoticMasksIn: catalog
 ]
 
 { #category : 'registration' }
@@ -134,6 +135,80 @@ CIWorkbookNamedGearData class >> registerEventKneepadsIn: catalog [
 				#otherEnemyCount -> 1.
 				#withoutOtherEnemy -> #normalDamage.
 				#excludesArmorPlates -> true} asDictionary
+		in: catalog
+]
+
+{ #category : 'registration' }
+CIWorkbookNamedGearData class >> registerExoticMasksIn: catalog [
+	| attributes catharsis incomingRepair sockets |
+	attributes := catalog attributeCatalogue.
+	catharsis := catalog namedGearReferenceAt: 'Catharsis'.
+	incomingRepair := attributes
+			register: (CIAttributeDefinition
+					id: 'gear.exotic.catharsis.incomingRepair'
+					label: 'Incoming Repair'
+					context: #exoticGearMinor
+					group: 'Defensive'
+					values: {#standardMaximum
+								-> (CIAttributeValue
+										status: #documented
+										raw: '20%'
+										magnitude: 0.20
+										unit: #fraction
+										evidence: (catharsis evidenceForField: #minor1))} asDictionary
+					notes: #()).
+	sockets := {CIItemSocket id: 'gearMod1' interface: #gearMod}.
+	self
+		registerFixedTalentGear: (catalog namedGearReferenceAt: 'Vile')
+		minors: {CIGearAttributeSlot
+					id: 'minor1'
+					role: #minor
+					choices: {attributes definitionAt: 'gear.minor.statusEffects'}
+					fixed: nil
+					minimum: 0.05
+					maximum: 0.10.
+				CIGearAttributeSlot
+					id: 'minor2'
+					role: #minor
+					choices: {attributes definitionAt: 'gear.minor.hazardProtection'}
+					fixed: nil
+					minimum: 0.05
+					maximum: 0.10}
+		sockets: sockets
+		talentId: 'toxicDelivery'
+		parameters: {#trigger -> #statusEffectApplied.
+				#durationSeconds -> 10.
+				#damageBasis -> #concussionGrenade.
+				#totalDamageFraction -> 0.50.
+				#scalesWithStatusEffects -> true} asDictionary
+		in: catalog.
+	self
+		registerFixedTalentGear: catharsis
+		minors: {CIGearAttributeSlot
+					id: 'minor1'
+					role: #minor
+					choices: {incomingRepair}
+					fixed: nil
+					minimum: 0.078
+					maximum: 0.20.
+				CIGearAttributeSlot
+					id: 'minor2'
+					role: #minor
+					choices: {attributes definitionAt: 'gear.minor.armorRegeneration'}
+					fixed: nil
+					minimum: 1689
+					maximum: 4925}
+		sockets: sockets
+		talentId: 'viciousCycle'
+		parameters: {#trigger -> #damageTaken.
+				#maximumStacks -> 30.
+				#weaponDamagePerStack -> 0.015.
+				#purgeTrigger -> #damageTakenAtMaximumStacks.
+				#purgesStacks -> true.
+				#purgesStatusEffects -> true.
+				#healingCloudMaxArmorFraction -> 0.05.
+				#healingCloudDurationSeconds -> 10.
+				#healingCloudRecipients -> #alliesInCloud} asDictionary
 		in: catalog
 ]
 

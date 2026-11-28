@@ -1075,6 +1075,65 @@ CIThatGameLaunchInventoryTest >> testExoticGenerationSeparatesCoreOverridesMinor
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testExoticMasksGenerateAndReload [
+	| catalog path store cases |
+	catalog := CIGameItemTypes buildCatalog.
+	path := (directory / 'exotic-masks.ston') fullName.
+	store := CIInventorySnapshotStore at: path.
+	cases := #(#('Vile' 'gear.workbook.vile' 'toxicDelivery' nil 'gear.minor.statusEffects' 0.05 0.10 'gear.minor.hazardProtection' 0.05 0.10) #('Catharsis' 'gear.workbook.catharsis' 'viciousCycle' 50000 'gear.exotic.catharsis.incomingRepair' 0.078 0.20 'gear.minor.armorRegeneration' 1689 4925)).
+	cases
+		do: [ :spec | 
+			| reference type layout talent values item |
+			reference := catalog namedGearReferenceAt: spec first.
+			self assert: reference kind equals: #exotic.
+			self assert: reference itemDefinitionIdentifier equals: spec second.
+			type := catalog typeAt: spec second.
+			layout := type generationLayout.
+			talent := (type magritteDescription children
+					detect: [ :description | description label = 'Fixed talent' ]) read: type.
+			self assert: talent identicalTo: (catalog talentAt: spec third).
+			self assert: type gearFamilyIdentifier isNil.
+			self assert: (layout slots collect: #role) equals: #(core minor minor).
+			self
+				assert: layout slots second eligibleAttributeIds asArray
+				equals: {spec fifth}.
+			self assert: layout slots second minimum equals: spec sixth.
+			self assert: layout slots second maximum equals: (spec at: 7).
+			self
+				assert: layout slots third eligibleAttributeIds asArray
+				equals: {spec at: 8}.
+			self assert: layout slots third minimum equals: (spec at: 9).
+			self assert: layout slots third maximum equals: (spec at: 10).
+			self assert: (layout modSockets collect: #id) equals: #('gearMod1').
+			values := {'minor1'
+						-> (CIGearAttributeRoll attribute: spec fifth value: spec sixth).
+					'minor2'
+						-> (CIGearAttributeRoll attribute: (spec at: 8) value: (spec at: 10))}
+					asDictionary.
+			spec fourth ifNotNil: [ :armor | values at: 'core' put: armor ].
+			item := store
+					grantItem: type id
+					type: type id
+					values: values
+					from: catalog
+					forOwner: 'exotic-masks'.
+			self assert: item talentIdentifier equals: spec third ].
+	((CIInventorySnapshotStore at: path) allRowsForOwner: 'exotic-masks')
+		do: [ :item | 
+			| spec layout |
+			spec := cases detect: [ :each | each second = item itemIdentifier ].
+			layout := (item magritteDescription children
+					detect: [ :description | description label = 'Generation layout' ])
+					read: item.
+			self assert: (layout modSockets collect: #id) equals: #('gearMod1').
+			self
+				assert: (item rolledAttributes collect: #value)
+				equals: {spec sixth.
+						spec at: 10}.
+			self assert: item talentIdentifier equals: spec third ]
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testExpertiseProgressionRequiresProficiencyAndRespectsAccountCap [
 	| catalog rule |
 	catalog := CIGameItemTypes buildCatalog.
@@ -2270,7 +2329,7 @@ CIThatGameLaunchInventoryTest >> testNamedGearReferencesPreserveSplitRowsAndExpo
 	self assert: (rows count: [ :each | each kind = #exotic ]) equals: 32.
 	self
 		assert: (rows count: [ :each | each itemDefinitionIdentifier notNil ])
-		equals: 59.
+		equals: 61.
 	reference := catalog namedGearReferenceAt: 'Vile'.
 	self assert: (reference fieldAt: #talent) equals: 'Toxic Delivery'.
 	self

@@ -481,3 +481,17 @@ weapon damage and Benefactor has a ten-second duration. Gear
 Talents K4 and K10 supply the explicit PvP overrides. Benefactor's
 exact Utility scaling curve and undocumented roll distributions
 remain unspecified.
+
+## Vile and Catharsis
+
+Gear Named + Exotics F68:K71 supplies the two exotic masks and their
+split name and stat rows. Both have one gear mod socket. Vile has +1
+Utility, 5–10% Status Effects, and 5–10% Hazard Protection. Toxic
+Delivery applies a ten-second damage-over-time effect based on 50%
+of Concussion Grenade damage, increased by Status Effects. Catharsis
+has 16,594–170,000 Armor, 7.8–20% Incoming Repair, and 1,689–4,925
+Armor Regeneration. Vicious Cycle grants 1.5% Weapon Damage per stack,
+up to 30. Taking damage at the cap purges stacks and status effects
+and drops a ten-second allied healing cloud with a 5% Max Armor
+value. Tick cadence, cloud radius, scaling formula, and roll
+distributions remain unspecified.
