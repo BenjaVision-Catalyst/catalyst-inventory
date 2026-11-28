@@ -495,3 +495,14 @@ up to 30. Taking damage at the cap purges stacks and status effects
 and drops a ten-second allied healing cloud with a 5% Max Armor
 value. Tick cadence, cloud radius, scaling formula, and roll
 distributions remain unspecified.
+
+## Coyote’s Mask
+
+Gear Named + Exotics F72:K72 and D73 give Coyote’s Mask a 1.5–15%
+Weapon Damage core, 1.2–6% Critical Hit Chance, 6–12% Critical Hit
+Damage, and one gear mod socket. Pack Instincts grants the wearer
+and allies distance-based bonuses from the last enemy hit.
+The workbook records 0–15 m as +25% Critical Hit Damage, 15–25 m
+as +10% Critical Hit Chance and Damage, and 25 m+ as +25%
+Critical Hit Chance. Boundary tie-breaking at 15 and 25 m,
+duration, stacking, and roll distributions remain unspecified.

@@ -1080,7 +1080,13 @@ CIThatGameLaunchInventoryTest >> testExoticMasksGenerateAndReload [
 	catalog := CIGameItemTypes buildCatalog.
 	path := (directory / 'exotic-masks.ston') fullName.
 	store := CIInventorySnapshotStore at: path.
-	cases := #(#('Vile' 'gear.workbook.vile' 'toxicDelivery' nil 'gear.minor.statusEffects' 0.05 0.10 'gear.minor.hazardProtection' 0.05 0.10) #('Catharsis' 'gear.workbook.catharsis' 'viciousCycle' 50000 'gear.exotic.catharsis.incomingRepair' 0.078 0.20 'gear.minor.armorRegeneration' 1689 4925)).
+	cases := #(#('Vile' 'gear.workbook.vile' 'toxicDelivery' nil 'gear.minor.statusEffects' 0.05 0.10 'gear.minor.hazardProtection' 0.05 0.10) #('Catharsis' 'gear.workbook.catharsis' 'viciousCycle' 50000 'gear.exotic.catharsis.incomingRepair' 0.078 0.20 'gear.minor.armorRegeneration' 1689 4925) #('Coyote’s Mask' 'gear.workbook.coyotesMask' 'packInstincts' 0.10 'gear.minor.criticalHitChance' 0.012 0.06 'gear.minor.criticalHitDamage' 0.06 0.12)).
+	self
+		assert: ((catalog talentAt: 'packInstincts') parameters at: #midDistanceMetres)
+		equals: #(15 25).
+	self
+		assert: ((catalog talentAt: 'packInstincts') parameters at: #midCriticalHitChance)
+		equals: 0.10.
 	cases
 		do: [ :spec | 
 			| reference type layout talent values item |
@@ -2329,7 +2335,7 @@ CIThatGameLaunchInventoryTest >> testNamedGearReferencesPreserveSplitRowsAndExpo
 	self assert: (rows count: [ :each | each kind = #exotic ]) equals: 32.
 	self
 		assert: (rows count: [ :each | each itemDefinitionIdentifier notNil ])
-		equals: 61.
+		equals: 62.
 	reference := catalog namedGearReferenceAt: 'Vile'.
 	self assert: (reference fieldAt: #talent) equals: 'Toxic Delivery'.
 	self

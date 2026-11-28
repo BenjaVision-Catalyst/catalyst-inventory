@@ -209,6 +209,34 @@ CIWorkbookNamedGearData class >> registerExoticMasksIn: catalog [
 				#healingCloudMaxArmorFraction -> 0.05.
 				#healingCloudDurationSeconds -> 10.
 				#healingCloudRecipients -> #alliesInCloud} asDictionary
+		in: catalog.
+	self
+		registerFixedTalentGear: (catalog namedGearReferenceAt: 'Coyote’s Mask')
+		minors: {CIGearAttributeSlot
+					id: 'minor1'
+					role: #minor
+					choices: {attributes definitionAt: 'gear.minor.criticalHitChance'}
+					fixed: nil
+					minimum: 0.012
+					maximum: 0.06.
+				CIGearAttributeSlot
+					id: 'minor2'
+					role: #minor
+					choices: {attributes definitionAt: 'gear.minor.criticalHitDamage'}
+					fixed: nil
+					minimum: 0.06
+					maximum: 0.12}
+		sockets: sockets
+		talentId: 'packInstincts'
+		parameters: {#distanceBasis -> #lastEnemyHit.
+				#recipients -> #wearerAndAllAllies.
+				#closeDistanceMetres -> #(0 15).
+				#closeCriticalHitDamage -> 0.25.
+				#midDistanceMetres -> #(15 25).
+				#midCriticalHitChance -> 0.10.
+				#midCriticalHitDamage -> 0.10.
+				#farDistanceMetres -> 25.
+				#farCriticalHitChance -> 0.25} asDictionary
 		in: catalog
 ]
 
