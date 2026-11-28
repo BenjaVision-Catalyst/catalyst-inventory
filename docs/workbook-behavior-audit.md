@@ -405,3 +405,15 @@ an armor kit on use and increases specialization armor kit bonuses
 by 100%. The talent requires ten seconds to arm. The workbook leaves
 the arming trigger, precise stack tick timing, and roll distributions
 unspecified.
+
+## Chainkiller and Pointman
+
+Gear Named + Exotics F31:K32 gives Chainkiller 1.5–15% Weapon Damage and
+Pointman 16,594–170,000 Armor. Each has two basic minors and one gear mod
+socket. Perfect Headhunter adds 150% of the headshot killing blow’s damage
+to the next weapon hit within 30 seconds. The cap is 800% of weapon damage,
+rising to 1,250% when headshot damage exceeds 150%. Perfect Vanguard makes
+the deployed shield invulnerable for five seconds and grants all other
+allies 50% of the wearer’s Armor as bonus armor for 20 seconds. Cooldown is
+25 seconds. Undocumented roll distributions and combat timing details
+remain unspecified.

@@ -453,6 +453,31 @@ CIWorkbookNamedGearData class >> registerFixedTalentChestsIn: catalog [
 				#kitRetentionChance -> 0.75.
 				#specializationArmorKitBonusIncrease -> 1.0.
 				#armingSeconds -> 10} asDictionary
+		in: catalog.
+	self
+		registerFixedTalentGear: (catalog namedGearReferenceAt: 'Chainkiller')
+		minors: minors
+		sockets: sockets
+		talentId: 'perfectHeadhunter'
+		parameters: {#trigger -> #headshotKill.
+				#appliesTo -> #nextWeaponHit.
+				#windowSeconds -> 30.
+				#killingBlowDamageMultiplier -> 1.50.
+				#weaponDamageCapMultiplier -> 8.
+				#highHeadshotDamageThreshold -> 1.50.
+				#highHeadshotWeaponDamageCapMultiplier -> 12.50} asDictionary
+		in: catalog.
+	self
+		registerFixedTalentGear: (catalog namedGearReferenceAt: 'Pointman')
+		minors: minors
+		sockets: sockets
+		talentId: 'perfectVanguard'
+		parameters: {#trigger -> #shieldDeployed.
+				#shieldInvulnerabilitySeconds -> 5.
+				#bonusArmorFractionOfWearerArmor -> 0.50.
+				#recipients -> #allOtherAllies.
+				#bonusArmorDurationSeconds -> 20.
+				#cooldownSeconds -> 25} asDictionary
 		in: catalog
 ]
 
