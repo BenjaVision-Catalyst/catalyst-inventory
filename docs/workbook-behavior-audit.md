@@ -263,3 +263,15 @@ socket definitions for compatibility, and the generated mask persists the
 layout with the resolved minor and its two installable socket entries.
 Attribute Info supplies the caps of eligible basic attributes. A
 Chill Out-specific minor minimum and roll distribution remain unspecified.
+
+
+## Punch Drunk object model
+
+Gear Named + Exotics H2:J2 defines the weapon damage core, fixed 20%
+headshot damage minor, and a remaining basic minor excluding headshot
+damage. Attribute Info A66 supports the mask's ordinary gear mod socket.
+The layout owns the two minor slot objects and the single socket object.
+The mod catalog shares that socket, and generated masks retain the layout.
+Attribute Info supplies the allowed basic attribute caps. Punch Drunk's
+remaining minor minimum, selection weights, and roll distribution remain
+unspecified.

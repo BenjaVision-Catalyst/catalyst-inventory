@@ -1843,10 +1843,21 @@ CIThatGameLaunchInventoryTest >> testNamedFixedAndExoticMinorAttributesSurviveIn
 
 { #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testNamedGearLayoutsEnforceFixedRollsExclusionsAndSocketCounts [
-	| catalog type layout path store owner punch chill missing roll snapshot |
+	| catalog type layout path store owner punch chill missing roll snapshot description socket |
 	catalog := CIGameItemTypes buildCatalog.
 	type := catalog typeAt: 'gear.workbook.punchDrunk'.
-	layout := type generationLayout.
+	description := type magritteDescription children
+			detect: [ :field | field label = 'Generation layout' ].
+	layout := description read: type.
+	description := layout magritteDescription children
+			detect: [ :field | field label = 'Gear mod sockets' ].
+	socket := (description read: layout) first.
+	self assert: layout modSockets size equals: 1.
+	self assert: socket interface equals: #gearMod.
+	self
+		assert: (catalog modCatalogue socketAt: socket id forItem: type id)
+		identicalTo: socket.
+	self assert: layout slots third minimum isNil.
 	self assert: (layout slots collect: #id) equals: #('core' 'minor1' 'minor2').
 	self assert: layout slots second fixedValue equals: 0.20.
 	self
@@ -1918,7 +1929,28 @@ CIThatGameLaunchInventoryTest >> testNamedGearLayoutsEnforceFixedRollsExclusions
 	self
 		assert: (chill modSlots collect: #slotIdentifier)
 		equals: #('gearMod1' 'gearMod2').
+	store
+		grantGearMod: 'punch-mod'
+		definition: 'gearMod.criticalHitChance'
+		tier: 2
+		value: 0.04
+		from: catalog
+		forOwner: owner.
+	store
+		installMod: 'punch-mod'
+		on: 'punch'
+		socket: socket id
+		from: catalog
+		forOwner: owner.
 	snapshot := (CIInventorySnapshotStore at: path) allRowsForOwner: owner.
+	self
+		assert: snapshot first modSlots first equippedModIdentifier
+		equals: 'punch-mod'.
+	description := snapshot first magritteDescription children
+			detect: [ :field | field label = 'Generation layout' ].
+	self
+		assert: ((description read: snapshot first) modSockets collect: #id)
+		equals: #('gearMod1').
 	self
 		assert: (snapshot first rolledAttributes collect: #generationSlotIdentifier)
 		equals: #('minor1' 'minor2').
