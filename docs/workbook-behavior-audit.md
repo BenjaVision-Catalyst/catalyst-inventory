@@ -297,3 +297,13 @@ ordinary mask mod socket (Attribute Info A66). The fixed attributes
 are named gear attributes and do not enter the basic minor pool.
 Undocumented remaining-roll minima, weights, and distributions are
 left unspecified.
+
+## Contractor’s Gloves, Motherly Love, and Fox’s Prayer
+
+Gear Named + Exotics H51:K52 and H61:K61 specify +8% Damage to Armor,
++25% Gadget Health (Skill Health in the workbook), and +8% Damage to
+Targets Out of Cover, respectively. Each item has one remaining basic
+minor and an explicitly empty gear mod socket layout. Motherly Love
+has a fixed +1 Gadget Tier core. The other two have Weapon Damage
+cores from 1.5% to 15%. Undocumented remaining-roll minima, weights,
+and distributions remain unspecified.

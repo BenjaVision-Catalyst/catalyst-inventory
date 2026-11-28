@@ -50,7 +50,8 @@ CIWorkbookNamedGearData class >> registerAdditionalIn: catalog [
 				talent: spec second
 				in: catalog ].
 	self registerFixedMinorGlovesIn: catalog.
-	self registerFixedMinorMasksIn: catalog
+	self registerFixedMinorMasksIn: catalog.
+	self registerFixedMinorGlovesAndKneesIn: catalog
 ]
 
 { #category : 'registration' }
@@ -123,6 +124,14 @@ CIWorkbookNamedGearData class >> registerFixedMinorGear: reference attribute: at
 ]
 
 { #category : 'registration' }
+CIWorkbookNamedGearData class >> registerFixedMinorGlovesAndKneesIn: catalog [
+	self
+		registerNamedFixedMinorSpecs: #(#('Contractor’s Gloves' 'gear.named.contractorsGloves.damageToArmor' 'Damage to Armor' 'Offensive' '8%' 0.08) #('Motherly Love' 'gear.named.motherlyLove.gadgetHealth' 'Gadget Health' 'Utility' '25%' 0.25) #('Fox’s Prayer' 'gear.named.foxsPrayer.damageToTargetsOutOfCover' 'Damage to Targets Out of Cover' 'Offensive' '8%' 0.08))
+		sockets: #()
+		in: catalog
+]
+
+{ #category : 'registration' }
 CIWorkbookNamedGearData class >> registerFixedMinorGlovesIn: catalog [
 	| attributes deathgrips armorOnKill |
 	attributes := catalog attributeCatalogue.
@@ -162,7 +171,15 @@ CIWorkbookNamedGearData class >> registerFixedMinorGlovesIn: catalog [
 
 { #category : 'registration' }
 CIWorkbookNamedGearData class >> registerFixedMinorMasksIn: catalog [
-	#(#('Nightwatcher' 'gear.named.nightwatcher.scannerPulseHaste' 'Scanner Pulse Haste' 'Utility' '100%' 1) #('Visionario' 'gear.named.visionario.optimalRange' 'Optimal Range' 'Offensive' '50%' 0.50) #('The Hollow Man' 'gear.named.theHollowMan.damageToHealth' 'Damage to Health' 'Offensive' '14%' 0.14))
+	self
+		registerNamedFixedMinorSpecs: #(#('Nightwatcher' 'gear.named.nightwatcher.scannerPulseHaste' 'Scanner Pulse Haste' 'Utility' '100%' 1) #('Visionario' 'gear.named.visionario.optimalRange' 'Optimal Range' 'Offensive' '50%' 0.50) #('The Hollow Man' 'gear.named.theHollowMan.damageToHealth' 'Damage to Health' 'Offensive' '14%' 0.14))
+		sockets: {CIItemSocket id: 'gearMod1' interface: #gearMod}
+		in: catalog
+]
+
+{ #category : 'registration' }
+CIWorkbookNamedGearData class >> registerNamedFixedMinorSpecs: specs sockets: sockets in: catalog [
+	specs
 		do: [ :spec | 
 			| reference value attribute |
 			reference := catalog namedGearReferenceAt: spec first.
@@ -184,7 +201,7 @@ CIWorkbookNamedGearData class >> registerFixedMinorMasksIn: catalog [
 				registerFixedMinorGear: reference
 				attribute: attribute
 				value: value magnitude
-				sockets: {CIItemSocket id: 'gearMod1' interface: #gearMod}
+				sockets: sockets
 				in: catalog ]
 ]
 

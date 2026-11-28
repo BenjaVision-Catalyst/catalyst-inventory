@@ -1846,7 +1846,7 @@ CIThatGameLaunchInventoryTest >> testNamedFixedMinorGlovesKeepTypedRollsWithoutM
 	| catalog cases path store basic |
 	catalog := CIGameItemTypes buildCatalog.
 	basic := (catalog attributeCatalogue definitionsIn: #gearMinor) collect: #id.
-	cases := #(#('gear.workbook.eaglesGrasp' 'gear.minor.weaponHandling' 0.15 0.10) #('gear.workbook.firmHandshake' 'gear.minor.statusEffects' 0.16 0.10) #('gear.workbook.deathgrips' 'gear.named.deathgrips.armorOnKill' 0.10 50000)).
+	cases := #(#('gear.workbook.eaglesGrasp' 'gear.minor.weaponHandling' 0.15 0.10) #('gear.workbook.firmHandshake' 'gear.minor.statusEffects' 0.16 0.10) #('gear.workbook.deathgrips' 'gear.named.deathgrips.armorOnKill' 0.10 50000) #('gear.workbook.contractorsGloves' 'gear.named.contractorsGloves.damageToArmor' 0.08 0.10) #('gear.workbook.motherlyLove' 'gear.named.motherlyLove.gadgetHealth' 0.25 1) #('gear.workbook.foxsPrayer' 'gear.named.foxsPrayer.damageToTargetsOutOfCover' 0.08 0.10)).
 	path := (directory / 'fixed-minor-gloves.ston') fullName.
 	store := CIInventorySnapshotStore at: path.
 	cases
@@ -2105,7 +2105,7 @@ CIThatGameLaunchInventoryTest >> testNamedGearReferencesPreserveSplitRowsAndExpo
 	self assert: (rows count: [ :each | each kind = #exotic ]) equals: 32.
 	self
 		assert: (rows count: [ :each | each itemDefinitionIdentifier notNil ])
-		equals: 17.
+		equals: 20.
 	reference := catalog namedGearReferenceAt: 'Vile'.
 	self assert: (reference fieldAt: #talent) equals: 'Toxic Delivery'.
 	self
