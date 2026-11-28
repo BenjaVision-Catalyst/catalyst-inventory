@@ -275,3 +275,15 @@ The mod catalog shares that socket, and generated masks retain the layout.
 Attribute Info supplies the allowed basic attribute caps. Punch Drunk's
 remaining minor minimum, selection weights, and roll distribution remain
 unspecified.
+
+## Fixed minor gloves
+
+The Gear Named + Exotics rows H53:K53 (Eagle’s Grasp), H54:K54
+(Firm Handshake), and H50:K50 (Deathgrips) specify one fixed minor
+and one basic minor each. Eagle’s Grasp has +15% Weapon Handling
+and Firm Handshake has +16% Status Effects. Their remaining rolls
+exclude the fixed attribute. Deathgrips has +10% Armor on Kill as
+a named percentage attribute, separate from the flat gear mod, and
+can roll any basic minor. All three have zero gear mod sockets.
+Undocumented remaining-roll minima, weights, and distributions are
+left unspecified.

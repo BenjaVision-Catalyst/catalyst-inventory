@@ -49,31 +49,7 @@ CIWorkbookNamedGearData class >> registerAdditionalIn: catalog [
 				sockets: #('gearMod1')
 				talent: spec second
 				in: catalog ].
-	#(#('Eagles Grasp' 'gear.minor.weaponHandling' 0.15) #('Firm Handshake' 'gear.minor.statusEffects' 0.16))
-		do: [ :spec | 
-			| attribute reference |
-			reference := catalog namedGearReferenceAt: spec first.
-			attribute := catalog attributeCatalogue definitionAt: spec second.
-			self
-				registerReference: reference
-				minorSlots: {CIGearAttributeSlot
-							id: 'minor1'
-							role: #minor
-							choices: {attribute}
-							fixed: spec third
-							minimum: nil
-							maximum: nil.
-						CIGearAttributeSlot
-							id: 'minor2'
-							role: #minor
-							choices: ((catalog attributeCatalogue definitionsIn: #gearMinor)
-									reject: [ :each | each id = attribute id ])
-							fixed: nil
-							minimum: nil
-							maximum: nil}
-				sockets: #()
-				talent: nil
-				in: catalog ]
+	self registerFixedMinorGlovesIn: catalog
 ]
 
 { #category : 'registration' }
@@ -103,6 +79,79 @@ CIWorkbookNamedGearData class >> registerChillOutIn: catalog [
 		registerTypedLayout: layout
 		forReference: reference
 		information: information
+		in: catalog
+]
+
+{ #category : 'registration' }
+CIWorkbookNamedGearData class >> registerFixedMinorGloves: reference attribute: attribute value: amount in: catalog [
+	| fixedMinor remainingMinor layout information |
+	fixedMinor := CIGearAttributeSlot
+			id: 'minor1'
+			role: #minor
+			choices: {attribute}
+			fixed: amount
+			minimum: nil
+			maximum: nil.
+	remainingMinor := CIGearAttributeSlot
+			id: 'minor2'
+			role: #minor
+			choices: ((catalog attributeCatalogue definitionsIn: #gearMinor)
+					reject: [ :each | each id = attribute id ])
+			fixed: nil
+			minimum: nil
+			maximum: nil.
+	layout := CIGearGenerationLayout
+			slots: {self coreSlotFor: reference in: catalog.
+					fixedMinor.
+					remainingMinor}
+			modSockets: #()
+			evidence: (', '
+					join: (#(core minor1 minor2 minor3)
+							collect: [ :field | reference evidenceForField: field ])).
+	information := Dictionary new.
+	#(brand description acquisition flavour)
+		do: [ :field | 
+			(reference fieldAt: field)
+				ifNotNil: [ :value | information at: field put: value ] ].
+	self
+		registerTypedLayout: layout
+		forReference: reference
+		information: information
+		in: catalog
+]
+
+{ #category : 'registration' }
+CIWorkbookNamedGearData class >> registerFixedMinorGlovesIn: catalog [
+	| attributes deathgrips armorOnKill |
+	attributes := catalog attributeCatalogue.
+	self
+		registerFixedMinorGloves: (catalog namedGearReferenceAt: 'Eagles Grasp')
+		attribute: (attributes definitionAt: 'gear.minor.weaponHandling')
+		value: 0.15
+		in: catalog.
+	self
+		registerFixedMinorGloves: (catalog namedGearReferenceAt: 'Firm Handshake')
+		attribute: (attributes definitionAt: 'gear.minor.statusEffects')
+		value: 0.16
+		in: catalog.
+	deathgrips := catalog namedGearReferenceAt: 'Deathgrips'.
+	armorOnKill := CIAttributeValue
+			status: #documented
+			raw: '10%'
+			magnitude: 0.10
+			unit: #fraction
+			evidence: (deathgrips evidenceForField: #minor1).
+	self
+		registerFixedMinorGloves: deathgrips
+		attribute: (attributes
+				register: (CIAttributeDefinition
+						id: 'gear.named.deathgrips.armorOnKill'
+						label: 'Armor on Kill'
+						context: #namedGearMinor
+						group: 'Defensive'
+						values: {#standardMaximum -> armorOnKill} asDictionary
+						notes: #()))
+		value: armorOnKill magnitude
 		in: catalog
 ]
 

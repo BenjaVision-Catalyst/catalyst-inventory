@@ -59,6 +59,13 @@ CIGearGenerationLayout >> evidenceDescription [
 		yourself
 ]
 
+{ #category : 'testing' }
+CIGearGenerationLayout >> hasModSocketLayout [
+	"An explicit empty socket layout is a documented layout."
+
+	^ modSockets notNil
+]
+
 { #category : 'initialization' }
 CIGearGenerationLayout >> initializeModSockets: socketDefinitions [
 	(socketDefinitions

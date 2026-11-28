@@ -75,18 +75,17 @@ CIWorkbookNamedGearType >> inventoryFamilyMetadata [
 
 { #category : 'spawning' }
 CIWorkbookNamedGearType >> inventoryItem: itemIdentifier values: values talentIdentifier: aTalentIdentifier [
-	| typedSockets socketIds item |
-	typedSockets := layout modSockets.
-	socketIds := typedSockets
-			ifEmpty: [ socketIdentifiers ]
-			ifNotEmpty: [ typedSockets collect: #id ].
+	| socketIds item |
+	socketIds := layout hasModSocketLayout
+			ifTrue: [ layout modSockets collect: #id ]
+			ifFalse: [ socketIdentifiers ].
 	item := self
 			inventoryItem: itemIdentifier
 			attributes: (layout attributesFor: values)
 			sockets: (socketIds
 					collect: [ :id | CIInventoryModSlotSummary slot: id equippedMod: nil ])
 			talentIdentifier: aTalentIdentifier.
-	typedSockets ifNotEmpty: [ item pinGenerationLayout: layout ].
+	layout hasModSocketLayout ifTrue: [ item pinGenerationLayout: layout ].
 	^ item
 ]
 
