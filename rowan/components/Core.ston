@@ -1,6 +1,6 @@
 RwSimpleProjectLoadComponentV2 {
  #name : 'Core',
- #projectNames : [],
+ #projectNames : [ 'CatalystFoundation' ],
  #componentNames : [],
  #packageNames : [ 'BVC-Inventory-Core' ],
  #comment : 'Portable Catalyst Inventory core'

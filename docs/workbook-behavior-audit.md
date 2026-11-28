@@ -201,8 +201,8 @@ superseding Optimist change. A separate PvP value remains unspecified.
   Legacy rows without a pinned snapshot retain the prior catalog lookup.
 - The catalog and Pathfinder fields compose from `<magritteDescription>`
   methods. Standard relation descriptions declare the related classes and
-  reference fields. Inventory Core keeps its existing superclass hierarchy
-  and baseline dependencies.
+  reference fields. The catalog inherits from `CFObject`. Inventory Core
+  declares its Foundation dependency in Metacello and Rowan.
 - Registration of a completed draft activates it in that catalog and keeps
   its older revisions addressable. This slice seeds revision 1 from GT
   source. Durable publication of later catalog revisions and UE asset/cook

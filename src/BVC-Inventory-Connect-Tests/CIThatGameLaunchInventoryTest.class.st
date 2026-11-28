@@ -479,6 +479,7 @@ CIThatGameLaunchInventoryTest >> testCapacitorAndLibertyHitStacksUseWorkbookPara
 CIThatGameLaunchInventoryTest >> testCatalogMagritteComposesStandardRelationDescriptions [
 	| catalog definition rifle |
 	catalog := CIGameItemTypes buildCatalog.
+	self assert: (catalog isKindOf: CFObject).
 	self deny: (catalog class includesSelector: #magritteDescription).
 	self deny: (catalog class includesSelector: #asGtMagritteViewModel).
 	definition := catalog magritteDescription children

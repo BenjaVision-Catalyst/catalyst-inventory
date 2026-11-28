@@ -1,6 +1,6 @@
 Class {
 	#name : 'CIItemTypeCatalog',
-	#superclass : 'Object',
+	#superclass : 'CFObject',
 	#instVars : [
 		'typesById',
 		'talentsById',

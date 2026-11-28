@@ -10,7 +10,13 @@ BaselineOfCatalystInventory >> baseline: spec [
 	<baseline>
 	spec
 		for: #common
-		do: [ spec package: 'BVC-Inventory-Core'.
+		do: [ spec
+				baseline: 'CatalystFoundation'
+				with: [ spec repository: 'github://BenjaVisionPro/CatalystFoundation:main/src'.
+					spec loads: #('foundation-core') ].
+			spec
+				package: 'BVC-Inventory-Core'
+				with: [ spec requires: #('CatalystFoundation') ].
 			spec
 				package: 'BVC-Inventory-TypeCatalog'
 				with: [ spec requires: #('BVC-Inventory-Core') ].
