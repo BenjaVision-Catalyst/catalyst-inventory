@@ -476,6 +476,25 @@ CIThatGameLaunchInventoryTest >> testCapacitorAndLibertyHitStacksUseWorkbookPara
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testCatalogMagritteUsesDetailPresentationAndReadableRelationCaptions [
+	| catalog memento definition rifle model presentation |
+	(Smalltalk includesKey: #CFMaDetailPresentation) ifFalse: [ ^ self ].
+	catalog := CIGameItemTypes buildCatalog.
+	model := catalog asGtMagritteViewModel.
+	memento := (Smalltalk at: #CFMaMemento) model: catalog.
+	definition := memento magritteDescription children
+			detect: [ :field | field label = 'Definitions' ].
+	rifle := (definition read: catalog)
+			detect: [ :item | item displayName = 'Pathfinder Carbine' ].
+	model presentationDo: [ :current | presentation := current ].
+	model preparedElementForMemento: memento.
+	self assert: presentation class name equals: #CFMaDetailPresentation.
+	self
+		assert: (definition reference children first read: rifle)
+		equals: 'Pathfinder Carbine'
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testChatterboxReloadAndRefillUseEffectiveMagazine [
 	| catalog owner row encounter distances |
 	self startInventory.
