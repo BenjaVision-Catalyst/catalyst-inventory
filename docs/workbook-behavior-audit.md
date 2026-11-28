@@ -439,3 +439,16 @@ weapon and Gadget damage against pulsed enemies by 20%. Perfect Trauma
 applies Blind on a head hit and Bleed on a chest hit, with a documented
 20-second cooldown for each effect. Status durations, any interaction
 between the cooldowns, and roll distributions remain unspecified.
+
+## Carpenter, Bober, and Pristine Example
+
+Gear Named + Exotics F41:K43 gives Carpenter 16,594–170,000 Armor and
+Bober and Pristine Example 1.5–15% Weapon Damage. Each has two basic
+minors and one gear mod socket. Perfectly Mad Bomber increases grenade
+radius by 75%, refunds grenades that kill an enemy, enables cooking
+by holding fire, and gives 15% bonus armor while aiming grenades.
+Perfect Entrench repairs 30% Armor on headshots from cover below
+30% Armor, with a two-second cooldown. Perfect Focus gives +6% total
+weapon damage per second while aiming through a scope of at least
+8×, up to +60%. Undocumented roll distributions, grenade fuse timing,
+and Focus reset behavior remain unspecified.

@@ -529,6 +529,36 @@ CIWorkbookNamedGearData class >> registerFixedTalentChestsIn: catalog [
 				#headHitCooldownSeconds -> 20.
 				#chestHitStatus -> #bleed.
 				#chestHitCooldownSeconds -> 20} asDictionary
+		in: catalog.
+	self
+		registerFixedTalentGear: (catalog namedGearReferenceAt: 'Carpenter')
+		minors: minors
+		sockets: sockets
+		talentId: 'perfectlyMadBomber'
+		parameters: {#grenadeRadiusIncrease -> 0.75.
+				#refundOnGrenadeKill -> true.
+				#cookInput -> #holdFire.
+				#bonusArmorWhileAimingGrenade -> 0.15} asDictionary
+		in: catalog.
+	self
+		registerFixedTalentGear: (catalog namedGearReferenceAt: 'Bober')
+		minors: minors
+		sockets: sockets
+		talentId: 'perfectEntrench'
+		parameters: {#trigger -> #headshotFromCover.
+				#armorFractionBelow -> 0.30.
+				#armorRepairFraction -> 0.30.
+				#cooldownSeconds -> 2} asDictionary
+		in: catalog.
+	self
+		registerFixedTalentGear: (catalog namedGearReferenceAt: 'Pristine Example')
+		minors: minors
+		sockets: sockets
+		talentId: 'perfectFocus'
+		parameters: {#condition -> #aimingThroughScope.
+				#minimumMagnification -> 8.
+				#totalWeaponDamagePerSecond -> 0.06.
+				#maximumTotalWeaponDamageBonus -> 0.60} asDictionary
 		in: catalog
 ]
 
