@@ -1274,7 +1274,7 @@ CIThatGameLaunchInventoryTest >> testFixedTalentGearGeneratesAndReloads [
 			'minor2'
 				-> (CIGearAttributeRoll attribute: 'gear.minor.criticalHitDamage' value: 0.10)}
 			asDictionary.
-	cases := #(#('gear.workbook.liquidEngineer' 'perfectBloodsucker' bonusArmorPerStack 0.12 10) #('gear.workbook.backbone' 'perfectlyUnstoppableForce' totalWeaponDamagePerStack 0.07 15) #('gear.workbook.anarchistsCookbook' 'perfectlyWicked' totalWeaponDamage 0.18 27) #('gear.workbook.strategicAlignment' 'perfectShockAndAwe' totalGadgetDamage 0.20 27) #('gear.workbook.lavoisier' 'perfectGalvanize' bonusArmorFractionOfWearerArmor 0.50 10) #('gear.workbook.matador' 'perfectAdrenalineRush' bonusArmorPerStack 0.23 5) #('gear.workbook.theGift' 'perfectVigilance' totalWeaponDamage 0.25 nil) #('gear.workbook.vigil' 'perfectVersatile' closeAmplification 0.45 10) #('gear.workbook.devilsDue' 'perfectClutch' missingArmorRepairFraction 0.025 nil) #('gear.workbook.batteryPack' 'perfectlyCalculated' cooldownReductionFraction 0.15 nil) #('gear.workbook.theSetup' 'perfectlyOpportunistic' damageTakenAmplification 0.15 5) #('gear.workbook.axel' 'perfectEnergize' gadgetTierIncrease 1 15) #('gear.workbook.capn' 'perfectLeadership' bonusArmorFractionOfWearerArmor 0.20 10) #('gear.workbook.mommaBadger' 'perfectSafeguard' totalGadgetRepairIncrease 1.60 nil) #('gear.workbook.festiveDelivery' 'fireworksShow' pvpDamageFraction 0.15 nil) #('gear.workbook.henri' 'perfectCompanion' totalWeaponDamage 0.20 nil) #('gear.workbook.hunterKiller' 'perfectIntimidate' totalWeaponDamagePerStack 0.04 nil) #('gear.workbook.everydayCarrier' 'perfectlyEfficient' kitRetentionChance 0.75 nil) #('gear.workbook.chainkiller' 'perfectHeadhunter' highHeadshotWeaponDamageCapMultiplier 12.50 nil) #('gear.workbook.pointman' 'perfectVanguard' shieldInvulnerabilitySeconds 5 nil)).
+	cases := #(#('gear.workbook.liquidEngineer' 'perfectBloodsucker' bonusArmorPerStack 0.12 10) #('gear.workbook.backbone' 'perfectlyUnstoppableForce' totalWeaponDamagePerStack 0.07 15) #('gear.workbook.anarchistsCookbook' 'perfectlyWicked' totalWeaponDamage 0.18 27) #('gear.workbook.strategicAlignment' 'perfectShockAndAwe' totalGadgetDamage 0.20 27) #('gear.workbook.lavoisier' 'perfectGalvanize' bonusArmorFractionOfWearerArmor 0.50 10) #('gear.workbook.matador' 'perfectAdrenalineRush' bonusArmorPerStack 0.23 5) #('gear.workbook.theGift' 'perfectVigilance' totalWeaponDamage 0.25 nil) #('gear.workbook.vigil' 'perfectVersatile' closeAmplification 0.45 10) #('gear.workbook.devilsDue' 'perfectClutch' missingArmorRepairFraction 0.025 nil) #('gear.workbook.batteryPack' 'perfectlyCalculated' cooldownReductionFraction 0.15 nil) #('gear.workbook.theSetup' 'perfectlyOpportunistic' damageTakenAmplification 0.15 5) #('gear.workbook.axel' 'perfectEnergize' gadgetTierIncrease 1 15) #('gear.workbook.capn' 'perfectLeadership' bonusArmorFractionOfWearerArmor 0.20 10) #('gear.workbook.mommaBadger' 'perfectSafeguard' totalGadgetRepairIncrease 1.60 nil) #('gear.workbook.festiveDelivery' 'fireworksShow' pvpDamageFraction 0.15 nil) #('gear.workbook.henri' 'perfectCompanion' totalWeaponDamage 0.20 nil) #('gear.workbook.hunterKiller' 'perfectIntimidate' totalWeaponDamagePerStack 0.04 nil) #('gear.workbook.everydayCarrier' 'perfectlyEfficient' kitRetentionChance 0.75 nil) #('gear.workbook.chainkiller' 'perfectHeadhunter' highHeadshotWeaponDamageCapMultiplier 12.50 nil) #('gear.workbook.pointman' 'perfectVanguard' shieldInvulnerabilitySeconds 5 nil) #('gear.workbook.vedmedytsyaVest' 'perfectBraced' weaponHandlingIncrease 0.50 nil) #('gear.workbook.theSacrifice' 'perfectGlassCannon' allDamageTakenAmplification 0.60 nil) #('gear.workbook.doorKickersKnock' 'perfectSpark' totalWeaponDamage 0.18 20)).
 	cases
 		do: [ :spec | 
 			| type talent layout item core grantValues |
@@ -1293,7 +1293,7 @@ CIThatGameLaunchInventoryTest >> testFixedTalentGearGeneratesAndReloads [
 			(#('gear.workbook.strategicAlignment' 'gear.workbook.lavoisier' 'gear.workbook.batteryPack' 'gear.workbook.axel' 'gear.workbook.mommaBadger' 'gear.workbook.henri')
 				includes: type id)
 				ifTrue: [ self assert: core fixedValue equals: 1 ]
-				ifFalse: [ (#('gear.workbook.matador' 'gear.workbook.theGift' 'gear.workbook.vigil' 'gear.workbook.devilsDue' 'gear.workbook.capn' 'gear.workbook.festiveDelivery' 'gear.workbook.chainkiller')
+				ifFalse: [ (#('gear.workbook.matador' 'gear.workbook.theGift' 'gear.workbook.vigil' 'gear.workbook.devilsDue' 'gear.workbook.capn' 'gear.workbook.festiveDelivery' 'gear.workbook.chainkiller' 'gear.workbook.vedmedytsyaVest' 'gear.workbook.theSacrifice' 'gear.workbook.doorKickersKnock')
 						includes: type id)
 						ifTrue: [ self assert: core minimum equals: 0.015.
 							self assert: core maximum equals: 0.15.
@@ -2262,7 +2262,7 @@ CIThatGameLaunchInventoryTest >> testNamedGearReferencesPreserveSplitRowsAndExpo
 	self assert: (rows count: [ :each | each kind = #exotic ]) equals: 32.
 	self
 		assert: (rows count: [ :each | each itemDefinitionIdentifier notNil ])
-		equals: 45.
+		equals: 48.
 	reference := catalog namedGearReferenceAt: 'Vile'.
 	self assert: (reference fieldAt: #talent) equals: 'Toxic Delivery'.
 	self

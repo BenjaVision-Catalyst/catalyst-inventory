@@ -417,3 +417,13 @@ the deployed shield invulnerable for five seconds and grants all other
 allies 50% of the wearer’s Armor as bonus armor for 20 seconds. Cooldown is
 25 seconds. Undocumented roll distributions and combat timing details
 remain unspecified.
+
+## Vedmedytsya Vest, The Sacrifice, and Door-Kicker’s Knock
+
+Gear Named + Exotics F33:K34 and F37:K37 give all three 1.5–15%
+Weapon Damage, two basic minors, and one gear mod socket each.
+Perfect Braced gives +50% weapon handling in cover. Perfect Glass
+Cannon amplifies all damage dealt by 30% and all damage taken by
+60%. Perfect Spark grants +18% total weapon damage for 20 seconds
+after damaging an enemy with a Gadget. Undocumented roll
+distributions and Spark refresh behavior remain unspecified.

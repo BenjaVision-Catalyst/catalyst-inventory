@@ -478,6 +478,31 @@ CIWorkbookNamedGearData class >> registerFixedTalentChestsIn: catalog [
 				#recipients -> #allOtherAllies.
 				#bonusArmorDurationSeconds -> 20.
 				#cooldownSeconds -> 25} asDictionary
+		in: catalog.
+	self
+		registerFixedTalentGear: (catalog namedGearReferenceAt: 'Vedmedytsya Vest')
+		minors: minors
+		sockets: sockets
+		talentId: 'perfectBraced'
+		parameters: {#condition -> #inCover.
+				#weaponHandlingIncrease -> 0.50} asDictionary
+		in: catalog.
+	self
+		registerFixedTalentGear: (catalog namedGearReferenceAt: 'The Sacrifice')
+		minors: minors
+		sockets: sockets
+		talentId: 'perfectGlassCannon'
+		parameters: {#allDamageDealtAmplification -> 0.30.
+				#allDamageTakenAmplification -> 0.60} asDictionary
+		in: catalog.
+	self
+		registerFixedTalentGear: (catalog namedGearReferenceAt: 'Door-Kicker’s Knock')
+		minors: minors
+		sockets: sockets
+		talentId: 'perfectSpark'
+		parameters: {#trigger -> #enemyDamagedByGadget.
+				#totalWeaponDamage -> 0.18.
+				#durationSeconds -> 20} asDictionary
 		in: catalog
 ]
 
