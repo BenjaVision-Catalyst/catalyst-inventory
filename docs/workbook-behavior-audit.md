@@ -352,3 +352,17 @@ and allies within 30 m of an enemy inflicted with Blind, Ensnare,
 Confuse, or Shock. Perfect Adrenaline Rush grants +23% bonus armor
 for 5 seconds within 10 m of an enemy, up to three stacks, with a
 5-second cooldown. Undocumented refresh and roll rules are unspecified.
+
+Gear Named + Exotics F15:K15 and F17:K18 give The Gift, Vigil, and
+Devil’s Due a 1.5–15% Weapon Damage core, two basic minors, and one
+gear mod socket each. Perfect Vigilance grants +25% total weapon
+damage, disabled for three seconds on taking damage. Perfect Versatile
+amplifies total weapon damage for ten seconds after swapping between
+different primary and secondary weapons, once per five seconds per
+weapon type. The workbook specifies +45% within 15 m for shotguns and
+SMGs, +20% between 15 and 25 m for LMGs and assault rifles, and +45%
+beyond 25 m for rifles and marksman rifles. Perfect Clutch repairs
+2.5% of missing Armor on critical hits below 20% Armor. Kills enable
+the repair for four seconds plus one second per red core, capped at
+ten seconds. Its documented repair floor is 0% Armor. Undocumented
+roll distributions and details of combat timing remain unspecified.

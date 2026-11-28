@@ -1271,7 +1271,7 @@ CIThatGameLaunchInventoryTest >> testFixedTalentBackpacksGenerateAndReload [
 			'minor2'
 				-> (CIGearAttributeRoll attribute: 'gear.minor.criticalHitDamage' value: 0.10)}
 			asDictionary.
-	cases := #(#('gear.workbook.liquidEngineer' 'perfectBloodsucker' bonusArmorPerStack 0.12 10) #('gear.workbook.backbone' 'perfectlyUnstoppableForce' totalWeaponDamagePerStack 0.07 15) #('gear.workbook.anarchistsCookbook' 'perfectlyWicked' totalWeaponDamage 0.18 27) #('gear.workbook.strategicAlignment' 'perfectShockAndAwe' totalGadgetDamage 0.20 27) #('gear.workbook.lavoisier' 'perfectGalvanize' bonusArmorFractionOfWearerArmor 0.50 10) #('gear.workbook.matador' 'perfectAdrenalineRush' bonusArmorPerStack 0.23 5)).
+	cases := #(#('gear.workbook.liquidEngineer' 'perfectBloodsucker' bonusArmorPerStack 0.12 10) #('gear.workbook.backbone' 'perfectlyUnstoppableForce' totalWeaponDamagePerStack 0.07 15) #('gear.workbook.anarchistsCookbook' 'perfectlyWicked' totalWeaponDamage 0.18 27) #('gear.workbook.strategicAlignment' 'perfectShockAndAwe' totalGadgetDamage 0.20 27) #('gear.workbook.lavoisier' 'perfectGalvanize' bonusArmorFractionOfWearerArmor 0.50 10) #('gear.workbook.matador' 'perfectAdrenalineRush' bonusArmorPerStack 0.23 5) #('gear.workbook.theGift' 'perfectVigilance' totalWeaponDamage 0.25 nil) #('gear.workbook.vigil' 'perfectVersatile' closeAmplification 0.45 10) #('gear.workbook.devilsDue' 'perfectClutch' missingArmorRepairFraction 0.025 nil)).
 	cases
 		do: [ :spec | 
 			| type talent layout item core grantValues |
@@ -1280,7 +1280,9 @@ CIThatGameLaunchInventoryTest >> testFixedTalentBackpacksGenerateAndReload [
 					detect: [ :description | description label = 'Fixed talent' ]) read: type.
 			self assert: talent identicalTo: (catalog talentAt: spec second).
 			self assert: (talent parameters at: spec third) equals: spec fourth.
-			self assert: (talent parameters at: #durationSeconds) equals: spec fifth.
+			self
+				assert: (talent parameters at: #durationSeconds ifAbsent: [ nil ])
+				equals: spec fifth.
 			layout := type generationLayout.
 			self assert: (layout slots collect: #role) equals: #(core minor minor).
 			core := layout slots first.
@@ -1288,7 +1290,8 @@ CIThatGameLaunchInventoryTest >> testFixedTalentBackpacksGenerateAndReload [
 			(#('gear.workbook.strategicAlignment' 'gear.workbook.lavoisier')
 				includes: type id)
 				ifTrue: [ self assert: core fixedValue equals: 1 ]
-				ifFalse: [ type id = 'gear.workbook.matador'
+				ifFalse: [ (#('gear.workbook.matador' 'gear.workbook.theGift' 'gear.workbook.vigil' 'gear.workbook.devilsDue')
+						includes: type id)
 						ifTrue: [ self assert: core minimum equals: 0.015.
 							self assert: core maximum equals: 0.15.
 							grantValues at: 'core' put: 0.10 ]
@@ -2256,7 +2259,7 @@ CIThatGameLaunchInventoryTest >> testNamedGearReferencesPreserveSplitRowsAndExpo
 	self assert: (rows count: [ :each | each kind = #exotic ]) equals: 32.
 	self
 		assert: (rows count: [ :each | each itemDefinitionIdentifier notNil ])
-		equals: 31.
+		equals: 34.
 	reference := catalog namedGearReferenceAt: 'Vile'.
 	self assert: (reference fieldAt: #talent) equals: 'Toxic Delivery'.
 	self

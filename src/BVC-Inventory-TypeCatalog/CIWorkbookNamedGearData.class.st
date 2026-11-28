@@ -308,6 +308,48 @@ CIWorkbookNamedGearData class >> registerFixedTalentBackpacksIn: catalog [
 				#durationSeconds -> 5.
 				#maximumStacks -> 3.
 				#cooldownSeconds -> 5} asDictionary
+		in: catalog.
+	self
+		registerFixedTalentGear: (catalog namedGearReferenceAt: 'The Gift')
+		minors: minors
+		sockets: sockets
+		talentId: 'perfectVigilance'
+		parameters: {#totalWeaponDamage -> 0.25.
+				#suppressionTrigger -> #damageTaken.
+				#suppressionSeconds -> 3} asDictionary
+		in: catalog.
+	self
+		registerFixedTalentGear: (catalog namedGearReferenceAt: 'Vigil')
+		minors: minors
+		sockets: sockets
+		talentId: 'perfectVersatile'
+		parameters: {#trigger -> #primarySecondarySwap.
+				#requiresDifferentWeapons -> true.
+				#durationSeconds -> 10.
+				#cooldownPerWeaponTypeSeconds -> 5.
+				#closeWeaponClasses -> #(shotgun smg).
+				#closeDistanceMetres -> 15.
+				#closeAmplification -> 0.45.
+				#farWeaponClasses -> #(rifle marksmanRifle).
+				#farDistanceMetres -> 25.
+				#farAmplification -> 0.45.
+				#midWeaponClasses -> #(lmg assaultRifle).
+				#midDistanceMetres -> #(15 25).
+				#midAmplification -> 0.20} asDictionary
+		in: catalog.
+	self
+		registerFixedTalentGear: (catalog namedGearReferenceAt: 'Devil''s Due')
+		minors: minors
+		sockets: sockets
+		talentId: 'perfectClutch'
+		parameters: {#repairTrigger -> #criticalHit.
+				#armorFractionBelow -> 0.20.
+				#missingArmorRepairFraction -> 0.025.
+				#minimumArmorFraction -> 0.
+				#durationTrigger -> #kill.
+				#baseDurationSeconds -> 4.
+				#secondsPerRedCore -> 1.
+				#maximumDurationSeconds -> 10} asDictionary
 		in: catalog
 ]
 
