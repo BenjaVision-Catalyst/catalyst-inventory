@@ -58,6 +58,11 @@ CIWeaponSocket >> magritteDescription [
 					label: 'Attachment interface';
 					beReadOnly;
 					yourself}
+				, {MAStringDescription new
+							accessor: #fixedModIdentifier;
+							label: 'Fixed mod ID';
+							beReadOnly;
+							yourself}
 ]
 
 { #category : 'accessing' }

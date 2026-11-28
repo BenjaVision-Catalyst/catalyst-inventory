@@ -18,6 +18,11 @@ CITalentModeProfile class >> status: aStatus parameters: overrides sources: work
 		sources: workbookCells
 ]
 
+{ #category : 'gt' }
+CITalentModeProfile >> hasMagritteDescription [
+	^ true
+]
+
 { #category : 'initialization' }
 CITalentModeProfile >> initializeStatus: aStatus parameters: overrides sources: workbookCells [
 	(#(documented conflicting unspecified) includes: aStatus)
@@ -33,9 +38,31 @@ CITalentModeProfile >> isResolved [
 	^ status = #documented
 ]
 
+{ #category : 'descriptions' }
+CITalentModeProfile >> magritteDescription [
+	^ MAContainer
+		withAll: {MAStringDescription new
+					accessor: #statusLabel;
+					label: 'Status';
+					beReadOnly;
+					yourself.
+				MAMemoDescription new
+					accessor: #sourceText;
+					label: 'Sources';
+					beReadOnly;
+					yourself} , (CIInventoryMagritte parameterDescriptionsFor: self parameters)
+]
+
 { #category : 'accessing' }
 CITalentModeProfile >> parameters [
 	^ parameters copy
+]
+
+{ #category : 'accessing' }
+CITalentModeProfile >> sourceText [
+	^ String cr
+		join: (sources keys sorted
+				collect: [ :key | (sources at: key) ifNil: [ key ] ifNotNil: [ :value | key , ' · ' , value ] ])
 ]
 
 { #category : 'accessing' }
@@ -46,4 +73,9 @@ CITalentModeProfile >> sources [
 { #category : 'accessing' }
 CITalentModeProfile >> status [
 	^ status
+]
+
+{ #category : 'accessing' }
+CITalentModeProfile >> statusLabel [
+	^ status asString
 ]

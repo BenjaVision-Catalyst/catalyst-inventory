@@ -33,6 +33,11 @@ CIItemTalent class >> id: anId name: aName eligibility: aKind parameters: aDicti
 		yourself
 ]
 
+{ #category : 'gt' }
+CIItemTalent >> asGtMagritteViewModel [
+	^ CIInventoryMagritte for: self otherwise: [ super asGtMagritteViewModel ]
+]
+
 { #category : 'accessing' }
 CIItemTalent >> comment [
 	^ comment ifNil: [ '' ] ifNotNil: [ comment copy ]
@@ -51,18 +56,6 @@ CIItemTalent >> eligibility [
 { #category : 'accessing' }
 CIItemTalent >> eligibilityText [
 	^ self eligibility asString
-]
-
-{ #category : 'gt' }
-CIItemTalent >> gtParametersFor: aView [
-	<gtView>
-	^ aView columnedList
-		title: 'Parameters';
-		priority: 20;
-		items: [ self parameters associations sorted: [ :left :right | left key < right key ] ];
-		column: 'Parameter' text: #key;
-		column: 'Value' text: #value;
-		send: #value
 ]
 
 { #category : 'gt' }
@@ -115,7 +108,12 @@ CIItemTalent >> magritteDescription [
 					accessor: #comment;
 					label: 'Effect';
 					beReadOnly;
-					yourself}
+					yourself} , (CIInventoryMagritte parameterDescriptionsFor: self parameters)
+				, {CIInventoryMagritte
+							one: #pvpInspectionProfile
+							label: 'PvP profile'
+							class: CITalentModeProfile
+							display: #statusLabel}
 ]
 
 { #category : 'initialization' }
@@ -156,4 +154,9 @@ CIItemTalent >> postCopy [
 { #category : 'printing' }
 CIItemTalent >> printOn: stream [
 	stream nextPutAll: self displayName
+]
+
+{ #category : 'accessing' }
+CIItemTalent >> pvpInspectionProfile [
+	^ self modeProfileFor: #pvp
 ]

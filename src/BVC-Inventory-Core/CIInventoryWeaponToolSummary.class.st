@@ -14,6 +14,17 @@ Class {
 	#package : 'BVC-Inventory-Core'
 }
 
+{ #category : 'gt' }
+CIInventoryWeaponToolSummary >> asGtMagritteViewModel [
+	^ CIInventoryMagritte for: self otherwise: [ super asGtMagritteViewModel ]
+]
+
+{ #category : 'accessing' }
+CIInventoryWeaponToolSummary >> availableWeaponSlotNames [
+	^ availableEquipmentSlotIdentifiers
+		ifNotNil: [ :slots | ', ' join: slots sorted ]
+]
+
 { #category : 'accessing' }
 CIInventoryWeaponToolSummary >> comparisonStats [
 	^ comparisonStats copy
@@ -24,20 +35,9 @@ CIInventoryWeaponToolSummary >> consumableTypeIdentifier [
 	^ consumableTypeIdentifier copy
 ]
 
-{ #category : 'gt' }
-CIInventoryWeaponToolSummary >> gtWeaponDefinitionFor: aView [
-	<gtView>
-	weaponDefinitionRevision ifNil: [ ^ aView empty ].
-	^ aView list
-		title: 'Weapon definition';
-		priority: 15;
-		items: [ {'Pinned revision' -> weaponDefinitionRevision.
-				'Generated talent'
-					-> (weaponDefinitionRevision talentAt: self talentIdentifier).
-				'Generated rolls' -> self comparisonStats.
-				'Installed mods' -> self modSlots} ];
-		itemText: #key;
-		send: #value
+{ #category : 'accessing' }
+CIInventoryWeaponToolSummary >> equippedSlotKnown [
+	^ equippedSlotKnown = true
 ]
 
 { #category : 'gt' }
@@ -106,12 +106,14 @@ CIInventoryWeaponToolSummary >> magritteDescription [
 						self
 							readOnly: (MAToManyRelationDescription new
 									accessor: #comparisonStats;
-									label: 'Comparison stats';
+									label: 'Generated rolls';
+									display: #displayName;
 									classes: {CIInventoryComparisonStat};
 									beOrdered;
 									yourself).
 						self attributeField: #maximumAttributes label: 'Maximum attributes'.
 						self attributeField: #talentIdentifiers label: 'Talents'}
+				, self weaponInspectionDescriptions
 ]
 
 { #category : 'accessing' }
@@ -134,6 +136,12 @@ CIInventoryWeaponToolSummary >> requiredPlayerLevel [
 ]
 
 { #category : 'accessing' }
+CIInventoryWeaponToolSummary >> rolledWeaponTalent [
+	^ weaponDefinitionRevision
+		ifNotNil: [ :definition | definition talentAt: self talentIdentifier ]
+]
+
+{ #category : 'accessing' }
 CIInventoryWeaponToolSummary >> talentIdentifiers [
 	^ talentIdentifiers collect: #copy
 ]
@@ -141,4 +149,38 @@ CIInventoryWeaponToolSummary >> talentIdentifiers [
 { #category : 'accessing' }
 CIInventoryWeaponToolSummary >> weaponDefinitionRevision [
 	^ weaponDefinitionRevision
+]
+
+{ #category : 'descriptions' }
+CIInventoryWeaponToolSummary >> weaponInspectionDescriptions [
+	^ {CIInventoryMagritte
+			one: #weaponDefinitionRevision
+			label: 'Pinned weapon revision'
+			class: CIWeaponDefinitionRevision
+			display: [ :definition | definition displayName , ' · revision ' , definition revision asString ].
+		CIInventoryMagritte
+			one: #rolledWeaponTalent
+			label: 'Rolled weapon talent'
+			class: CIItemTalent
+			display: #displayName.
+		MAStringDescription new
+			accessor: #equippedSlotIdentifier;
+			label: 'Equipped slot';
+			beReadOnly;
+			yourself.
+		MABooleanDescription new
+			accessor: #equippedSlotKnown;
+			label: 'Equipped slot recorded';
+			beReadOnly;
+			yourself.
+		MAStringDescription new
+			accessor: #lootPoolIdentifier;
+			label: 'Loot pool ID';
+			beReadOnly;
+			yourself.
+		MAMemoDescription new
+			accessor: #availableWeaponSlotNames;
+			label: 'Available equipment slots';
+			beReadOnly;
+			yourself}
 ]

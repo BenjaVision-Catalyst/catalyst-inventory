@@ -184,26 +184,23 @@ matches the TU22 Optimist change from 3%/4% to 3.5%/4.5% per 10% missing.
 The November 26, 2026 Spearfall release balance attachment lists no
 superseding Optimist change. A separate PvP value remains unspecified.
 
-- In GT, inspect `CIGameItemTypes buildCatalog`. Open **Definitions** and
-  select Pathfinder Carbine. **Weapon revisions** lists the baselines and
-  revisions registered in that catalog. **Related catalogs** leads to the
-  other current catalog objects.
-- Open **Sockets**, **Talent pool**, and **Damage falloff** to inspect
-  individual domain objects. A weapon socket describes its mount kind and
-  attachment interface independently. Pathfinder's exact attachment
-  interfaces remain unspecified. **Definition details** leads to the UE
-  bindings and evidence. **Generation fields** shows the normal grant
-  requirements.
-- Use **Open next revision draft** and the Magritte Save action to edit
-  the draft. The socket and talent fields select objects. To offer all
-  compatible talent definitions as candidates, open the draft with
+- Inspect `CIGameItemTypes buildCatalog` in GT and use its **Magritte**
+  form. **Definitions** links to the active Pathfinder revision and the
+  other definitions. Related catalogs and superseded revisions appear as
+  relationships in the same form.
+- Pathfinder's Magritte form describes its stats and evidence and links to
+  **UE presentation**, **Damage falloff**, **Generation fields**, **Sockets**,
+  and **Talent pool**. Follow a relationship to inspect that object's
+  description. Exact Pathfinder attachment interfaces remain unspecified.
+- Use **Open next revision draft** and the Magritte Save action to edit a
+  draft. The socket and talent fields select objects. To offer all
+  eligible talent definitions as candidates, open the draft with
   `catalog draftForWeapon: 'weapon.ranged.pathfinder'`. Use `writeDraftTo:`
-  and `CIWeaponDefinitionRevision readDraftFrom:` to save and reopen a
-  local STON draft file.
-- Inspect a Pathfinder row fetched from the inventory store. **Weapon
-  definition** follows the persisted revision and rolled talent. The row
-  records its generated rolls and installed mods. Legacy rows without a
-  pinned snapshot retain the prior catalog lookup.
+  and `CIWeaponDefinitionRevision readDraftFrom:` to save and reopen a local
+  STON draft file.
+- A Pathfinder row fetched from the inventory store describes its pinned
+  revision, rolled talent, generated rolls, and mod slots in Magritte.
+  Legacy rows without a pinned snapshot retain the prior catalog lookup.
 - Registration of a completed draft activates it in that catalog and keeps
   its older revisions addressable. This slice seeds revision 1 from GT
   source. Durable publication of later catalog revisions and UE asset/cook

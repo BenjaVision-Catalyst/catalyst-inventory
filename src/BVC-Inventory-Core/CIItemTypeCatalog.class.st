@@ -23,9 +23,20 @@ Class {
 }
 
 { #category : 'accessing' }
+CIItemTypeCatalog >> activeDefinitions [
+	^ self types
+		collect: [ :type | (self activeWeaponRevisionFor: type id) ifNil: [ type ] ]
+]
+
+{ #category : 'accessing' }
 CIItemTypeCatalog >> activeWeaponRevisionFor: identifier [
 	^ activeWeaponRevisions
 		ifNotNil: [ activeWeaponRevisions at: identifier ifAbsent: [ nil ] ]
+]
+
+{ #category : 'gt' }
+CIItemTypeCatalog >> asGtMagritteViewModel [
+	^ CIInventoryMagritte for: self otherwise: [ super asGtMagritteViewModel ]
 ]
 
 { #category : 'accessing' }
@@ -81,47 +92,8 @@ CIItemTypeCatalog >> gearFamilyReferences [
 ]
 
 { #category : 'gt' }
-CIItemTypeCatalog >> gtDefinitionsFor: aView [
-	<gtView>
-	^ aView columnedList
-		title: 'Definitions';
-		priority: 10;
-		items: [ self types ];
-		column: 'Name' text: #displayName;
-		column: 'Identifier' text: #id;
-		column: 'Revision'
-			text: [ :type | (self activeWeaponRevisionFor: type id) ifNotNil: #revision ];
-		send: [ :type | (self activeWeaponRevisionFor: type id) ifNil: [ type ] ]
-]
-
-{ #category : 'gt' }
-CIItemTypeCatalog >> gtRelatedCataloguesFor: aView [
-	<gtView>
-	^ aView list
-		title: 'Related catalogs';
-		priority: 30;
-		items: [ {'Attributes' -> self attributeCatalogue.
-				'Mods' -> self modCatalogue.
-				'Loot' -> self lootCatalogue.
-				'Gear families' -> self gearFamilies.
-				'Gadget families' -> self gadgetFamilies.
-				'Specializations' -> self specializations.
-				'Talents'
-					-> (talentsById values sorted: [ :left :right | left id < right id ])} ];
-		itemText: #key;
-		send: #value
-]
-
-{ #category : 'gt' }
-CIItemTypeCatalog >> gtWeaponRevisionsFor: aView [
-	<gtView>
-	^ aView columnedList
-		title: 'Weapon revisions';
-		priority: 20;
-		items: [ self weaponRevisions ];
-		column: 'Name' text: #displayName;
-		column: 'Revision' text: #revision;
-		column: 'State' text: #state
+CIItemTypeCatalog >> hasMagritteDescription [
+	^ true
 ]
 
 { #category : 'initialization' }
@@ -135,6 +107,56 @@ CIItemTypeCatalog >> initialize [
 { #category : 'accessing' }
 CIItemTypeCatalog >> lootCatalogue [
 	^ lootCatalogue ifNil: [ lootCatalogue := CILootCatalogue new ]
+]
+
+{ #category : 'descriptions' }
+CIItemTypeCatalog >> magritteDescription [
+	^ MAContainer
+		withAll: {CIInventoryMagritte
+					many: #activeDefinitions
+					label: 'Definitions'
+					class: Object
+					display: #displayName.
+				CIInventoryMagritte
+					many: #supersededWeaponRevisions
+					label: 'Superseded weapon revisions'
+					class: CIWeaponDefinitionRevision
+					display: [ :definition | definition displayName , ' · revision ' , definition revision asString ].
+				CIInventoryMagritte
+					many: #talentDefinitions
+					label: 'Talents'
+					class: CIItemTalent
+					display: #displayName.
+				CIInventoryMagritte
+					one: #attributeCatalogue
+					label: 'Attributes'
+					class: CIAttributeCatalogue
+					display: [ :each | 'Attribute catalog' ].
+				CIInventoryMagritte
+					one: #modCatalogue
+					label: 'Mods'
+					class: CIModCatalogue
+					display: [ :each | 'Mod catalog' ].
+				CIInventoryMagritte
+					one: #lootCatalogue
+					label: 'Loot'
+					class: CILootCatalogue
+					display: [ :each | 'Loot catalog' ].
+				CIInventoryMagritte
+					many: #gearFamilies
+					label: 'Gear families'
+					class: Object
+					display: #displayString.
+				CIInventoryMagritte
+					many: #gadgetFamilies
+					label: 'Gadget families'
+					class: CIGadgetFamilyDefinition
+					display: #name.
+				CIInventoryMagritte
+					many: #specializations
+					label: 'Specializations'
+					class: Object
+					display: #displayString}
 ]
 
 { #category : 'accessing' }
@@ -313,6 +335,13 @@ CIItemTypeCatalog >> specializations [
 ]
 
 { #category : 'accessing' }
+CIItemTypeCatalog >> supersededWeaponRevisions [
+	^ (self weaponRevisions
+		reject: [ :definition | (self activeWeaponRevisionFor: definition definitionIdentifier) == definition ])
+		sorted: [ :a :b | a revision < b revision ]
+]
+
+{ #category : 'accessing' }
 CIItemTypeCatalog >> talentAt: anIdentifier [
 	^ self
 		talentAt: anIdentifier
@@ -323,6 +352,11 @@ CIItemTypeCatalog >> talentAt: anIdentifier [
 CIItemTypeCatalog >> talentAt: anIdentifier ifAbsent: aBlock [
 	talentsById ifNil: [ ^ aBlock value ].
 	^ talentsById at: anIdentifier ifAbsent: aBlock
+]
+
+{ #category : 'accessing' }
+CIItemTypeCatalog >> talentDefinitions [
+	^ talentsById values sorted: [ :a :b | a id < b id ]
 ]
 
 { #category : 'accessing' }

@@ -71,7 +71,9 @@ CIWeaponDefinitionRevision >> asBaseline [
 { #category : 'gt' }
 CIWeaponDefinitionRevision >> asGtMagritteViewModel [
 	| model |
-	model := super asGtMagritteViewModel.
+	model := CIInventoryMagritte
+			for: self
+			otherwise: [ super asGtMagritteViewModel ].
 	self isDraft
 		ifTrue: [ model addAction: (Smalltalk at: #GtMagritteBuilderUtility) newSaveButton ].
 	^ model
@@ -140,6 +142,12 @@ CIWeaponDefinitionRevision >> draftForNextRevision [
 	^ self copy initializeNextDraft
 ]
 
+{ #category : 'descriptions' }
+CIWeaponDefinitionRevision >> falloffPointLabel: point [
+	^ point distanceMetres asString , ' m · '
+		, (point damageFraction * 100) rounded asString , '%'
+]
+
 { #category : 'accessing' }
 CIWeaponDefinitionRevision >> falloffPoints [
 	falloffPoints ifNil: [ ^ #() ].
@@ -187,25 +195,10 @@ CIWeaponDefinitionRevision >> fromSton: reader [
 		ifTrue: [ self error: 'Open a new Pathfinder draft to resolve the old talent IDs' ]
 ]
 
-{ #category : 'gt' }
-CIWeaponDefinitionRevision >> gtFalloffPointsFor: aView [
-	<gtView>
-	^ aView columnedList
-		title: 'Damage falloff';
-		items: [ self falloffPoints ];
-		column: 'Distance (m)' text: #distanceMetres;
-		column: 'Damage fraction' text: #damageFraction
-]
-
-{ #category : 'gt' }
-CIWeaponDefinitionRevision >> gtGenerationPolicyFor: aView [
-	<gtView>
-	^ aView columnedList
-		title: 'Generation fields';
-		priority: 22;
-		items: [ self asWeaponType inventoryItemDescription children ];
-		column: 'Field' text: #label;
-		column: 'Required' text: #isRequired
+{ #category : 'accessing' }
+CIWeaponDefinitionRevision >> generationFields [
+	^ self asWeaponType inventoryItemDescription children
+		collect: [ :field | CIWeaponGenerationField fromDescription: field ]
 ]
 
 { #category : 'gt' }
@@ -215,41 +208,6 @@ CIWeaponDefinitionRevision >> gtOpenDraftFor: anAction [
 	^ anAction button
 		label: 'Open next revision draft';
 		action: [ :button | button phlow spawnObject: self draftForNextRevision ]
-]
-
-{ #category : 'gt' }
-CIWeaponDefinitionRevision >> gtRelatedObjectsFor: aView [
-	<gtView>
-	^ aView columnedList
-		title: 'Definition details';
-		priority: 20;
-		items: [ {'UE presentation' -> presentation.
-				'Falloff (metres / percent)' -> self falloffPoints.
-				'Sources' -> self provenance} ];
-		column: 'Field' text: #key;
-		column: 'Value' text: [ :row | row value printString ];
-		send: #value
-]
-
-{ #category : 'gt' }
-CIWeaponDefinitionRevision >> gtSocketsFor: aView [
-	<gtView>
-	^ aView columnedList
-		title: 'Sockets';
-		items: [ self sockets ];
-		column: 'Socket' text: #id;
-		column: 'Mount kind' text: #mountKindName;
-		column: 'Attachment interface' text: #attachmentInterfaceLabel
-]
-
-{ #category : 'gt' }
-CIWeaponDefinitionRevision >> gtTalentsFor: aView [
-	<gtView>
-	^ aView columnedList
-		title: 'Talent pool';
-		items: [ self talents ];
-		column: 'Talent' text: #displayName;
-		column: 'Effect' text: #comment
 ]
 
 { #category : 'gt' }
@@ -351,10 +309,12 @@ CIWeaponDefinitionRevision >> magritteDescription [
 			MAMemoDescription new
 				accessor: #provenanceText;
 				label: 'Balance sources';
-				yourself.
-			self socketPickerDescription.
-			self talentPickerDescription}.
-	self isDraft ifFalse: [ editableFields do: #beReadOnly ].
+				yourself}.
+	self isDraft
+		ifTrue: [ editableFields := editableFields
+					, {self socketPickerDescription.
+							self talentPickerDescription} ]
+		ifFalse: [ editableFields do: #beReadOnly ].
 	^ MAContainer
 		withAll: {MAStringDescription new
 					accessor: #definitionIdentifier;
@@ -375,7 +335,7 @@ CIWeaponDefinitionRevision >> magritteDescription [
 					accessor: #stateLabel;
 					label: 'State';
 					beReadOnly;
-					yourself} , editableFields
+					yourself} , editableFields , self relatedDescriptions
 ]
 
 { #category : 'accessing' }
@@ -444,6 +404,40 @@ CIWeaponDefinitionRevision >> provenanceText [
 { #category : 'descriptions' }
 CIWeaponDefinitionRevision >> provenanceText: text [
 	self provenance: (text lines reject: [ :line | line trimBoth isEmpty ])
+]
+
+{ #category : 'descriptions' }
+CIWeaponDefinitionRevision >> relatedDescriptions [
+	^ {CIInventoryMagritte
+			one: #presentation
+			label: 'UE presentation'
+			class: CIWeaponPresentation
+			display: [ :bindings | 
+				bindings missingBindings isEmpty
+					ifTrue: [ 'Bindings entered' ]
+					ifFalse: [ bindings missingBindings size asString , ' required bindings missing' ] ].
+		CIInventoryMagritte
+			many: #falloffPoints
+			label: 'Damage falloff'
+			class: CIWeaponFalloffPoint
+			display: [ :point | self falloffPointLabel: point ].
+		CIInventoryMagritte
+			many: #generationFields
+			label: 'Generation fields'
+			class: CIWeaponGenerationField
+			display: #displayName.
+		CIInventoryMagritte
+			many: #sockets
+			label: (self isDraft ifTrue: [ 'Socket definitions' ] ifFalse: [ 'Sockets' ])
+			class: CIWeaponSocket
+			display: #mountKindName.
+		CIInventoryMagritte
+			many: #talents
+			label: (self isDraft
+					ifTrue: [ 'Talent definitions' ]
+					ifFalse: [ 'Talent pool' ])
+			class: CIItemTalent
+			display: #displayName}
 ]
 
 { #category : 'accessing' }

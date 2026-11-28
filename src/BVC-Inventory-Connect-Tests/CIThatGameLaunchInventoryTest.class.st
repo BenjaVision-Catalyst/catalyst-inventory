@@ -1976,6 +1976,52 @@ CIThatGameLaunchInventoryTest >> testPathfinderGrantPinsDefinitionAndRolledTalen
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testPathfinderMagritteDescribesTheCatalogDefinitionAndOwnedRifle [
+	| catalog revision draft rifle field relationKeys generation talent |
+	catalog := CIGameItemTypes buildCatalog.
+	revision := catalog activeWeaponRevisionFor: 'weapon.ranged.pathfinder'.
+	field := catalog magritteDescription children
+			detect: [ :each | each label = 'Definitions' ].
+	self assert: ((field read: catalog) includes: revision).
+	relationKeys := #('UE presentation' 'Damage falloff' 'Generation fields' 'Sockets' 'Talent pool').
+	relationKeys
+		do: [ :label | 
+			field := revision magritteDescription children
+					detect: [ :each | each label = label ].
+			self assert: (field isKindOf: MARelationDescription).
+			self assert: (field read: revision) notNil ].
+	generation := revision generationFields
+			detect: [ :entry | entry identifier = 'weaponDamage' ].
+	self assert: generation isRequired.
+	self assert: generation minimum equals: 0.
+	self assert: generation maximum equals: 0.15.
+	self
+		assert: (revision generationFields detect: [ :entry | entry identifier = 'optic' ])
+				maximum isNil.
+	draft := catalog draftForWeapon: revision definitionIdentifier.
+	field := draft magritteDescription children
+			detect: [ :each | each label = 'UE presentation' ].
+	self deny: (field read: draft) magritteDescription children first isReadOnly.
+	rifle := CIInventoryReadStore new
+			grantItem: 'magritte-rifle'
+			type: revision definitionIdentifier
+			values: {'weaponDamage' -> 0.05} asDictionary
+			from: catalog
+			forOwner: 'magritte-owner'
+			using: [ 0 ].
+	field := rifle magritteDescription children
+			detect: [ :each | each label = 'Pinned weapon revision' ].
+	self assert: (field read: rifle) identicalTo: revision.
+	field := rifle magritteDescription children
+			detect: [ :each | each label = 'Rolled weapon talent' ].
+	talent := field read: rifle.
+	self assert: talent displayName equals: 'Optimist'.
+	field := talent magritteDescription children
+			detect: [ :each | each label = 'damagePerStep' ].
+	self assert: (field read: talent) equals: 0.035
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testPathfinderUsesSocketTalentAndFalloffObjects [
 	| catalog id revision draft talentPicker socketPicker alternate persisted legacy |
 	catalog := CIGameItemTypes buildCatalog.
