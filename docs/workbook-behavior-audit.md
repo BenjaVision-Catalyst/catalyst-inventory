@@ -287,3 +287,13 @@ a named percentage attribute, separate from the flat gear mod, and
 can roll any basic minor. All three have zero gear mod sockets.
 Undocumented remaining-roll minima, weights, and distributions are
 left unspecified.
+
+## Fixed minor masks
+
+Gear Named + Exotics H3:K3, H5:K5, and H6:K6 give Nightwatcher
++100% Scanner Pulse Haste, Visionario +50% Optimal Range, and The Hollow
+Man +14% Damage to Health. Each has one remaining basic minor and one
+ordinary mask mod socket (Attribute Info A66). The fixed attributes
+are named gear attributes and do not enter the basic minor pool.
+Undocumented remaining-roll minima, weights, and distributions are
+left unspecified.

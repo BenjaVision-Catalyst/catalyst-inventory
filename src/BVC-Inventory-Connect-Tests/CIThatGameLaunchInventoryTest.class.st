@@ -1911,6 +1911,74 @@ CIThatGameLaunchInventoryTest >> testNamedFixedMinorGlovesKeepTypedRollsWithoutM
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testNamedFixedMinorMasksKeepTypedRollsAndModSocket [
+	| catalog cases path store basic |
+	catalog := CIGameItemTypes buildCatalog.
+	basic := (catalog attributeCatalogue definitionsIn: #gearMinor) collect: #id.
+	cases := #(#('gear.workbook.nightwatcher' 'gear.named.nightwatcher.scannerPulseHaste' 1 50000) #('gear.workbook.visionario' 'gear.named.visionario.optimalRange' 0.50 0.10) #('gear.workbook.theHollowMan' 'gear.named.theHollowMan.damageToHealth' 0.14 50000)).
+	path := (directory / 'fixed-minor-masks.ston') fullName.
+	store := CIInventorySnapshotStore at: path.
+	cases
+		do: [ :spec | 
+			| type layout slots values item |
+			type := catalog typeAt: spec first.
+			layout := (type magritteDescription children
+					detect: [ :description | description label = 'Generation layout' ])
+					read: type.
+			slots := (layout magritteDescription children
+					detect: [ :description | description label = 'Attribute slots' ])
+					read: layout.
+			self assert: (slots collect: #role) equals: #(core minor minor).
+			self assert: slots second fixedValue equals: spec third.
+			self assert: slots second eligibleAttributeIds equals: {spec second}.
+			self assert: slots third eligibleAttributeIds asSet equals: basic asSet.
+			self assert: slots third minimum isNil.
+			self assert: layout hasModSocketLayout.
+			self assert: layout modSockets first class equals: CIItemSocket.
+			self assert: (layout modSockets collect: #id) equals: #('gearMod1').
+			self assert: (catalog modCatalogue socketsFor: type id) size equals: 1.
+			values := {'core' -> spec fourth.
+					'minor2'
+						-> (CIGearAttributeRoll attribute: 'gear.minor.criticalHitChance' value: 0.05)}
+					asDictionary.
+			self
+				should: [ layout
+						completeValues: (values copy
+								at: 'minor2'
+									put: (CIGearAttributeRoll attribute: spec second value: spec third);
+								yourself) ]
+				raise: Error.
+			item := store
+					grantItem: type id
+					type: type id
+					values: values
+					from: catalog
+					forOwner: 'masks-owner'.
+			self
+				assert: (item rolledAttributes collect: #value)
+				equals: {spec third.
+						0.05}.
+			self assert: item rolledAttributes first valueFormat equals: 'signedPercent'.
+			self assert: item modSlots size equals: 1 ].
+	cases
+		do: [ :spec | 
+			| restored pinned |
+			restored := ((CIInventorySnapshotStore at: path)
+					allRowsForOwner: 'masks-owner')
+					detect: [ :item | item itemIdentifier = spec first ].
+			pinned := (restored magritteDescription children
+					detect: [ :description | description label = 'Generation layout' ])
+					read: restored.
+			self assert: pinned hasModSocketLayout.
+			self assert: (pinned modSockets collect: #id) equals: #('gearMod1').
+			self assert: pinned slots second fixedValue equals: spec third.
+			self
+				assert: (restored rolledAttributes collect: #value)
+				equals: {spec third.
+						0.05} ]
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testNamedGearLayoutsEnforceFixedRollsExclusionsAndSocketCounts [
 	| catalog type layout path store owner punch chill missing roll snapshot description socket |
 	catalog := CIGameItemTypes buildCatalog.
@@ -2037,7 +2105,7 @@ CIThatGameLaunchInventoryTest >> testNamedGearReferencesPreserveSplitRowsAndExpo
 	self assert: (rows count: [ :each | each kind = #exotic ]) equals: 32.
 	self
 		assert: (rows count: [ :each | each itemDefinitionIdentifier notNil ])
-		equals: 14.
+		equals: 17.
 	reference := catalog namedGearReferenceAt: 'Vile'.
 	self assert: (reference fieldAt: #talent) equals: 'Toxic Delivery'.
 	self
