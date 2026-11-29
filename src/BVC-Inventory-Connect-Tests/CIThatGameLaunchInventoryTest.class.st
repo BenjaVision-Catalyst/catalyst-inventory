@@ -808,6 +808,24 @@ CIThatGameLaunchInventoryTest >> testCapacitorGenerationUsesTypedFixedTalentAndF
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testCatalogCombatCoverageReportsUnimplementedTalents [
+	| report passed |
+	report := CIGearCatalogRunner new
+			combatCoverageFor: CIGameItemTypes buildCatalog
+			verified: #().
+	self assert: report size equals: 85.
+	self assertEmpty: (report select: [ :row | row third = #failed ]).
+	passed := (report select: [ :row | row third = #passed ]) collect: #second.
+	self assert: passed asSet equals: #('Perfect Spark' 'Perfectly Wicked') asSet.
+	self
+		assert: (report detect: [ :row | row second = 'Combat Medic' ]) third
+		equals: #executableNeedsCheck.
+	self
+		assert: (report detect: [ :row | row second = 'Challenger' ]) third
+		equals: #needsExecutableRule
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testCatalogMagritteComposesStandardRelationDescriptions [
 	| catalog definition rifle |
 	catalog := CIGameItemTypes buildCatalog.

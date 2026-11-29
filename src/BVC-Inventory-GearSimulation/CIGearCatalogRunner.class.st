@@ -33,6 +33,42 @@ CIGearCatalogRunner >> activeSetTiersFor: equipped families: families resourcefu
 ]
 
 { #category : 'verification' }
+CIGearCatalogRunner >> combatCoverageFor: catalog verified: verified [
+	| rows |
+	rows := OrderedCollection new.
+	(catalog namedGearReferences
+		reject: [ :reference | reference slot = 'Holster' ])
+		do: [ :reference | 
+			| id pool |
+			id := reference itemDefinitionIdentifier.
+			pool := catalog talentPoolFor: id.
+			pool
+				ifEmpty: [ rows
+						add: {id.
+								nil.
+								#noTalent} ].
+			pool
+				do: [ :talentId | 
+					| talent timed status |
+					talent := catalog talentAt: talentId.
+					timed := self timedDamageCaseFor: talent.
+					status := timed
+							ifNotNil: [ [ (self verifyTimedDamage: talent against: timed)
+									ifTrue: [ #passed ]
+									ifFalse: [ #failed ] ] on: Error do: [ :error | #failed ] ]
+							ifNil: [ (verified includes: talentId)
+									ifTrue: [ #passed ]
+									ifFalse: [ (self hasExecutableRuleFor: talent reference: reference)
+											ifTrue: [ #executableNeedsCheck ]
+											ifFalse: [ #needsExecutableRule ] ] ].
+					rows
+						add: {id.
+								talent displayName.
+								status} ] ].
+	^ rows asArray
+]
+
+{ #category : 'verification' }
 CIGearCatalogRunner >> generationReportFor: catalog grant: grant reload: reload [
 	| references results restored |
 	references := catalog namedGearReferences
@@ -110,6 +146,18 @@ CIGearCatalogRunner >> generationValuesFor: layout layoutBoundary: boundary [
 ]
 
 { #category : 'verification' }
+CIGearCatalogRunner >> hasExecutableRuleFor: talent reference: reference [
+	((#('killConfirmed' 'resourceful') includes: talent id)
+		or: [ reference gadgetTalentRule notNil ]) ifTrue: [ ^ true ].
+	[ CIGearTalentEncounter new initializeTalent: talent ]
+		on: Error
+		do: [ :error | 
+			error messageText = 'Unsupported gear talent' ifTrue: [ ^ false ].
+			error pass ].
+	^ true
+]
+
+{ #category : 'verification' }
 CIGearCatalogRunner >> inventorySignatureFor: item [
 	^ {item gearSlotIdentifier.
 		item talentIdentifier.
@@ -133,48 +181,105 @@ CIGearCatalogRunner >> inventorySignatureFor: item [
 
 { #category : 'verification' }
 CIGearCatalogRunner >> mementoReplayFor: rifle and: backpack talent: talent events: events [
-	| parameters effects output trophy available last redCoreCount base weaponDamage |
+	| parameters weaponCore roll base rows |
 	parameters := talent parameters.
 	backpack talentIdentifier = talent id
 		ifFalse: [ self error: 'Talent must match equipped backpack' ].
-	redCoreCount := (backpack coreAttributes collect: #attributeIdentifier)
-			occurrencesOf: 'weaponDamage'.
+	weaponCore := backpack coreAttributes
+			select: [ :attribute | attribute attributeIdentifier = 'weaponDamage' ].
+	roll := rifle weaponGeneration damageRoll.
 	base := rifle weaponDefinitionRevision weaponDamage.
-	weaponDamage := rifle weaponGeneration damageRoll
-			+ ((backpack coreAttributes
-					select: [ :attribute | attribute attributeIdentifier = 'weaponDamage' ])
-					sum: #value).
-	effects := #().
-	output := OrderedCollection new.
-	trophy := false.
-	available := true.
+	rows := self
+			timedEffectsFor: {{#trophyPickup.
+						parameters at: #shortBuffDurationSeconds.
+						weaponCore size * (parameters at: #shortBuffWeaponDamagePerRedCore)}.
+					{#trophyPickup.
+						parameters at: #longBuffDurationSeconds.
+						parameters at: #longBuffWeaponDamagePerStack}}
+			armedBy: #enemyKill
+			events: events.
+	^ (rows select: [ :row | row second = #hit ])
+		collect: [ :row | 
+			| core bonus |
+			core := row third
+					ifTrue: [ weaponCore sum: #value ifEmpty: [ 0 ] ]
+					ifFalse: [ 0 ].
+			bonus := row fourth sum: #value ifEmpty: [ 0 ].
+			{row first.
+				base * (1 + roll + core + bonus).
+				row fourth size} ]
+]
+
+{ #category : 'verification' }
+CIGearCatalogRunner >> timedDamageCaseFor: talent [
+	"Independent reference values for documented, single-activation cases."
+
+	^ #(#('perfectSpark' enemyDamagedByGadget 20 0.18) #('perfectlyWicked' statusEffectApplied 27 0.18))
+		detect: [ :spec | spec first = talent id ]
+		ifNone: [ nil ]
+]
+
+{ #category : 'verification' }
+CIGearCatalogRunner >> timedEffectsFor: rules armedBy: armingEvent events: events [
+	| active armed equipped last |
+	active := #().
+	armed := armingEvent isNil.
+	equipped := true.
 	last := 0.
-	events
-		do: [ :event | 
-			| seconds kind |
+	^ events
+		collect: [ :event | 
+			| seconds kind matching |
 			seconds := event first.
 			kind := event second.
 			seconds < last ifTrue: [ self error: 'Events must be in time order' ].
 			last := seconds.
-			effects := self activeEffects: effects at: seconds.
+			active := self activeEffects: active at: seconds.
 			kind = #unequip
-				ifTrue: [ effects := #().
-					trophy := false.
-					available := false.
-					weaponDamage := rifle weaponGeneration damageRoll ].
-			(kind = #enemyKill and: [ available ]) ifTrue: [ trophy := true ].
-			(kind = #trophyPickup and: [ trophy ])
-				ifTrue: [ effects notEmpty
-						ifTrue: [ self error: 'Overlapping trophy pickups are unspecified' ].
-					trophy := false.
-					effects := {seconds + (parameters at: #shortBuffDurationSeconds)
-								-> (redCoreCount * (parameters at: #shortBuffWeaponDamagePerRedCore)).
-							seconds + (parameters at: #longBuffDurationSeconds)
-								-> (parameters at: #longBuffWeaponDamagePerStack)} ].
-			kind = #hit
-				ifTrue: [ output
-						add: {seconds.
-								base * (1 + weaponDamage + (effects sum: #value ifEmpty: [ 0 ])).
-								effects size} ] ].
-	^ output asArray
+				ifTrue: [ active := #().
+					equipped := false ].
+			(equipped and: [ armingEvent notNil and: [ kind = armingEvent ] ])
+				ifTrue: [ armed := true ].
+			matching := rules select: [ :rule | rule first = kind ].
+			(equipped and: [ armed and: [ matching notEmpty ] ])
+				ifTrue: [ active notEmpty
+						ifTrue: [ self error: 'Overlapping activations are unresolved' ].
+					armed := armingEvent isNil.
+					active := matching collect: [ :rule | seconds + rule second -> rule third ] ].
+			{seconds.
+				kind.
+				equipped.
+				active} ]
+]
+
+{ #category : 'verification' }
+CIGearCatalogRunner >> verifyTimedDamage: talent against: reference [
+	| parameters rule rows expected |
+	parameters := talent parameters.
+	rule := {parameters at: #trigger.
+			parameters at: #durationSeconds.
+			parameters at: #totalWeaponDamage}.
+	rows := self
+			timedEffectsFor: {rule}
+			armedBy: nil
+			events: {#(0 unrelated).
+					{1.
+						reference second}.
+					{reference third.
+						#hit}.
+					{reference third + 1.
+						#hit}.
+					{reference third + 2.
+						reference second}.
+					{reference third + 2.
+						#unequip}.
+					{reference third + 3.
+						reference second}}.
+	expected := {0.
+			reference fourth.
+			reference fourth.
+			0.
+			reference fourth.
+			0.
+			0}.
+	^ (rows collect: [ :row | row fourth sum: #value ifEmpty: [ 0 ] ]) = expected
 ]
