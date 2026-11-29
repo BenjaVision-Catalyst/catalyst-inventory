@@ -94,6 +94,43 @@ CIWorkbookNamedGearData class >> registerAcostaGoBagIn: catalog [
 ]
 
 { #category : 'registration' }
+CIWorkbookNamedGearData class >> registerAcostaKneepadsIn: catalog [
+	| basic |
+	basic := catalog attributeCatalogue definitionsIn: #gearMinor.
+	self
+		registerFixedTalentGear: (catalog namedGearReferenceAt: 'Acosta Kneepads')
+		minors: {CIGearAttributeSlot
+					id: 'minor1'
+					role: #minor
+					choices: (basic
+							select: [ :attribute | attribute group beginsWith: 'Offensive' ])
+					fixed: nil
+					minimum: nil
+					maximum: nil.
+				CIGearAttributeSlot
+					id: 'minor2'
+					role: #minor
+					choices: (basic
+							select: [ :attribute | attribute group beginsWith: 'Defensive' ])
+					fixed: nil
+					minimum: nil
+					maximum: nil}
+		sockets: #()
+		talentId: 'escapePlan'
+		parameters: {#vaultMovementSpeedBonus -> 0.10.
+				#vaultBonusSeconds -> 3.
+				#stationaryActivationSeconds -> 5.
+				#stationaryMovementSpeedBonus -> 0.20.
+				#stationaryBonusSeconds -> 5.
+				#statusAppliedMovementSpeedBonus -> 0.10.
+				#statusAppliedBonusSeconds -> 5.
+				#maximumMovementSpeedBonus -> 0.20.
+				#stacksWithOtherMovementSpeedSources -> false.
+				#statusMovementImpairmentPenaltyReduction -> 0.50} asDictionary
+		in: catalog
+]
+
+{ #category : 'registration' }
 CIWorkbookNamedGearData class >> registerAdditionalIn: catalog [
 	self registerPunchDrunkIn: catalog.
 	self registerChillOutIn: catalog.
@@ -129,7 +166,8 @@ CIWorkbookNamedGearData class >> registerAdditionalIn: catalog [
 	self registerExodusGlovesIn: catalog.
 	self registerOverdogsIn: catalog.
 	self registerRuggedGauntletsIn: catalog.
-	self registerSawyersKneepadsIn: catalog
+	self registerSawyersKneepadsIn: catalog.
+	self registerAcostaKneepadsIn: catalog
 ]
 
 { #category : 'registration' }

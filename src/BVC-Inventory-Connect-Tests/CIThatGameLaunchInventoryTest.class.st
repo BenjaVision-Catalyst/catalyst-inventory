@@ -187,6 +187,50 @@ CIThatGameLaunchInventoryTest >> testAcostaGoBagRefundsOnActivationAndGrantsTier
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testAcostaKneepadsGeneratesAndReloads [
+	| catalog type layout talent path store item |
+	catalog := CIGameItemTypes buildCatalog.
+	type := catalog typeAt: 'gear.workbook.acostaKneepads'.
+	layout := type generationLayout.
+	talent := (type magritteDescription children
+			detect: [ :description | description label = 'Fixed talent' ]) read: type.
+	self assert: talent identicalTo: (catalog talentAt: 'escapePlan').
+	self assert: (talent parameters at: #maximumMovementSpeedBonus) equals: 0.20.
+	self deny: (talent parameters at: #stacksWithOtherMovementSpeedSources).
+	self assert: (layout slots collect: #role) equals: #(core minor minor).
+	self assert: (layout slots collect: #minimum) equals: #(16594 nil nil).
+	self assert: (layout slots collect: #maximum) equals: #(170000 nil nil).
+	self assert: layout hasModSocketLayout.
+	self assertEmpty: layout modSockets.
+	self
+		assert: layout slots second eligibleAttributeIds asSet
+		equals: #('gear.minor.criticalHitChance' 'gear.minor.criticalHitDamage' 'gear.minor.headshotDamage' 'gear.minor.weaponHandling')
+				asSet.
+	self
+		assert: layout slots third eligibleAttributeIds asSet
+		equals: #('gear.minor.armorRegeneration' 'gear.minor.explosiveResistance' 'gear.minor.hazardProtection' 'gear.minor.health')
+				asSet.
+	path := (directory / 'acostaKneepads.ston') fullName.
+	store := CIInventorySnapshotStore at: path.
+	store
+		grantItem: 'acostaKneepads'
+		type: type id
+		values: {'core' -> 50000.
+				'minor1'
+					-> (CIGearAttributeRoll attribute: 'gear.minor.criticalHitChance' value: 0.05).
+				'minor2'
+					-> (CIGearAttributeRoll attribute: 'gear.minor.health' value: 10000)}
+				asDictionary
+		from: catalog
+		forOwner: 'acostaKneepads-owner'.
+	item := ((CIInventorySnapshotStore at: path)
+			allRowsForOwner: 'acostaKneepads-owner') first.
+	self assert: item talentIdentifier equals: talent id.
+	self assert: (item rolledAttributes collect: #value) equals: #(0.05 10000).
+	self assertEmpty: item modSlots
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testAllDocumentedGadgetHasteTracksResolveAsSpeed [
 	| catalog cases track variant result |
 	catalog := CIGameItemTypes buildCatalog.
@@ -2756,7 +2800,7 @@ CIThatGameLaunchInventoryTest >> testNamedGearReferencesPreserveSplitRowsAndExpo
 	self assert: (rows count: [ :each | each kind = #exotic ]) equals: 32.
 	self
 		assert: (rows count: [ :each | each itemDefinitionIdentifier notNil ])
-		equals: 81.
+		equals: 82.
 	reference := catalog namedGearReferenceAt: 'Vile'.
 	self assert: (reference fieldAt: #talent) equals: 'Toxic Delivery'.
 	self

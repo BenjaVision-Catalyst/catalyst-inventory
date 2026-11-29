@@ -695,3 +695,13 @@ workbook note preserving the Morozova mortar exception. It gains
 3% total weapon damage each stationary second up to ten stacks
 and clears stacks ten seconds after movement starts. Timer
 interactions and roll distributions remain unspecified.
+
+## Acosta Kneepads
+
+Gear Named + Exotics F123:K123 gives 16,594–170,000 Armor, one basic
+offensive minor, one basic defensive minor, and zero gear mod sockets.
+Escape Plan records the vault, stationary, and status application
+speed bonuses and durations, the 20% movement speed bonus cap,
+the restriction on stacking with other sources, and 50% status
+movement impairment reduction. Internal trigger priority and
+refresh rules, and roll distributions, remain unspecified.
