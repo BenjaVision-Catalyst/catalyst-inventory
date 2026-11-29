@@ -31,7 +31,8 @@ Class {
 		'pummelKills',
 		'brazenPellets',
 		'finisherKillAt',
-		'finisherUntil'
+		'finisherUntil',
+		'breadbasketExpiries'
 	],
 	#category : 'BVC-Inventory-Core',
 	#package : 'BVC-Inventory-Core'
@@ -115,6 +116,17 @@ CIWeaponTalentEncounter >> consumeBrazenShotMultiplierFrom: itemId mode: mode at
 						ifNotNil: [ :pellets | 
 							brazenPellets := nil.
 							pellets ]))
+]
+
+{ #category : 'combat' }
+CIWeaponTalentEncounter >> consumeBreadbasketHeadshotDamageFrom: itemId at: seconds [
+	| stacks |
+	self advanceTo: seconds.
+	(mechanic = #breadbasket and: [ itemId = weaponIdentifier ]) ifFalse: [ ^ 0 ].
+	stacks := (breadbasketExpiries ifNil: [ #() ])
+			count: [ :expiry | seconds < expiry ].
+	breadbasketExpiries := #().
+	^ stacks * (parameters at: #headshotDamagePerStack)
 ]
 
 { #category : 'combat' }
@@ -310,6 +322,18 @@ CIWeaponTalentEncounter >> recordBrazenPelletHitsFrom: itemId pelletsOnTarget: p
 		and: [ itemId = weaponIdentifier and: [ pellets >= (parameters at: #minimumPellets) ] ])
 		ifFalse: [ ^ self ].
 	brazenPellets := pellets min: (parameters at: #maximumPellets)
+]
+
+{ #category : 'combat' }
+CIWeaponTalentEncounter >> recordBreadbasketBodyHitFrom: itemId at: seconds [
+	self advanceTo: seconds.
+	(mechanic = #breadbasket and: [ itemId = weaponIdentifier ])
+		ifFalse: [ ^ self ].
+	breadbasketExpiries := (breadbasketExpiries ifNil: [ #() ])
+			select: [ :expiry | seconds < expiry ].
+	breadbasketExpiries size < (parameters at: #maxStacks)
+		ifTrue: [ breadbasketExpiries := breadbasketExpiries
+					copyWith: seconds + (parameters at: #durationSeconds) ]
 ]
 
 { #category : 'combat' }

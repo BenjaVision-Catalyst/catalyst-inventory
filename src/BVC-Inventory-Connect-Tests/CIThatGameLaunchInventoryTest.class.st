@@ -1539,6 +1539,67 @@ CIThatGameLaunchInventoryTest >> testBrazosAndAcesThresholdsAndUpgrades [
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testBreadbasketCombatEventsForBothVariants [
+	| catalog store specs |
+	catalog := CIGameItemTypes buildCatalog.
+	store := CIInventoryReadStore new.
+	specs := #(#('weapon.pistol.M1911' 'breadbasket' 0.55 3) #('weapon.pistol.named.MozambiqueSpecial' 'weapon.pistol.named.MozambiqueSpecial.talent' 0.70 2)).
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| id pool roll item |
+			id := spec first.
+			pool := catalog talentPoolFor: id.
+			roll := ((pool indexOf: spec second) - 0.5) / pool size.
+			item := store
+					grantItem: id
+					type: id
+					values: {'weaponDamage' -> 0.10} asDictionary
+					from: catalog
+					forOwner: id
+					using: [ roll ].
+			self assert: item talentIdentifier equals: spec second.
+			item equippedSlotIdentifier: (catalog typeAt: id) slotIdentifier.
+			service replaceReadRows: {item} forOwner: id ].
+	service stop.
+	service := nil.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| encounter id |
+			id := spec first.
+			encounter := service weaponTalentEncounterFor: id forVerifiedUser: id.
+			encounter recordBreadbasketBodyHitFrom: 'other' at: 0.
+			self
+				assert: (encounter consumeBreadbasketHeadshotDamageFrom: id at: 0)
+				equals: 0.
+			encounter recordBreadbasketBodyHitFrom: id at: 1.
+			self
+				assert: (encounter consumeBreadbasketHeadshotDamageFrom: 'other' at: 2)
+				equals: 0.
+			self
+				assert: (encounter consumeBreadbasketHeadshotDamageFrom: id at: 2)
+				closeTo: spec third.
+			self
+				assert: (encounter consumeBreadbasketHeadshotDamageFrom: id at: 3)
+				equals: 0.
+			spec fourth + 1
+				timesRepeat: [ encounter recordBreadbasketBodyHitFrom: id at: 4 ].
+			self
+				assert: (encounter consumeBreadbasketHeadshotDamageFrom: id at: 5)
+				closeTo: spec third * spec fourth.
+			encounter recordBreadbasketBodyHitFrom: id at: 6.
+			encounter recordBreadbasketBodyHitFrom: id at: 7.
+			self
+				assert: (encounter consumeBreadbasketHeadshotDamageFrom: id at: 16)
+				closeTo: spec third.
+			encounter recordBreadbasketBodyHitFrom: id at: 17.
+			self
+				assert: (encounter consumeBreadbasketHeadshotDamageFrom: id at: 27)
+				equals: 0 ]
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testCalculatedVariantsReportCooldownReductionOnlyOnKillsFromCover [
 	| catalog reference standard perfect |
 	catalog := CIGameItemTypes buildCatalog.

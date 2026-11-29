@@ -1791,3 +1791,14 @@ Critical Hit Chance and 30% Critical Hit Damage for standard or 35%
 and 40% for Perfect. Both last 15 seconds. A successful swap
 consumes the kill trigger. The workbook leaves overlap and refresh
 unspecified. GT keeps the original expiry while the bonus is active.
+
+## Breadbasket and Perfect Breadbasket
+
+Weapon Talents D2 supplies Breadbasket. Weapons Named + Exotics
+E92 confirms Perfect Breadbasket on Mozambique Special. Body hits
+add 55% Headshot Damage per stack up to three for standard, or 70%
+per stack up to two for Perfect. The next headshot from that weapon
+consumes all unexpired stacks. Each stack expires ten seconds after
+the body hit. The workbook leaves refresh at cap and interactions
+with reloads or swaps unspecified. GT preserves each original
+expiry and tests both variants after inventory reload.
