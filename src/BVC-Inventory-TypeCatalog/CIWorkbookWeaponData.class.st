@@ -343,6 +343,14 @@ CIWorkbookWeaponData class >> importedCombatParametersFor: row evidence: source 
 				#gadgetRepairBonus -> 0.80.
 				#durationSeconds -> 15.
 				#evidence -> source} asDictionary ].
+	(#('C16' 'C85') includes: row)
+		ifTrue: [ ^ {#trigger -> #weaponKill.
+				#tierDurationSeconds -> 19.
+				#maxTierStacks -> (row = 'C16' ifTrue: [ 4 ] ifFalse: [ 3 ]).
+				#overchargeRequiredTier -> 6.
+				#overchargeSeconds -> 15.
+				#overchargeCooldownSeconds -> 90.
+				#evidence -> source} asDictionary ].
 	spec := #(#('C3' ranger #(#(distanceStepMetres 3) #(damageAmplificationPerStep 0.02))) #('C33' sadist #(#(damageAgainstBleeding 0.35) #(killThreshold 3) #(status bleed))) #('C70' spike #(#(gadgetDamage 0.25) #(durationSeconds 15))) #('C72' inSync #(#(skillDamageOnWeaponHit 0.20) #(weaponDamageOnSkillUseOrHit 0.20) #(durationSeconds 5) #(dualBuffMultiplier 2))) #('C78' ranger #(#(distanceStepMetres 3) #(damageAmplificationPerStep 0.02))))
 			detect: [ :entry | entry first = row ]
 			ifNone: [ ^ Dictionary new ].
@@ -790,7 +798,7 @@ CIWorkbookWeaponData class >> registerWeaponStatistics: stats detail: detail kin
 				profile: weaponClass
 				in: catalog.
 			catalog
-				talentPool: (catalog talentPoolFor: identifier)
+				talentPool: (catalog talentPoolFor: identifier) , #('futurePerfect')
 						, ((self standardCombatTalentRows
 								select: [ :row | row third isEmpty or: [ row third includes: weaponClass ] ])
 								collect: #first)

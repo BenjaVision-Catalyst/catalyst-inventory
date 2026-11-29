@@ -4081,6 +4081,79 @@ CIThatGameLaunchInventoryTest >> testFullSpecializationSelectionsFitQualificatio
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testFuturePerfectCombatEventsForBothVariants [
+	| catalog store specs gadget gear |
+	catalog := CIGameItemTypes buildCatalog.
+	store := CIInventoryReadStore new.
+	specs := #(#('weapon.marksmanRifle.ClassicM44Carbine' 'futurePerfect' 3 15) #('weapon.assaultRifle.named.MechanicalAnimal' 'weapon.assaultRifle.named.MechanicalAnimal.talent' 4 19) #('weapon.marksmanRifle.named.Scalpel' 'weapon.marksmanRifle.named.Scalpel.talent' 3 19)).
+	gadget := (catalog typeAt: 'gadget.workbook.pulse.scanner')
+			inventoryItem: 'scanner'
+			values: Dictionary new.
+	gadget equippedSlotIdentifier: 'GadgetLeft'.
+	gear := self
+			gearRowsForFamily: 'morrowWorks'
+			slots: #('Mask' 'Chest' 'Backpack' 'Gloves' 'KneePads')
+			catalogue: self catalogWithPrototypeGearFixtures.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| id pool roll item |
+			id := spec first.
+			pool := catalog talentPoolFor: id.
+			roll := ((pool indexOf: spec second) - 0.5) / pool size.
+			item := store
+					grantItem: id
+					type: id
+					values: {'weaponDamage' -> 0.10} asDictionary
+					from: catalog
+					forOwner: id
+					using: [ roll ].
+			self assert: item talentIdentifier equals: spec second.
+			item equippedSlotIdentifier: 'RangedWeapon'.
+			service
+				replaceReadRows: {item.
+						gadget}
+				forOwner: id.
+			service
+				replaceReadRows: {item.
+						gadget} , gear
+				forOwner: 'tier-five-' , id ].
+	service stop.
+	service := nil.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| encounter id |
+			id := spec first.
+			encounter := service
+					gadgetEncounterFor: 'scanner'
+					weapon: id
+					forVerifiedUser: id.
+			self deny: (encounter recordWeaponKillFrom: 'other' at: 0).
+			spec third
+				timesRepeat: [ self assert: (encounter recordWeaponKillFrom: id at: 1) ].
+			self deny: (encounter recordWeaponKillFrom: id at: 1).
+			self
+				assert: (encounter effectiveTierAt: spec fourth + 0.99)
+				equals: spec third.
+			self assert: (encounter effectiveTierAt: spec fourth + 1) equals: 0.
+			encounter := service
+					gadgetEncounterFor: 'scanner'
+					weapon: id
+					forVerifiedUser: 'tier-five-' , id.
+			self assert: (encounter effectiveTierAt: 0) equals: 5.
+			self assert: (encounter recordWeaponKillFrom: id at: 0).
+			self assert: (encounter effectiveTierAt: 0) equals: 6.
+			self assert: (encounter recordWeaponKillFrom: id at: 1).
+			self assert: (encounter effectiveTierAt: 15.99) equals: #overcharge.
+			self deny: (encounter effectiveTierAt: 16) = #overcharge.
+			self assert: (encounter recordWeaponKillFrom: id at: 90).
+			self deny: (encounter recordWeaponKillFrom: id at: 90.99).
+			self assert: (encounter recordWeaponKillFrom: id at: 91).
+			self assert: (encounter effectiveTierAt: 91) equals: #overcharge ]
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testFuturePerfectionUsesItsOwnStackCapAndDuration [
 	| catalog scanner encounter |
 	catalog := CIGameItemTypes buildCatalog.

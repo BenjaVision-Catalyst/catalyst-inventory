@@ -1862,3 +1862,19 @@ E80 confirms Perfect Reformation on Designated Hitter. Headshots
 with the talent weapon grant 60% standard or 80% Perfect Gadget
 Repair for 15 seconds. The workbook leaves stacking and refresh
 unspecified. GT retains the original expiry while active.
+
+## Future Perfect and Future Perfection
+
+Weapon Talents D18 supplies Future Perfect. Weapons Named + Exotics
+E16 and E85 supply Future Perfection for Mechanical Animal and
+Scalpel. Kills grant one Utility stack for 15 seconds (standard)
+or 19 seconds (Perfect). Standard and Scalpel cap at three stacks,
+while Mechanical Animal caps at four. A kill at effective Utility
+tier six grants 15 seconds of Overcharge with a 90-second cooldown.
+GT evaluates tier before processing the kill, starts the cooldown
+on activation, and tracks each stack's own expiry. The workbook
+does not define refresh behavior at the stack cap.
+
+Both named weapons use the existing gadget encounter rule. Future
+Perfect can roll on imported base weapons. Tests drive the kill
+events through the inventory service's gadget encounter after reload.

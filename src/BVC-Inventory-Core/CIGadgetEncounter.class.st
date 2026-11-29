@@ -62,12 +62,14 @@ CIGadgetEncounter >> effectiveTierAt: seconds [
 CIGadgetEncounter >> initializeVariant: aVariant baseTier: aTier weapon: itemId talent: aTalent [
 	(aTier isInteger and: [ aTier between: 0 and: 6 ])
 		ifFalse: [ self error: 'Invalid gadget tier' ].
-	(#('futurePerfect' 'futurePerfection') includes: aTalent id)
+	talent := aTalent parameters.
+	((talent at: #trigger ifAbsent: [ nil ]) = #weaponKill
+		and: [ #(maxTierStacks tierDurationSeconds overchargeRequiredTier overchargeSeconds overchargeCooldownSeconds)
+				allSatisfy: [ :key | talent includesKey: key ] ])
 		ifFalse: [ self error: 'Unsupported gadget encounter talent' ].
 	variant := aVariant.
 	baseTier := aTier.
 	weaponIdentifier := itemId copy.
-	talent := aTalent parameters.
 	stackExpiries := OrderedCollection new.
 	^ self
 ]
