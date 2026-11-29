@@ -18,7 +18,8 @@ Class {
 		'stabilizeResetAt',
 		'strainedFiringStartedAt',
 		'precisionStrikeStacks',
-		'streamlineBlocked'
+		'streamlineBlocked',
+		'riflemanStacks'
 	],
 	#category : 'BVC-Inventory-Core',
 	#package : 'BVC-Inventory-Core'
@@ -106,6 +107,9 @@ CIWeaponTalentEncounter >> damageBonusesAt: seconds [
 							ifTrue: [ parameters at: #criticalHitDamage ]
 							ifFalse: [ 0 ])} asDictionary ].
 	weaponBonus := 0.
+	(mechanic = #rifleman
+		and: [ weaponDamageUntil notNil and: [ seconds < weaponDamageUntil ] ])
+		ifTrue: [ weaponBonus := riflemanStacks * (parameters at: #weaponDamagePerStack) ].
 	(mechanic = #softSpot
 		and: [ weaponDamageUntil notNil and: [ seconds < weaponDamageUntil ] ])
 		ifTrue: [ weaponBonus := parameters at: #weaponDamageBonus ].
@@ -174,6 +178,11 @@ CIWeaponTalentEncounter >> recordEnemyHitFrom: itemId critical: critical at: sec
 CIWeaponTalentEncounter >> recordEnemyHitFrom: itemId critical: critical headshot: headshot at: seconds [
 	self advanceTo: seconds.
 	itemId = weaponIdentifier ifFalse: [ ^ self ].
+	(mechanic = #rifleman and: [ headshot ])
+		ifTrue: [ (weaponDamageUntil isNil or: [ seconds >= weaponDamageUntil ])
+				ifTrue: [ riflemanStacks := 0 ].
+			riflemanStacks := riflemanStacks + 1 min: (parameters at: #maxStacks).
+			weaponDamageUntil := seconds + (parameters at: #durationSeconds) ].
 	(mechanic = #fastHands and: [ critical ])
 		ifTrue: [ criticalStacks := criticalStacks + 1 min: (parameters at: #maxStacks) ].
 	mechanic = #inSync

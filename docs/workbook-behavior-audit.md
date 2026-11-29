@@ -1598,3 +1598,14 @@ supplies the current Confuse state. Duration and triggering-hit
 damage ordering remain unspecified. No named weapon in the workbook
 links to the Perfect variant. It is registered as a catalog talent,
 and the test supplies it through an isolated fixture pool.
+
+## Rifleman and Perfect Rifleman
+
+Weapon Talents D29 supplies standard Rifleman and Weapons Named +
+Exotics E73 confirms Perfect Rifleman for Artist's Tool. Headshots
+with the equipped weapon add 10% Weapon Damage per stack up to five,
+or 11% per stack up to six for Perfect. Headshots refresh the shared
+five-second window even at cap. At expiry the next headshot starts
+a new stack. Triggering-hit damage ordering remains unspecified.
+Combat tests cover attribution, stack gain and cap, refresh, exact
+expiry and rebuilding after inventory reload.

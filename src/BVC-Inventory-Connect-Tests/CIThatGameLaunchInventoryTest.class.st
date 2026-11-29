@@ -7487,6 +7487,88 @@ CIThatGameLaunchInventoryTest >> testRidgewaysPrideGeneratesAndReloads [
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testRiflemanCombatEventsForBothVariants [
+	| catalog store specs |
+	catalog := CIGameItemTypes buildCatalog.
+	store := CIInventoryReadStore new.
+	specs := #(#('weapon.rifle.ACRSS' 'rifleman' 0.10 5) #('weapon.rifle.named.ArtistsTool' 'weapon.rifle.named.ArtistsTool.talent' 0.11 6)).
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| id pool roll item |
+			id := spec first.
+			pool := catalog talentPoolFor: id.
+			roll := ((pool indexOf: spec second) - 0.5) / pool size.
+			item := store
+					grantItem: id
+					type: id
+					values: {'weaponDamage' -> 0.10} asDictionary
+					from: catalog
+					forOwner: id
+					using: [ roll ].
+			self assert: item talentIdentifier equals: spec second.
+			item equippedSlotIdentifier: 'RangedWeapon'.
+			service replaceReadRows: {item} forOwner: id ].
+	service stop.
+	service := nil.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| encounter id bonus |
+			id := spec first.
+			encounter := service weaponTalentEncounterFor: id forVerifiedUser: id.
+			bonus := [ :seconds | (encounter damageBonusesAt: seconds) at: #weaponDamage ].
+			encounter
+				recordEnemyHitFrom: id
+				critical: true
+				headshot: false
+				at: 0.
+			encounter
+				recordEnemyHitFrom: 'other'
+				critical: false
+				headshot: true
+				at: 1.
+			self assert: (bonus value: 1) equals: 0.
+			encounter
+				recordEnemyHitFrom: id
+				critical: false
+				headshot: true
+				at: 2.
+			self assert: (bonus value: 2) closeTo: spec third.
+			encounter
+				recordEnemyHitFrom: id
+				critical: false
+				headshot: true
+				at: 3.
+			self assert: (bonus value: 3) closeTo: spec third * 2.
+			7
+				timesRepeat: [ encounter
+						recordEnemyHitFrom: id
+						critical: false
+						headshot: true
+						at: 4 ].
+			self assert: (bonus value: 4) closeTo: spec third * spec fourth.
+			encounter
+				recordEnemyHitFrom: id
+				critical: false
+				headshot: true
+				at: 8.
+			encounter
+				recordEnemyHitFrom: id
+				critical: true
+				headshot: false
+				at: 12.
+			self assert: (bonus value: 12.99) closeTo: spec third * spec fourth.
+			self assert: (bonus value: 13) equals: 0.
+			encounter
+				recordEnemyHitFrom: id
+				critical: false
+				headshot: true
+				at: 14.
+			self assert: (bonus value: 14) closeTo: spec third ]
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testRiggerAppliesNonRefreshingBuffAndResetsCanceledGadget [
 	| catalog rule standard improved |
 	catalog := CIGameItemTypes buildCatalog.
@@ -9464,7 +9546,9 @@ CIThatGameLaunchInventoryTest >> testStandardWorkbookWeaponTalentCombatEvents [
 			talentId := spec first.
 			typeId := talentId = 'frenzy'
 					ifTrue: [ 'weapon.lmg.StonerLAMG' ]
-					ifFalse: [ 'weapon.assaultRifle.AUGA3CQC' ].
+					ifFalse: [ talentId = 'rifleman'
+							ifTrue: [ 'weapon.rifle.ACRSS' ]
+							ifFalse: [ 'weapon.assaultRifle.AUGA3CQC' ] ].
 			pool := catalog talentPoolFor: typeId.
 			roll := ((pool indexOf: talentId) - 0.5) / pool size.
 			item := store
