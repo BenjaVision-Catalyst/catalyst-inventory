@@ -12327,6 +12327,72 @@ CIThatGameLaunchInventoryTest >> testVersionOneInventorySnapshotCanStoreSpeciali
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testVindictiveCombatEventsForBothVariants [
+	| catalog store specs |
+	catalog := CIGameItemTypes buildCatalog.
+	store := CIInventoryReadStore new.
+	specs := #(#('weapon.assaultRifle.AUGA3CQC' 'vindictive' 15 0.16) #('weapon.smg.named.TheGrudge' 'weapon.smg.named.TheGrudge.talent' 20 0.21)).
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| id pool roll item |
+			id := spec first.
+			pool := catalog talentPoolFor: id.
+			roll := ((pool indexOf: spec second) - 0.5) / pool size.
+			item := store
+					grantItem: id
+					type: id
+					values: {'weaponDamage' -> 0.10} asDictionary
+					from: catalog
+					forOwner: id
+					using: [ roll ].
+			self assert: item talentIdentifier equals: spec second.
+			item equippedSlotIdentifier: 'RangedWeapon'.
+			service replaceReadRows: {item} forOwner: id ].
+	service stop.
+	service := nil.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| encounter id distances bonuses |
+			id := spec first.
+			encounter := service weaponTalentEncounterFor: id forVerifiedUser: id.
+			distances := {'near' -> 5.
+					'edge' -> spec third.
+					'far' -> (spec third + 0.01)} asDictionary.
+			encounter
+				recordVindictiveKillFrom: id
+				targetStatusAffected: false
+				allyDistances: distances
+				at: 0.
+			encounter
+				recordVindictiveKillFrom: 'other'
+				targetStatusAffected: true
+				allyDistances: distances
+				at: 1.
+			self assertEmpty: (encounter vindictiveBonusesAt: 1).
+			encounter
+				recordVindictiveKillFrom: id
+				targetStatusAffected: true
+				allyDistances: distances
+				at: 2.
+			bonuses := encounter vindictiveBonusesAt: 2.
+			self assert: (bonuses at: #criticalHitChance) closeTo: spec fourth.
+			self assert: (bonuses at: #criticalHitDamage) closeTo: spec fourth.
+			self assert: (bonuses at: #allyIdentifiers) equals: #('near' 'edge') asSet.
+			self assert: (encounter vindictiveBonusesAt: 21.99) equals: bonuses.
+			self assertEmpty: (encounter vindictiveBonusesAt: 22).
+			encounter
+				recordVindictiveKillFrom: id
+				targetStatusAffected: true
+				allyDistances: Dictionary new
+				at: 23.
+			bonuses := encounter vindictiveBonusesAt: 23.
+			self assert: (bonuses at: #criticalHitChance) closeTo: spec fourth.
+			self assertEmpty: (bonuses at: #allyIdentifiers) ]
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testWalkerHarrisThresholdsAndNamedLinks [
 	| catalog family runner store evaluator rows |
 	catalog := CIGameItemTypes buildCatalog.

@@ -32,7 +32,9 @@ Class {
 		'brazenPellets',
 		'finisherKillAt',
 		'finisherUntil',
-		'breadbasketExpiries'
+		'breadbasketExpiries',
+		'vindictiveUntil',
+		'vindictiveAllies'
 	],
 	#category : 'BVC-Inventory-Core',
 	#package : 'BVC-Inventory-Core'
@@ -552,6 +554,22 @@ CIWeaponTalentEncounter >> recordSalvageKillFrom: itemId at: seconds using: samp
 ]
 
 { #category : 'combat' }
+CIWeaponTalentEncounter >> recordVindictiveKillFrom: itemId targetStatusAffected: affected allyDistances: distances at: seconds [
+	self advanceTo: seconds.
+	(mechanic = #vindictive
+		and: [ itemId = weaponIdentifier and: [ affected = true ] ])
+		ifFalse: [ ^ self ].
+	(vindictiveUntil notNil and: [ seconds < vindictiveUntil ]) ifTrue: [ ^ self ].
+	vindictiveAllies := Set new.
+	distances
+		keysAndValuesDo: [ :ally :distance | 
+			(distance isNumber
+				and: [ distance between: 0 and: (parameters at: #allyRangeMetres) ])
+				ifTrue: [ vindictiveAllies add: ally ] ].
+	vindictiveUntil := seconds + (parameters at: #durationSeconds)
+]
+
+{ #category : 'combat' }
 CIWeaponTalentEncounter >> recordWeakpointDestroyedFrom: itemId at: seconds [
 	self advanceTo: seconds.
 	(mechanic = #softSpot
@@ -672,6 +690,19 @@ CIWeaponTalentEncounter >> useUnwaveringSwapState: state [
 		ifFalse: [ self error: 'This talent does not use Unwavering swap state' ].
 	unwaveringSwapState := state.
 	state registerWeapon: weaponIdentifier parameters: parameters
+]
+
+{ #category : 'combat' }
+CIWeaponTalentEncounter >> vindictiveBonusesAt: seconds [
+	| bonus |
+	self advanceTo: seconds.
+	(mechanic = #vindictive
+		and: [ vindictiveUntil notNil and: [ seconds < vindictiveUntil ] ])
+		ifFalse: [ ^ Dictionary new ].
+	bonus := parameters at: #criticalHitBonus.
+	^ {#criticalHitChance -> bonus.
+		#criticalHitDamage -> bonus.
+		#allyIdentifiers -> vindictiveAllies copy} asDictionary
 ]
 
 { #category : 'combat' }

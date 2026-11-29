@@ -1833,3 +1833,14 @@ standard kills or three Perfect kills with the weapon arm one Burn
 application on its next enemy hit. The hit supplies the target's
 current Burn state. Burn duration and triggering-hit damage ordering
 remain unspecified.
+
+## Vindictive and Perfectly Vindictive
+
+Weapon Talents D12 supplies Vindictive. Weapons Named + Exotics
+E38 corroborates the Perfect values for The Grudge. A kill with
+the talent weapon against an enemy under a status effect grants
+the wearer and allies within 15 metres a 16% Critical Hit Chance
+and Critical Hit Damage bonus. Perfect increases the radius to
+20 metres and both bonuses to 21%. Both last 20 seconds. GT uses
+ally distances at the kill event and keeps the original grant
+until expiry. The workbook leaves stacking and refresh unspecified.
