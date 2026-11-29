@@ -588,3 +588,14 @@ three hits, and their 0.5% per-stack damage and resistance bonuses.
 At a combined 80 stacks, the talent records the additional
 cross-color bonuses until the next threshold. Stack reset mechanics,
 hit-counter interactions, and roll distributions remain unspecified.
+
+## Collector
+
+Gear Named + Exotics F89:K89 and D90 specifies 1.5–15% Weapon
+Damage, 1.2–6% Critical Hit Chance, 6–12% Critical Hit Damage,
+and one gear mod socket. Hoarder records +3 grenade capacity,
++50% grenade radius, +35% grenade damage, and +25% grenade damage
+per extra enemy caught in the blast. Regeneration occurs every
+30 seconds when inventory holds fewer than two grenades.
+Timer reset details, damage modifier composition, and roll
+distributions remain unspecified.

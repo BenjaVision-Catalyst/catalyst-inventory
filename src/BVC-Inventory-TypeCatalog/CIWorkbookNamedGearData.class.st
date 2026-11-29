@@ -118,7 +118,8 @@ CIWorkbookNamedGearData class >> registerAdditionalIn: catalog [
 	self registerBirdieQuickFixPackIn: catalog.
 	self registerMementoIn: catalog.
 	self registerNinjaBikeMessengerBackpackIn: catalog.
-	self registerHarrierPrideIn: catalog
+	self registerHarrierPrideIn: catalog.
+	self registerCollectorIn: catalog
 ]
 
 { #category : 'registration' }
@@ -179,6 +180,37 @@ CIWorkbookNamedGearData class >> registerChillOutIn: catalog [
 		registerTypedLayout: layout
 		forReference: reference
 		information: information
+		in: catalog
+]
+
+{ #category : 'registration' }
+CIWorkbookNamedGearData class >> registerCollectorIn: catalog [
+	| attributes |
+	attributes := catalog attributeCatalogue.
+	self
+		registerFixedTalentGear: (catalog namedGearReferenceAt: 'Collector')
+		minors: {CIGearAttributeSlot
+					id: 'minor1'
+					role: #minor
+					choices: {attributes definitionAt: 'gear.minor.criticalHitChance'}
+					fixed: nil
+					minimum: 0.012
+					maximum: 0.06.
+				CIGearAttributeSlot
+					id: 'minor2'
+					role: #minor
+					choices: {attributes definitionAt: 'gear.minor.criticalHitDamage'}
+					fixed: nil
+					minimum: 0.06
+					maximum: 0.12}
+		sockets: {CIItemSocket id: 'gearMod1' interface: #gearMod}
+		talentId: 'hoarder'
+		parameters: {#grenadeCapacityBonus -> 3.
+				#grenadeRadiusIncrease -> 0.50.
+				#grenadeDamageIncrease -> 0.35.
+				#grenadeDamageIncreasePerExtraEnemy -> 0.25.
+				#regenerationIntervalSeconds -> 30.
+				#regenerationBelowGrenadeCount -> 2} asDictionary
 		in: catalog
 ]
 
