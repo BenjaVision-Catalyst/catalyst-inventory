@@ -1296,3 +1296,11 @@ thresholds. Five regular non-holster pieces use that core. The Gift
 and The Sacrifice link to the brand from Gear Named + Exotics rows
 15 and 34. PvE and PvP both grant 13% Headshot Damage at one piece,
 8% Critical Hit Chance at two and 13% Critical Hit Damage at three.
+
+## Royal Works
+
+Brandsets C34:M34 supplies the Weapon Damage core and three brand
+thresholds. Five regular non-holster pieces use that core. Bulldog
+and Robin link to the brand from Gear Named + Exotics rows 25 and
+47. PvE grants 5% Weapon Handling, 24% LMG Damage and 50% Accuracy.
+The corresponding PvP bonuses are 5%, 12% and 40%.

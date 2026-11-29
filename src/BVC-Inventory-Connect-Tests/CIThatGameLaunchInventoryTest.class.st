@@ -4482,7 +4482,7 @@ CIThatGameLaunchInventoryTest >> testLaunchInventoryAndTalentsSurviveRestart [
 	self
 		assert: (catalog activeDefinitions
 				count: [ :definition | definition isKindOf: CIGearType ])
-		equals: 385.
+		equals: 390.
 	self startInventory.
 	self
 		assert: (service provisionLaunchInventoryForVerifiedUser: owner)
@@ -6134,7 +6134,7 @@ CIThatGameLaunchInventoryTest >> testRegularFamilyGearGeneratesAndReloads [
 	catalog := CIGameItemTypes buildCatalog.
 	types := catalog activeDefinitions
 			select: [ :type | type isKindOf: CIWorkbookFamilyGearType ].
-	self assert: types size equals: 300.
+	self assert: types size equals: 305.
 	path := (directory / 'regular-family-gear.ston') fullName.
 	store := CIInventoryReadStore new.
 	runner := CIGearCatalogRunner new.
@@ -6169,7 +6169,7 @@ CIThatGameLaunchInventoryTest >> testRegularFamilyGearGeneratesAndReloads [
 		replaceRows: (store allRowsForOwner: 'families')
 		forOwner: 'families'.
 	restored := (CIInventorySnapshotStore at: path) allRowsForOwner: 'families'.
-	self assert: restored size equals: 620.
+	self assert: restored size equals: 635.
 	restored
 		do: [ :row | 
 			self
@@ -6566,6 +6566,62 @@ CIThatGameLaunchInventoryTest >> testRoundAfterRoundQualifiesAfterTwentySecondsA
 		equals: {#marksmanRifle -> 10.
 				#rifle -> 10} asDictionary.
 	self assert: (encounter roundAfterRoundAmmoAccrualAfterCoverSeconds: 0) isNil
+]
+
+{ #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testRoyalWorksThresholdsAndNamedLinks [
+	| catalog family runner store evaluator rows |
+	catalog := CIGameItemTypes buildCatalog.
+	family := catalog
+			gearFamilyAt: (CIWorkbookFamilyData brandIdentifierFor: 'Royal Works').
+	runner := CIGearCatalogRunner new.
+	store := CIInventoryReadStore new.
+	evaluator := CILoadoutFamilyEvaluator new.
+	rows := #('Mask' 'Gloves' 'KneePads')
+			collect: [ :slot | 
+				| definition row |
+				definition := catalog activeDefinitions
+						detect: [ :each | 
+							(each isKindOf: CIWorkbookFamilyGearType)
+								and: [ each gearFamily == family and: [ each gearSlotIdentifier = slot ] ] ].
+				row := store
+						grantItem: definition id
+						type: definition id
+						values: (runner
+								generationValuesFor: definition generationLayout
+								layoutBoundary: #maximum)
+						from: catalog
+						forOwner: 'royal-works'.
+				row equippedSlotIdentifier: slot.
+				row ].
+	#(pve pvp)
+		do: [ :mode | 
+			(0 to: 3)
+				do: [ :count | 
+					| activation |
+					activation := (evaluator
+							evaluateRows: (rows first: count)
+							catalogue: catalog
+							mode: mode) detect: [ :each | each family == family ].
+
+					self
+						assert: (activation activeTiers collect: #pieceCount) asArray
+						equals: (1 to: count) asArray.
+					self
+						assert: (activation modifiers collect: #stat) asArray
+						equals: (#(weaponHandling lmgDamage accuracy) first: count).
+					self
+						assert: (activation modifiers collect: #magnitude) asArray
+						equals: ((mode = #pve ifTrue: [ #(0.05 0.24 0.50) ] ifFalse: [ #(0.05 0.12 0.40) ])
+								first: count) ] ].
+	#('Bulldog' 'Robin')
+		do: [ :name | 
+			| variant description |
+			variant := catalog
+					typeAt: (catalog namedGearReferenceAt: name) itemDefinitionIdentifier.
+			description := variant magritteDescription children
+					detect: [ :each | each label = 'Gear family' ].
+			self assert: (description read: variant) identicalTo: family ]
 ]
 
 { #category : 'tests' }

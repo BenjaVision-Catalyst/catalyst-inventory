@@ -1540,6 +1540,22 @@ CIWorkbookFamilyData class >> registerRichterKaiserAndRefactorGearIn: catalog [
 ]
 
 { #category : 'registration' }
+CIWorkbookFamilyData class >> registerRoyalWorksGearIn: catalog [
+	| royalWorks |
+	royalWorks := catalog gearFamilyAt: (self brandIdentifierFor: 'Royal Works').
+	#('Bulldog' 'Robin')
+		do: [ :name | 
+			(catalog typeAt: (catalog namedGearReferenceAt: name) itemDefinitionIdentifier)
+				gearFamily: royalWorks ].
+	self
+		registerRegularPiecesFor: royalWorks
+		classified: false
+		core: 'gear.core.weaponDamage'
+		evidence: 'Brandsets!D34, Gear Named + Exotics!H25:J25,H47:J47, Attribute Info!A66'
+		in: catalog
+]
+
+{ #category : 'registration' }
 CIWorkbookFamilyData class >> registerShinyMonkeyAndRiggerGearIn: catalog [
 	| shinyMonkey rigger base chest backpack |
 	shinyMonkey := catalog gearFamilyAt: (self brandIdentifierFor: 'Shiny Monkey').
