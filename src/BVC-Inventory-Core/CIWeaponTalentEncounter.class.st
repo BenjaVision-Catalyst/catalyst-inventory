@@ -24,7 +24,8 @@ Class {
 		'determinedArmed',
 		'weaponHandlingUntil',
 		'overflowingEmptyReloads',
-		'headshotDamageUntil'
+		'headshotDamageUntil',
+		'firstBloodShotsRemaining'
 	],
 	#category : 'BVC-Inventory-Core',
 	#package : 'BVC-Inventory-Core'
@@ -93,6 +94,18 @@ CIWeaponTalentEncounter >> consumeDeterminedHitFrom: itemId landed: landed at: s
 	(parameters at: #guaranteesCritical ifAbsent: [ false ])
 		ifTrue: [ result at: #critical put: true ].
 	^ result
+]
+
+{ #category : 'combat' }
+CIWeaponTalentEncounter >> consumeFirstBloodShotFrom: itemId scoped: scoped magnification: magnification at: seconds [
+	self advanceTo: seconds.
+	(mechanic = #firstBlood
+		and: [ itemId = weaponIdentifier and: [ (firstBloodShotsRemaining ifNil: [ 0 ]) > 0 ] ])
+		ifFalse: [ ^ false ].
+	firstBloodShotsRemaining := firstBloodShotsRemaining - 1.
+	^ scoped
+		and: [ magnification isNumber
+				and: [ magnification >= (parameters at: #minimumScopeMagnification) ] ]
 ]
 
 { #category : 'combat' }
@@ -322,6 +335,23 @@ CIWeaponTalentEncounter >> recordEnemyKillFrom: itemId distanceMetres: distance 
 		ifFalse: [ ^ self ].
 	precisionStrikeStacks := (precisionStrikeStacks ifNil: [ 0 ]) + 1
 			min: (parameters at: #maxStacks)
+]
+
+{ #category : 'combat' }
+CIWeaponTalentEncounter >> recordFirstBloodOutOfCombatFrom: itemId at: seconds [
+	self advanceTo: seconds.
+	(mechanic = #firstBlood and: [ itemId = weaponIdentifier ])
+		ifTrue: [ firstBloodShotsRemaining := parameters at: #firstBloodShots ]
+]
+
+{ #category : 'combat' }
+CIWeaponTalentEncounter >> recordFirstBloodReloadFrom: itemId capacity: capacity roundsBefore: before roundsAfter: after at: seconds [
+	self advanceTo: seconds.
+	(mechanic = #firstBlood
+		and: [ itemId = weaponIdentifier
+				and: [ before = 0
+						and: [ capacity isInteger and: [ capacity > 0 and: [ after = capacity ] ] ] ] ])
+		ifTrue: [ firstBloodShotsRemaining := parameters at: #firstBloodShots ]
 ]
 
 { #category : 'combat' }

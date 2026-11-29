@@ -1693,3 +1693,16 @@ event supplies the target's armor state. The workbook leaves
 stacking and refresh unspecified. GT keeps the original expiry
 while active. Combat tests cover both reloaded variants, trigger
 attribution, the exact expiry and reactivation.
+
+## First Blood and Perfect First Blood
+
+Weapon Talents D46 supplies First Blood for marksman rifles.
+Weapons Named + Exotics E81 confirms Perfect First Blood for
+Pinprick. An out-of-combat start or a full reload from empty arms
+one standard shot or two Perfect shots. A qualifying shot fired
+while scoped at 8x or greater uses headshot damage for any body
+part hit. The budget follows the first shots fired, so an
+unscoped or lower-magnification shot still uses its place in the
+sequence. GT takes combat state, reload completion and scoped
+magnification from events. The workbook gives no expiry or
+rule for resolving the underlying headshot damage.

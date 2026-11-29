@@ -3404,6 +3404,146 @@ CIThatGameLaunchInventoryTest >> testFenrisAndCavalierThresholdsAndUpgrades [
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testFirstBloodCombatEventsForBothVariants [
+	| catalog store specs |
+	catalog := CIGameItemTypes buildCatalog.
+	store := CIInventoryReadStore new.
+	specs := #(#('weapon.marksmanRifle.ClassicM44Carbine' 'firstBlood' 1) #('weapon.marksmanRifle.named.Pinprick' 'weapon.marksmanRifle.named.Pinprick.talent' 2)).
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| id pool roll item |
+			id := spec first.
+			pool := catalog talentPoolFor: id.
+			roll := ((pool indexOf: spec second) - 0.5) / pool size.
+			item := store
+					grantItem: id
+					type: id
+					values: {'weaponDamage' -> 0.10} asDictionary
+					from: catalog
+					forOwner: id
+					using: [ roll ].
+			self assert: item talentIdentifier equals: spec second.
+			item equippedSlotIdentifier: (catalog typeAt: id) slotIdentifier.
+			service replaceReadRows: {item} forOwner: id ].
+	service stop.
+	service := nil.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| encounter id |
+			id := spec first.
+			encounter := service weaponTalentEncounterFor: id forVerifiedUser: id.
+			self
+				deny: (encounter
+						consumeFirstBloodShotFrom: id
+						scoped: true
+						magnification: 8
+						at: 0).
+			encounter recordFirstBloodOutOfCombatFrom: 'other' at: 1.
+			self
+				deny: (encounter
+						consumeFirstBloodShotFrom: id
+						scoped: true
+						magnification: 8
+						at: 1).
+			encounter recordFirstBloodOutOfCombatFrom: id at: 2.
+			self
+				deny: (encounter
+						consumeFirstBloodShotFrom: 'other'
+						scoped: true
+						magnification: 8
+						at: 2).
+			spec third
+				timesRepeat: [ self
+						assert: (encounter
+								consumeFirstBloodShotFrom: id
+								scoped: true
+								magnification: 8
+								at: 3) ].
+			self
+				deny: (encounter
+						consumeFirstBloodShotFrom: id
+						scoped: true
+						magnification: 8
+						at: 4).
+			encounter
+				recordFirstBloodReloadFrom: id
+				capacity: 8
+				roundsBefore: 1
+				roundsAfter: 8
+				at: 5.
+			self
+				deny: (encounter
+						consumeFirstBloodShotFrom: id
+						scoped: true
+						magnification: 8
+						at: 5).
+			encounter
+				recordFirstBloodReloadFrom: id
+				capacity: 8
+				roundsBefore: 0
+				roundsAfter: 7
+				at: 6.
+			self
+				deny: (encounter
+						consumeFirstBloodShotFrom: id
+						scoped: true
+						magnification: 8
+						at: 6).
+			encounter
+				recordFirstBloodReloadFrom: id
+				capacity: 8
+				roundsBefore: 0
+				roundsAfter: 8
+				at: 7.
+			self
+				deny: (encounter
+						consumeFirstBloodShotFrom: id
+						scoped: false
+						magnification: 12
+						at: 7).
+			spec third - 1
+				timesRepeat: [ self
+						assert: (encounter
+								consumeFirstBloodShotFrom: id
+								scoped: true
+								magnification: 12
+								at: 7) ].
+			self
+				deny: (encounter
+						consumeFirstBloodShotFrom: id
+						scoped: true
+						magnification: 12
+						at: 7).
+			encounter
+				recordFirstBloodReloadFrom: id
+				capacity: 8
+				roundsBefore: 0
+				roundsAfter: 8
+				at: 8.
+			self
+				deny: (encounter
+						consumeFirstBloodShotFrom: id
+						scoped: true
+						magnification: 7.99
+						at: 8).
+			spec third - 1
+				timesRepeat: [ self
+						assert: (encounter
+								consumeFirstBloodShotFrom: id
+								scoped: true
+								magnification: 8
+								at: 8) ].
+			self
+				deny: (encounter
+						consumeFirstBloodShotFrom: id
+						scoped: true
+						magnification: 8
+						at: 8) ]
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testFirstSightUsesDocumentedEmptyReloadTime [
 	| catalog weapon reload item |
 	catalog := CIGameItemTypes buildCatalog.
