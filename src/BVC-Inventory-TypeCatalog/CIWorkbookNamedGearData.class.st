@@ -271,6 +271,30 @@ CIWorkbookNamedGearData class >> registerExoticMasksIn: catalog [
 				#reactantBonusArmor -> 0.25.
 				#reactantReloadSpeed -> 0.20.
 				#maintainsAimDownSightsWhileBurning -> true} asDictionary
+		in: catalog.
+	self
+		registerFixedTalentGear: (catalog namedGearReferenceAt: 'Tinkerer')
+		minors: {CIGearAttributeSlot
+					id: 'minor1'
+					role: #minor
+					choices: {attributes definitionAt: 'gear.minor.criticalHitChance'}
+					fixed: nil
+					minimum: 0.012
+					maximum: 0.06.
+				CIGearAttributeSlot
+					id: 'minor2'
+					role: #minor
+					choices: {attributes definitionAt: 'gear.minor.criticalHitDamage'}
+					fixed: nil
+					minimum: 0.06
+					maximum: 0.12}
+		sockets: sockets
+		talentId: 'abridged'
+		parameters: {#sourceWeaponSlot -> #secondary.
+				#recipientWeaponSlot -> #primary.
+				#requiresMatchingWeaponType -> true.
+				#excludedWeaponKinds -> #(exotic named).
+				#excludesWeaponSwapTalents -> true} asDictionary
 		in: catalog
 ]
 

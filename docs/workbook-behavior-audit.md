@@ -517,3 +517,13 @@ Stabilizer aiming exception while burning. The decay sentence
 is ambiguous about the condition when the wearer is affected,
 so the typed data records the delay and rate without choosing a
 condition. Reactant refresh and roll distributions remain unspecified.
+
+## Tinkerer
+
+Gear Named + Exotics F76:K76 gives Tinkerer 1.5–15% Weapon Damage,
+1.2–6% Critical Hit Chance, 6–12% Critical Hit Damage, and one
+gear mod socket. Abridged applies the secondary weapon's talent
+to the primary when their weapon types match and both are neither
+exotic nor named. Talents involving weapon swaps are excluded.
+Duplicate-talent handling, effect conflicts, and roll distributions
+remain unspecified.
