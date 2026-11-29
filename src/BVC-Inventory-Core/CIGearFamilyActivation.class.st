@@ -481,3 +481,44 @@ CIGearFamilyActivation >> truePatriotFlagAtSecondsSinceRedPhase: elapsed [
 	interval := parameters at: #flagRotationSeconds.
 	^ #(red white blue) at: elapsed // interval \\ 3 + 1
 ]
+
+{ #category : 'combat' }
+CIGearFamilyActivation >> umbraEffectsForOneSecondFromShadows: shadows light: light inCover: inCover inCombat: inCombat sprinting: sprinting [
+	| parameters nextShadows nextLight consumed decay |
+	parameters := self effectiveSetParameters.
+	(parameters notNil and: [ parameters includesKey: #umbraLightCap ])
+		ifFalse: [ ^ Dictionary new ].
+	consumed := 0.
+	nextShadows := shadows.
+	inCover
+		ifTrue: [ consumed := shadows min: (parameters at: #umbraShadowsConsumptionPerSecond).
+			nextShadows := shadows - consumed.
+			nextLight := light + (parameters at: #umbraLightGainPerSecond)
+					min: (parameters at: #umbraLightCap) ]
+		ifFalse: [ inCombat
+				ifTrue: [ nextShadows := shadows + (parameters at: #umbraShadowsGainPerSecond)
+							min: (parameters at: #umbraShadowsCap) ].
+			decay := parameters
+					at: (sprinting
+							ifTrue: [ #umbraLightSprintDecayPerSecond ]
+							ifFalse: [ #umbraLightDecayPerSecond ]).
+			nextLight := light - decay max: 0 ].
+	^ {#shadowsStacks -> nextShadows.
+		#lightStacks -> nextLight.
+		#armorRegen -> (consumed * (parameters at: #umbraArmorRegenPerStack))}
+		asDictionary
+]
+
+{ #category : 'combat' }
+CIGearFamilyActivation >> umbraWeaponBonusesAtLightStacks: stacks inCover: inCover [
+	| parameters count |
+	parameters := self effectiveSetParameters.
+	(inCover
+		or: [ parameters isNil or: [ (parameters includesKey: #umbraLightCap) not ] ])
+		ifTrue: [ ^ Dictionary new ].
+	count := (stacks max: 0) min: (parameters at: #umbraLightCap).
+	^ {#criticalHitDamage
+			-> (count * (parameters at: #umbraCriticalHitDamagePerStack)).
+		#rateOfFire -> (count * (parameters at: #umbraRateOfFirePerStack))}
+		asDictionary
+]

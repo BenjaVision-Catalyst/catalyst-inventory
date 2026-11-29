@@ -1123,3 +1123,20 @@ enemy is suppressed. Sustainability raises the cap to 75 and
 Snowball raises Critical Hit Damage to 8% per stack. The workbook
 does not specify how many stacks a shot grants. The rule accepts
 the awarded stack count as input.
+
+## Badger Tuff and Umbra Initiative
+
+Brandsets C3:M3 and Gearsets B55:I55, A56 supply these families.
+Each has five regular non-holster pieces. Badger Tuff has Armor
+cores and links to Zero F’s. Ammo Dump is a holster. Its tiers
+grant Shotgun Damage, Armor on Kill and Total Armor at 12%, 10%
+and 15% in PvE and 12% each in PvP.
+
+Umbra Initiative has Weapon Damage cores, with 15% Critical Hit
+Chance at two pieces and 30% Reload Speed at three. Four pieces
+enable separate armor regeneration and weapon bonus stack tracks.
+The chest raises the weapon track cap to 100 and gain to 20 per
+second. The backpack applies the same increases to the armor
+track. Gearsets F55 also refers to a 10-to-20 consumption change
+for the weapon track, while E55 lists movement-based loss of two
+or one per second. The interaction remains unspecified.

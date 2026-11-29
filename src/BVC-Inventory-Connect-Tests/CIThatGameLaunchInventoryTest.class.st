@@ -766,6 +766,123 @@ CIThatGameLaunchInventoryTest >> testBackupBoomstickGeneratesAsShotgunInSidearmS
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testBadgerAndUmbraThresholdsAndUpgrades [
+	| catalog runner loadout activate badger umbraInitiative variant |
+	catalog := CIGameItemTypes buildCatalog.
+	runner := CIGearCatalogRunner new.
+	badger := CIWorkbookFamilyData brandIdentifierFor: 'Badger Tuff'.
+	umbraInitiative := 'umbraInitiative'.
+	loadout := [ :family :slots | 
+		slots
+			collect: [ :slot | 
+				| type row |
+				type := catalog activeDefinitions
+						detect: [ :definition | 
+							(definition isKindOf: CIWorkbookFamilyGearType)
+								and: [ definition gearFamilyIdentifier = family
+										and: [ definition gearSlotIdentifier = slot ] ] ].
+				row := CIInventoryReadStore new
+						grantItem: type id
+						type: type id
+						values: (runner
+								generationValuesFor: type generationLayout
+								layoutBoundary: #maximum)
+						from: catalog
+						forOwner: 'families'
+						using: [ 0 ].
+				row equippedSlotIdentifier: slot.
+				row ] ].
+	activate := [ :family :slots :mode | 
+		(CILoadoutFamilyEvaluator new
+			evaluateRows: (loadout value: family value: slots)
+			catalogue: catalog
+			mode: mode) detect: [ :activation | activation family id = family ] ].
+	#(pve pvp)
+		do: [ :mode | 
+			(0 to: 3)
+				do: [ :count | 
+					| activation expected |
+					activation := activate
+							value: badger
+							value: (#('Mask' 'Gloves' 'KneePads') first: count)
+							value: mode.
+					expected := mode = #pve
+							ifTrue: [ #(0.12 0.10 0.15) ]
+							ifFalse: [ #(0.12 0.12 0.12) ].
+					self
+						assert: (activation activeTiers collect: #pieceCount) asArray
+						equals: (1 to: count) asArray.
+					self
+						assert: (activation modifiers collect: #magnitude) asArray
+						equals: (expected first: count) ] ].
+	variant := catalog
+			typeAt: (catalog namedGearReferenceAt: 'Zero F’s') itemDefinitionIdentifier.
+	self assert: variant gearFamily identicalTo: (catalog gearFamilyAt: badger).
+	(1 to: 3)
+		do: [ :count | 
+			| activation |
+			activation := activate
+					value: umbraInitiative
+					value: (#('Mask' 'Chest' 'Backpack') first: count)
+					value: #pve.
+			self
+				assert: (activation activeTiers collect: #pieceCount) asArray
+				equals: (2 to: count) asArray.
+			self
+				assertEmpty: (activation umbraWeaponBonusesAtLightStacks: 10 inCover: false) ].
+	#(#('Mask' 'Gloves' 'KneePads' 'Chest') #('Mask' 'Gloves' 'KneePads' 'Backpack') #('Mask' 'Gloves' 'Chest' 'Backpack'))
+		withIndexDo: [ :slots :index | 
+			| activation cover outside sprint peace bonuses |
+			activation := activate
+					value: umbraInitiative
+					value: slots
+					value: #pve.
+			self
+				assert: (activation activeTiers collect: #pieceCount) asArray
+				equals: #(2 3 4).
+			self
+				assert: (activation modifiers collect: #magnitude) asArray
+				equals: #(0.15 0.30).
+			cover := activation
+					umbraEffectsForOneSecondFromShadows: 15
+					light: 45
+					inCover: true
+					inCombat: true
+					sprinting: false.
+			self assert: (cover at: #lightStacks) equals: (#(65 50 65) at: index).
+			self assert: (cover at: #shadowsStacks) equals: 5.
+			self assert: (cover at: #armorRegen) equals: 0.08.
+			outside := activation
+					umbraEffectsForOneSecondFromShadows: 45
+					light: 15
+					inCover: false
+					inCombat: true
+					sprinting: false.
+			self assert: (outside at: #shadowsStacks) equals: (#(50 65 65) at: index).
+			self assert: (outside at: #lightStacks) equals: 13.
+			sprint := activation
+					umbraEffectsForOneSecondFromShadows: 45
+					light: 15
+					inCover: false
+					inCombat: true
+					sprinting: true.
+			self assert: (sprint at: #lightStacks) equals: 14.
+			peace := activation
+					umbraEffectsForOneSecondFromShadows: 45
+					light: 0
+					inCover: false
+					inCombat: false
+					sprinting: false.
+			self assert: (peace at: #shadowsStacks) equals: 45.
+			self assert: (peace at: #lightStacks) equals: 0.
+			self
+				assertEmpty: (activation umbraWeaponBonusesAtLightStacks: 10 inCover: true).
+			bonuses := activation umbraWeaponBonusesAtLightStacks: 10 inCover: false.
+			self assert: (bonuses at: #criticalHitDamage) equals: 0.12.
+			self assert: (bonuses at: #rateOfFire) equals: 0.04 ]
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testBeaconGeneratesAndReloads [
 	| catalog type layout talent path store item |
 	catalog := CIGameItemTypes buildCatalog.
@@ -2712,7 +2829,7 @@ CIThatGameLaunchInventoryTest >> testGearFamilyThresholdsAndModeValues [
 	self
 		assert: (catalog gearFamilies
 				count: [ :family | (family id beginsWith: 'brand.workbook.') not ])
-		equals: 25.
+		equals: 26.
 	rows := self
 			gearRowsForFamily: 'rookStandard'
 			slots: #('Mask' 'Gloves')
@@ -3532,7 +3649,7 @@ CIThatGameLaunchInventoryTest >> testLaunchInventoryAndTalentsSurviveRestart [
 	self
 		assert: (catalog activeDefinitions
 				count: [ :definition | definition isKindOf: CIGearType ])
-		equals: 285.
+		equals: 295.
 	self startInventory.
 	self
 		assert: (service provisionLaunchInventoryForVerifiedUser: owner)
@@ -4962,7 +5079,7 @@ CIThatGameLaunchInventoryTest >> testRegularFamilyGearGeneratesAndReloads [
 	catalog := CIGameItemTypes buildCatalog.
 	types := catalog activeDefinitions
 			select: [ :type | type isKindOf: CIWorkbookFamilyGearType ].
-	self assert: types size equals: 200.
+	self assert: types size equals: 210.
 	path := (directory / 'regular-family-gear.ston') fullName.
 	store := CIInventoryReadStore new.
 	runner := CIGearCatalogRunner new.
@@ -4997,7 +5114,7 @@ CIThatGameLaunchInventoryTest >> testRegularFamilyGearGeneratesAndReloads [
 		replaceRows: (store allRowsForOwner: 'families')
 		forOwner: 'families'.
 	restored := (CIInventorySnapshotStore at: path) allRowsForOwner: 'families'.
-	self assert: restored size equals: 400.
+	self assert: restored size equals: 420.
 	restored
 		do: [ :row | 
 			self
