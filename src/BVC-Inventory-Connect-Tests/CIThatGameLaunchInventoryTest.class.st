@@ -11909,7 +11909,7 @@ CIThatGameLaunchInventoryTest >> testSelectedSpecializationGadgetsCanBeClaimedOn
 
 { #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testSheriffAutenticoUsesBuiltInBonusesAndNoDamageFalloff [
-	| catalog weapon item rows |
+	| catalog weapon item rows owner id |
 	catalog := CIGameItemTypes buildCatalog.
 	weapon := catalog typeAt: 'weapon.workbook.theSheriff'.
 	self assert: weapon namedReference kind equals: #exotic.
@@ -11924,12 +11924,31 @@ CIThatGameLaunchInventoryTest >> testSheriffAutenticoUsesBuiltInBonusesAndNoDama
 	self
 		assert: (weapon fixedAttributes
 				allSatisfy: [ :attribute | attribute evidence = 'Weapons Named + Exotics!E146' ]).
+	owner := 'sheriff-owner'.
+	id := 'theSheriff'.
+	self startInventory.
 	item := CIItemGenerator new
-			generate: 'theSheriff'
+			generate: id
 			type: weapon id
 			values: {'weaponDamage' -> 0} asDictionary
 			from: catalog
 			using: [ 0 ].
+	service replaceReadRows: {item} forOwner: owner.
+	service
+		equipWeapon: id
+		inSlot: weapon slotIdentifier
+		forVerifiedUser: owner.
+	service stop.
+	service := nil.
+	self startInventory.
+	item := (service
+			rowsForVerifiedUser: owner
+			offset: 0
+			limit: 10) first.
+	self assert: item itemIdentifier equals: id.
+	self assert: item equippedSlotIdentifier equals: weapon slotIdentifier.
+	weapon := catalog typeAt: item definitionIdentifier.
+	self assert: weapon damageFalloffPolicy equals: #none.
 	self assert: (item comparisonStats collect: #value) equals: #(0 0.35 1).
 	rows := (weapon inspectorSectionsAtUtilityTier: 0 item: item) first third.
 	self assert: rows first second asNumber equals: 526412.

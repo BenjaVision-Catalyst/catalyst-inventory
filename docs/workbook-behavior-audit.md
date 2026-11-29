@@ -2164,3 +2164,11 @@ The current workbook export agrees with the retained snapshot at `Weapons Named 
 GT tracks the effect independently for each target. A later hit replaces the target's pellet count with the new hit count and restarts the five-second window. A miss or hit from another weapon leaves the current effect intact. The workbook leaves caps, stacking across shooters, and composition with other Movement Speed effects unspecified.
 
 `CIThatGameLaunchInventoryTest>>testCapitulateCombatEventsAfterReload` generates, equips and reloads Overlord through the service, then verifies the reduction per pellet, reapplication, independent targets, eligibility and exact expiry. The Sheriff's Autentico at `E146` follows in workbook order and is described as built into its base stats.
+
+### The Sheriff — Autentico
+
+The current workbook export matches the retained snapshot at `Weapons Named + Exotics!E146` and `Weapons!H192`. E146 lists +35 Weapon Damage, +100% Accuracy and no damage drop-off as built-in properties. The existing `weapon.workbook.theSheriff` definition retains 526,412 base damage, records the built-in annotations with E146 provenance, and explicitly disables damage falloff. E146 prints “+35” without a unit. GT's existing intrinsic annotation is 0.35 as a fraction. The base damage remains the workbook value, and the annotation does not add a second damage bonus.
+
+`CIThatGameLaunchInventoryTest>>testSheriffAutenticoUsesBuiltInBonusesAndNoDamageFalloff` now generates, equips and reloads the item through the inventory service, then verifies its intrinsic and rolled values, base damage, no-falloff policy and absence of a triggered talent. Verification covers the falloff policy in GT's catalog and restored inventory. Simulated shots at range remain untested.
+
+Scorpio's Septic Shock at `E148` follows in workbook order and already has an encounter rule to compare with the editor's note.
