@@ -995,3 +995,22 @@ Overcharged Nanites raises the efficiency bonus to 150%.
 Improved Dampeners reduces the duration and range penalty to 25%.
 The protection check takes the recipient’s elapsed time as input.
 Overlapping protection and undocumented roll distributions remain unspecified.
+
+## Richter & Kaiser GmbH and Refactor
+
+Brandsets C19:M19 and Gearsets B41:I41, A42:B42 supply these
+families. Richter & Kaiser has five regular Utility-core pieces.
+Forge is the named holster and remains outside scope. The brand
+grants 10% Gadget Cooldown Reduction, 40% Explosive Resistance,
+and 52% Gadget Repair at one, two, and three pieces in PvE and PvP.
+
+Refactor's Gearsets B41:B42 lists slots with color-coded cores.
+Yellow mask and chest use Utility. Blue backpack, gloves, and
+kneepads use Armor. At two and three pieces the set grants 15%
+Status Effects and 25% Gadget Damage. Return to Sender repairs
+the wearer and allies after Gadget damage, with distinct PvE and
+PvP rates. Increased Interest raises those rates. Over-engineered
+converts the full-Armor wearer's repair to bonus armor, capped at
+80% of Total Armor, while preserving ally repair. Both upgrades
+were tested separately and together in both modes. Interactions
+with bonus armor from other sources and roll distributions remain unspecified.

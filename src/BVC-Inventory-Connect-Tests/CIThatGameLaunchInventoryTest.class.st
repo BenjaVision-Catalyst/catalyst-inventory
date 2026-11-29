@@ -2506,7 +2506,7 @@ CIThatGameLaunchInventoryTest >> testGearFamilyThresholdsAndModeValues [
 	self
 		assert: (catalog gearFamilies
 				count: [ :family | (family id beginsWith: 'brand.workbook.') not ])
-		equals: 18.
+		equals: 19.
 	rows := self
 			gearRowsForFamily: 'rookStandard'
 			slots: #('Mask' 'Gloves')
@@ -3326,7 +3326,7 @@ CIThatGameLaunchInventoryTest >> testLaunchInventoryAndTalentsSurviveRestart [
 	self
 		assert: (catalog activeDefinitions
 				count: [ :definition | definition isKindOf: CIGearType ])
-		equals: 215.
+		equals: 225.
 	self startInventory.
 	self
 		assert: (service provisionLaunchInventoryForVerifiedUser: owner)
@@ -4756,7 +4756,7 @@ CIThatGameLaunchInventoryTest >> testRegularFamilyGearGeneratesAndReloads [
 	catalog := CIGameItemTypes buildCatalog.
 	types := catalog activeDefinitions
 			select: [ :type | type isKindOf: CIWorkbookFamilyGearType ].
-	self assert: types size equals: 130.
+	self assert: types size equals: 140.
 	path := (directory / 'regular-family-gear.ston') fullName.
 	store := CIInventoryReadStore new.
 	runner := CIGearCatalogRunner new.
@@ -4791,7 +4791,7 @@ CIThatGameLaunchInventoryTest >> testRegularFamilyGearGeneratesAndReloads [
 		replaceRows: (store allRowsForOwner: 'families')
 		forOwner: 'families'.
 	restored := (CIInventorySnapshotStore at: path) allRowsForOwner: 'families'.
-	self assert: restored size equals: 260.
+	self assert: restored size equals: 280.
 	restored
 		do: [ :row | 
 			self
@@ -4908,6 +4908,112 @@ CIThatGameLaunchInventoryTest >> testRegularFamilyThresholdsAndEclipseUpgrades [
 				assert: (effect damageMultiplierForStatusAffected: true)
 				equals: (#(1 1.30 1.30) at: index).
 			self assert: (effect damageMultiplierForStatusAffected: false) equals: 1 ]
+]
+
+{ #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testRichterKaiserAndRefactorThresholdsAndUpgrades [
+	| catalog runner loadout activate richter refactor |
+	catalog := CIGameItemTypes buildCatalog.
+	runner := CIGearCatalogRunner new.
+	richter := 'brand.workbook.richterkaisergmbh'.
+	refactor := 'refactor'.
+	loadout := [ :family :slots | 
+		slots
+			collect: [ :slot | 
+				| type row |
+				type := catalog activeDefinitions
+						detect: [ :definition | 
+							(definition isKindOf: CIWorkbookFamilyGearType)
+								and: [ definition gearFamilyIdentifier = family
+										and: [ definition gearSlotIdentifier = slot ] ] ].
+				row := CIInventoryReadStore new
+						grantItem: type id
+						type: type id
+						values: (runner
+								generationValuesFor: type generationLayout
+								layoutBoundary: #maximum)
+						from: catalog
+						forOwner: 'families'
+						using: [ 0 ].
+				row equippedSlotIdentifier: slot.
+				row ] ].
+	activate := [ :family :slots :mode | 
+		(CILoadoutFamilyEvaluator new
+			evaluateRows: (loadout value: family value: slots)
+			catalogue: catalog
+			mode: mode) detect: [ :activation | activation family id = family ] ].
+	#(0 1 2 3)
+		do: [ :count | 
+			#(pve pvp)
+				do: [ :mode | 
+					| activation |
+					activation := activate
+							value: richter
+							value: (#('Mask' 'Gloves' 'KneePads') first: count)
+							value: mode.
+					self
+						assert: (activation activeTiers collect: #pieceCount) asArray
+						equals: (1 to: count) asArray.
+					self
+						assert: (activation modifiers collect: #magnitude) asArray
+						equals: ((mode = #pve
+								ifTrue: [ mode = #pvp ifTrue: [ #(0.10 0.40 0.52) ] ifFalse: [ #(0.10 0.40 0.52) ] ]
+								ifFalse: [ mode = #pvp ifTrue: [ #(0.10 0.40 0.52) ] ifFalse: [ #(0.10 0.40 0.52) ] ])
+								first: count) ] ].
+	#(#('Mask' 'skillTier') #('Chest' 'skillTier') #('Backpack' 'armor') #('Gloves' 'armor') #('KneePads' 'armor'))
+		do: [ :spec | 
+			self
+				assert: (loadout value: refactor value: {spec first}) first primaryAttribute
+						attributeIdentifier
+				equals: spec second ].
+	#(1 2 3)
+		do: [ :count | 
+			| activation |
+			activation := activate
+					value: refactor
+					value: (#('Mask' 'Chest' 'Backpack') first: count)
+					value: #pve.
+			self
+				assert: (activation activeTiers collect: #pieceCount) asArray
+				equals: (2 to: count) asArray.
+			self
+				assertEmpty: (activation
+						returnToSenderOnGadgetDamage: 100
+						wearerAtFullArmor: true
+						totalArmor: 100
+						currentBonusArmor: 0) ].
+	#(#('Mask' 'Gloves' 'KneePads' 'Chest') #('Mask' 'Gloves' 'KneePads' 'Backpack') #('Mask' 'Gloves' 'Chest' 'Backpack'))
+		withIndexDo: [ :slots :index | 
+			#(pve pvp)
+				do: [ :mode | 
+					| activation wearer ally result |
+					activation := activate
+							value: refactor
+							value: slots
+							value: mode.
+					self
+						assert: (activation activeTiers collect: #pieceCount) asArray
+						equals: #(2 3 4).
+					wearer := (mode = #pvp ifTrue: [ #(15 5 15) ] ifFalse: [ #(25 10 25) ])
+							at: index.
+					ally := (mode = #pvp ifTrue: [ #(20 10 20) ] ifFalse: [ #(35 20 35) ])
+							at: index.
+					result := activation
+							returnToSenderOnGadgetDamage: 100
+							wearerAtFullArmor: false
+							totalArmor: 100
+							currentBonusArmor: 79.
+					self assert: (result at: #wearerRepair) closeTo: wearer.
+					self assert: (result at: #allyRepair) closeTo: ally.
+					result := activation
+							returnToSenderOnGadgetDamage: 100
+							wearerAtFullArmor: true
+							totalArmor: 100
+							currentBonusArmor: 79.
+					index = 1
+						ifTrue: [ self assert: (result at: #wearerRepair) closeTo: wearer ]
+						ifFalse: [ self assert: (result at: #wearerBonusArmor) closeTo: 1 ].
+					self assert: (result at: #allyRepair) closeTo: ally ] ]
 ]
 
 { #category : 'tests' }

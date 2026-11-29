@@ -44,6 +44,7 @@ CIGameItemTypes class >> buildCatalog [
 	CIWorkbookFamilyData registerEmpressAndOngoingDirectiveGearIn: catalog.
 	CIWorkbookFamilyData registerHanaUAndOrtizExuroGearIn: catalog.
 	CIWorkbookFamilyData registerMurakamiAndOrtizReficereGearIn: catalog.
+	CIWorkbookFamilyData registerRichterKaiserAndRefactorGearIn: catalog.
 	CIWorkbookSpecializationData registerIn: catalog.
 	CIWorkbookGadgetData registerExpertiseRulesIn: catalog.
 	CIWorkbookAttributeData linkWeaponClassGenerationRulesIn: catalog.

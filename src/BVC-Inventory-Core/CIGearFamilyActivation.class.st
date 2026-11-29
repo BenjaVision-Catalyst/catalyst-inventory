@@ -272,3 +272,28 @@ CIGearFamilyActivation >> reficereProtectionOnGadgetHealOfAllySecondsSinceLastGr
 		#durationSeconds -> (parameters at: #allyProtectionDurationSeconds).
 		#cooldownPerAllySeconds -> cooldown} asDictionary
 ]
+
+{ #category : 'combat' }
+CIGearFamilyActivation >> returnToSenderOnGadgetDamage: damage wearerAtFullArmor: fullArmor totalArmor: totalArmor currentBonusArmor: bonusArmor [
+	| parameters wearerRepair allyRepair cap |
+	parameters := self effectiveSetParameters.
+	(parameters notNil and: [ parameters includesKey: #pveWearerRepairFraction ])
+		ifFalse: [ ^ Dictionary new ].
+	wearerRepair := damage
+			* (parameters
+					at: (self mode = #pvp
+							ifTrue: [ #pvpWearerRepairFraction ]
+							ifFalse: [ #pveWearerRepairFraction ])).
+	allyRepair := damage
+			* (parameters
+					at: (self mode = #pvp
+							ifTrue: [ #pvpAllyRepairFraction ]
+							ifFalse: [ #pveAllyRepairFraction ])).
+	cap := parameters at: #maximumWearerBonusArmorFraction ifAbsent: [ nil ].
+	(fullArmor and: [ cap notNil ])
+		ifTrue: [ ^ {#wearerBonusArmor
+					-> (wearerRepair min: (totalArmor * cap - bonusArmor max: 0)).
+				#allyRepair -> allyRepair} asDictionary ].
+	^ {#wearerRepair -> wearerRepair.
+		#allyRepair -> allyRepair} asDictionary
+]
