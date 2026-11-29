@@ -9683,7 +9683,8 @@ CIThatGameLaunchInventoryTest >> testWeaponReferencesAndNamedTalentsKeepWorkbook
 		assert: (catalog weaponReferencesNamed: 'Shield Splinterer') size
 		equals: 2.
 	archivist := (catalog weaponReferencesNamed: 'The Archivist') first.
-	self assert: archivist itemDefinitionIdentifier isNil.
+	self
+		assert: (catalog typeAt: archivist itemDefinitionIdentifier) statisticsReference isNil.
 	type := catalog typeAt: 'weapon.workbook.shieldSplinterer'.
 	self assert: type baseMagazineCapacity equals: 30.
 	self assert: (type statisticsReference fieldAt: #socketNotation) equals: '3#'.
@@ -10240,6 +10241,84 @@ CIThatGameLaunchInventoryTest >> testWorkbookTalentReferencesPreserveScopesAndEx
 	reference := (catalog talentReferencesNamed: 'Perpetuation') first.
 	self assert: reference talentIdentifier isNil.
 	self assert: (catalog talentAt: 'perpetuation' ifAbsent: [ nil ]) isNil
+]
+
+{ #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testWorkbookWeaponsGenerateAndReload [
+	| catalog refs grouped store snapshot path signature expected restored base named exotic |
+	catalog := CIGameItemTypes buildCatalog.
+	refs := catalog weaponReferences.
+	self assert: refs size equals: 457.
+	self
+		assert: (refs allSatisfy: [ :reference | reference itemDefinitionIdentifier notNil ]).
+	grouped := refs groupedBy: #itemDefinitionIdentifier.
+	self assert: grouped size equals: 317.
+	grouped
+		valuesDo: [ :sources | 
+			self assert: (sources collect: #weaponClass) asSet size equals: 1.
+			self assert: (sources collect: #kind) asSet size equals: sources size ].
+	base := catalog typeAt: 'weapon.assaultRifle.AUGA3CQC'.
+	self assert: base baseMagazineCapacity equals: 42.
+	self assert: base namedReference isNil.
+	self denyEmpty: (catalog talentPoolFor: base id).
+	named := catalog typeAt: 'weapon.assaultRifle.named.TheArchivist'.
+	self assert: named statisticsReference isNil.
+	self assert: named baseMagazineCapacity isNil.
+	self assert: named optimalRangeMetres isNil.
+	self assert: (named namedReference fieldAt: #variant) equals: 'ACR-E'.
+	exotic := catalog typeAt: 'weapon.assaultRifle.exotic.EagleBearer'.
+	self assert: exotic statisticsReference notNil.
+	self assert: exotic namedReference kind equals: #exotic.
+	self
+		assert: ((exotic magritteDescription children
+				detect: [ :each | each label = 'Workbook named or exotic details' ])
+				read: exotic)
+		identicalTo: exotic namedReference.
+	self
+		assert: ((exotic statisticsReference magritteDescription children
+				detect: [ :each | each label = 'Base magazine size' ])
+				read: exotic statisticsReference)
+		equals: exotic baseMagazineCapacity.
+	signature := [ :item | 
+		{item definitionIdentifier.
+			item talentIdentifier.
+			(item comparisonStats
+				collect: [ :stat | 
+					{stat statIdentifier.
+						stat value} ]) asArray.
+			(item modSlots
+				collect: [ :slot | 
+					{slot slotIdentifier.
+						slot equippedModIdentifier.
+						slot isLocked} ]) asArray} ].
+	store := CIInventoryReadStore new.
+	expected := Dictionary new.
+	grouped
+		keysDo: [ :identifier | 
+			| type row |
+			type := catalog typeAt: identifier.
+			self assert: (type isKindOf: CIWeaponType).
+			row := store
+					grantItem: identifier
+					type: identifier
+					values: {'weaponDamage' -> type weaponDamageField min} asDictionary
+					from: catalog
+					forOwner: 'workbook-weapons'
+					using: [ 0 ].
+			expected at: identifier put: (signature value: row) ].
+	path := (directory / 'workbook-weapons.ston') fullName.
+	snapshot := CIInventorySnapshotStore at: path.
+	snapshot
+		replaceRows: (store allRowsForOwner: 'workbook-weapons')
+		forOwner: 'workbook-weapons'.
+	restored := (CIInventorySnapshotStore at: path)
+			allRowsForOwner: 'workbook-weapons'.
+	self assert: restored size equals: 317.
+	restored
+		do: [ :row | 
+			self
+				assert: (signature value: row)
+				equals: (expected at: row definitionIdentifier) ]
 ]
 
 { #category : 'tests' }

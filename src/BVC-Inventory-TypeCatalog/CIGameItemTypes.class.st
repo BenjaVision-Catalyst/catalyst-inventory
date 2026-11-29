@@ -72,6 +72,7 @@ CIGameItemTypes class >> buildCatalog [
 	CIWorkbookGadgetData registerExpertiseRulesIn: catalog.
 	CIWorkbookAttributeData linkWeaponClassGenerationRulesIn: catalog.
 	CIWorkbookWeaponData registerVariantGenerationRulesIn: catalog.
+	CIWorkbookWeaponData registerRemainingWeaponDefinitionsIn: catalog.
 	^ catalog
 ]
 

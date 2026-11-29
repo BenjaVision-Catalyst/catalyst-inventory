@@ -244,6 +244,50 @@ CIWorkbookWeaponData class >> registerPerfectlyExtraIn: catalog [
 ]
 
 { #category : 'registration' }
+CIWorkbookWeaponData class >> registerRemainingWeaponDefinitionsIn: catalog [
+	| linkedReferences |
+	linkedReferences := Set new.
+	self weaponStatDetailPairs
+		do: [ :pair | 
+			| stats detail identifier |
+			stats := catalog weaponReferenceAt: 'Weapons!' , pair first.
+			detail := catalog weaponReferenceAt: 'Weapons Named + Exotics!' , pair second.
+			stats weaponClass = detail weaponClass
+				ifFalse: [ self error: 'Weapon source class mismatch' ].
+			identifier := detail itemDefinitionIdentifier
+					ifNil: [ stats itemDefinitionIdentifier ].
+			self
+				registerWeaponStatistics: stats
+				detail: detail
+				kind: detail kind
+				identifier: identifier
+				in: catalog.
+			linkedReferences
+				add: stats id;
+				add: detail id ].
+	catalog weaponReferences
+		do: [ :reference | 
+			(linkedReferences includes: reference id)
+				ifFalse: [ reference kind = #statistics
+						ifTrue: [ | kind |
+							kind := (#('Weapons!C157' 'Weapons!C272') includes: reference id)
+									ifTrue: [ #named ]
+									ifFalse: [ #base ].
+							self
+								registerWeaponStatistics: reference
+								detail: nil
+								kind: kind
+								identifier: reference itemDefinitionIdentifier
+								in: catalog ]
+						ifFalse: [ self
+								registerWeaponStatistics: nil
+								detail: reference
+								kind: reference kind
+								identifier: reference itemDefinitionIdentifier
+								in: catalog ] ] ]
+]
+
+{ #category : 'registration' }
 CIWorkbookWeaponData class >> registerSheriffIn: catalog [
 	| statistics named weapon typeId source |
 	typeId := 'weapon.workbook.theSheriff'.
@@ -329,6 +373,30 @@ CIWorkbookWeaponData class >> registerVariantGenerationRulesIn: catalog [
 	self registerCapacitorCoreOverrideIn: catalog.
 	self registerExoticMinorRulesIn: catalog.
 	self registerCapacitorGenerationIn: catalog
+]
+
+{ #category : 'registration' }
+CIWorkbookWeaponData class >> registerWeaponStatistics: stats detail: detail kind: kind identifier: existingId in: catalog [
+	| source identifier name weaponClass weapon |
+	source := detail ifNil: [ stats ].
+	weaponClass := source weaponClass.
+	identifier := existingId
+			ifNil: [ name := source name select: #isAlphaNumeric.
+				'weapon.' , weaponClass asString , '.'
+					, (kind = #base ifTrue: [ '' ] ifFalse: [ kind asString , '.' ]) , name ].
+	stats ifNotNil: [ stats linkItemDefinition: identifier ].
+	detail ifNotNil: [ detail linkItemDefinition: identifier ].
+	(catalog typeAt: identifier ifAbsent: [ nil ]) ifNotNil: [ ^ self ].
+	weapon := CIWorkbookNamedWeaponType
+			workbookStatistics: stats
+			detail: detail
+			identifier: identifier.
+	catalog register: weapon.
+	kind = #base
+		ifTrue: [ CIGameItemTypes
+				configureTalentPoolFor: identifier
+				profile: weaponClass
+				in: catalog ]
 ]
 
 { #category : 'registration' }
@@ -440,4 +508,11 @@ CIWorkbookWeaponData class >> statsPart8 [
 { #category : 'workbook data' }
 CIWorkbookWeaponData class >> statsPart9 [
 	^ #(#('C162' 'Boomstick' shotgun statistics nil #(#(weaponClassLabel 'SHOTGUNS' 'A156') #(variant 'Double Barrel' 'B160') #(name 'Boomstick' 'C162') #(rpm '200.0' 'D162') #(baseMagazine '2.0' 'E162') #(moddedMagazine 'N/A' 'F162') #(emptyReloadSeconds '3.89' 'G162') #(level40Damage '678136.0' 'H162') #(burstDps '2260453.333' 'I162') #(sustainedDps '302065.0334' 'J162') #(totalMagazineDamage '1356272' 'K162') #(moddedSustainedDps 'N/A' 'L162') #(optimalRangeMetres '11.0' 'M162') #(socketNotation '0.0' 'N162') #(headshotDamage '45' 'O162'))) #('C163' 'Sawed-Off Double Barrel' shotgun statistics nil #(#(weaponClassLabel 'SHOTGUNS' 'A156') #(variant 'Sawed-Off' 'B163') #(name 'Sawed-Off Double Barrel' 'C163') #(rpm '200.0' 'D163') #(baseMagazine '2.0' 'E163') #(moddedMagazine 'N/A' 'F163') #(emptyReloadSeconds '2.51' 'G163') #(level40Damage '635712.0' 'H163') #(burstDps '2119040' 'I163') #(sustainedDps '408818.0064' 'J163') #(totalMagazineDamage '1271424' 'K163') #(moddedSustainedDps 'N/A' 'L163') #(optimalRangeMetres '7.0' 'M163') #(socketNotation '0.0' 'N163') #(headshotDamage '45' 'O163'))) #('C164' 'Firestarter' shotgun statistics nil #(#(weaponClassLabel 'SHOTGUNS' 'A156') #(variant 'Sawed-Off' 'B163') #(name 'Firestarter' 'C164') #(rpm '200.0' 'D164') #(baseMagazine '2.0' 'E164') #(moddedMagazine 'N/A' 'F164') #(emptyReloadSeconds '2.51' 'G164') #(level40Damage '635712.0' 'H164') #(burstDps '2119040' 'I164') #(sustainedDps '408818.0064' 'J164') #(totalMagazineDamage '1271424' 'K164') #(moddedSustainedDps 'N/A' 'L164') #(optimalRangeMetres '7.0' 'M164') #(socketNotation '0.0' 'N164') #(headshotDamage '45' 'O164'))) #('C165' 'Backup Boomstick' shotgun statistics nil #(#(weaponClassLabel 'SHOTGUNS' 'A156') #(variant 'Sawed-Off' 'B163') #(name 'Backup Boomstick' 'C165') #(rpm '200.0' 'D165') #(baseMagazine '2.0' 'E165') #(moddedMagazine 'N/A' 'F165') #(emptyReloadSeconds '2.51' 'G165') #(level40Damage '635712.0' 'H165') #(burstDps '2119040' 'I165') #(sustainedDps '408818.0064' 'J165') #(totalMagazineDamage '1271424' 'K165') #(moddedSustainedDps 'N/A' 'L165') #(optimalRangeMetres '7.0' 'M165') #(socketNotation '0.0' 'N165') #(headshotDamage '45' 'O165'))) #('C166' 'KSG Shotgun' shotgun statistics nil #(#(weaponClassLabel 'SHOTGUNS' 'A156') #(variant 'KSG' 'B166') #(name 'KSG Shotgun' 'C166') #(rpm '70.0' 'D166') #(baseMagazine '12.0' 'E166') #(moddedMagazine 'N/A' 'F166') #(emptyReloadSeconds '7.99' 'G166') #(level40Damage '678928.0' 'H166') #(burstDps '792082.6667' 'I166') #(sustainedDps '445790.2916' 'J166') #(totalMagazineDamage '8147136' 'K166') #(moddedSustainedDps 'N/A' 'L166') #(optimalRangeMetres '16.0' 'M166') #(socketNotation '3.0' 'N166') #(headshotDamage '45' 'O166'))) #('C167' 'The Send-Off' shotgun statistics nil #(#(weaponClassLabel 'SHOTGUNS' 'A156') #(variant 'KSG' 'B166') #(name 'The Send-Off' 'C167') #(rpm '70.0' 'D167') #(baseMagazine '12.0' 'E167') #(moddedMagazine 'N/A' 'F167') #(emptyReloadSeconds '7.99' 'G167') #(level40Damage '678928.0' 'H167') #(burstDps '792082.6667' 'I167') #(sustainedDps '445790.2916' 'J167') #(totalMagazineDamage '8147136' 'K167') #(moddedSustainedDps 'N/A' 'L167') #(optimalRangeMetres '32' 'M167') #(socketNotation '3.0' 'N167') #(headshotDamage '45' 'O167'))) #('C168' 'Overlord' shotgun statistics nil #(#(weaponClassLabel 'SHOTGUNS' 'A156') #(variant 'KSG' 'B166') #(name 'Overlord' 'C168') #(rpm '70.0' 'D168') #(baseMagazine '12.0' 'E168') #(moddedMagazine 'N/A' 'F168') #(emptyReloadSeconds '6.94' 'G168') #(level40Damage '678928.0' 'H168') #(burstDps '792082.6667' 'I168') #(sustainedDps '472963.6092' 'J168') #(totalMagazineDamage '8147136' 'K168') #(moddedSustainedDps 'N/A' 'L168') #(optimalRangeMetres '16.0' 'M168') #(socketNotation 'N/A' 'N168') #(headshotDamage '45' 'O168'))) #('C169' 'Custom M870 MCS' shotgun statistics nil #(#(weaponClassLabel 'SHOTGUNS' 'A156') #(variant 'M870' 'B169') #(name 'Custom M870 MCS' 'C169') #(rpm '75.0' 'D169') #(baseMagazine '5.0' 'E169') #(moddedMagazine 'N/A' 'F169') #(emptyReloadSeconds '3.35' 'G169') #(level40Damage '703672.0' 'H169') #(burstDps '879590' 'I169') #(sustainedDps '478688.4354' 'J169') #(totalMagazineDamage '3518360' 'K169') #(moddedSustainedDps 'N/A' 'L169') #(optimalRangeMetres '11.0' 'M169') #(socketNotation '3!\' 'N169') #(headshotDamage '45' 'O169'))) #('C170' 'Custom M870 MCS Replica' shotgun statistics nil #(#(weaponClassLabel 'SHOTGUNS' 'A156') #(variant 'M870' 'B169') #(name 'Custom M870 MCS Replica' 'C170') #(rpm '75.0' 'D170') #(baseMagazine '5.0' 'E170') #(moddedMagazine 'N/A' 'F170') #(emptyReloadSeconds '3.35' 'G170') #(level40Damage '703672.0' 'H170') #(burstDps '879590' 'I170') #(sustainedDps '478688.4354' 'J170') #(totalMagazineDamage '3518360' 'K170') #(moddedSustainedDps 'N/A' 'L170') #(optimalRangeMetres '11.0' 'M170') #(socketNotation '3!\' 'N170') #(headshotDamage '45' 'O170'))) #('C171' 'M870 Express' shotgun statistics 'weapon.launch.m870Express' #(#(weaponClassLabel 'SHOTGUNS' 'A156') #(variant 'M870' 'B169') #(name 'M870 Express' 'C171') #(rpm '75.0' 'D171') #(baseMagazine '5.0' 'E171') #(moddedMagazine 'N/A' 'F171') #(emptyReloadSeconds '3.35' 'G171') #(level40Damage '703672.0' 'H171') #(burstDps '879590' 'I171') #(sustainedDps '478688.4354' 'J171') #(totalMagazineDamage '3518360' 'K171') #(moddedSustainedDps 'N/A' 'L171') #(optimalRangeMetres '11.0' 'M171') #(socketNotation '3!\' 'N171') #(headshotDamage '45' 'O171'))) #('C172' 'M870 Express Replica' shotgun statistics nil #(#(weaponClassLabel 'SHOTGUNS' 'A156') #(variant 'M870' 'B169') #(name 'M870 Express Replica' 'C172') #(rpm '75.0' 'D172') #(baseMagazine '5.0' 'E172') #(moddedMagazine 'N/A' 'F172') #(emptyReloadSeconds '3.35' 'G172') #(level40Damage '703672.0' 'H172') #(burstDps '879590' 'I172') #(sustainedDps '478688.4354' 'J172') #(totalMagazineDamage '3518360' 'K172') #(moddedSustainedDps 'N/A' 'L172') #(optimalRangeMetres '11.0' 'M172') #(socketNotation '3!\' 'N172') #(headshotDamage '45' 'O172'))) #('C173' 'Military M870' shotgun statistics nil #(#(weaponClassLabel 'SHOTGUNS' 'A156') #(variant 'M870' 'B169') #(name 'Military M870' 'C173') #(rpm '75.0' 'D173') #(baseMagazine '5.0' 'E173') #(moddedMagazine 'N/A' 'F173') #(emptyReloadSeconds '3.35' 'G173') #(level40Damage '703672.0' 'H173') #(burstDps '879590' 'I173') #(sustainedDps '478688.4354' 'J173') #(totalMagazineDamage '3518360' 'K173') #(moddedSustainedDps 'N/A' 'L173') #(optimalRangeMetres '11.0' 'M173') #(socketNotation '3!\' 'N173') #(headshotDamage '45' 'O173'))) #('C174' 'Lockdown (M870 Express)' shotgun statistics nil #(#(weaponClassLabel 'SHOTGUNS' 'A156') #(variant 'M870' 'B169') #(name 'Lockdown (M870 Express)' 'C174') #(rpm '75.0' 'D174') #(baseMagazine '5.0' 'E174') #(moddedMagazine 'N/A' 'F174') #(emptyReloadSeconds '3.35' 'G174') #(level40Damage '703672.0' 'H174') #(burstDps '879590' 'I174') #(sustainedDps '478688.4354' 'J174') #(totalMagazineDamage '3518360' 'K174') #(moddedSustainedDps 'N/A' 'L174') #(optimalRangeMetres '11.0' 'M174') #(socketNotation '3!\' 'N174') #(headshotDamage '45' 'O174'))) #('C175' 'Cuélebre (Military M870)' shotgun statistics nil #(#(weaponClassLabel 'SHOTGUNS' 'A156') #(variant 'M870' 'B169') #(name 'Cuélebre (Military M870)' 'C175') #(rpm '75.0' 'D175') #(baseMagazine '5.0' 'E175') #(moddedMagazine 'N/A' 'F175') #(emptyReloadSeconds '2.23' 'G175') #(level40Damage '703672.0' 'H175') #(burstDps '879590' 'I175') #(sustainedDps '564744.7833' 'J175') #(totalMagazineDamage '3518360' 'K175') #(moddedSustainedDps 'N/A' 'L175') #(optimalRangeMetres '11.0' 'M175') #(socketNotation '3!\' 'N175') #(headshotDamage '45' 'O175'))) #('C176' 'Black Market SASG-12 S' shotgun statistics nil #(#(weaponClassLabel 'SHOTGUNS' 'A156') #(variant 'SASG-12' 'B176') #(name 'Black Market SASG-12 S' 'C176') #(rpm '180.0' 'D176') #(baseMagazine '7.0' 'E176') #(moddedMagazine 'N/A' 'F176') #(emptyReloadSeconds '3.05' 'G176') #(level40Damage '349804.0' 'H176') #(burstDps '1049412' 'I176') #(sustainedDps '454853.4985' 'J176') #(totalMagazineDamage '2448628' 'K176') #(moddedSustainedDps 'N/A' 'L176') #(optimalRangeMetres '14.0' 'M176') #(socketNotation '2$!' 'N176') #(headshotDamage '45' 'O176'))) #('C177' 'Black Market SASG-12 S Replica' shotgun statistics nil #(#(weaponClassLabel 'SHOTGUNS' 'A156') #(variant 'SASG-12' 'B176') #(name 'Black Market SASG-12 S Replica' 'C177') #(rpm '180.0' 'D177') #(baseMagazine '7.0' 'E177') #(moddedMagazine 'N/A' 'F177') #(emptyReloadSeconds '3.05' 'G177') #(level40Damage '349804.0' 'H177') #(burstDps '1049412' 'I177') #(sustainedDps '454853.4985' 'J177') #(totalMagazineDamage '2448628' 'K177') #(moddedSustainedDps 'N/A' 'L177') #(optimalRangeMetres '14.0' 'M177') #(socketNotation '2$!' 'N177') #(headshotDamage '45' 'O177'))) #('C178' 'SASG-12' shotgun statistics nil #(#(weaponClassLabel 'SHOTGUNS' 'A156') #(variant 'SASG-12' 'B176') #(name 'SASG-12' 'C178') #(rpm '180.0' 'D178') #(baseMagazine '7.0' 'E178') #(moddedMagazine 'N/A' 'F178') #(emptyReloadSeconds '3.05' 'G178') #(level40Damage '349804.0' 'H178') #(burstDps '1049412' 'I178') #(sustainedDps '454853.4985' 'J178') #(totalMagazineDamage '2448628' 'K178') #(moddedSustainedDps 'N/A' 'L178') #(optimalRangeMetres '14.0' 'M178') #(socketNotation '2$!' 'N178') #(headshotDamage '45' 'O178'))) #('C179' 'Tactical SASG-12 K' shotgun statistics nil #(#(weaponClassLabel 'SHOTGUNS' 'A156') #(variant 'SASG-12' 'B176') #(name 'Tactical SASG-12 K' 'C179') #(rpm '180.0' 'D179') #(baseMagazine '7.0' 'E179') #(moddedMagazine 'N/A' 'F179') #(emptyReloadSeconds '3.05' 'G179') #(level40Damage '349804.0' 'H179') #(burstDps '1049412' 'I179') #(sustainedDps '454853.4985' 'J179') #(totalMagazineDamage '2448628' 'K179') #(moddedSustainedDps 'N/A' 'L179') #(optimalRangeMetres '14.0' 'M179') #(socketNotation '2$!' 'N179') #(headshotDamage '45' 'O179'))) #('C180' 'Tsunami (Tactical SASG-12 K)' shotgun statistics nil #(#(weaponClassLabel 'SHOTGUNS' 'A156') #(variant 'SASG-12' 'B176') #(name 'Tsunami (Tactical SASG-12 K)' 'C180') #(rpm '180.0' 'D180') #(baseMagazine '7.0' 'E180') #(moddedMagazine 'N/A' 'F180') #(emptyReloadSeconds '3.05' 'G180') #(level40Damage '349804.0' 'H180') #(burstDps '1049412' 'I180') #(sustainedDps '454853.4985' 'J180') #(totalMagazineDamage '2448628' 'K180') #(moddedSustainedDps 'N/A' 'L180') #(optimalRangeMetres '14.0' 'M180') #(socketNotation '2$!' 'N180') #(headshotDamage '45' 'O180'))) #('C181' 'SPAS-12' shotgun statistics nil #(#(weaponClassLabel 'SHOTGUNS' 'A156') #(variant 'SPAS-12' 'B181') #(name 'SPAS-12' 'C181') #(rpm '70.0' 'D181') #(baseMagazine '8.0' 'E181') #(moddedMagazine 'N/A' 'F181') #(emptyReloadSeconds '5.5' 'G181') #(level40Damage '716008.0' 'H181') #(burstDps '835342.6667' 'I181') #(sustainedDps '463542.7514' 'J181') #(totalMagazineDamage '5728064' 'K181') #(moddedSustainedDps 'N/A' 'L181') #(optimalRangeMetres '16.0' 'M181') #(socketNotation '1#&!' 'N181') #(headshotDamage '45' 'O181'))))
+]
+
+{ #category : 'workbook data' }
+CIWorkbookWeaponData class >> weaponStatDetailPairs [
+	"Match documented weapon names within class. PTS Caduceus and Underboss retain their source qualifiers. The Archivist references ACR-E as its variant but has no own stat row."
+
+	^ #(#('C8' 'C4') #('C9' 'C5') #('C11' 'C7') #('C12' 'C109') #('C14' 'C6') #('C17' 'C8') #('C18' 'C114') #('C23' 'C9') #('C24' 'C111') #('C27' 'C10') #('C28' 'C12') #('C33' 'C2') #('C34' 'C11') #('C36' 'C13') #('C39' 'C14') #('C40' 'C21') #('C41' 'C107') #('C46' 'C19') #('C47' 'C102') #('C50' 'C15') #('C51' 'C105') #('C53' 'C17') #('C54' 'C18') #('C55' 'C113') #('C57' 'C16') #('C59' 'C20') #('C61' 'C22') #('C62' 'C101') #('C64' 'C37') #('C65' 'C121') #('C69' 'C24') #('C71' 'C23') #('C72' 'C35') #('C77' 'C25') #('C78' 'C28') #('C79' 'C29') #('C80' 'C127') #('C86' 'C27') #('C87' 'C26') #('C91' 'C32') #('C92' 'C31') #('C93' 'C30') #('C94' 'C123') #('C96' 'C33') #('C97' 'C117') #('C102' 'C36') #('C103' 'C34') #('C104' 'C124') #('C105' 'C118') #('C109' 'C46') #('C114' 'C40') #('C116' 'C38') #('C117' 'C133') #('C120' 'C48') #('C125' 'C39') #('C130' 'C50') #('C131' 'C51') #('C132' 'C135') #('C134' 'C42') #('C135' 'C138') #('C142' 'C49') #('C145' 'C47') #('C146' 'C41') #('C147' 'C136') #('C150' 'C45') #('C151' 'C131') #('C153' 'C43') #('C154' 'C44') #('C155' 'C129') #('C158' 'C53') #('C159' 'C52') #('C162' 'C54') #('C164' 'C60') #('C165' 'C59') #('C167' 'C55') #('C168' 'C145') #('C174' 'C57') #('C175' 'C56') #('C180' 'C58') #('C183' 'C63') #('C184' 'C141') #('C185' 'C143') #('C191' 'C61') #('C192' 'C146') #('C193' 'C62') #('C195' 'C64') #('C196' 'C149') #('C198' 'C66') #('C199' 'C151') #('C200' 'C153') #('C204' 'C75') #('C209' 'C68') #('C210' 'C69') #('C211' 'C67') #('C212' 'C158') #('C213' 'C157') #('C217' 'C70') #('C220' 'C161') #('C224' 'C71') #('C228' 'C73') #('C229' 'C160') #('C232' 'C74') #('C234' 'C72') #('C236' 'C65') #('C237' 'C155') #('C240' 'C79') #('C242' 'C84') #('C243' 'C164') #('C249' 'C87') #('C250' 'C78') #('C251' 'C169') #('C254' 'C82') #('C255' 'C83') #('C256' 'C166') #('C260' 'C81') #('C261' 'C172') #('C267' 'C86') #('C268' 'C77') #('C269' 'C76') #('C273' 'C80') #('C275' 'C85') #('C276' 'C168') #('C278' 'C90') #('C279' 'C181') #('C281' 'C91') #('C282' 'C174') #('C287' 'C93') #('C288' 'C92') #('C289' 'C94') #('C293' 'C183') #('C294' 'C95') #('C297' 'C96') #('C298' 'C177') #('C305' 'C99') #('C306' 'C175') #('C310' 'C88') #('C311' 'C89') #('C312' 'C98') #('C313' 'C180') #('C318' 'C97'))
 ]

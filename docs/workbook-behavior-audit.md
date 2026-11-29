@@ -1337,3 +1337,23 @@ thresholds. Five regular non-holster pieces use that core. Bober and
 Eagles Grasp link to the brand from Gear Named + Exotics rows 42 and
 53. PvE and PvP both grant 15% Magazine Size at one piece, 24% Rifle
 Damage at two and 30% Weapon Handling at three.
+
+## Workbook weapon definition coverage
+
+The catalog now resolves 316 Weapons stat rows and 141 Weapons Named
++ Exotics detail rows to 317 weapon definitions. An explicit map joins
+140 stat/detail pairs within weapon class. The Archivist has a detail
+row and no matching stat row, so its ACR-E variant link supplies provenance
+without substituting the ACR-E's stats. Stack Broker and Adrestia have
+named stat rows with no matching detail. PTS qualifiers remain in the
+reference data.
+
+New definitions expose the stat and detail references through Magritte.
+The standard class talent pools apply to new base weapons. Named and
+exotic talent or unique-attribute text, acquisition and exotic mod
+notes remain on the detail references. Established mechanical rules
+and definition IDs stay in place. New definitions do not infer a
+fixed runtime talent, factory attachment, or socket compatibility from
+source text. Missing or nonnumeric stat values stay unspecified.
+The generation sweep creates and snapshot-reloads one item per linked
+definition and compares the definition, talent, rolled stats and sockets.
