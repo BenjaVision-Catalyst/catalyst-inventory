@@ -1897,3 +1897,12 @@ magnitude or roll eligibility in the workbook. Both variants use
 the same passive shot rule. Standard returns an unspecified
 modifier and stays outside production roll pools. Tests verify
 both paths after inventory reload.
+
+## Optimized and Perfectly Optimized
+
+Weapons Named + Exotics E34 documents 40% Weapon Handling for
+Perfectly Optimized on New Reliable. Standard Optimized has no
+documented magnitude or roll eligibility in the workbook. Both
+variants use the same passive shot rule. Standard returns an
+unspecified modifier and stays outside production roll pools.
+Tests verify both paths after inventory reload.
