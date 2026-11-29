@@ -401,6 +401,14 @@ CIWeaponTalentEncounter >> weaponDamageMultiplierAtDistance: metres [
 ]
 
 { #category : 'combat' }
+CIWeaponTalentEncounter >> weaponDamageMultiplierOnHitFrom: itemId targetEnsnared: ensnared at: seconds [
+	self advanceTo: seconds.
+	(mechanic = #immobilize and: [ itemId = weaponIdentifier and: [ ensnared ] ])
+		ifFalse: [ ^ 1 ].
+	^ 1 + (parameters at: #ensnaredTargetDamageAmplification)
+]
+
+{ #category : 'combat' }
 CIWeaponTalentEncounter >> weaponDamageMultiplierOnHitFrom: itemId targetPulsed: pulsed at: seconds [
 	self advanceTo: seconds.
 	(mechanic = #flatline and: [ itemId = weaponIdentifier and: [ pulsed ] ])

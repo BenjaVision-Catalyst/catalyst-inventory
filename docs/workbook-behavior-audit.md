@@ -1563,3 +1563,17 @@ does not specify separate exclusions for individual gadget types.
 
 Tests exercise both game modes and both variants after inventory
 reload, including each blocking condition and their overlap.
+
+## Immobilize and Perfect Immobilize
+
+Weapon Talents D25 supplies standard Immobilize. Weapons Named +
+Exotics E50 and E57 confirm Perfect Immobilize for Froth and
+Lockdown. Both use the same combat rule. The damage amplifier
+against an ensnared target is 20% standard or 25% Perfect. Four
+standard kills or three Perfect kills with the weapon arm one
+Ensnare application on its next enemy hit. The hit event supplies
+the target's current Ensnare state. The workbook leaves duration and
+damage ordering on the hit that applies Ensnare unspecified.
+
+Combat tests exercise both variants after inventory reload, including
+kill attribution, one-time consumption and damage on ensnared targets.
