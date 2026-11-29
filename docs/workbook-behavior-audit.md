@@ -1014,3 +1014,21 @@ converts the full-Armor wearer's repair to bonus armor, capped at
 80% of Total Armor, while preserving ally repair. Both upgrades
 were tested separately and together in both modes. Interactions
 with bonus armor from other sources and roll distributions remain unspecified.
+
+## Shiny Monkey and Rigger
+
+Brandsets C20:M20 and Gearsets B43:I43, A44 supply these families.
+Each has five regular non-holster pieces with Utility cores. Axel
+and Grease reference Shiny Monkey by family. Its three bonuses are
+15% Gadget Duration, 5% Gadget Efficiency, and 52% Gadget Repair
+in PvE and PvP.
+
+Rigger grants 15% Gadget Cooldown Reduction and 15% Gadget Duration
+at two and three pieces. At four, Tend and Befriend reuses the
+existing interaction rule. Using, deploying, retargeting, or
+healing a Gadget grants 25% damage for ten seconds without
+refreshing an active buff. Best Buds raises it to 50%. Complete
+Uptime resets the canceled Gadget's cooldown, and natural
+expiration does not trigger the reset. Both upgrades were
+checked separately and together. Undocumented Gadget-specific
+cancel eligibility and roll distributions remain unspecified.

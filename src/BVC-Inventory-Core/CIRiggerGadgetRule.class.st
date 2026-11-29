@@ -29,3 +29,14 @@ CIRiggerGadgetRule >> damageBuffOnGadgetInteraction: action equippedPieces: coun
 CIRiggerGadgetRule >> evidence [
 	^ 'Gearsets!E43:G43'
 ]
+
+{ #category : 'descriptions' }
+CIRiggerGadgetRule >> evidenceDescription [
+	<magritteDescription>
+	^ MAMemoDescription new
+		accessor: #evidence;
+		label: 'Evidence';
+		priority: 10;
+		beReadOnly;
+		yourself
+]

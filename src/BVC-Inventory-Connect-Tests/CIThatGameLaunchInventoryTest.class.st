@@ -2506,7 +2506,7 @@ CIThatGameLaunchInventoryTest >> testGearFamilyThresholdsAndModeValues [
 	self
 		assert: (catalog gearFamilies
 				count: [ :family | (family id beginsWith: 'brand.workbook.') not ])
-		equals: 19.
+		equals: 20.
 	rows := self
 			gearRowsForFamily: 'rookStandard'
 			slots: #('Mask' 'Gloves')
@@ -3326,7 +3326,7 @@ CIThatGameLaunchInventoryTest >> testLaunchInventoryAndTalentsSurviveRestart [
 	self
 		assert: (catalog activeDefinitions
 				count: [ :definition | definition isKindOf: CIGearType ])
-		equals: 225.
+		equals: 235.
 	self startInventory.
 	self
 		assert: (service provisionLaunchInventoryForVerifiedUser: owner)
@@ -4756,7 +4756,7 @@ CIThatGameLaunchInventoryTest >> testRegularFamilyGearGeneratesAndReloads [
 	catalog := CIGameItemTypes buildCatalog.
 	types := catalog activeDefinitions
 			select: [ :type | type isKindOf: CIWorkbookFamilyGearType ].
-	self assert: types size equals: 140.
+	self assert: types size equals: 150.
 	path := (directory / 'regular-family-gear.ston') fullName.
 	store := CIInventoryReadStore new.
 	runner := CIGearCatalogRunner new.
@@ -4791,7 +4791,7 @@ CIThatGameLaunchInventoryTest >> testRegularFamilyGearGeneratesAndReloads [
 		replaceRows: (store allRowsForOwner: 'families')
 		forOwner: 'families'.
 	restored := (CIInventorySnapshotStore at: path) allRowsForOwner: 'families'.
-	self assert: restored size equals: 280.
+	self assert: restored size equals: 300.
 	restored
 		do: [ :row | 
 			self
@@ -5560,6 +5560,110 @@ CIThatGameLaunchInventoryTest >> testSheriffAutenticoUsesBuiltInBonusesAndNoDama
 	rows := (weapon inspectorSectionsAtUtilityTier: 0 item: item) first third.
 	self assert: rows first second asNumber equals: 526412.
 	self assert: item talentIdentifier isNil
+]
+
+{ #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testShinyMonkeyAndRiggerThresholdsAndUpgrades [
+	| catalog runner loadout activate shinyMonkey rigger |
+	catalog := CIGameItemTypes buildCatalog.
+	runner := CIGearCatalogRunner new.
+	shinyMonkey := 'brand.workbook.shinymonkey'.
+	rigger := 'rigger'.
+	loadout := [ :family :slots | 
+		slots
+			collect: [ :slot | 
+				| type row |
+				type := catalog activeDefinitions
+						detect: [ :definition | 
+							(definition isKindOf: CIWorkbookFamilyGearType)
+								and: [ definition gearFamilyIdentifier = family
+										and: [ definition gearSlotIdentifier = slot ] ] ].
+				row := CIInventoryReadStore new
+						grantItem: type id
+						type: type id
+						values: (runner
+								generationValuesFor: type generationLayout
+								layoutBoundary: #maximum)
+						from: catalog
+						forOwner: 'families'
+						using: [ 0 ].
+				row equippedSlotIdentifier: slot.
+				row ] ].
+	activate := [ :family :slots :mode | 
+		(CILoadoutFamilyEvaluator new
+			evaluateRows: (loadout value: family value: slots)
+			catalogue: catalog
+			mode: mode) detect: [ :activation | activation family id = family ] ].
+	#('Axel' 'Grease')
+		do: [ :name | 
+			| type |
+			type := catalog
+					typeAt: (catalog namedGearReferenceAt: name) itemDefinitionIdentifier.
+			self assert: type gearFamily identicalTo: (catalog gearFamilyAt: shinyMonkey) ].
+	#(0 1 2 3)
+		do: [ :count | 
+			#(pve pvp)
+				do: [ :mode | 
+					| activation |
+					activation := activate
+							value: shinyMonkey
+							value: (#('Mask' 'Gloves' 'KneePads') first: count)
+							value: mode.
+					self
+						assert: (activation activeTiers collect: #pieceCount) asArray
+						equals: (1 to: count) asArray.
+					self
+						assert: (activation modifiers collect: #magnitude) asArray
+						equals: ((mode = #pve ifTrue: [ #(0.15 0.05 0.52) ] ifFalse: [ #(0.15 0.05 0.52) ])
+								first: count) ] ].
+	#(1 2 3)
+		do: [ :count | 
+			| activation |
+			activation := activate
+					value: rigger
+					value: (#('Mask' 'Chest' 'Backpack') first: count)
+					value: #pve.
+			self
+				assert: (activation activeTiers collect: #pieceCount) asArray
+				equals: (2 to: count) asArray.
+			self
+				assertEmpty: (activation riggerDamageBuffOnGadgetInteraction: #use buffActive: false).
+			self
+				assert: (activation riggerCooldownAfterGadgetEndsBy: #cancel remainingSeconds: 12)
+				equals: 12 ].
+	#(#('Mask' 'Gloves' 'KneePads' 'Chest') #('Mask' 'Gloves' 'KneePads' 'Backpack') #('Mask' 'Gloves' 'Chest' 'Backpack'))
+		withIndexDo: [ :slots :index | 
+			| activation damage |
+			activation := activate
+					value: rigger
+					value: slots
+					value: #pve.
+			self
+				assert: (activation activeTiers collect: #pieceCount) asArray
+				equals: #(2 3 4).
+			self
+				assert: (activation modifiers collect: #magnitude) asArray
+				equals: #(0.15 0.15).
+			self
+				assert: activation activeRiggerGadgetRule
+				identicalTo: (catalog gearFamilyReferenceAt: 'Rigger') gadgetTalentRule.
+			damage := #(0.50 0.25 0.50) at: index.
+			#(use deploy changeTarget heal)
+				do: [ :action | 
+					self
+						assert: (activation riggerDamageBuffOnGadgetInteraction: action buffActive: false)
+						equals: {#interactedGadgetDamageBonus -> damage.
+								#buffDurationSeconds -> 10} asDictionary.
+					self
+						assertEmpty: (activation riggerDamageBuffOnGadgetInteraction: action buffActive: true) ].
+			self
+				assertEmpty: (activation riggerDamageBuffOnGadgetInteraction: #hit buffActive: false).
+			self
+				assert: (activation riggerCooldownAfterGadgetEndsBy: #cancel remainingSeconds: 12)
+				equals: (#(12 0 0) at: index).
+			self
+				assert: (activation riggerCooldownAfterGadgetEndsBy: #expire remainingSeconds: 12)
+				equals: 12 ]
 ]
 
 { #category : 'tests' }

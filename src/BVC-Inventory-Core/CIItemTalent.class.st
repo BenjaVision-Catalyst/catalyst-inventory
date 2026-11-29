@@ -110,7 +110,8 @@ CIItemTalent >> gadgetTalentRuleDescription [
 				CICombatMedicRule.
 				CITransferenceOverclockRule.
 				CIHardWiredFeedbackLoopRule.
-				CIHuddleRule};
+				CIHuddleRule.
+				CIRiggerGadgetRule};
 		reference: (MAStringDescription new
 				accessor: #evidence;
 				yourself) asContainer;

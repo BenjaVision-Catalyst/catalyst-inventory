@@ -32,6 +32,16 @@ CIGearFamilyActivation >> activeHuddleRule [
 		ifFalse: [ nil ]
 ]
 
+{ #category : 'combat' }
+CIGearFamilyActivation >> activeRiggerGadgetRule [
+	| talent |
+	talent := self family setTalent.
+	(talent notNil and: [ self activeTalents includes: talent ]) ifFalse: [ ^ nil ].
+	^ (talent gadgetTalentRule isKindOf: CIRiggerGadgetRule)
+		ifTrue: [ talent gadgetTalentRule ]
+		ifFalse: [ nil ]
+]
+
 { #category : 'accessing' }
 CIGearFamilyActivation >> activeTalents [
 	^ activeTalents copy
@@ -296,4 +306,29 @@ CIGearFamilyActivation >> returnToSenderOnGadgetDamage: damage wearerAtFullArmor
 				#allyRepair -> allyRepair} asDictionary ].
 	^ {#wearerRepair -> wearerRepair.
 		#allyRepair -> allyRepair} asDictionary
+]
+
+{ #category : 'combat' }
+CIGearFamilyActivation >> riggerCooldownAfterGadgetEndsBy: reason remainingSeconds: remaining [
+	^ self activeRiggerGadgetRule
+		ifNil: [ remaining ]
+		ifNotNil: [ :rule | 
+			rule
+				cooldownAfterGadgetEndsBy: reason
+				remainingSeconds: remaining
+				equippedPieces: self equippedCount
+				completeUptime: (self activeTalents
+						includes: (self family upgradeAtSlot: 'Backpack')) ]
+]
+
+{ #category : 'combat' }
+CIGearFamilyActivation >> riggerDamageBuffOnGadgetInteraction: action buffActive: active [
+	^ self activeRiggerGadgetRule
+		ifNil: [ Dictionary new ]
+		ifNotNil: [ :rule | 
+			rule
+				damageBuffOnGadgetInteraction: action
+				equippedPieces: self equippedCount
+				buffActive: active
+				bestBuds: (self activeTalents includes: (self family upgradeAtSlot: 'Chest')) ]
 ]
