@@ -25,7 +25,8 @@ Class {
 		'weaponHandlingUntil',
 		'overflowingEmptyReloads',
 		'headshotDamageUntil',
-		'firstBloodShotsRemaining'
+		'firstBloodShotsRemaining',
+		'outsiderUntil'
 	],
 	#category : 'BVC-Inventory-Core',
 	#package : 'BVC-Inventory-Core'
@@ -222,6 +223,17 @@ CIWeaponTalentEncounter >> luckyShotRoundsReturnedFrom: itemId missed: missed in
 ]
 
 { #category : 'combat' }
+CIWeaponTalentEncounter >> outsiderBonusesAt: seconds [
+	self advanceTo: seconds.
+	(mechanic = #outsider
+		and: [ outsiderUntil notNil and: [ seconds < outsiderUntil ] ])
+		ifFalse: [ ^ {#optimalRange -> 0.
+				#accuracy -> 0} asDictionary ].
+	^ {#optimalRange -> (parameters at: #optimalRangeBonus).
+		#accuracy -> (parameters at: #accuracyBonus)} asDictionary
+]
+
+{ #category : 'combat' }
 CIWeaponTalentEncounter >> precisionStrikeDamageMultiplierAgainstEnemyAtMetres: distance at: seconds [
 	self advanceTo: seconds.
 	(mechanic = #precisionStrike
@@ -316,6 +328,9 @@ CIWeaponTalentEncounter >> recordEnemyKillFrom: itemId at: seconds [
 CIWeaponTalentEncounter >> recordEnemyKillFrom: itemId critical: critical at: seconds [
 	self advanceTo: seconds.
 	itemId = weaponIdentifier ifFalse: [ ^ self ].
+	(mechanic = #outsider
+		and: [ outsiderUntil isNil or: [ seconds >= outsiderUntil ] ])
+		ifTrue: [ outsiderUntil := seconds + (parameters at: #durationSeconds) ].
 	(mechanic = #killer
 		and: [ critical
 				and: [ criticalHitDamageUntil isNil or: [ seconds >= criticalHitDamageUntil ] ] ])

@@ -6254,6 +6254,71 @@ CIThatGameLaunchInventoryTest >> testOnEmptyCombatEventsForBothVariants [
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testOutsiderCombatEventsForBothVariants [
+	| catalog store specs |
+	catalog := CIGameItemTypes buildCatalog.
+	store := CIInventoryReadStore new.
+	specs := #(#('weapon.smg.ConvertedSMG9' 'outsider' 1.0 1.0) #('weapon.smg.named.SafetyDistance' 'weapon.smg.named.SafetyDistance.talent' 1.50 1.25)).
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| id pool roll item |
+			id := spec first.
+			pool := catalog talentPoolFor: id.
+			roll := ((pool indexOf: spec second) - 0.5) / pool size.
+			item := store
+					grantItem: id
+					type: id
+					values: {'weaponDamage' -> 0.10} asDictionary
+					from: catalog
+					forOwner: id
+					using: [ roll ].
+			self assert: item talentIdentifier equals: spec second.
+			item equippedSlotIdentifier: (catalog typeAt: id) slotIdentifier.
+			service replaceReadRows: {item} forOwner: id ].
+	service stop.
+	service := nil.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| encounter id check |
+			id := spec first.
+			encounter := service weaponTalentEncounterFor: id forVerifiedUser: id.
+			check := [ :seconds :range :accuracy | 
+				| bonuses |
+				bonuses := encounter outsiderBonusesAt: seconds.
+				self assert: (bonuses at: #optimalRange) closeTo: range.
+				self assert: (bonuses at: #accuracy) closeTo: accuracy ].
+			encounter
+				recordEnemyHitFrom: id
+				critical: true
+				at: 0.
+			encounter recordEnemyKillFrom: 'other' at: 1.
+			check
+				value: 1
+				value: 0
+				value: 0.
+			encounter recordEnemyKillFrom: id at: 2.
+			check
+				value: 2
+				value: spec third
+				value: spec fourth.
+			check
+				value: 11.99
+				value: spec third
+				value: spec fourth.
+			check
+				value: 12
+				value: 0
+				value: 0.
+			encounter recordEnemyKillFrom: id at: 13.
+			check
+				value: 13
+				value: spec third
+				value: spec fourth ]
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testOverclockUsesWorkbookRangeAndReducesOnlyActiveCooldowns [
 	| catalog reference named remaining values item |
 	catalog := CIGameItemTypes buildCatalog.
@@ -10223,7 +10288,7 @@ CIThatGameLaunchInventoryTest >> testStandardWorkbookWeaponTalentCombatEvents [
 		do: [ :spec | 
 			| talentId typeId pool roll item |
 			talentId := spec first.
-			typeId := #('weapon.assaultRifle.AUGA3CQC' 'weapon.lmg.StonerLAMG' 'weapon.rifle.ACRSS' 'weapon.marksmanRifle.ClassicM44Carbine')
+			typeId := #('weapon.assaultRifle.AUGA3CQC' 'weapon.lmg.StonerLAMG' 'weapon.rifle.ACRSS' 'weapon.marksmanRifle.ClassicM44Carbine' 'weapon.smg.ConvertedSMG9')
 					detect: [ :candidate | (catalog talentPoolFor: candidate) includes: talentId ].
 			pool := catalog talentPoolFor: typeId.
 			roll := ((pool indexOf: talentId) - 0.5) / pool size.

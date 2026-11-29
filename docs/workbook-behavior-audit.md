@@ -1706,3 +1706,14 @@ unscoped or lower-magnification shot still uses its place in the
 sequence. GT takes combat state, reload completion and scoped
 magnification from events. The workbook gives no expiry or
 rule for resolving the underlying headshot damage.
+
+## Outsider and Perfect Outsider
+
+Weapon Talents D53 supplies Outsider for SMGs. Weapons Named +
+Exotics E43 confirms Perfect Outsider on Safety Distance. An enemy
+kill attributed to the equipped weapon grants 100% Optimal Range
+and 100% Accuracy for standard, or 150% Optimal Range and 125%
+Accuracy for Perfect. Both last ten seconds. The workbook leaves
+stacking and refresh unspecified. GT keeps the original expiry
+while active. The combat tests cover both variants after inventory
+reload, including attribution, exact expiry and reactivation.
