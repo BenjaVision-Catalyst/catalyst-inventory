@@ -1385,6 +1385,73 @@ CIThatGameLaunchInventoryTest >> testBelstoneAndVirtuosoThresholdsAndUpgrades [
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testBigGameHunterCombatEvents [
+	| catalog store specs |
+	catalog := CIGameItemTypes buildCatalog.
+	store := CIInventoryReadStore new.
+	specs := #(#('weapon.assaultRifle.exotic.TheBighorn' 'weapon.assaultRifle.exotic.TheBighorn.talent')).
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| id pool roll item |
+			id := spec first.
+			pool := catalog talentPoolFor: id.
+			roll := ((pool indexOf: spec second) - 0.5) / pool size.
+			item := store
+					grantItem: id
+					type: id
+					values: {'weaponDamage' -> 0.10} asDictionary
+					from: catalog
+					forOwner: id
+					using: [ roll ].
+			self assert: item talentIdentifier equals: spec second.
+			item equippedSlotIdentifier: (catalog typeAt: id) slotIdentifier.
+			service replaceReadRows: {item} forOwner: id ].
+	service stop.
+	service := nil.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| encounter id shot stacks |
+			id := spec first.
+			encounter := service exoticWeaponEncounterFor: id forVerifiedUser: id.
+			self
+				assert: (encounter
+						bigGameHunterShotFrom: id
+						scoped: false
+						at: 0) isNil.
+			self
+				assert: (encounter
+						bigGameHunterShotFrom: 'other'
+						scoped: true
+						at: 0) isNil.
+			shot := encounter
+					bigGameHunterShotFrom: id
+					scoped: true
+					at: 0.
+			self assert: (shot at: #fireMode) equals: #semiAutomatic.
+			self assert: 100 * (shot at: #weaponDamageMultiplier) equals: 450.
+			stacks := [ :seconds | (encounter bigGameHunterBonusesAt: seconds) at: #headshotStacks ].
+			encounter recordBigGameHunterHeadshotFrom: 'other' at: 1.
+			24 timesRepeat: [ encounter recordBigGameHunterHeadshotFrom: id at: 1 ].
+			self assert: (stacks value: 10) equals: 24.
+			encounter recordBigGameHunterHeadshotFrom: id at: 10.
+			self
+				assert: ((encounter bigGameHunterBonusesAt: 13.99) at: #headshotDamage)
+				closeTo: 1.50.
+			self assert: (stacks value: 14) equals: 15.
+			self assert: (stacks value: 18) equals: 5.
+			self assert: (stacks value: 22) equals: 0.
+			25 timesRepeat: [ encounter recordBigGameHunterHeadshotFrom: id at: 23 ].
+			encounter recordBigGameHunterHeadshotFrom: id at: 24.
+			self assert: ((encounter bigGameHunterBonusesAt: 24) at: #nextDecayAt) isNil.
+			self assert: (stacks value: 27) equals: 25.
+			encounter recordBigGameHunterObservedDecayAt: 28.
+			self assert: (stacks value: 28) equals: 15.
+			self assert: (stacks value: 36) equals: 0 ]
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testBirdieQuickFixPackGeneratesAndReloads [
 	| catalog type layout talent rule path store item |
 	catalog := CIGameItemTypes buildCatalog.

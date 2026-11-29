@@ -21,7 +21,9 @@ Class {
 		'tenacityDelayPercent',
 		'tenacityDeferredDamage',
 		'tenacityKills',
-		'tenacitySettlements'
+		'tenacitySettlements',
+		'bigGameHunterDecaying',
+		'bigGameHunterNextDecayAt'
 	],
 	#category : 'BVC-Inventory-Core',
 	#package : 'BVC-Inventory-Core'
@@ -70,6 +72,16 @@ CIExoticWeaponEncounter >> advanceTo: seconds [
 		and: [ seconds >= 0 and: [ lastTime isNil or: [ seconds >= lastTime ] ] ])
 		ifFalse: [ self error: 'Exotic encounter time must advance monotonically' ].
 	lastTime := seconds.
+	bigGameHunterNextDecayAt
+		ifNotNil: [ seconds >= bigGameHunterNextDecayAt
+				ifTrue: [ | interval ticks |
+					interval := parameters at: #decayIntervalSeconds.
+					ticks := (seconds - bigGameHunterNextDecayAt) // interval + 1.
+					hitStacks := hitStacks - (ticks * (parameters at: #decayStacksPerTick))
+							max: 0.
+					bigGameHunterDecaying := hitStacks > 0.
+					bigGameHunterNextDecayAt := bigGameHunterDecaying
+							ifTrue: [ bigGameHunterNextDecayAt + (ticks * interval) ] ] ].
 	(tenacityExpiry notNil and: [ seconds >= tenacityExpiry ])
 		ifTrue: [ self settleTenacity ].
 	(mechanic = #capacitor and: [ lastHitAt notNil ]) ifFalse: [ ^ self ].
@@ -79,6 +91,26 @@ CIExoticWeaponEncounter >> advanceTo: seconds [
 			- ((elapsedTicks - appliedDecayTicks) * (parameters at: #decayStacksPerSecond))
 			max: 0.
 	appliedDecayTicks := elapsedTicks
+]
+
+{ #category : 'combat' }
+CIExoticWeaponEncounter >> bigGameHunterBonusesAt: seconds [
+	self advanceTo: seconds.
+	mechanic = #bigGameHunter ifFalse: [ ^ Dictionary new ].
+	^ {#headshotStacks -> hitStacks.
+		#headshotDamage -> (hitStacks * (parameters at: #headshotDamagePerStack)).
+		#decaying -> (bigGameHunterDecaying = true).
+		#nextDecayAt -> bigGameHunterNextDecayAt} asDictionary
+]
+
+{ #category : 'combat' }
+CIExoticWeaponEncounter >> bigGameHunterShotFrom: itemId scoped: scoped at: seconds [
+	self advanceTo: seconds.
+	(mechanic = #bigGameHunter and: [ itemId = weaponIdentifier and: [ scoped ] ])
+		ifFalse: [ ^ nil ].
+	^ {#fireMode -> #semiAutomatic.
+		#weaponDamageMultiplier -> (parameters at: #scopedWeaponDamageMultiplier)}
+		asDictionary
 ]
 
 { #category : 'combat' }
@@ -219,7 +251,7 @@ CIExoticWeaponEncounter >> expireBluescreenMarkOn: targetId [
 { #category : 'initialization' }
 CIExoticWeaponEncounter >> initializeWeapon: itemId talent: talent magazineCapacity: capacity [
 	| rule |
-	rule := #(#(actumEst 'weapon.assaultRifle.exotic.StElmosEngine.talent' 'Weapons Named + Exotics!E106') #(eagleStrike 'weapon.assaultRifle.exotic.EagleBearer.talent' 'Weapons Named + Exotics!E104') #(caduceus 'weapon.assaultRifle.exotic.CaduceusPTS.talent' 'Weapons Named + Exotics!E102') #(adaptiveInstincts 'weapon.assaultRifle.exotic.Chameleon.talent' 'Weapons Named + Exotics!E100') #(chatterbox 'incessantChatter' 'Weapons Named + Exotics!E130') #(capacitor 'capacitance' 'Weapons Named + Exotics!E112') #(liberty 'libertyOrDeath' 'Weapons Named + Exotics!E173') #(doctorHome 'doctorHome' 'Weapons Named + Exotics!E156') #(nemesis 'electromagneticAccelerator' 'Weapons Named + Exotics!E167') #(scorpio 'septicShock' 'Weapons Named + Exotics!E148') #(bluescreen 'disruptorRounds' 'Weapons Named + Exotics!E120'))
+	rule := #(#(bigGameHunter 'weapon.assaultRifle.exotic.TheBighorn.talent' 'Weapons Named + Exotics!E108') #(actumEst 'weapon.assaultRifle.exotic.StElmosEngine.talent' 'Weapons Named + Exotics!E106') #(eagleStrike 'weapon.assaultRifle.exotic.EagleBearer.talent' 'Weapons Named + Exotics!E104') #(caduceus 'weapon.assaultRifle.exotic.CaduceusPTS.talent' 'Weapons Named + Exotics!E102') #(adaptiveInstincts 'weapon.assaultRifle.exotic.Chameleon.talent' 'Weapons Named + Exotics!E100') #(chatterbox 'incessantChatter' 'Weapons Named + Exotics!E130') #(capacitor 'capacitance' 'Weapons Named + Exotics!E112') #(liberty 'libertyOrDeath' 'Weapons Named + Exotics!E173') #(doctorHome 'doctorHome' 'Weapons Named + Exotics!E156') #(nemesis 'electromagneticAccelerator' 'Weapons Named + Exotics!E167') #(scorpio 'septicShock' 'Weapons Named + Exotics!E148') #(bluescreen 'disruptorRounds' 'Weapons Named + Exotics!E120'))
 			detect: [ :spec | spec second = talent id ]
 			ifNone: [ self error: 'Unsupported exotic weapon talent' ].
 	weaponIdentifier := itemId copy.
@@ -301,6 +333,32 @@ CIExoticWeaponEncounter >> recordAdaptiveInstinctsHitFrom: itemId zone: zone at:
 	adaptiveHitsByZone removeKey: zone ifAbsent: [  ].
 	adaptiveExpiryByZone at: zone put: seconds + (parameters at: #durationSeconds).
 	^ true
+]
+
+{ #category : 'combat' }
+CIExoticWeaponEncounter >> recordBigGameHunterHeadshotFrom: itemId at: seconds [
+	self advanceTo: seconds.
+	(mechanic = #bigGameHunter and: [ itemId = weaponIdentifier ])
+		ifFalse: [ ^ self ].
+	hitStacks := hitStacks + 1 min: (parameters at: #maxStacks).
+	bigGameHunterDecaying = true
+		ifTrue: [ bigGameHunterNextDecayAt := nil.
+			^ self ].
+	hitStacks = (parameters at: #maxStacks)
+		ifTrue: [ bigGameHunterDecaying := true.
+			bigGameHunterNextDecayAt := seconds + (parameters at: #decayIntervalSeconds) ]
+]
+
+{ #category : 'combat' }
+CIExoticWeaponEncounter >> recordBigGameHunterObservedDecayAt: seconds [
+	self advanceTo: seconds.
+	(mechanic = #bigGameHunter
+		and: [ bigGameHunterDecaying = true and: [ bigGameHunterNextDecayAt isNil ] ])
+		ifFalse: [ ^ self ].
+	hitStacks := hitStacks - (parameters at: #decayStacksPerTick) max: 0.
+	bigGameHunterDecaying := hitStacks > 0.
+	bigGameHunterNextDecayAt := bigGameHunterDecaying
+			ifTrue: [ seconds + (parameters at: #decayIntervalSeconds) ]
 ]
 
 { #category : 'combat' }

@@ -2019,3 +2019,14 @@ emits a 100% Shock Ammo fill and consumes the stacks. GT caps the
 armed counter at 100 until that load. Ordinary loads below the
 threshold preserve the counter. The workbook leaves stack decay,
 swap behavior and Shock duration unspecified.
+
+## Big Game Hunter on The Bighorn
+
+Weapons Named + Exotics E108 documents semi-automatic scoped shots
+at 4.5 times Weapon Damage. Each headshot grants 6% Headshot Damage,
+up to 25 stacks. Full stacks start a decay of ten stacks every four
+seconds until zero. A headshot during decay delays the next tick.
+The workbook gives no length for that delay. GT leaves the next
+tick time unresolved until an observed decay event reestablishes
+the documented cadence. The workbook supplies no separate unscoped
+modifier.
