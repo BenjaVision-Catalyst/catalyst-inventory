@@ -1445,3 +1445,16 @@ and does not extend it on another reload while active.
 The combat test exercises both generated and reloaded weapons.
 It checks partial-magazine and other-weapon reloads, scaling,
 expiry at nine seconds, and activation after expiry.
+
+## Perfect Stabilize
+
+Weapons Named + Exotics E11 and E41 supply the shared rule for Born
+Great and Grown Great. Each shot adds 1% Weapon Accuracy and 1% Weapon
+Stability up to 75%. A stop-shooting event starts a six-second timer,
+and both bonuses reset at expiry. The workbook leaves timer
+cancellation and extension on resumed fire unspecified. The rule
+keeps the original deadline once armed.
+
+The combat test uses generated and reloaded weapons and verifies
+shot attribution, the cap, the exact reset boundary, and rebuilding
+after reset.

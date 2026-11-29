@@ -6227,6 +6227,56 @@ CIThatGameLaunchInventoryTest >> testPerfectSledgehammerCombatEventsForBothImpor
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testPerfectStabilizeShotEventsForBothImportedWeapons [
+	| catalog store ids |
+	catalog := CIGameItemTypes buildCatalog.
+	store := CIInventoryReadStore new.
+	ids := #('weapon.assaultRifle.named.BornGreat' 'weapon.smg.named.GrownGreat').
+	self startInventory.
+	ids
+		do: [ :id | 
+			| row |
+			row := store
+					grantItem: id
+					type: id
+					values: {'weaponDamage' -> 0.10} asDictionary
+					from: catalog
+					forOwner: id
+					using: [ self error: 'Expected a fixed talent' ].
+			row equippedSlotIdentifier: 'RangedWeapon'.
+			service replaceReadRows: {row} forOwner: id ].
+	service stop.
+	service := nil.
+	self startInventory.
+	ids
+		do: [ :id | 
+			| encounter check |
+			encounter := service weaponTalentEncounterFor: id forVerifiedUser: id.
+			check := [ :seconds :expected | 
+				| bonuses |
+				bonuses := encounter stabilizeBonusesAt: seconds.
+				self assert: (bonuses at: #accuracy) closeTo: expected.
+				self assert: (bonuses at: #stability) closeTo: expected ].
+			encounter
+				recordEnemyHitFrom: id
+				critical: false
+				at: 0.
+			encounter recordWeaponShotFrom: 'other' at: 0.
+			check value: 0 value: 0.
+			encounter recordWeaponShotFrom: id at: 1.
+			check value: 1 value: 0.01.
+			76 timesRepeat: [ encounter recordWeaponShotFrom: id at: 2 ].
+			check value: 2 value: 0.75.
+			encounter recordWeaponStoppedShootingFrom: 'other' at: 3.
+			check value: 9 value: 0.75.
+			encounter recordWeaponStoppedShootingFrom: id at: 10.
+			check value: 15.99 value: 0.75.
+			check value: 16 value: 0.
+			encounter recordWeaponShotFrom: id at: 17.
+			check value: 17 value: 0.01 ]
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testPetrovThresholdsAndNamedLinks [
 	| catalog family runner store evaluator rows |
 	catalog := CIGameItemTypes buildCatalog.

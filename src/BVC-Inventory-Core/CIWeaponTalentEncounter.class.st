@@ -13,7 +13,9 @@ Class {
 		'statusTriggerKills',
 		'unwaveringSwapState',
 		'criticalHitDamageUntil',
-		'frenzyBonus'
+		'frenzyBonus',
+		'stabilizeShots',
+		'stabilizeResetAt'
 	],
 	#category : 'BVC-Inventory-Core',
 	#package : 'BVC-Inventory-Core'
@@ -29,7 +31,10 @@ CIWeaponTalentEncounter >> advanceTo: seconds [
 	(seconds isNumber
 		and: [ seconds >= 0 and: [ lastTime isNil or: [ seconds >= lastTime ] ] ])
 		ifFalse: [ self error: 'Weapon talent time must advance monotonically' ].
-	lastTime := seconds
+	lastTime := seconds.
+	(stabilizeResetAt notNil and: [ seconds >= stabilizeResetAt ])
+		ifTrue: [ stabilizeShots := 0.
+			stabilizeResetAt := nil ]
 ]
 
 { #category : 'combat' }
@@ -207,6 +212,24 @@ CIWeaponTalentEncounter >> recordReloadFrom: itemId magazineCapacity: capacity r
 ]
 
 { #category : 'combat' }
+CIWeaponTalentEncounter >> recordWeaponShotFrom: itemId at: seconds [
+	self advanceTo: seconds.
+	(mechanic = #stabilize and: [ itemId = weaponIdentifier ]) ifFalse: [ ^ self ].
+	stabilizeShots := (stabilizeShots ifNil: [ 0 ]) + 1
+			min: (parameters at: #maxStacks)
+]
+
+{ #category : 'combat' }
+CIWeaponTalentEncounter >> recordWeaponStoppedShootingFrom: itemId at: seconds [
+	self advanceTo: seconds.
+	(mechanic = #stabilize
+		and: [ itemId = weaponIdentifier
+				and: [ stabilizeResetAt isNil and: [ (stabilizeShots ifNil: [ 0 ]) > 0 ] ] ])
+		ifFalse: [ ^ self ].
+	stabilizeResetAt := seconds + (parameters at: #resetDelaySeconds)
+]
+
+{ #category : 'combat' }
 CIWeaponTalentEncounter >> recordWeaponSwapFrom: previous to: next at: seconds [
 	self advanceTo: seconds.
 	unwaveringSwapState
@@ -220,6 +243,16 @@ CIWeaponTalentEncounter >> recordWeaponSwapFrom: previous to: next at: seconds [
 CIWeaponTalentEncounter >> reloadSpeedBonus [
 	mechanic = #fastHands ifFalse: [ ^ 0 ].
 	^ criticalStacks * (parameters at: #reloadSpeedPerCriticalHit)
+]
+
+{ #category : 'combat' }
+CIWeaponTalentEncounter >> stabilizeBonusesAt: seconds [
+	| bonus |
+	self advanceTo: seconds.
+	mechanic = #stabilize ifFalse: [ ^ Dictionary new ].
+	bonus := (stabilizeShots ifNil: [ 0 ]) * (parameters at: #bonusPerShot).
+	^ {#accuracy -> bonus.
+		#stability -> bonus} asDictionary
 ]
 
 { #category : 'initialization' }
