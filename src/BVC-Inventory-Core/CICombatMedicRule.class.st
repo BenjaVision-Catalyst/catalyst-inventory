@@ -46,9 +46,31 @@ CICombatMedicRule >> evidence [
 	^ 'Gear Named + Exotics!F81:G81; Ubisoft Crossroads, Other Changes'
 ]
 
+{ #category : 'descriptions' }
+CICombatMedicRule >> evidenceDescription [
+	<magritteDescription>
+	^ MAMemoDescription new
+		accessor: #evidence;
+		label: 'Evidence';
+		priority: 13;
+		beReadOnly;
+		yourself
+]
+
 { #category : 'accessing' }
 CICombatMedicRule >> hiveEfficiencyBonus [
 	^ 0.45
+]
+
+{ #category : 'descriptions' }
+CICombatMedicRule >> hiveEfficiencyBonusDescription [
+	<magritteDescription>
+	^ MANumberDescription new
+		accessor: #hiveEfficiencyBonus;
+		label: 'Hive efficiency bonus';
+		priority: 12;
+		beReadOnly;
+		yourself
 ]
 
 { #category : 'accessing' }
@@ -56,7 +78,29 @@ CICombatMedicRule >> manualReviveSpeedBonus [
 	^ 0.80
 ]
 
+{ #category : 'descriptions' }
+CICombatMedicRule >> manualReviveSpeedBonusDescription [
+	<magritteDescription>
+	^ MANumberDescription new
+		accessor: #manualReviveSpeedBonus;
+		label: 'Manual revive speed bonus';
+		priority: 10;
+		beReadOnly;
+		yourself
+]
+
 { #category : 'accessing' }
 CICombatMedicRule >> weakenedDurationReduction [
 	^ 0.50
+]
+
+{ #category : 'descriptions' }
+CICombatMedicRule >> weakenedDurationReductionDescription [
+	<magritteDescription>
+	^ MANumberDescription new
+		accessor: #weakenedDurationReduction;
+		label: 'Weakened duration reduction';
+		priority: 11;
+		beReadOnly;
+		yourself
 ]

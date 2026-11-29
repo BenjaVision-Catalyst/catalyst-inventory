@@ -548,3 +548,11 @@ pins its layout and fixed talent. The talent references the existing
 Acosta rule for grenade refunds, Utility, Overcharge, cooldown,
 and passive bonuses. Activation while already Overcharged, stacking
 with other sources, and undocumented roll distributions remain unspecified.
+
+## Birdie’s Quick Fix Pack
+
+Gear Named + Exotics F81:K81 supplies +1 Utility, 6–12% Gadget
+Cooldown Reduction, 7.8–20% Gadget Repair, and one gear mod socket.
+The fixed Combat Medic talent references the existing GT revive
+rule and exposes it through Magritte. Undocumented roll
+distributions and stacking remain unspecified.

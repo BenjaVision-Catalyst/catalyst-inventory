@@ -106,7 +106,8 @@ CIItemTalent >> gadgetTalentRuleDescription [
 	^ MAToOneRelationDescription new
 		accessor: #gadgetTalentRule;
 		label: 'Gadget talent rule';
-		classes: {CIAcostaGoBagRule};
+		classes: {CIAcostaGoBagRule.
+				CICombatMedicRule};
 		reference: (MAStringDescription new
 				accessor: #evidence;
 				yourself) asContainer;

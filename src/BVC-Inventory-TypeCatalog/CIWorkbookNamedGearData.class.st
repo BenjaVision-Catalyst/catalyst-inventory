@@ -94,7 +94,39 @@ CIWorkbookNamedGearData class >> registerAdditionalIn: catalog [
 	self registerFixedTalentBackpacksIn: catalog.
 	self registerFixedTalentChestsIn: catalog.
 	self registerExoticMasksIn: catalog.
-	self registerAcostaGoBagIn: catalog
+	self registerAcostaGoBagIn: catalog.
+	self registerBirdieQuickFixPackIn: catalog
+]
+
+{ #category : 'registration' }
+CIWorkbookNamedGearData class >> registerBirdieQuickFixPackIn: catalog [
+	| reference attributes rule |
+	reference := catalog namedGearReferenceAt: 'Birdie''s Quick Fix Pack'.
+	attributes := catalog attributeCatalogue.
+	rule := reference gadgetTalentRule.
+	self
+		registerFixedTalentGear: reference
+		minors: {CIGearAttributeSlot
+					id: 'minor1'
+					role: #minor
+					choices: {attributes definitionAt: 'gear.minor.skillHaste'}
+					fixed: nil
+					minimum: 0.06
+					maximum: 0.12.
+				CIGearAttributeSlot
+					id: 'minor2'
+					role: #minor
+					choices: {attributes definitionAt: 'gear.minor.repairSkills'}
+					fixed: nil
+					minimum: 0.078
+					maximum: 0.20}
+		sockets: {CIItemSocket id: 'gearMod1' interface: #gearMod}
+		talentId: 'combatMedic'
+		parameters: {#manualReviveSpeedBonus -> rule manualReviveSpeedBonus.
+				#weakenedDurationReduction -> rule weakenedDurationReduction.
+				#hiveEfficiencyBonus -> rule hiveEfficiencyBonus} asDictionary
+		in: catalog.
+	(catalog talentAt: 'combatMedic') gadgetTalentRule: rule
 ]
 
 { #category : 'registration' }
