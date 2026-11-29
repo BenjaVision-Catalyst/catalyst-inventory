@@ -26,7 +26,8 @@ Class {
 		'bigGameHunterNextDecayAt',
 		'unnerveMarksByTarget',
 		'perturbHolsteredAt',
-		'perturbBonusUntil'
+		'perturbBonusUntil',
+		'coverShooterExpiresAt'
 	],
 	#category : 'BVC-Inventory-Core',
 	#package : 'BVC-Inventory-Core'
@@ -84,6 +85,8 @@ CIExoticWeaponEncounter >> advanceTo: seconds [
 		and: [ seconds >= 0 and: [ lastTime isNil or: [ seconds >= lastTime ] ] ])
 		ifFalse: [ self error: 'Exotic encounter time must advance monotonically' ].
 	lastTime := seconds.
+	(coverShooterExpiresAt notNil and: [ seconds >= coverShooterExpiresAt ])
+		ifTrue: [ self clearCoverShooter ].
 	bigGameHunterNextDecayAt
 		ifNotNil: [ seconds >= bigGameHunterNextDecayAt
 				ifTrue: [ | interval ticks |
@@ -189,6 +192,12 @@ CIExoticWeaponEncounter >> capacitorWeaponDamageBonusAtSkillTier: tier [
 	^ tier * (parameters at: #weaponDamagePerSkillTier)
 ]
 
+{ #category : 'private' }
+CIExoticWeaponEncounter >> clearCoverShooter [
+	hitStacks := 0.
+	coverShooterExpiresAt := nil
+]
+
 { #category : 'combat' }
 CIExoticWeaponEncounter >> consumeLibertyStacksOnHeadshotFrom: itemId [
 	| fraction |
@@ -196,6 +205,43 @@ CIExoticWeaponEncounter >> consumeLibertyStacksOnHeadshotFrom: itemId [
 	fraction := hitStacks * (parameters at: #shieldRepairPerStackOnHeadshot).
 	hitStacks := 0.
 	^ fraction
+]
+
+{ #category : 'accessing' }
+CIExoticWeaponEncounter >> coverShooterExpiresAt [
+	^ coverShooterExpiresAt
+]
+
+{ #category : 'descriptions' }
+CIExoticWeaponEncounter >> coverShooterExpiresAtDescription [
+	<magritteDescription>
+	^ MANumberDescription new
+		accessor: #coverShooterExpiresAt;
+		label: 'Cover Shooter expiry (seconds)';
+		beReadOnly;
+		yourself
+]
+
+{ #category : 'combat' }
+CIExoticWeaponEncounter >> coverShooterShotFrom: itemId inCover: inCover at: seconds [
+	"Return the bonus for this shot, then count the bullet toward later shots."
+
+	| bonus |
+	bonus := self coverShooterWeaponDamageBonusFrom: itemId at: seconds.
+	(mechanic = #coverShooter and: [ itemId = weaponIdentifier and: [ inCover ] ])
+		ifFalse: [ ^ bonus ].
+	coverShooterExpiresAt
+		ifNil: [ coverShooterExpiresAt := seconds + (parameters at: #durationSeconds) ].
+	hitStacks := hitStacks + (parameters at: #damagePercentPerShot)
+			min: (parameters at: #maximumDamagePercent).
+	^ bonus
+]
+
+{ #category : 'combat' }
+CIExoticWeaponEncounter >> coverShooterWeaponDamageBonusFrom: itemId at: seconds [
+	self advanceTo: seconds.
+	(mechanic = #coverShooter and: [ itemId = weaponIdentifier ]) ifFalse: [ ^ 0 ].
+	^ hitStacks / 100
 ]
 
 { #category : 'private' }
@@ -280,7 +326,7 @@ CIExoticWeaponEncounter >> expireBluescreenMarkOn: targetId [
 { #category : 'initialization' }
 CIExoticWeaponEncounter >> initializeWeapon: itemId talent: talent magazineCapacity: capacity [
 	| rule |
-	rule := #(#(bulletHell 'weapon.lmg.exotic.BulletKing.talent' 'Weapons Named + Exotics!E116') #(perturb 'weapon.assaultRifle.exotic.Agitator.talent' 'Weapons Named + Exotics!E114') #(unnerve 'weapon.assaultRifle.exotic.Strega.talent' 'Weapons Named + Exotics!E110') #(bigGameHunter 'weapon.assaultRifle.exotic.TheBighorn.talent' 'Weapons Named + Exotics!E108') #(actumEst 'weapon.assaultRifle.exotic.StElmosEngine.talent' 'Weapons Named + Exotics!E106') #(eagleStrike 'weapon.assaultRifle.exotic.EagleBearer.talent' 'Weapons Named + Exotics!E104') #(caduceus 'weapon.assaultRifle.exotic.CaduceusPTS.talent' 'Weapons Named + Exotics!E102') #(adaptiveInstincts 'weapon.assaultRifle.exotic.Chameleon.talent' 'Weapons Named + Exotics!E100') #(chatterbox 'incessantChatter' 'Weapons Named + Exotics!E130') #(capacitor 'capacitance' 'Weapons Named + Exotics!E112') #(liberty 'libertyOrDeath' 'Weapons Named + Exotics!E173') #(doctorHome 'doctorHome' 'Weapons Named + Exotics!E156') #(nemesis 'electromagneticAccelerator' 'Weapons Named + Exotics!E167') #(scorpio 'septicShock' 'Weapons Named + Exotics!E148') #(bluescreen 'disruptorRounds' 'Weapons Named + Exotics!E120'))
+	rule := #(#(coverShooter 'weapon.lmg.exotic.BigAlejandro.talent' 'Weapons Named + Exotics!E118') #(bulletHell 'weapon.lmg.exotic.BulletKing.talent' 'Weapons Named + Exotics!E116') #(perturb 'weapon.assaultRifle.exotic.Agitator.talent' 'Weapons Named + Exotics!E114') #(unnerve 'weapon.assaultRifle.exotic.Strega.talent' 'Weapons Named + Exotics!E110') #(bigGameHunter 'weapon.assaultRifle.exotic.TheBighorn.talent' 'Weapons Named + Exotics!E108') #(actumEst 'weapon.assaultRifle.exotic.StElmosEngine.talent' 'Weapons Named + Exotics!E106') #(eagleStrike 'weapon.assaultRifle.exotic.EagleBearer.talent' 'Weapons Named + Exotics!E104') #(caduceus 'weapon.assaultRifle.exotic.CaduceusPTS.talent' 'Weapons Named + Exotics!E102') #(adaptiveInstincts 'weapon.assaultRifle.exotic.Chameleon.talent' 'Weapons Named + Exotics!E100') #(chatterbox 'incessantChatter' 'Weapons Named + Exotics!E130') #(capacitor 'capacitance' 'Weapons Named + Exotics!E112') #(liberty 'libertyOrDeath' 'Weapons Named + Exotics!E173') #(doctorHome 'doctorHome' 'Weapons Named + Exotics!E156') #(nemesis 'electromagneticAccelerator' 'Weapons Named + Exotics!E167') #(scorpio 'septicShock' 'Weapons Named + Exotics!E148') #(bluescreen 'disruptorRounds' 'Weapons Named + Exotics!E120'))
 			detect: [ :spec | spec second = talent id ]
 			ifNone: [ self error: 'Unsupported exotic weapon talent' ].
 	weaponIdentifier := itemId copy.
@@ -417,6 +463,35 @@ CIExoticWeaponEncounter >> recordBluescreenHitFrom: itemId on: targetId [
 	markedTargets add: targetId copy.
 	hitStacks := hitStacks + 1 min: (parameters at: #maxStacks).
 	^ true
+]
+
+{ #category : 'combat' }
+CIExoticWeaponEncounter >> recordCoverShooterCombatExitAt: seconds [
+	self advanceTo: seconds.
+	mechanic = #coverShooter ifTrue: [ self clearCoverShooter ]
+]
+
+{ #category : 'combat' }
+CIExoticWeaponEncounter >> recordCoverShooterKillFrom: itemId inCover: inCover at: seconds [
+	self advanceTo: seconds.
+	(coverShooterExpiresAt notNil
+		and: [ itemId = weaponIdentifier and: [ inCover ] ])
+		ifTrue: [ coverShooterExpiresAt := seconds + (parameters at: #durationSeconds) ]
+]
+
+{ #category : 'combat' }
+CIExoticWeaponEncounter >> recordCoverShooterReloadFrom: itemId at: seconds [
+	self advanceTo: seconds.
+	(mechanic = #coverShooter and: [ itemId = weaponIdentifier ])
+		ifTrue: [ self clearCoverShooter ]
+]
+
+{ #category : 'combat' }
+CIExoticWeaponEncounter >> recordCoverShooterSwapFrom: previous to: next at: seconds [
+	self advanceTo: seconds.
+	(mechanic = #coverShooter
+		and: [ previous = weaponIdentifier and: [ previous ~= next ] ])
+		ifTrue: [ self clearCoverShooter ]
 ]
 
 { #category : 'combat' }

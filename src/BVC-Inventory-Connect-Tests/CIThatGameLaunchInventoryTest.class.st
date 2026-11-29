@@ -2988,6 +2988,150 @@ CIThatGameLaunchInventoryTest >> testCoreStrengthCoreChoicesSurviveReload [
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testCoverShooterCombatEvents [
+	| catalog type store definition id item encounter shot bonus |
+	catalog := CIGameItemTypes buildCatalog.
+	definition := 'weapon.lmg.exotic.BigAlejandro'.
+	type := catalog typeAt: definition.
+	id := 'big-alejandro'.
+	store := CIInventoryReadStore new.
+	self startInventory.
+	item := store
+			grantItem: id
+			type: definition
+			values: {'weaponDamage' -> 0.10} asDictionary
+			from: catalog
+			forOwner: id
+			using: [ 0.5 ].
+	self assert: item talentIdentifier equals: definition , '.talent'.
+	service replaceReadRows: {item} forOwner: id.
+	service
+		equipWeapon: id
+		inSlot: type slotIdentifier
+		forVerifiedUser: id.
+	service stop.
+	service := nil.
+	self startInventory.
+	encounter := service exoticWeaponEncounterFor: id forVerifiedUser: id.
+	self assert: encounter evidence equals: 'Weapons Named + Exotics!E118'.
+	shot := [ :weapon :cover :time | 
+		encounter
+			coverShooterShotFrom: weapon
+			inCover: cover
+			at: time ].
+	bonus := [ :time | encounter coverShooterWeaponDamageBonusFrom: id at: time ].
+	self
+		assert: (shot
+				value: 'other'
+				value: true
+				value: 0)
+		equals: 0.
+	self
+		assert: (shot
+				value: id
+				value: false
+				value: 0)
+		equals: 0.
+	encounter
+		recordCoverShooterKillFrom: id
+		inCover: true
+		at: 0.
+	self assert: encounter coverShooterExpiresAt isNil.
+	self
+		assert: (shot
+				value: id
+				value: true
+				value: 1)
+		equals: 0.
+	self
+		assert: (shot
+				value: id
+				value: false
+				value: 2)
+		equals: 1 / 100.
+	self assert: (bonus value: 2) equals: 1 / 100.
+	98
+		timesRepeat: [ shot
+				value: id
+				value: true
+				value: 3 ].
+	self assert: (bonus value: 3) equals: 99 / 100.
+	self
+		assert: (shot
+				value: id
+				value: true
+				value: 4)
+		equals: 99 / 100.
+	self
+		assert: (shot
+				value: id
+				value: true
+				value: 4)
+		equals: 1.
+	self assert: (bonus value: 4) equals: 1.
+	encounter
+		recordCoverShooterKillFrom: 'other'
+		inCover: true
+		at: 10.
+	encounter
+		recordCoverShooterKillFrom: id
+		inCover: false
+		at: 11.
+	self assert: (bonus value: 15.99) equals: 1.
+	self assert: (bonus value: 16) equals: 0.
+	shot
+		value: id
+		value: true
+		value: 17.
+	encounter
+		recordCoverShooterKillFrom: id
+		inCover: true
+		at: 30.
+	self
+		assert: (encounter coverShooterExpiresAtDescription read: encounter)
+		equals: 45.
+	self assert: (bonus value: 44.99) equals: 1 / 100.
+	self assert: (bonus value: 45) equals: 0.
+	shot
+		value: id
+		value: true
+		value: 46.
+	encounter recordCoverShooterReloadFrom: 'other' at: 47.
+	encounter
+		recordCoverShooterSwapFrom: 'other'
+		to: 'third'
+		at: 47.
+	encounter
+		recordCoverShooterSwapFrom: id
+		to: id
+		at: 47.
+	self assert: (bonus value: 47) equals: 1 / 100.
+	encounter recordCoverShooterReloadFrom: id at: 48.
+	self assert: (bonus value: 48) equals: 0.
+	shot
+		value: id
+		value: true
+		value: 49.
+	encounter
+		recordCoverShooterSwapFrom: id
+		to: 'other'
+		at: 50.
+	self assert: (bonus value: 50) equals: 0.
+	shot
+		value: id
+		value: true
+		value: 51.
+	encounter recordCoverShooterCombatExitAt: 52.
+	self assert: (bonus value: 52) equals: 0.
+	shot
+		value: id
+		value: true
+		value: 53.
+	encounter := service exoticWeaponEncounterFor: id forVerifiedUser: id.
+	self assert: (bonus value: 0) equals: 0
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testDeterminedCombatEventsForBothVariants [
 	| catalog store specs |
 	catalog := CIGameItemTypes buildCatalog.

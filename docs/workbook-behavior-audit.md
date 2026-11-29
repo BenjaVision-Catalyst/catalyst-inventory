@@ -2056,3 +2056,13 @@ The verified-owner service resolves the encounter for the equipped, reloaded wea
 `CIThatGameLaunchInventoryTest>>testBulletHellCombatEvents` generates, equips and reloads the item, checks ownership and equip eligibility, fires past the nominal magazine size, and verifies the first and repeated replenishment boundaries, ineligible shots and a fresh encounter. The existing shared catalog combat runner covers named and exotic gear talents. This exotic weapon mechanic is exercised through its service-backed combat test.
 
 The next workbook entry to investigate is Big Alejandro's Cover Shooter, `Weapons Named + Exotics!E118`.
+
+### Big Alejandro — Cover Shooter
+
+The current workbook export agrees with the retained snapshot at `Weapons Named + Exotics!E118`. Each bullet fired by Big Alejandro while in cover adds 1% Weapon Damage up to 100%. The bonus lasts 15 seconds. A kill with Big Alejandro while in cover refreshes an active bonus, and reloading the weapon, swapping away, or exiting combat clears it. `Weapons!E105` retains the 200-round magazine, while `Weapons Named + Exotics!F118:G118` retain the factory-mod and basic-attribute source entries.
+
+GT starts the window on the first qualifying bullet. Later qualifying bullets build the bonus for subsequent shots. An active bonus remains available to Big Alejandro outside cover until expiry or cancellation, since the workbook ties cover to stack gain and kill refresh. GT expires the bonus at the deadline before processing events at that timestamp. The workbook leaves same-bullet ordering and composition with other damage bonuses unspecified.
+
+`CIThatGameLaunchInventoryTest>>testCoverShooterCombatEvents` generates, equips and reloads Big Alejandro via the service and checks shot and kill eligibility, the 99%, 100% and over-cap boundaries, exact expiry, kill refresh, cancellation and a fresh encounter. This exotic weapon rule is exercised through its service-backed combat test. The shared catalog runner covers gear talents.
+
+Bluescreen's Disruptor Rounds at `E120` follows in workbook order. Compare the existing encounter behavior with the workbook before selecting the next gap.
