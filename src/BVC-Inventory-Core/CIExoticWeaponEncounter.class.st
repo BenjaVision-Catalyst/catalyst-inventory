@@ -14,7 +14,9 @@ Class {
 		'lastTime',
 		'markedTargets',
 		'markExpiryByTarget',
-		'venomExpiriesByTarget'
+		'venomExpiriesByTarget',
+		'adaptiveHitsByZone',
+		'adaptiveExpiryByZone'
 	],
 	#category : 'BVC-Inventory-Core',
 	#package : 'BVC-Inventory-Core'
@@ -26,6 +28,29 @@ CIExoticWeaponEncounter class >> weapon: itemId talent: talent magazineCapacity:
 		initializeWeapon: itemId
 		talent: talent
 		magazineCapacity: capacity
+]
+
+{ #category : 'combat' }
+CIExoticWeaponEncounter >> adaptiveInstinctsBonusesAt: seconds [
+	| active |
+	self advanceTo: seconds.
+	mechanic = #adaptiveInstincts ifFalse: [ ^ Dictionary new ].
+	active := [ :zone | seconds < (adaptiveExpiryByZone at: zone ifAbsent: [ 0 ]) ].
+	^ {#criticalHitChance
+			-> ((active value: #head)
+					ifTrue: [ parameters at: #headCriticalHitChance ]
+					ifFalse: [ 0 ]).
+		#criticalHitDamage
+			-> ((active value: #head)
+					ifTrue: [ parameters at: #headCriticalHitDamage ]
+					ifFalse: [ 0 ]).
+		#weaponDamage
+			-> ((active value: #body)
+					ifTrue: [ parameters at: #bodyWeaponDamage ]
+					ifFalse: [ 0 ]).
+		#reloadSpeed
+			-> ((active value: #leg) ifTrue: [ parameters at: #legReloadSpeed ] ifFalse: [ 0 ])}
+		asDictionary
 ]
 
 { #category : 'private' }
@@ -163,7 +188,7 @@ CIExoticWeaponEncounter >> expireBluescreenMarkOn: targetId [
 { #category : 'initialization' }
 CIExoticWeaponEncounter >> initializeWeapon: itemId talent: talent magazineCapacity: capacity [
 	| rule |
-	rule := #(#(chatterbox 'incessantChatter' 'Weapons Named + Exotics!E130') #(capacitor 'capacitance' 'Weapons Named + Exotics!E112') #(liberty 'libertyOrDeath' 'Weapons Named + Exotics!E173') #(doctorHome 'doctorHome' 'Weapons Named + Exotics!E156') #(nemesis 'electromagneticAccelerator' 'Weapons Named + Exotics!E167') #(scorpio 'septicShock' 'Weapons Named + Exotics!E148') #(bluescreen 'disruptorRounds' 'Weapons Named + Exotics!E120'))
+	rule := #(#(adaptiveInstincts 'weapon.assaultRifle.exotic.Chameleon.talent' 'Weapons Named + Exotics!E100') #(chatterbox 'incessantChatter' 'Weapons Named + Exotics!E130') #(capacitor 'capacitance' 'Weapons Named + Exotics!E112') #(liberty 'libertyOrDeath' 'Weapons Named + Exotics!E173') #(doctorHome 'doctorHome' 'Weapons Named + Exotics!E156') #(nemesis 'electromagneticAccelerator' 'Weapons Named + Exotics!E167') #(scorpio 'septicShock' 'Weapons Named + Exotics!E148') #(bluescreen 'disruptorRounds' 'Weapons Named + Exotics!E120'))
 			detect: [ :spec | spec second = talent id ]
 			ifNone: [ self error: 'Unsupported exotic weapon talent' ].
 	weaponIdentifier := itemId copy.
@@ -179,6 +204,9 @@ CIExoticWeaponEncounter >> initializeWeapon: itemId talent: talent magazineCapac
 	markedTargets := Set new.
 	markExpiryByTarget := Dictionary new.
 	venomExpiriesByTarget := Dictionary new.
+	mechanic = #adaptiveInstincts
+		ifTrue: [ adaptiveHitsByZone := Dictionary new.
+			adaptiveExpiryByZone := Dictionary new ].
 	^ self
 ]
 
@@ -212,6 +240,23 @@ CIExoticWeaponEncounter >> nemesisChargeDamageBounds [
 CIExoticWeaponEncounter >> rateOfFireBonus [
 	mechanic = #chatterbox ifFalse: [ ^ 0 ].
 	^ reloadStacks * (parameters at: #rateOfFirePerEnemyOnReload)
+]
+
+{ #category : 'combat' }
+CIExoticWeaponEncounter >> recordAdaptiveInstinctsHitFrom: itemId zone: zone at: seconds [
+	| threshold count |
+	self advanceTo: seconds.
+	(mechanic = #adaptiveInstincts and: [ itemId = weaponIdentifier ])
+		ifFalse: [ ^ false ].
+	threshold := (parameters at: #hitThresholds) at: zone ifAbsent: [ ^ false ].
+	seconds < (adaptiveExpiryByZone at: zone ifAbsent: [ 0 ]) ifTrue: [ ^ false ].
+	count := (adaptiveHitsByZone at: zone ifAbsent: [ 0 ]) + 1.
+	count < threshold
+		ifTrue: [ adaptiveHitsByZone at: zone put: count.
+			^ false ].
+	adaptiveHitsByZone removeKey: zone ifAbsent: [  ].
+	adaptiveExpiryByZone at: zone put: seconds + (parameters at: #durationSeconds).
+	^ true
 ]
 
 { #category : 'combat' }
@@ -309,4 +354,14 @@ CIExoticWeaponEncounter >> recordScorpioHitFrom: itemId on: targetId venomStacks
 		damageMultiplier: ((starts or: [ refreshes ])
 				ifTrue: [ 1 + (parameters at: #additionalDamageTaken) ])
 		refreshesDamageDebuff: refreshes
+]
+
+{ #category : 'combat' }
+CIExoticWeaponEncounter >> refreshAdaptiveInstinctsOutOfCombatAt: seconds [
+	self advanceTo: seconds.
+	mechanic = #adaptiveInstincts ifFalse: [ ^ self ].
+	adaptiveExpiryByZone keys
+		do: [ :zone | 
+			seconds < (adaptiveExpiryByZone at: zone)
+				ifTrue: [ adaptiveExpiryByZone at: zone put: seconds + (parameters at: #durationSeconds) ] ]
 ]

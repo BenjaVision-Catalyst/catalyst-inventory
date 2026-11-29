@@ -1972,3 +1972,15 @@ an unspecified result if the pools are unknown. The workbook does
 not define sampling order relative to applying damage or interactions
 with other amplifiers. Tests cover attribution, full pools and
 thresholds after inventory reload.
+
+## Adaptive Instincts on Chameleon
+
+Weapons Named + Exotics E100 documents separate thresholds of 30
+head hits, 65 body hits and 20 leg hits. Head hits grant 20% Critical
+Hit Chance and 50% Critical Hit Damage, body hits grant 90% Weapon
+Damage, and leg hits grant 150% Reload Speed. Each bonus lasts 45
+seconds. The out-of-combat event refreshes active windows. The
+workbook does not specify how to handle hits in a zone with an
+active bonus or whether an expired window can be restored. GT
+keeps the active window without counting those hits and refreshes
+only bonuses that are still active.

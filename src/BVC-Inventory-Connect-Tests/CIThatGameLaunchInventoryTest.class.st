@@ -343,6 +343,106 @@ CIThatGameLaunchInventoryTest >> testAcostaKneepadsGeneratesAndReloads [
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testAdaptiveInstinctsCombatEvents [
+	| catalog store specs |
+	catalog := CIGameItemTypes buildCatalog.
+	store := CIInventoryReadStore new.
+	specs := #(#('weapon.assaultRifle.exotic.Chameleon' 'weapon.assaultRifle.exotic.Chameleon.talent')).
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| id pool roll item |
+			id := spec first.
+			pool := catalog talentPoolFor: id.
+			roll := ((pool indexOf: spec second) - 0.5) / pool size.
+			item := store
+					grantItem: id
+					type: id
+					values: {'weaponDamage' -> 0.10} asDictionary
+					from: catalog
+					forOwner: id
+					using: [ roll ].
+			self assert: item talentIdentifier equals: spec second.
+			item equippedSlotIdentifier: (catalog typeAt: id) slotIdentifier.
+			service replaceReadRows: {item} forOwner: id ].
+	service stop.
+	service := nil.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| encounter id bonuses |
+			id := spec first.
+			encounter := service exoticWeaponEncounterFor: id forVerifiedUser: id.
+			self
+				deny: (encounter
+						recordAdaptiveInstinctsHitFrom: 'other'
+						zone: #head
+						at: 0).
+			self
+				deny: (encounter
+						recordAdaptiveInstinctsHitFrom: id
+						zone: #other
+						at: 0).
+			29
+				timesRepeat: [ self
+						deny: (encounter
+								recordAdaptiveInstinctsHitFrom: id
+								zone: #head
+								at: 1) ].
+			64
+				timesRepeat: [ self
+						deny: (encounter
+								recordAdaptiveInstinctsHitFrom: id
+								zone: #body
+								at: 1) ].
+			19
+				timesRepeat: [ self
+						deny: (encounter
+								recordAdaptiveInstinctsHitFrom: id
+								zone: #leg
+								at: 1) ].
+			self
+				assert: ((encounter adaptiveInstinctsBonusesAt: 1) values
+						allSatisfy: [ :value | value = 0 ]).
+			self
+				assert: (encounter
+						recordAdaptiveInstinctsHitFrom: id
+						zone: #head
+						at: 2).
+			self
+				assert: (encounter
+						recordAdaptiveInstinctsHitFrom: id
+						zone: #body
+						at: 3).
+			self
+				assert: (encounter
+						recordAdaptiveInstinctsHitFrom: id
+						zone: #leg
+						at: 4).
+			bonuses := encounter adaptiveInstinctsBonusesAt: 4.
+			self assert: (bonuses at: #criticalHitChance) closeTo: 0.20.
+			self assert: (bonuses at: #criticalHitDamage) closeTo: 0.50.
+			self assert: (bonuses at: #weaponDamage) closeTo: 0.90.
+			self assert: (bonuses at: #reloadSpeed) closeTo: 1.50.
+			self
+				assert: ((encounter adaptiveInstinctsBonusesAt: 46.99) at: #criticalHitChance)
+				closeTo: 0.20.
+			self
+				assert: ((encounter adaptiveInstinctsBonusesAt: 47) at: #criticalHitChance)
+				equals: 0.
+			encounter refreshAdaptiveInstinctsOutOfCombatAt: 48.
+			self
+				assert: ((encounter adaptiveInstinctsBonusesAt: 48) at: #weaponDamage)
+				equals: 0.
+			self
+				assert: ((encounter adaptiveInstinctsBonusesAt: 92.99) at: #reloadSpeed)
+				closeTo: 1.50.
+			self
+				assert: ((encounter adaptiveInstinctsBonusesAt: 93) values
+						allSatisfy: [ :value | value = 0 ]) ]
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testAiraldiAndTipOfTheSpearThresholdsAndUpgrades [
 	| catalog runner loadout activate airaldi tipOfTheSpear variant |
 	catalog := CIGameItemTypes buildCatalog.
