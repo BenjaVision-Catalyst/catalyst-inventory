@@ -452,6 +452,10 @@ CIWeaponTalentEncounter >> recordWeaponShotFrom: itemId magazineCapacity: capaci
 		and: [ itemId = weaponIdentifier and: [ remaining > 0 ] ])
 		ifTrue: [ ^ {#stability -> (parameters at: #stabilityBonus).
 				#optimalRange -> (parameters at: #optimalRangePenalty) negated} asDictionary ].
+	(mechanic = #unhinged and: [ itemId = weaponIdentifier and: [ remaining > 0 ] ])
+		ifTrue: [ ^ {#weaponDamage -> (parameters at: #weaponDamageBonus).
+				#stability -> (parameters at: #stabilityPenalty) negated.
+				#accuracy -> (parameters at: #accuracyPenalty) negated} asDictionary ].
 	(mechanic = #measured and: [ itemId = weaponIdentifier ]) ifFalse: [ ^ nil ].
 	(capacity isInteger
 		and: [ capacity > 0

@@ -11149,6 +11149,66 @@ CIThatGameLaunchInventoryTest >> testTransferenceOverclockUsesRecipientLockout [
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testUnhingedCombatEventsForBothVariants [
+	| catalog store specs |
+	catalog := CIGameItemTypes buildCatalog.
+	store := CIInventoryReadStore new.
+	specs := #(#('weapon.lmg.StonerLAMG' 'unhinged' 0.18) #('weapon.lmg.named.BlackFriday' 'weapon.lmg.named.BlackFriday.talent' 0.22)).
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| id pool roll item |
+			id := spec first.
+			pool := catalog talentPoolFor: id.
+			roll := ((pool indexOf: spec second) - 0.5) / pool size.
+			item := store
+					grantItem: id
+					type: id
+					values: {'weaponDamage' -> 0.10} asDictionary
+					from: catalog
+					forOwner: id
+					using: [ roll ].
+			self assert: item talentIdentifier equals: spec second.
+			item equippedSlotIdentifier: (catalog typeAt: id) slotIdentifier.
+			service replaceReadRows: {item} forOwner: id ].
+	service stop.
+	service := nil.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| encounter id modifiers |
+			id := spec first.
+			encounter := service weaponTalentEncounterFor: id forVerifiedUser: id.
+			self
+				assert: (encounter
+						recordWeaponShotFrom: 'other'
+						magazineCapacity: 50
+						roundsBeforeShot: 50
+						at: 0) isNil.
+			modifiers := encounter
+					recordWeaponShotFrom: id
+					magazineCapacity: 50
+					roundsBeforeShot: 50
+					at: 1.
+			self assert: (modifiers at: #weaponDamage) closeTo: spec third.
+			self assert: (modifiers at: #stability) equals: -0.25.
+			self assert: (modifiers at: #accuracy) equals: -0.25.
+			self
+				assert: (encounter
+						recordWeaponShotFrom: id
+						magazineCapacity: 50
+						roundsBeforeShot: 1
+						at: 10)
+				equals: modifiers.
+			self
+				assert: (encounter
+						recordWeaponShotFrom: id
+						magazineCapacity: 50
+						roundsBeforeShot: 0
+						at: 11) isNil ]
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testUnitAlloysAndTruePatriotThresholdsAndUpgrades [
 	| catalog runner loadout activate unitAlloys truePatriot variant |
 	catalog := CIGameItemTypes buildCatalog.

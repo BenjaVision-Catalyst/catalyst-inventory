@@ -1717,3 +1717,12 @@ Accuracy for Perfect. Both last ten seconds. The workbook leaves
 stacking and refresh unspecified. GT keeps the original expiry
 while active. The combat tests cover both variants after inventory
 reload, including attribution, exact expiry and reactivation.
+
+## Unhinged and Perfectly Unhinged
+
+Weapon Talents D59 supplies Unhinged for LMGs. Weapons Named +
+Exotics E25 confirms Perfectly Unhinged on Black Friday. Both
+variants apply 25% Stability and Accuracy penalties. Standard
+grants 18% Weapon Damage and Perfect grants 22%. A shot event
+returns the passive modifiers for the weapon that fired. The
+workbook leaves their interaction with other modifiers unspecified.
