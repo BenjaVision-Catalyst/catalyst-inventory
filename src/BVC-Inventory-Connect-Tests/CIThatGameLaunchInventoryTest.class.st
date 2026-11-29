@@ -1616,6 +1616,99 @@ CIThatGameLaunchInventoryTest >> testBlossomHarvestCombatEvents [
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testBluescreenCombatEventsAfterReload [
+	| catalog type store id item encounter firstMark refreshedMark nearby result |
+	catalog := CIGameItemTypes buildCatalog.
+	type := catalog typeAt: 'weapon.launch.bluescreen'.
+	store := CIInventoryReadStore new.
+	id := 'generated-bluescreen'.
+	self startInventory.
+	item := store
+			grantItem: id
+			type: type id
+			values: {'weaponDamage' -> 0.10} asDictionary
+			from: catalog
+			forOwner: id
+			using: [ 0.5 ].
+	self assert: item talentIdentifier equals: 'disruptorRounds'.
+	self assert: type baseMagazineCapacity equals: 200.
+	service replaceReadRows: {item} forOwner: id.
+	service
+		equipWeapon: id
+		inSlot: type slotIdentifier
+		forVerifiedUser: id.
+	service stop.
+	service := nil.
+	self startInventory.
+	encounter := service exoticWeaponEncounterFor: id forVerifiedUser: id.
+	self assert: encounter evidence equals: 'Weapons Named + Exotics!E120'.
+	self deny: (encounter recordBluescreenHitFrom: 'other' on: 'ineligible').
+	self assert: (encounter bluescreenMarkOn: 'ineligible') isNil.
+	self assert: (encounter recordBluescreenHitFrom: id on: 'refresh').
+	firstMark := encounter bluescreenMarkOn: 'refresh'.
+	self assert: (encounter recordBluescreenHitFrom: id on: 'refresh').
+	refreshedMark := encounter bluescreenMarkOn: 'refresh'.
+	self deny: refreshedMark == firstMark.
+	self
+		assert: (refreshedMark targetIdentifierDescription read: refreshedMark)
+		equals: 'refresh'.
+	encounter expireBluescreenMark: firstMark.
+	self assert: (encounter bluescreenMarkOn: 'refresh') == refreshedMark.
+	encounter expireBluescreenMark: refreshedMark.
+	self assert: (encounter bluescreenMarkOn: 'refresh') isNil.
+	self
+		assertEmpty: (encounter
+				bluescreenApplicationsOnDeployingShield: false
+				nearbyByMarkedTarget: Dictionary new).
+	nearby := {'marked'
+				-> {'edge' -> 10.
+						'outside' -> 10.01} asDictionary} asDictionary.
+	#(#(1 #(pulse)) #(10 #(pulse)) #(11 #(pulse disrupt)) #(25 #(pulse disrupt)) #(26 #(pulse disrupt disorient)) #(49 #(pulse disrupt disorient)) #(50 #(pulse disrupt disorient)) #(51 #(pulse disrupt disorient)))
+		do: [ :spec | 
+			spec first timesRepeat: [ encounter recordBluescreenHitFrom: id on: 'marked' ].
+			self
+				assertEmpty: (encounter
+						bluescreenApplicationsOnDeployingShield: true
+						nearbyByMarkedTarget: nearby).
+			self
+				assertEmpty: (encounter
+						bluescreenApplicationsOnKillOf: 'unmarked'
+						nearbyByMarkedTarget: nearby).
+			result := encounter
+					bluescreenApplicationsOnDeployingShield: false
+					nearbyByMarkedTarget: nearby.
+			self
+				assert: (result collect: #statusIdentifier) asSet
+				equals: spec second asSet.
+			self
+				assert: (result collect: #targetIdentifier) asSet
+				equals: (spec first < 50 ifTrue: [ #('marked') ] ifFalse: [ #('edge' 'marked') ]) asSet.
+			self
+				assert: (result allSatisfy: [ :application | application durationSeconds = 5 ]).
+			self
+				assertEmpty: (encounter
+						bluescreenApplicationsOnDeployingShield: false
+						nearbyByMarkedTarget: nearby) ].
+	50 timesRepeat: [ encounter recordBluescreenHitFrom: id on: 'marked' ].
+	result := encounter
+			bluescreenApplicationsOnKillOf: 'marked'
+			nearbyByMarkedTarget: nearby.
+	self
+		assert: (result collect: #targetIdentifier)
+		equals: #('edge' 'edge' 'edge').
+	self
+		assert: (result collect: #statusIdentifier)
+		equals: #(pulse disrupt disorient).
+	self assert: (encounter bluescreenMarkOn: 'marked') isNil.
+	self
+		assertEmpty: (encounter
+				bluescreenApplicationsOnDeployingShield: false
+				nearbyByMarkedTarget: nearby).
+	encounter := service exoticWeaponEncounterFor: id forVerifiedUser: id.
+	self assert: (encounter bluescreenMarkOn: 'marked') isNil
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testBluescreenStackBandsShieldGateAndMarkedKill [
 	| catalog bluescreen result nearby |
 	catalog := CIGameItemTypes buildCatalog.

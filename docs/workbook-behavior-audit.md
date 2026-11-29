@@ -2066,3 +2066,11 @@ GT starts the window on the first qualifying bullet. Later qualifying bullets bu
 `CIThatGameLaunchInventoryTest>>testCoverShooterCombatEvents` generates, equips and reloads Big Alejandro via the service and checks shot and kill eligibility, the 99%, 100% and over-cap boundaries, exact expiry, kill refresh, cancellation and a fresh encounter. This exotic weapon rule is exercised through its service-backed combat test. The shared catalog runner covers gear talents.
 
 Bluescreen's Disruptor Rounds at `E120` follows in workbook order. Compare the existing encounter behavior with the workbook before selecting the next gap.
+
+### Bluescreen — Disruptor Rounds
+
+The current workbook export agrees with the retained snapshot at `Weapons Named + Exotics!E120` and the related stat and detail cells. Bluescreen already resolves as `weapon.launch.bluescreen`, with the fixed `disruptorRounds` talent. The existing encounter covers enemy hits, the 50-stack cap, discharge on a non-shield Gadget deployment or a marked-enemy kill, and stack consumption. At 1–10 stacks it applies Pulse, at 11–25 it adds Disrupt, and at 26–50 it adds Disorient. At 50 the effect includes hostiles within 10 metres of marked targets. The statuses last five seconds.
+
+A repeat hit now replaces that target's encounter mark. An expiry observation for a particular mark removes it only if it is still current, so a delayed expiry cannot remove its refresh. An explicit target-level removal still clears the current mark. The workbook gives five seconds for the discharged statuses and leaves the mark lifetime unspecified. GT accepts observed expiry without scheduling one. The existing discharge policy consumes stacks and keeps surviving marks until removal. Detailed hostile selection is supplied by the event caller.
+
+`CIThatGameLaunchInventoryTest>>testBluescreenCombatEventsAfterReload` generates, equips and reloads the existing weapon, then checks source eligibility, mark refresh and observed expiry, stack boundaries and cap, shield and kill eligibility, range and status duration, discharge reset and a fresh encounter. Iron Lung's Ardent at `E122` follows in workbook order.

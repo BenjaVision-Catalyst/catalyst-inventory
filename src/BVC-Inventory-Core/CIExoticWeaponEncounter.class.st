@@ -139,13 +139,18 @@ CIExoticWeaponEncounter >> bluescreenApplicationsOnDeployingShield: shield nearb
 { #category : 'combat' }
 CIExoticWeaponEncounter >> bluescreenApplicationsOnKillOf: targetId nearbyByMarkedTarget: distances [
 	| result |
-	(mechanic = #bluescreen and: [ markedTargets includes: targetId ])
+	(mechanic = #bluescreen and: [ markedTargets includesKey: targetId ])
 		ifFalse: [ ^ #() ].
 	result := (parameters at: #markedKillTriggers)
 			ifTrue: [ self dischargeBluescreenNear: distances excluding: targetId ]
 			ifFalse: [ #() ].
 	self expireBluescreenMarkOn: targetId.
 	^ result
+]
+
+{ #category : 'accessing' }
+CIExoticWeaponEncounter >> bluescreenMarkOn: targetId [
+	^ markedTargets at: targetId ifAbsent: [ nil ]
 ]
 
 { #category : 'combat' }
@@ -268,10 +273,10 @@ CIExoticWeaponEncounter >> dischargeBluescreenNear: distances excluding: defeate
 	#(pulseStacks disruptStacks disorientStacks)
 		with: #(pulse disrupt disorient)
 		do: [ :key :status | hitStacks >= (parameters at: key) ifTrue: [ statuses add: status ] ].
-	targets := markedTargets copy.
+	targets := markedTargets keys asSet.
 	hitStacks >= (parameters at: #areaStacks)
 		ifTrue: [ markedTargets
-				do: [ :marked | 
+				keysDo: [ :marked | 
 					(distances
 						at: marked
 						ifAbsent: [ self error: 'Missing nearby targets for marked enemy' ])
@@ -318,9 +323,19 @@ CIExoticWeaponEncounter >> evidence [
 ]
 
 { #category : 'combat' }
+CIExoticWeaponEncounter >> expireBluescreenMark: observedMark [
+	"Expire a specific application when expiry is observed."
+
+	| targetId |
+	targetId := observedMark targetIdentifier.
+	(self bluescreenMarkOn: targetId) == observedMark
+		ifTrue: [ self expireBluescreenMarkOn: targetId ]
+]
+
+{ #category : 'combat' }
 CIExoticWeaponEncounter >> expireBluescreenMarkOn: targetId [
 	mechanic = #bluescreen
-		ifTrue: [ markedTargets remove: targetId ifAbsent: [  ] ]
+		ifTrue: [ markedTargets removeKey: targetId ifAbsent: [  ] ]
 ]
 
 { #category : 'initialization' }
@@ -339,7 +354,7 @@ CIExoticWeaponEncounter >> initializeWeapon: itemId talent: talent magazineCapac
 	reloadStacks := 0.
 	hitStacks := 0.
 	appliedDecayTicks := 0.
-	markedTargets := Set new.
+	markedTargets := Dictionary new.
 	markExpiryByTarget := Dictionary new.
 	venomExpiriesByTarget := Dictionary new.
 	mechanic = #adaptiveInstincts
@@ -460,7 +475,7 @@ CIExoticWeaponEncounter >> recordBigGameHunterObservedDecayAt: seconds [
 CIExoticWeaponEncounter >> recordBluescreenHitFrom: itemId on: targetId [
 	(mechanic = #bluescreen and: [ itemId = weaponIdentifier ])
 		ifFalse: [ ^ false ].
-	markedTargets add: targetId copy.
+	markedTargets at: targetId copy put: (CIBluescreenMark target: targetId).
 	hitStacks := hitStacks + 1 min: (parameters at: #maxStacks).
 	^ true
 ]
