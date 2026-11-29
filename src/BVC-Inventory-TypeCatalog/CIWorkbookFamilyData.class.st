@@ -1611,6 +1611,21 @@ CIWorkbookFamilyData class >> registerShinyMonkeyAndRiggerGearIn: catalog [
 ]
 
 { #category : 'registration' }
+CIWorkbookFamilyData class >> registerSokolovGearIn: catalog [
+	| sokolov |
+	sokolov := catalog gearFamilyAt: (self brandIdentifierFor: 'Sokolov Concern').
+	(catalog
+		typeAt: (catalog namedGearReferenceAt: 'Firm Handshake') itemDefinitionIdentifier)
+		gearFamily: sokolov.
+	self
+		registerRegularPiecesFor: sokolov
+		classified: false
+		core: 'gear.core.weaponDamage'
+		evidence: 'Brandsets!D35, Gear Named + Exotics!H54:J54, Attribute Info!A66'
+		in: catalog
+]
+
+{ #category : 'registration' }
 CIWorkbookFamilyData class >> registerTacticalAndTippingScalesGearIn: catalog [
 	| tactical scales base chest backpack |
 	tactical := catalog gearFamilyAt: (self brandIdentifierFor: '5.11 Tactical').

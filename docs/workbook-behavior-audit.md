@@ -1304,3 +1304,11 @@ thresholds. Five regular non-holster pieces use that core. Bulldog
 and Robin link to the brand from Gear Named + Exotics rows 25 and
 47. PvE grants 5% Weapon Handling, 24% LMG Damage and 50% Accuracy.
 The corresponding PvP bonuses are 5%, 12% and 40%.
+
+## Sokolov Concern
+
+Brandsets C35:M35 supplies the Weapon Damage core and three brand
+thresholds. Five regular non-holster pieces use that core. Firm
+Handshake links to the brand from Gear Named + Exotics row 54.
+PvE and PvP both grant 12% SMG Damage at one piece, 13% Critical
+Hit Damage at two and 8% Critical Hit Chance at three.
