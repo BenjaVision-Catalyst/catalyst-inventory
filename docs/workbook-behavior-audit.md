@@ -746,3 +746,14 @@ trace
 
 Expected damage at 0, 1, 11, and 301 seconds is 28.75, 30.25, 29.00,
 and 28.75 respectively.
+
+## Prototype gear retirement
+
+The production GT catalog registers 85 workbook gear definitions.
+Launch provisioning supplies Vile, Henri, Memento, Contractor’s Gloves,
+and Fox’s Prayer alongside the existing launch weapons. The five
+prototype family lineups are available only to regression tests that
+exercise the family and classified bonus rules. The workbook family
+models and their source evidence are retained. The local
+inventory-launch-test snapshot was migrated from 25 prototype gear
+pieces to the five-piece selection, preserving its 28 weapon rows.

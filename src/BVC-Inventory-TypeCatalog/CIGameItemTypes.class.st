@@ -11,20 +11,9 @@ CIGameItemTypes class >> buildCatalog [
 	catalog := CIItemTypeCatalog new.
 	catalog register: self scoutDrone.
 	catalog register: self scannerPulse.
-	catalog register: self responseAidVest.
-	catalog register: self traversalPack.
-	catalog register: self fieldKneePads.
 	catalog register: self fieldBlade.
 	catalog register: self relaySidearm.
 	self registerTalentDefinitionsIn: catalog.
-	self
-		configureTalentPoolFor: 'gear.response.aidVest'
-		profile: #vest
-		in: catalog.
-	self
-		configureTalentPoolFor: 'gear.traversal.pack'
-		profile: #backpack
-		in: catalog.
 	self
 		configureTalentPoolFor: 'weapon.sidearm.relay'
 		profile: #pistol
@@ -69,19 +58,6 @@ CIGameItemTypes class >> fieldBlade [
 		sockets: #())
 		inspectorIdentity: {'inspectorManufacturer' -> 'Bastion Fabrication'.
 				'inspectorCategory' -> 'Melee weapon'} asDictionary;
-		yourself
-]
-
-{ #category : 'catalog' }
-CIGameItemTypes class >> fieldKneePads [
-	^ (CIGearType
-		id: 'gear.field.kneePads'
-		name: 'Field Knee Pads'
-		slot: 'KneePads'
-		attributes: #(#('armor' 'Armor' 'defensive' 'signedNumber' 30 60) #('hazard' 'Hazard resistance' 'defensive' 'signedPercent' 0.02 0.08))
-		sockets: #())
-		inspectorIdentity: {'inspectorManufacturer' -> 'Bastion Fabrication'.
-				'inspectorArmour' -> 30} asDictionary;
 		yourself
 ]
 
@@ -261,17 +237,7 @@ CIGameItemTypes class >> registerLootPool: identifier name: sourceName kind: kin
 
 { #category : 'mods' }
 CIGameItemTypes class >> registerModsIn: catalog [
-	| mods |
-	mods := catalog modCatalogue.
-	CIWorkbookModData registerIn: mods.
-	CIThatGameLaunchCatalog gearFamilies
-		do: [ :family | 
-			(CIThatGameLaunchCatalog gearSlots
-				select: [ :slot | #('Mask' 'Chest' 'Backpack') includes: slot first ])
-				do: [ :slot | 
-					mods
-						registerSocket: (CIItemSocket id: 'gearMod' interface: #gearMod)
-						forItem: (CIThatGameLaunchCatalog gearIdentifierFor: family slot: slot) ] ]
+	CIWorkbookModData registerIn: catalog modCatalogue
 ]
 
 { #category : 'talents' }
@@ -343,19 +309,6 @@ CIGameItemTypes class >> relaySidearm [
 ]
 
 { #category : 'catalog' }
-CIGameItemTypes class >> responseAidVest [
-	^ (CIGearType
-		id: 'gear.response.aidVest'
-		name: 'Response Aid Vest'
-		slot: 'Chest'
-		attributes: #(#('utilityTier' 'Utility Tier' 'utility' 'signedNumber' 1 1) #('repair' 'Repair strength' 'utility' 'signedPercent' 0.04 0.12) #('haste' 'Gadget haste' 'utility' 'signedPercent' 0.03 0.10))
-		sockets: #('utility'))
-		inspectorIdentity: {'inspectorManufacturer' -> 'Sable Instruments'.
-				'inspectorArmour' -> 100} asDictionary;
-		yourself
-]
-
-{ #category : 'catalog' }
 CIGameItemTypes class >> scannerPulse [
 	^ CIScannerPulseType
 		id: 'gadget.pulse.scanner'
@@ -379,17 +332,4 @@ CIGameItemTypes class >> talentDefinitions [
 { #category : 'talents' }
 CIGameItemTypes class >> talentPoolProfiles [
 	^ #(#(assaultRifle 'optimist' 'fastHands' 'preservation' 'inSync') #(smg 'optimist' 'fastHands' 'preservation') #(lmg 'optimist' 'fastHands' 'preservation') #(shotgun 'optimist' 'preservation' 'inSync') #(rifle 'optimist' 'ranger' 'preservation' 'inSync') #(marksmanRifle 'ranger' 'preservation' 'inSync') #(pistol 'optimist' 'preservation' 'inSync') #(vest 'obliterate' 'unbreakable' 'overwatch') #(backpack 'composure' 'combinedArms' 'creepingDeath') #(capacitor 'capacitance') #(chatterbox 'incessantChatter') #(bluescreen 'disruptorRounds') #(scorpio 'septicShock') #(doctorHome 'doctorHome') #(nemesis 'electromagneticAccelerator') #(liberty 'libertyOrDeath') #(redLotusVest 'pressTheAdvantage') #(redLotusBackpack 'riskManagement') #(jupiterVest 'proliferation') #(jupiterBackpack 'symptomAggravator'))
-]
-
-{ #category : 'catalog' }
-CIGameItemTypes class >> traversalPack [
-	^ (CIGearType
-		id: 'gear.traversal.pack'
-		name: 'Traversal Pack'
-		slot: 'Backpack'
-		attributes: #(#('armor' 'Armor' 'defensive' 'signedNumber' 60 100) #('hazard' 'Hazard resistance' 'defensive' 'signedPercent' 0.04 0.12) #('reload' 'Reload speed' 'offensive' 'signedPercent' 0.03 0.10))
-		sockets: #('defensive' 'utility'))
-		inspectorIdentity: {'inspectorManufacturer' -> 'Crosswind Systems'.
-				'inspectorArmour' -> 40} asDictionary;
-		yourself
 ]

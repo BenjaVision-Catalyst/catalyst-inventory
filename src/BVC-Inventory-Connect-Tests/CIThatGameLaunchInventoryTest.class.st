@@ -57,17 +57,36 @@ CIThatGameLaunchInventoryTest >> catalogCombatCoverageReport [
 ]
 
 { #category : 'helpers' }
+CIThatGameLaunchInventoryTest >> catalogWithPrototypeGearFixtures [
+	| catalog |
+	catalog := CIGameItemTypes buildCatalog.
+	CIThatGameLaunchCatalog gearFamilies
+		do: [ :family | 
+			CIThatGameLaunchCatalog gearSlots
+				do: [ :slot | 
+					CIThatGameLaunchCatalog
+						registerGear: family
+						slot: slot
+						in: catalog.
+					(#('Mask' 'Chest' 'Backpack') includes: slot first)
+						ifTrue: [ catalog modCatalogue
+								registerSocket: (CIItemSocket id: 'gearMod' interface: #gearMod)
+								forItem: (CIThatGameLaunchCatalog gearIdentifierFor: family slot: slot) ] ] ].
+	^ catalog
+]
+
+{ #category : 'helpers' }
 CIThatGameLaunchInventoryTest >> gearRowsForFamily: familyId slots: slots catalogue: catalog [
 	^ slots
 		collect: [ :slot | 
 			| identifier spec row |
 			identifier := 'gear.launch.' , familyId , '.' , slot asLowercase.
-			spec := CIThatGameLaunchCatalog spawnSpecs
-					detect: [ :entry | entry key = identifier ].
+			spec := (CIThatGameLaunchCatalog gearFamilies
+					detect: [ :entry | entry first = familyId ]) third.
 			row := CIItemGenerator new
 					generate: identifier
 					type: identifier
-					values: spec value
+					values: {spec first -> spec last} asDictionary
 					from: catalog
 					using: [ 0 ].
 			row equippedSlotIdentifier: slot.
@@ -903,7 +922,7 @@ CIThatGameLaunchInventoryTest >> testCatalogRunnerGeneratesAndReloadsAllWorkbook
 { #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testCatalogRunnerReplaysMementoAndNinjaBike [
 	| catalog store runner rifle pack bike jupiter lotus families equipped before during trace |
-	catalog := CIGameItemTypes buildCatalog.
+	catalog := self catalogWithPrototypeGearFixtures.
 	store := CIInventoryReadStore new.
 	runner := CIGearCatalogRunner new.
 	rifle := store
@@ -1103,7 +1122,7 @@ CIThatGameLaunchInventoryTest >> testChillOutUsesOneMinorAndTwoIndependentGearSo
 { #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testClassifiedUpgradesFollowEquippedSlots [
 	| catalog evaluator rows chest backup red jupiter |
-	catalog := CIGameItemTypes buildCatalog.
+	catalog := self catalogWithPrototypeGearFixtures.
 	evaluator := CILoadoutFamilyEvaluator new.
 	rows := self
 			gearRowsForFamily: 'redLotusAssault'
@@ -1333,7 +1352,7 @@ CIThatGameLaunchInventoryTest >> testEquippedCreepingDeathSpreadsWithCooldown [
 	| owner catalog row encounter application distances targets |
 	self startInventory.
 	owner := 'gear-talent-owner'.
-	catalog := CIGameItemTypes buildCatalog.
+	catalog := self catalogWithPrototypeGearFixtures.
 	row := (catalog typeAt: 'gear.launch.morrowWorks.backpack')
 			inventoryItem: 'pack'
 			values: (Dictionary new
@@ -1944,7 +1963,7 @@ CIThatGameLaunchInventoryTest >> testFuturePerfectionUsesItsOwnStackCapAndDurati
 CIThatGameLaunchInventoryTest >> testGadgetEncounterOverchargeExpiresAndHonorsCooldown [
 	| catalog owner type gadget weapon gear encounter |
 	self startInventory.
-	catalog := CIGameItemTypes buildCatalog.
+	catalog := self catalogWithPrototypeGearFixtures.
 	owner := 'overcharge-test-owner'.
 	type := catalog typeAt: 'gadget.workbook.pulse.scanner'.
 	gadget := type inventoryItem: 'scanner' values: Dictionary new.
@@ -2016,7 +2035,7 @@ CIThatGameLaunchInventoryTest >> testGadgetUpgradeAddsCountAndPreservesUnspecifi
 { #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testGearFamilyThresholdsAndModeValues [
 	| catalog evaluator rows pve pvp rook |
-	catalog := CIGameItemTypes buildCatalog.
+	catalog := self catalogWithPrototypeGearFixtures.
 	evaluator := CILoadoutFamilyEvaluator new.
 	self
 		assert: (catalog gearFamilies
@@ -2303,7 +2322,7 @@ CIThatGameLaunchInventoryTest >> testInSyncEffectsOverlapAndExpireIndependently 
 { #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testInstalledModEffectsUseWorkbookMagazineAndOwnedRoll [
 	| catalog store owner value chatterbox capacitor vest gearMod report magazine gear graph row |
-	catalog := CIGameItemTypes buildCatalog.
+	catalog := self catalogWithPrototypeGearFixtures.
 	store := CIInventoryReadStore new.
 	owner := 'mod-evaluation-owner'.
 	value := Dictionary new
@@ -2459,7 +2478,8 @@ CIThatGameLaunchInventoryTest >> testJupiterCombatSpreadUsesRangeAndDocumentedRe
 	| owner catalog rows encounter statuses targets result |
 	self startInventory.
 	owner := 'jupiter-combat'.
-	catalog := CIGameItemTypes buildCatalog.
+	catalog := self catalogWithPrototypeGearFixtures.
+	service instVarNamed: 'itemTypeCatalog' put: catalog.
 	rows := self
 			gearRowsForFamily: 'jupiterTechnologies'
 			slots: #('Mask' 'Chest' 'Backpack' 'Gloves' 'KneePads')
@@ -2529,16 +2549,20 @@ CIThatGameLaunchInventoryTest >> testLaunchInventoryAndTalentsSurviveRestart [
 	| owner catalog before after |
 	owner := 'launch-inventory-owner'.
 	catalog := CIGameItemTypes buildCatalog.
+	self
+		assert: (catalog activeDefinitions
+				count: [ :definition | definition isKindOf: CIGearType ])
+		equals: 85.
 	self startInventory.
 	self
 		assert: (service provisionLaunchInventoryForVerifiedUser: owner)
-		equals: 53.
+		equals: 33.
 	before := (self rowsFor: owner)
 			collect: [ :item | 
 				{item itemIdentifier.
 					item definitionIdentifier.
 					item talentIdentifier} ].
-	self assert: (before count: [ :entry | entry third notNil ]) equals: 38.
+	self assert: (before count: [ :entry | entry third notNil ]) equals: 31.
 	before
 		do: [ :entry | 
 			| pool |
@@ -3564,7 +3588,7 @@ CIThatGameLaunchInventoryTest >> testProxyGeneratesWithFixedPerfectlyTamperProof
 { #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testPvPGearTalentProfilesPreserveConflictsAndUseDocumentedOverrides [
 	| catalog normal perfect conflicting missing owner row encounter cover |
-	catalog := CIGameItemTypes buildCatalog.
+	catalog := self catalogWithPrototypeGearFixtures.
 	normal := catalog talentAt: 'obliterate'.
 	perfect := catalog talentAt: 'perfectObliterate'.
 	self assert: ((normal parametersForMode: #pvp) at: #maxStacks) equals: 16.
@@ -3613,7 +3637,8 @@ CIThatGameLaunchInventoryTest >> testRedLotusCombatStacksDecayAndRefreshWithLoad
 	| owner catalog rows encounter |
 	self startInventory.
 	owner := 'red-lotus-combat'.
-	catalog := CIGameItemTypes buildCatalog.
+	catalog := self catalogWithPrototypeGearFixtures.
+	service instVarNamed: 'itemTypeCatalog' put: catalog.
 	rows := self
 			gearRowsForFamily: 'redLotusAssault'
 			slots: #('Mask' 'Chest' 'Backpack' 'Gloves' 'KneePads')
@@ -6076,7 +6101,7 @@ CIThatGameLaunchInventoryTest >> testVersionOneInventorySnapshotCanStoreSpeciali
 { #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testWeaponAttachmentUnlocksAndOwnedGearModsPersist [
 	| catalogue mods owner path store vest gloves mod unlock reloaded rows values |
-	catalogue := CIGameItemTypes buildCatalog.
+	catalogue := self catalogWithPrototypeGearFixtures.
 	mods := catalogue modCatalogue.
 	owner := 'mod-test-owner'.
 	path := (directory / 'mods.ston') fullName.
@@ -6618,7 +6643,7 @@ CIThatGameLaunchInventoryTest >> testWorkbookFixedOpticsRetainCatalogLinkAndInhe
 { #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testWorkbookGadgetInventoryKeepsIdentityAndUsesEquippedSkillTier [
 	| catalog type store path owner gadget gear equipped restored rows graph |
-	catalog := CIGameItemTypes buildCatalog.
+	catalog := self catalogWithPrototypeGearFixtures.
 	catalog gadgetFamilies
 		do: [ :family | 
 			family variants
