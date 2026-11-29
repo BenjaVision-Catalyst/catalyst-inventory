@@ -49,6 +49,21 @@ CIGearFamilyActivation >> combustionEffectsForStatus: status roll: roll [
 					ifFalse: [ nil ])} asDictionary
 ]
 
+{ #category : 'combat' }
+CIGearFamilyActivation >> damageRepairEffectsForDamageTo: recipient [
+	| parameters effect |
+	(#(wearer shield) includes: recipient) ifFalse: [ ^ Dictionary new ].
+	parameters := self effectiveSetParameters.
+	parameters ifNil: [ ^ Dictionary new ].
+	(parameters includesKey: #damageRepairFraction) ifFalse: [ ^ Dictionary new ].
+	effect := CIArmorRepairEffect
+			fraction: (parameters at: #damageRepairFraction)
+			durationSeconds: (parameters at: #damageRepairSeconds)
+			talent: self family setTalent id.
+	^ {#wearer -> effect.
+		#shield -> effect} asDictionary
+]
+
 { #category : 'accessing' }
 CIGearFamilyActivation >> effectiveSetParameters [
 	| base parameters |

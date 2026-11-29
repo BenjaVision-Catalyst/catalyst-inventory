@@ -807,3 +807,17 @@ two and three pieces. At four pieces, Spontaneous Combustion has a
 Flashpoint. An initially applied Burn also causes a 25% Burn damage
 debuff. White Hot multiplies its duration by 1.5. Secondary Burn
 duration, refresh behavior, and any further interaction are unspecified.
+
+## Habsburg Guard and Foundry Bulwark
+
+Brandsets C8:M8 and Gearsets B19:I19, A20 supply the next brand and
+classified family. Both have five regular non-holster pieces with an
+Armor core. The Courier and Cherished reference Habsburg Guard by
+family. Habsburg thresholds grant 13% Headshot Damage, 24% Marksman
+Rifle Damage, and 25% Status Effects in PvE and PvP. Foundry's two-
+and three-piece thresholds grant 10% Total Armor, 1% Armor Regeneration,
+and 50% Shield Health. Makeshift Repairs grants repair to the wearer
+and shield when either takes damage at four pieces. Improved Materials
+reduces duration to five seconds and Process Refinery increases the
+repair fraction to 35%. Both upgrades combine. Tick cadence,
+overlapping repair behavior, and roll distributions remain unspecified.
