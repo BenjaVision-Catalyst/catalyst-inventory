@@ -1844,3 +1844,13 @@ and Critical Hit Damage bonus. Perfect increases the radius to
 20 metres and both bonuses to 21%. Both last 20 seconds. GT uses
 ally distances at the kill event and keeps the original grant
 until expiry. The workbook leaves stacking and refresh unspecified.
+
+## Steady Handed and Perfectly Steady Handed
+
+Weapon Talents D14 supplies Steady Handed. Weapons Named + Exotics
+E24 confirms Perfectly Steady Handed on Tabula Rasa. Hits with the
+talent weapon grant one stack worth 1% Accuracy and 1% Stability.
+At 100 standard stacks or 75 Perfect stacks, the hit consumes the
+stacks and emits a magazine refill. The workbook does not specify
+reserve ammunition handling, stack expiry, swap or reload resets,
+or whether the triggering hit benefits from the final stack.

@@ -34,7 +34,8 @@ Class {
 		'finisherUntil',
 		'breadbasketExpiries',
 		'vindictiveUntil',
-		'vindictiveAllies'
+		'vindictiveAllies',
+		'steadyHandedStacks'
 	],
 	#category : 'BVC-Inventory-Core',
 	#package : 'BVC-Inventory-Core'
@@ -361,6 +362,11 @@ CIWeaponTalentEncounter >> recordEnemyHitFrom: itemId critical: critical at: sec
 CIWeaponTalentEncounter >> recordEnemyHitFrom: itemId critical: critical headshot: headshot at: seconds [
 	self advanceTo: seconds.
 	itemId = weaponIdentifier ifFalse: [ ^ self ].
+	mechanic = #steadyHanded
+		ifTrue: [ steadyHandedStacks := (steadyHandedStacks ifNil: [ 0 ]) + 1.
+			steadyHandedStacks < (parameters at: #refillStacks) ifTrue: [ ^ nil ].
+			steadyHandedStacks := 0.
+			^ {#refillMagazine -> true} asDictionary ].
 	(mechanic = #rifleman and: [ headshot ])
 		ifTrue: [ (weaponDamageUntil isNil or: [ seconds >= weaponDamageUntil ])
 				ifTrue: [ riflemanStacks := 0 ].
@@ -667,6 +673,16 @@ CIWeaponTalentEncounter >> stabilizeBonusesAt: seconds [
 	self advanceTo: seconds.
 	mechanic = #stabilize ifFalse: [ ^ Dictionary new ].
 	bonus := (stabilizeShots ifNil: [ 0 ]) * (parameters at: #bonusPerShot).
+	^ {#accuracy -> bonus.
+		#stability -> bonus} asDictionary
+]
+
+{ #category : 'combat' }
+CIWeaponTalentEncounter >> steadyHandedBonuses [
+	| bonus |
+	mechanic = #steadyHanded ifFalse: [ ^ Dictionary new ].
+	bonus := (steadyHandedStacks ifNil: [ 0 ])
+			* (parameters at: #handlingBonusPerStack).
 	^ {#accuracy -> bonus.
 		#stability -> bonus} asDictionary
 ]

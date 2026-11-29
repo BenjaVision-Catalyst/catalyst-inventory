@@ -11124,6 +11124,62 @@ CIThatGameLaunchInventoryTest >> testStandardWorkbookWeaponTalentCombatEvents [
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testSteadyHandedCombatEventsForBothVariants [
+	| catalog store specs |
+	catalog := CIGameItemTypes buildCatalog.
+	store := CIInventoryReadStore new.
+	specs := #(#('weapon.lmg.StonerLAMG' 'steadyHanded' 100) #('weapon.lmg.named.TabulaRasa' 'weapon.lmg.named.TabulaRasa.talent' 75)).
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| id pool roll item |
+			id := spec first.
+			pool := catalog talentPoolFor: id.
+			roll := ((pool indexOf: spec second) - 0.5) / pool size.
+			item := store
+					grantItem: id
+					type: id
+					values: {'weaponDamage' -> 0.10} asDictionary
+					from: catalog
+					forOwner: id
+					using: [ roll ].
+			self assert: item talentIdentifier equals: spec second.
+			item equippedSlotIdentifier: 'RangedWeapon'.
+			service replaceReadRows: {item} forOwner: id ].
+	service stop.
+	service := nil.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| encounter id hit check |
+			id := spec first.
+			encounter := service weaponTalentEncounterFor: id forVerifiedUser: id.
+			hit := [ :seconds | 
+				encounter
+					recordEnemyHitFrom: id
+					critical: false
+					at: seconds ].
+			check := [ :expected | 
+				| bonuses |
+				bonuses := encounter steadyHandedBonuses.
+				self assert: (bonuses at: #accuracy) closeTo: expected.
+				self assert: (bonuses at: #stability) closeTo: expected ].
+			encounter
+				recordEnemyHitFrom: 'other'
+				critical: true
+				at: 0.
+			check value: 0.
+			self assert: (hit value: 1) isNil.
+			check value: 0.01.
+			spec third - 2 timesRepeat: [ self assert: (hit value: 2) isNil ].
+			check value: (spec third - 1) * 0.01.
+			self assert: ((hit value: 3) at: #refillMagazine).
+			check value: 0.
+			self assert: (hit value: 4) isNil.
+			check value: 0.01 ]
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testStreamlineGadgetAvailabilityEventsForBothVariants [
 	| catalog store specs |
 	catalog := CIGameItemTypes buildCatalog.
