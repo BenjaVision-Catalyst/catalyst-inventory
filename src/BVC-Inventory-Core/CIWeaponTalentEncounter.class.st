@@ -413,6 +413,14 @@ CIWeaponTalentEncounter >> weaponDamageMultiplierAtDistance: metres [
 ]
 
 { #category : 'combat' }
+CIWeaponTalentEncounter >> weaponDamageMultiplierOnHitFrom: itemId targetConfused: confused at: seconds [
+	self advanceTo: seconds.
+	(mechanic = #headScratcher and: [ itemId = weaponIdentifier and: [ confused ] ])
+		ifFalse: [ ^ 1 ].
+	^ 1 + (parameters at: #confusedTargetDamageAmplification)
+]
+
+{ #category : 'combat' }
 CIWeaponTalentEncounter >> weaponDamageMultiplierOnHitFrom: itemId targetEnsnared: ensnared at: seconds [
 	self advanceTo: seconds.
 	(mechanic = #immobilize and: [ itemId = weaponIdentifier and: [ ensnared ] ])

@@ -1588,3 +1588,13 @@ seconds. The workbook leaves stacking and refresh unspecified.
 The rule keeps one active window and does not extend it on a second
 destruction event while active. Combat tests cover both variants
 after inventory reload, including attribution and exact expiry.
+
+## Head Scratcher and Perfect Head Scratcher
+
+Weapon Talents D27 documents 30% standard and 35% Perfect amplified
+damage against confused targets. Four kills with the weapon arm one
+Confuse application on its next enemy hit for both variants. The hit
+supplies the current Confuse state. Duration and triggering-hit
+damage ordering remain unspecified. No named weapon in the workbook
+links to the Perfect variant. It is registered as a catalog talent,
+and the test supplies it through an isolated fixture pool.

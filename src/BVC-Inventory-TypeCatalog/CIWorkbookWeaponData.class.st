@@ -449,6 +449,22 @@ CIWorkbookWeaponData class >> registerIn: catalog [
 ]
 
 { #category : 'registration' }
+CIWorkbookWeaponData class >> registerPerfectHeadScratcherIn: catalog [
+	| standard parameters reference |
+	standard := catalog talentAt: 'headScratcher'.
+	parameters := standard parameters.
+	parameters at: #confusedTargetDamageAmplification put: 0.35.
+	reference := catalog talentReferenceAt: 'Weapon Talents!B27'.
+	catalog
+		registerTalent: (CIItemTalent
+				id: 'perfectHeadScratcher'
+				name: reference perfectName
+				eligibility: #weapon
+				parameters: parameters
+				comment: (reference fieldAt: #description))
+]
+
+{ #category : 'registration' }
 CIWorkbookWeaponData class >> registerPerfectlyExtraIn: catalog [
 	catalog
 		registerTalent: (CIItemTalent
@@ -538,7 +554,8 @@ CIWorkbookWeaponData class >> registerStandardCombatTalentsIn: catalog [
 						name: reference name trimBoth
 						eligibility: #weapon
 						parameters: parameters
-						comment: (reference fieldAt: #description)) ]
+						comment: (reference fieldAt: #description)) ].
+	self registerPerfectHeadScratcherIn: catalog
 ]
 
 { #category : 'registration' }
@@ -681,7 +698,7 @@ CIWorkbookWeaponData class >> registerWhiteDeathIn: catalog [
 
 { #category : 'workbook data' }
 CIWorkbookWeaponData class >> standardCombatTalentRows [
-	^ #(#('killer' 'C3' #() #(#(criticalHitDamage 0.70) #(durationSeconds 10))) #('strained' 'C6' #() #(#(criticalHitDamagePerStack 0.10) #(secondsPerStack 0.5) #(maxStacks 5))) #('sadist' 'C9' #() #(#(damageAgainstBleeding 0.30) #(killThreshold 4) #(status bleed))) #('spike' 'C15' #() #(#(gadgetDamage 0.20) #(durationSeconds 15))) #('flatline' 'C19' #() #(#(pulsedTargetDamageAmplification 0.15) #(killThreshold 4) #(status pulse))) #('sledgehammer' 'C20' #() #(#(damageToArmorTakenIncrease 0.15) #(movementSpeedReduction 0.20) #(durationSeconds 10))) #('thunderStrike' 'C21' #() #(#(shockedTargetDamageBonus 0.30) #(killThreshold 4) #(status shock))) #('pressurePoint' 'C23' #() #(#(statusTargetDamageAmplification 0.15))) #('streamline' 'C24' #() #(#(pveWeaponDamage 0.42) #(pvpWeaponDamage 0.32))) #('immobilize' 'C25' #() #(#(ensnaredTargetDamageAmplification 0.20) #(killThreshold 4) #(status ensnare))) #('softSpot' 'C26' #() #(#(weaponDamageBonus 0.19) #(durationSeconds 15))) #('precisionStrike' 'C34' #(rifle assaultRifle marksmanRifle lmg) #(#(rangeMetres 20) #(maxStacks 3) #(damageAmplification 0.20) #(durationSeconds 5))) #('backAndForth' 'C35' #(rifle assaultRifle marksmanRifle smg lmg shotgun) #(#(swapToRateOfFire 0.10) #(swapToWeaponDamage 0.09) #(swapFromRateOfFire 0.05) #(swapFromWeaponDamage 0.045) #(durationSeconds 10))) #('measured' 'C39' #(assaultRifle smg lmg) #(#(firstHalfRateOfFire 0.25) #(firstHalfWeaponDamage -0.25) #(secondHalfRateOfFire -0.18) #(secondHalfWeaponDamage 0.30) #(secondHalfDamageStat totalWeaponDamage))) #('stabilize' 'C41' #(assaultRifle smg lmg) #(#(bonusPerShot 0.01) #(maxStacks 60) #(resetDelaySeconds 4))) #('frenzy' 'C60' #(lmg) #(#(roundsPerStep 10) #(bonusPerStep 0.03) #(durationSeconds 9))))
+	^ #(#('killer' 'C3' #() #(#(criticalHitDamage 0.70) #(durationSeconds 10))) #('strained' 'C6' #() #(#(criticalHitDamagePerStack 0.10) #(secondsPerStack 0.5) #(maxStacks 5))) #('sadist' 'C9' #() #(#(damageAgainstBleeding 0.30) #(killThreshold 4) #(status bleed))) #('spike' 'C15' #() #(#(gadgetDamage 0.20) #(durationSeconds 15))) #('flatline' 'C19' #() #(#(pulsedTargetDamageAmplification 0.15) #(killThreshold 4) #(status pulse))) #('sledgehammer' 'C20' #() #(#(damageToArmorTakenIncrease 0.15) #(movementSpeedReduction 0.20) #(durationSeconds 10))) #('thunderStrike' 'C21' #() #(#(shockedTargetDamageBonus 0.30) #(killThreshold 4) #(status shock))) #('pressurePoint' 'C23' #() #(#(statusTargetDamageAmplification 0.15))) #('streamline' 'C24' #() #(#(pveWeaponDamage 0.42) #(pvpWeaponDamage 0.32))) #('immobilize' 'C25' #() #(#(ensnaredTargetDamageAmplification 0.20) #(killThreshold 4) #(status ensnare))) #('softSpot' 'C26' #() #(#(weaponDamageBonus 0.19) #(durationSeconds 15))) #('headScratcher' 'C27' #() #(#(confusedTargetDamageAmplification 0.30) #(killThreshold 4) #(status confuse))) #('precisionStrike' 'C34' #(rifle assaultRifle marksmanRifle lmg) #(#(rangeMetres 20) #(maxStacks 3) #(damageAmplification 0.20) #(durationSeconds 5))) #('backAndForth' 'C35' #(rifle assaultRifle marksmanRifle smg lmg shotgun) #(#(swapToRateOfFire 0.10) #(swapToWeaponDamage 0.09) #(swapFromRateOfFire 0.05) #(swapFromWeaponDamage 0.045) #(durationSeconds 10))) #('measured' 'C39' #(assaultRifle smg lmg) #(#(firstHalfRateOfFire 0.25) #(firstHalfWeaponDamage -0.25) #(secondHalfRateOfFire -0.18) #(secondHalfWeaponDamage 0.30) #(secondHalfDamageStat totalWeaponDamage))) #('stabilize' 'C41' #(assaultRifle smg lmg) #(#(bonusPerShot 0.01) #(maxStacks 60) #(resetDelaySeconds 4))) #('frenzy' 'C60' #(lmg) #(#(roundsPerStep 10) #(bonusPerStep 0.03) #(durationSeconds 9))))
 ]
 
 { #category : 'workbook data' }
