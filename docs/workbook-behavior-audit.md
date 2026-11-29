@@ -1781,3 +1781,13 @@ sample for each qualifying kill and none for another weapon. The
 workbook leaves interaction with reserve ammunition unspecified.
 Combat tests verify the probability boundary for both variants
 after inventory reload.
+
+## Finisher and Perfect Finisher
+
+Weapon Talents D73 supplies Finisher for pistols. Weapons Named +
+Exotics E88 confirms Perfect Finisher on Orbit. Swapping away less
+than ten seconds after an enemy kill with the weapon grants 30%
+Critical Hit Chance and 30% Critical Hit Damage for standard or 35%
+and 40% for Perfect. Both last 15 seconds. A successful swap
+consumes the kill trigger. The workbook leaves overlap and refresh
+unspecified. GT keeps the original expiry while the bonus is active.

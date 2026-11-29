@@ -29,7 +29,9 @@ Class {
 		'outsiderUntil',
 		'weaponDamageStackExpiries',
 		'pummelKills',
-		'brazenPellets'
+		'brazenPellets',
+		'finisherKillAt',
+		'finisherUntil'
 	],
 	#category : 'BVC-Inventory-Core',
 	#package : 'BVC-Inventory-Core'
@@ -214,6 +216,17 @@ CIWeaponTalentEncounter >> evidence [
 ]
 
 { #category : 'combat' }
+CIWeaponTalentEncounter >> finisherBonusesAt: seconds [
+	self advanceTo: seconds.
+	(mechanic = #finisher
+		and: [ finisherUntil notNil and: [ seconds < finisherUntil ] ])
+		ifFalse: [ ^ {#criticalHitChance -> 0.
+				#criticalHitDamage -> 0} asDictionary ].
+	^ {#criticalHitChance -> (parameters at: #criticalHitChance).
+		#criticalHitDamage -> (parameters at: #criticalHitDamage)} asDictionary
+]
+
+{ #category : 'combat' }
 CIWeaponTalentEncounter >> headshotDamageBonusAt: seconds [
 	self advanceTo: seconds.
 	(mechanic = #naked
@@ -374,6 +387,7 @@ CIWeaponTalentEncounter >> recordEnemyKillFrom: itemId critical: critical at: se
 	self advanceTo: seconds.
 	mechanic = #pummel ifTrue: [ ^ self recordPummelKillFrom: itemId at: seconds ].
 	itemId = weaponIdentifier ifFalse: [ ^ self ].
+	mechanic = #finisher ifTrue: [ finisherKillAt := seconds ].
 	(mechanic = #outsider
 		and: [ outsiderUntil isNil or: [ seconds >= outsiderUntil ] ])
 		ifTrue: [ outsiderUntil := seconds + (parameters at: #durationSeconds) ].
@@ -577,6 +591,15 @@ CIWeaponTalentEncounter >> recordWeaponStoppedShootingFrom: itemId at: seconds [
 { #category : 'combat' }
 CIWeaponTalentEncounter >> recordWeaponSwapFrom: previous to: next at: seconds [
 	self advanceTo: seconds.
+	(mechanic = #finisher
+		and: [ previous = weaponIdentifier
+				and: [ next notNil
+						and: [ next ~= previous
+								and: [ finisherKillAt notNil
+										and: [ seconds - finisherKillAt < (parameters at: #killWindowSeconds) ] ] ] ] ])
+		ifTrue: [ finisherKillAt := nil.
+			(finisherUntil isNil or: [ seconds >= finisherUntil ])
+				ifTrue: [ finisherUntil := seconds + (parameters at: #durationSeconds) ] ].
 	unwaveringSwapState
 		ifNotNil: [ unwaveringSwapState
 				recordSwapFrom: previous

@@ -3493,6 +3493,103 @@ CIThatGameLaunchInventoryTest >> testFenrisAndCavalierThresholdsAndUpgrades [
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testFinisherCombatEventsForBothVariants [
+	| catalog store specs |
+	catalog := CIGameItemTypes buildCatalog.
+	store := CIInventoryReadStore new.
+	specs := #(#('weapon.pistol.M1911' 'finisher' 0.30 0.30) #('weapon.pistol.named.Orbit' 'weapon.pistol.named.Orbit.talent' 0.35 0.40)).
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| id pool roll item |
+			id := spec first.
+			pool := catalog talentPoolFor: id.
+			roll := ((pool indexOf: spec second) - 0.5) / pool size.
+			item := store
+					grantItem: id
+					type: id
+					values: {'weaponDamage' -> 0.10} asDictionary
+					from: catalog
+					forOwner: id
+					using: [ roll ].
+			self assert: item talentIdentifier equals: spec second.
+			item equippedSlotIdentifier: (catalog typeAt: id) slotIdentifier.
+			service replaceReadRows: {item} forOwner: id ].
+	service stop.
+	service := nil.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| encounter id check |
+			id := spec first.
+			encounter := service weaponTalentEncounterFor: id forVerifiedUser: id.
+			check := [ :seconds :chance :damage | 
+				| bonuses |
+				bonuses := encounter finisherBonusesAt: seconds.
+				self assert: (bonuses at: #criticalHitChance) closeTo: chance.
+				self assert: (bonuses at: #criticalHitDamage) closeTo: damage ].
+			encounter recordEnemyKillFrom: 'other' at: 0.
+			encounter
+				recordWeaponSwapFrom: id
+				to: 'other'
+				at: 1.
+			check
+				value: 1
+				value: 0
+				value: 0.
+			encounter recordEnemyKillFrom: id at: 2.
+			encounter
+				recordWeaponSwapFrom: 'other'
+				to: id
+				at: 3.
+			check
+				value: 3
+				value: 0
+				value: 0.
+			encounter
+				recordWeaponSwapFrom: id
+				to: 'other'
+				at: 12.
+			check
+				value: 12
+				value: 0
+				value: 0.
+			encounter recordEnemyKillFrom: id at: 13.
+			encounter
+				recordWeaponSwapFrom: id
+				to: id
+				at: 14.
+			check
+				value: 14
+				value: 0
+				value: 0.
+			encounter
+				recordWeaponSwapFrom: id
+				to: 'other'
+				at: 22.99.
+			check
+				value: 22.99
+				value: spec third
+				value: spec fourth.
+			check
+				value: 37.98
+				value: spec third
+				value: spec fourth.
+			check
+				value: 37.99
+				value: 0
+				value: 0.
+			encounter
+				recordWeaponSwapFrom: id
+				to: 'other'
+				at: 38.
+			check
+				value: 38
+				value: 0
+				value: 0 ]
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testFirstBloodCombatEventsForBothVariants [
 	| catalog store specs |
 	catalog := CIGameItemTypes buildCatalog.
