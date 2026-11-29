@@ -382,6 +382,14 @@ CIWeaponTalentEncounter >> weaponDamageMultiplierOnHitFrom: itemId targetPulsed:
 ]
 
 { #category : 'combat' }
+CIWeaponTalentEncounter >> weaponDamageMultiplierOnHitFrom: itemId targetShocked: shocked at: seconds [
+	self advanceTo: seconds.
+	(mechanic = #thunderStrike and: [ itemId = weaponIdentifier and: [ shocked ] ])
+		ifFalse: [ ^ 1 ].
+	^ 1 + (parameters at: #shockedTargetDamageBonus)
+]
+
+{ #category : 'combat' }
 CIWeaponTalentEncounter >> weaponDamageMultiplierOnHitFrom: itemId targetStatusAffected: affected at: seconds [
 	self advanceTo: seconds.
 	(mechanic = #pressurePoint and: [ itemId = weaponIdentifier and: [ affected ] ])

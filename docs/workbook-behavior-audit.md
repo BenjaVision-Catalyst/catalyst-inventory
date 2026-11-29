@@ -1502,3 +1502,12 @@ and Rusty. A hit from the equipped weapon amplifies weapon damage by
 the target's current status. The rule applies no separate timer or
 status classification. The combat test covers both reloaded weapons,
 other-weapon hits, and damage before, during, and after a status effect.
+
+## Perfect Thunder Strike
+
+Weapons Named + Exotics E31 and E40 supply the shared rule for Big
+Show and Cabaret. Hits from the equipped weapon deal 35% extra damage
+to shocked targets. The hit event supplies the target's current Shock
+state. The workbook leaves damage stacking and Shock application
+behavior unspecified. The combat test covers both reloaded weapons,
+other-weapon hits, and hits before, during, and after Shock.
