@@ -336,6 +336,44 @@ CIGearFamilyActivation >> modifiers [
 ]
 
 { #category : 'combat' }
+CIGearFamilyActivation >> onPointEffectsOnBonusExpiry [
+	| parameters |
+	parameters := self effectiveSetParameters.
+	(parameters notNil and: [ parameters includesKey: #onPointWeaponClasses ])
+		ifFalse: [ ^ Dictionary new ].
+	^ {#endBonus -> true.
+		#refillMagazine -> true} asDictionary
+]
+
+{ #category : 'combat' }
+CIGearFamilyActivation >> onPointEffectsOnReloadWithStacks: stacks bonusActive: active [
+	| parameters |
+	parameters := self effectiveSetParameters.
+	(parameters notNil and: [ parameters includesKey: #onPointWeaponClasses ])
+		ifFalse: [ ^ Dictionary new ].
+	active ifTrue: [ ^ {#endBonus -> true} asDictionary ].
+	stacks <= 0 ifTrue: [ ^ Dictionary new ].
+	^ {#consumeStacks -> stacks.
+		#refillMagazine -> true.
+		#durationSeconds -> (parameters at: #onPointDurationSeconds).
+		#weaponHandling -> (stacks * (parameters at: #onPointHandlingPerStack)).
+		#additiveWeaponDamage
+			-> (stacks * (parameters at: #onPointWeaponDamagePerStack))} asDictionary
+]
+
+{ #category : 'combat' }
+CIGearFamilyActivation >> onPointStacksFrom: stacks hitWith: weaponClass magazineCapacity: capacity bonusActive: active [
+	| parameters |
+	parameters := self effectiveSetParameters.
+	(parameters notNil and: [ parameters includesKey: #onPointWeaponClasses ])
+		ifFalse: [ ^ 0 ].
+	(active
+		or: [ ((parameters at: #onPointWeaponClasses) includes: weaponClass) not ])
+		ifTrue: [ ^ stacks ].
+	^ stacks + 1 min: capacity
+]
+
+{ #category : 'combat' }
 CIGearFamilyActivation >> ortizChainIgnitionTargetsAtDistances: targets ignitedByPrototype: prototypeBurn [
 	| parameters radius |
 	prototypeBurn ifFalse: [ ^ #() ].

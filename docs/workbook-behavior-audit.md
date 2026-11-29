@@ -1192,3 +1192,21 @@ counting each distinct enemy once. Polyethylene Plating raises the
 rate to 5%. The rule takes the targeting lists and group count as
 inputs. The workbook does not specify a cap or how Stoic combines
 with other resistance sources.
+
+## Douglas & Harding and Breaking Point
+
+Brandsets C26:M26 and Gearsets B6:I6, A7 supply these families.
+Each has five regular non-holster pieces with Weapon Damage cores.
+Punch Drunk links to Douglas & Harding. Its thresholds grant 24%
+Pistol Damage, 20% Gadget Health and 50% Accuracy in PvE and PvP.
+
+Breaking Point grants 30% Rifle and Marksman Rifle Damage at two
+pieces, then 30% Headshot Damage and Weapon Handling at three. Four
+unlock On Point. Eligible hits build stacks up to magazine capacity
+while the bonus is inactive. An inactive reload with stacks consumes
+them, refills the magazine and grants 2% Handling and 4% additive
+Weapon Damage per stack for 20 seconds. An active reload ends the
+bonus. Natural expiration refills the magazine. Point of No Return
+raises duration to 40 seconds and Point of Honor raises Weapon
+Damage to 9% per stack. The rule emits a refill request without
+specifying how the refill interacts with reserve ammunition.
