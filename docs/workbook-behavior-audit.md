@@ -527,3 +527,14 @@ to the primary when their weapon types match and both are neither
 exotic nor named. Talents involving weapon swaps are excluded.
 Duplicate-talent handling, effect conflicts, and roll distributions
 remain unspecified.
+
+## Investor
+
+Gear Named + Exotics F78:I78 gives Investor any gear core (Weapon
+Damage, Armor, or Utility), three basic minor slots, and zero gear
+mod sockets. Headshot Damage, Health, and Gadget Repair are excluded
+from all three minor pools. Slotted grants +10% Critical Hit Damage
+per red minor, +5% Gadget Efficiency per yellow minor, or +1% Armor
+Regeneration per blue minor (+0.5% in PvP). Investor-specific roll
+minima, selection weights, distributions, and duplicate handling
+remain unspecified.

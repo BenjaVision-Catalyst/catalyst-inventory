@@ -22,6 +22,15 @@ CIWorkbookNamedGearData class >> basicMinorSlotsIn: catalog [
 CIWorkbookNamedGearData class >> coreSlotFor: reference in: catalog [
 	| attributeData text definition |
 	text := reference fieldAt: #core.
+	text
+		= 'This item can feature any Core Attribute. This item features a third random Attribute instead of having a Gear Mod Slot.'
+		ifTrue: [ ^ CIGearAttributeSlot
+				id: 'core'
+				role: #core
+				choices: (catalog attributeCatalogue definitionsIn: #gearCore)
+				fixed: nil
+				minimum: nil
+				maximum: nil ].
 	attributeData := #(#('Weapon damage / 1.5% - 15%' 'gear.core.weaponDamage' nil 0.015 0.15) #('Armour / 16,594 - 170.000' 'gear.core.armor' nil 16594 170000) #('Armour / 16,594 - 170,000' 'gear.core.armor' nil 16594 170000) #('>+1< / Skill tier' 'gear.core.skillTier' 1 nil nil) #('15% Weapon Damage' 'gear.core.weaponDamage' 0.15 nil nil))
 			detect: [ :spec | spec first = text ]
 			ifNone: [ self error: 'Unresolved named gear core: ' , reference name ].
@@ -295,7 +304,8 @@ CIWorkbookNamedGearData class >> registerExoticMasksIn: catalog [
 				#requiresMatchingWeaponType -> true.
 				#excludedWeaponKinds -> #(exotic named).
 				#excludesWeaponSwapTalents -> true} asDictionary
-		in: catalog
+		in: catalog.
+	self registerInvestorIn: catalog
 ]
 
 { #category : 'registration' }
@@ -854,6 +864,41 @@ CIWorkbookNamedGearData class >> registerFixedTalentGear: reference minors: mino
 							comment: (reference fieldAt: #description)) ].
 	type fixedTalent: talent.
 	catalog talentPool: {talent id} for: type id
+]
+
+{ #category : 'registration' }
+CIWorkbookNamedGearData class >> registerInvestorIn: catalog [
+	| eligible minors |
+	eligible := (catalog attributeCatalogue definitionsIn: #gearMinor)
+			reject: [ :attribute | 
+				#('gear.minor.headshotDamage' 'gear.minor.health' 'gear.minor.repairSkills')
+					includes: attribute id ].
+	minors := #('minor1' 'minor2' 'minor3')
+			collect: [ :id | 
+				CIGearAttributeSlot
+					id: id
+					role: #minor
+					choices: eligible
+					fixed: nil
+					minimum: nil
+					maximum: nil ].
+	self
+		registerFixedTalentGear: (catalog namedGearReferenceAt: 'Investor')
+		minors: minors
+		sockets: #()
+		talentId: 'slotted'
+		parameters: {#appliesPer -> #nonCoreAttribute.
+				#redCriticalHitDamage -> 0.10.
+				#yellowGadgetEfficiency -> 0.05.
+				#blueArmorRegeneration -> 0.01} asDictionary
+		in: catalog.
+	(catalog talentAt: 'slotted')
+		modeProfile: (CITalentModeProfile
+				status: #documented
+				parameters: {#blueArmorRegeneration -> 0.005} asDictionary
+				sources: {'Gear Named + Exotics!G78' -> 'PvP Only: 0.5% Armor Regen'}
+						asDictionary)
+		for: #pvp
 ]
 
 { #category : 'registration' }

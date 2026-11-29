@@ -1859,6 +1859,78 @@ CIThatGameLaunchInventoryTest >> testInstalledModEffectsUseWorkbookMagazineAndOw
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testInvestorUsesAnyCoreAndThreeRestrictedMinorSlots [
+	| catalog type layout talent eligible path store values cases restored |
+	catalog := CIGameItemTypes buildCatalog.
+	type := catalog typeAt: 'gear.workbook.investor'.
+	layout := (type magritteDescription children
+			detect: [ :description | description label = 'Generation layout' ])
+			read: type.
+	talent := (type magritteDescription children
+			detect: [ :description | description label = 'Fixed talent' ]) read: type.
+	self assert: talent identicalTo: (catalog talentAt: 'slotted').
+	self assert: (talent parameters at: #blueArmorRegeneration) equals: 0.01.
+	self
+		assert: ((talent parametersForMode: #pvp) at: #blueArmorRegeneration)
+		equals: 0.005.
+	self assert: (layout slots collect: #role) equals: #(core minor minor minor).
+	self
+		assert: layout slots first eligibleAttributeIds asSet
+		equals: #('gear.core.weaponDamage' 'gear.core.armor' 'gear.core.skillTier') asSet.
+	eligible := #('gear.minor.armorRegeneration' 'gear.minor.criticalHitChance' 'gear.minor.criticalHitDamage' 'gear.minor.explosiveResistance' 'gear.minor.hazardProtection' 'gear.minor.skillDamage' 'gear.minor.skillHaste' 'gear.minor.statusEffects' 'gear.minor.weaponHandling')
+			asSet.
+	layout slots allButFirst
+		do: [ :slot | 
+			self assert: slot eligibleAttributeIds asSet equals: eligible.
+			self assert: slot fixedValue isNil.
+			self assert: slot minimum isNil ].
+	self assert: layout hasModSocketLayout.
+	self assertEmpty: layout modSockets.
+	self assertEmpty: (catalog modCatalogue socketsFor: type id).
+	path := (directory / 'investor.ston') fullName.
+	store := CIInventorySnapshotStore at: path.
+	values := {'minor1'
+				-> (CIGearAttributeRoll attribute: 'gear.minor.criticalHitChance' value: 0.05).
+			'minor2'
+				-> (CIGearAttributeRoll attribute: 'gear.minor.hazardProtection' value: 0.08).
+			'minor3'
+				-> (CIGearAttributeRoll attribute: 'gear.minor.statusEffects' value: 0.08)}
+			asDictionary.
+	cases := #(#('gear.core.weaponDamage' 0.10) #('gear.core.armor' 50000) #('gear.core.skillTier' 1)).
+	cases
+		do: [ :spec | 
+			values
+				at: 'core'
+				put: (CIGearAttributeRoll attribute: spec first value: spec second).
+			store
+				grantItem: spec first
+				type: type id
+				values: values
+				from: catalog
+				forOwner: 'investor-owner' ].
+	self
+		should: [ layout
+				completeValues: (values copy
+						at: 'minor3'
+							put: (CIGearAttributeRoll attribute: 'gear.minor.headshotDamage' value: 0.08);
+						yourself) ]
+		raise: Error.
+	restored := (CIInventorySnapshotStore at: path)
+			allRowsForOwner: 'investor-owner'.
+	self assert: restored size equals: 3.
+	restored
+		do: [ :item | 
+			| pinned |
+			pinned := (item magritteDescription children
+					detect: [ :description | description label = 'Generation layout' ])
+					read: item.
+			self assert: pinned slots size equals: 4.
+			self assertEmpty: item modSlots.
+			self assert: item talentIdentifier equals: 'slotted'.
+			self assert: item rolledAttributes size equals: 3 ]
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testJupiterCombatSpreadUsesRangeAndDocumentedRefresh [
 	| owner catalog rows encounter statuses targets result |
 	self startInventory.
@@ -2348,7 +2420,7 @@ CIThatGameLaunchInventoryTest >> testNamedGearReferencesPreserveSplitRowsAndExpo
 	self assert: (rows count: [ :each | each kind = #exotic ]) equals: 32.
 	self
 		assert: (rows count: [ :each | each itemDefinitionIdentifier notNil ])
-		equals: 64.
+		equals: 65.
 	reference := catalog namedGearReferenceAt: 'Vile'.
 	self assert: (reference fieldAt: #talent) equals: 'Toxic Delivery'.
 	self
