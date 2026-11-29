@@ -461,6 +461,19 @@ CIGearFamilyActivation >> signatureMovesEffectsOnSignatureAmmoDepleted [
 ]
 
 { #category : 'combat' }
+CIGearFamilyActivation >> stoicResistanceAgainst: wearerAttackers decoyAttackers: decoyAttackers groupAgentCount: agentCount [
+	| parameters attackers multiplier |
+	parameters := self effectiveSetParameters.
+	(parameters notNil and: [ parameters includesKey: #stoicResistancePerEnemy ])
+		ifFalse: [ ^ 0 ].
+	attackers := Set withAll: wearerAttackers.
+	(parameters at: #stoicCountsDecoyTargets)
+		ifTrue: [ attackers addAll: decoyAttackers ].
+	multiplier := ('1.' , agentCount printString) asNumber.
+	^ attackers size * (parameters at: #stoicResistancePerEnemy) * multiplier
+]
+
+{ #category : 'combat' }
 CIGearFamilyActivation >> symphonyBonusesFor: band multipliedBy: multiplier parameters: parameters [
 	| close classes weaponFactor damage bonuses |
 	close := band = #close.

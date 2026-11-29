@@ -1175,3 +1175,20 @@ and Eights amplify four, three and two shots respectively at 75%.
 No Limit raises amplification to 100%. Ace in the Sleeve adds one
 amplified shot. The card source and handling of extra cards across
 hands are unspecified. The rule accepts the revealed hand as input.
+
+## Česká Výroba and Aegis
+
+Brandsets C25:M25 and Gearsets B4:I4, A5 supply these families.
+Each has five regular non-holster pieces. Česká Výroba has Weapon
+Damage cores and links to Devil's Due and Turmoil. Its thresholds
+grant 8% Critical Hit Chance, 24% Shotgun Damage in PvE or 12% in
+PvP, and 30% Hazard Protection.
+
+Aegis has Armor cores. Two pieces grant 70% Health and three add
+15% Total Armor. Four enable Stoic at 4% Damage Resistance per
+enemy targeting the wearer, multiplied by the workbook's 1.X
+group-size factor. Deceit includes the wearer's Decoy attackers,
+counting each distinct enemy once. Polyethylene Plating raises the
+rate to 5%. The rule takes the targeting lists and group count as
+inputs. The workbook does not specify a cap or how Stoic combines
+with other resistance sources.

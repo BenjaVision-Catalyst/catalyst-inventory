@@ -1567,6 +1567,104 @@ CIThatGameLaunchInventoryTest >> testCatalogRunnerReplaysMementoAndNinjaBike [
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testCeskaAndAegisThresholdsAndUpgrades [
+	| catalog runner loadout activate ceska aegis |
+	catalog := CIGameItemTypes buildCatalog.
+	runner := CIGearCatalogRunner new.
+	ceska := CIWorkbookFamilyData brandIdentifierFor: 'Česká Výroba s.r.o.'.
+	aegis := 'aegis'.
+	loadout := [ :family :slots | 
+		slots
+			collect: [ :slot | 
+				| type row |
+				type := catalog activeDefinitions
+						detect: [ :definition | 
+							(definition isKindOf: CIWorkbookFamilyGearType)
+								and: [ definition gearFamilyIdentifier = family
+										and: [ definition gearSlotIdentifier = slot ] ] ].
+				row := CIInventoryReadStore new
+						grantItem: type id
+						type: type id
+						values: (runner
+								generationValuesFor: type generationLayout
+								layoutBoundary: #maximum)
+						from: catalog
+						forOwner: 'families'
+						using: [ 0 ].
+				row equippedSlotIdentifier: slot.
+				row ] ].
+	activate := [ :family :slots :mode | 
+		(CILoadoutFamilyEvaluator new
+			evaluateRows: (loadout value: family value: slots)
+			catalogue: catalog
+			mode: mode) detect: [ :activation | activation family id = family ] ].
+	#(pve pvp)
+		do: [ :mode | 
+			(0 to: 3)
+				do: [ :count | 
+					| activation expected |
+					activation := activate
+							value: ceska
+							value: (#('Mask' 'Gloves' 'KneePads') first: count)
+							value: mode.
+					expected := mode = #pve
+							ifTrue: [ #(0.08 0.24 0.30) ]
+							ifFalse: [ #(0.08 0.12 0.30) ].
+					self
+						assert: (activation activeTiers collect: #pieceCount) asArray
+						equals: (1 to: count) asArray.
+					self
+						assert: (activation modifiers collect: #magnitude) asArray
+						equals: (expected first: count) ] ].
+	#('Devil''s Due' 'Turmoil')
+		do: [ :name | 
+			| variant |
+			variant := catalog
+					typeAt: (catalog namedGearReferenceAt: name) itemDefinitionIdentifier.
+			self assert: variant gearFamily identicalTo: (catalog gearFamilyAt: ceska) ].
+	(1 to: 3)
+		do: [ :count | 
+			| activation |
+			activation := activate
+					value: aegis
+					value: (#('Mask' 'Chest' 'Backpack') first: count)
+					value: #pve.
+			self
+				assert: (activation activeTiers collect: #pieceCount) asArray
+				equals: (2 to: count) asArray.
+			self
+				assert: (activation
+						stoicResistanceAgainst: #(one)
+						decoyAttackers: #(two)
+						groupAgentCount: 4)
+				equals: 0 ].
+	#(#('Mask' 'Gloves' 'KneePads' 'Chest') #('Mask' 'Gloves' 'KneePads' 'Backpack') #('Mask' 'Gloves' 'Chest' 'Backpack'))
+		withIndexDo: [ :slots :index | 
+			| activation resistance |
+			activation := activate
+					value: aegis
+					value: slots
+					value: #pve.
+			self
+				assert: (activation activeTiers collect: #pieceCount) asArray
+				equals: #(2 3 4).
+			self
+				assert: (activation modifiers collect: #magnitude) asArray
+				equals: #(0.70 0.15).
+			resistance := activation
+					stoicResistanceAgainst: #(one two)
+					decoyAttackers: #(two three)
+					groupAgentCount: 4.
+			self assert: (resistance - (#(0.168 0.14 0.21) at: index)) abs < 0.00001.
+			self
+				assert: (activation
+						stoicResistanceAgainst: #()
+						decoyAttackers: #()
+						groupAgentCount: 1)
+				equals: 0 ]
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testChatterboxReloadAndRefillUseEffectiveMagazine [
 	| catalog owner row encounter distances |
 	self startInventory.
@@ -3078,7 +3176,7 @@ CIThatGameLaunchInventoryTest >> testGearFamilyThresholdsAndModeValues [
 	self
 		assert: (catalog gearFamilies
 				count: [ :family | (family id beginsWith: 'brand.workbook.') not ])
-		equals: 28.
+		equals: 29.
 	rows := self
 			gearRowsForFamily: 'rookStandard'
 			slots: #('Mask' 'Gloves')
@@ -3898,7 +3996,7 @@ CIThatGameLaunchInventoryTest >> testLaunchInventoryAndTalentsSurviveRestart [
 	self
 		assert: (catalog activeDefinitions
 				count: [ :definition | definition isKindOf: CIGearType ])
-		equals: 315.
+		equals: 325.
 	self startInventory.
 	self
 		assert: (service provisionLaunchInventoryForVerifiedUser: owner)
@@ -5328,7 +5426,7 @@ CIThatGameLaunchInventoryTest >> testRegularFamilyGearGeneratesAndReloads [
 	catalog := CIGameItemTypes buildCatalog.
 	types := catalog activeDefinitions
 			select: [ :type | type isKindOf: CIWorkbookFamilyGearType ].
-	self assert: types size equals: 230.
+	self assert: types size equals: 240.
 	path := (directory / 'regular-family-gear.ston') fullName.
 	store := CIInventoryReadStore new.
 	runner := CIGearCatalogRunner new.
@@ -5363,7 +5461,7 @@ CIThatGameLaunchInventoryTest >> testRegularFamilyGearGeneratesAndReloads [
 		replaceRows: (store allRowsForOwner: 'families')
 		forOwner: 'families'.
 	restored := (CIInventorySnapshotStore at: path) allRowsForOwner: 'families'.
-	self assert: restored size equals: 460.
+	self assert: restored size equals: 480.
 	restored
 		do: [ :row | 
 			self
