@@ -424,6 +424,68 @@ CIGearFamilyActivation >> signatureMovesEffectsOnSignatureAmmoDepleted [
 ]
 
 { #category : 'combat' }
+CIGearFamilyActivation >> symphonyBonusesFor: band multipliedBy: multiplier parameters: parameters [
+	| close classes weaponFactor damage bonuses |
+	close := band = #close.
+	classes := parameters
+			at: (close
+					ifTrue: [ #symphonyCloseWeaponClasses ]
+					ifFalse: [ #symphonyFarWeaponClasses ]).
+	weaponFactor := multiplier * (parameters at: #symphonyWeaponDamageMultiplier).
+	damage := Dictionary new.
+	classes
+		do: [ :weaponClass | 
+			damage
+				at: weaponClass
+				put: weaponFactor * (parameters at: #symphonyRangeWeaponDamage) ].
+	(parameters at: #symphonySharedWeaponClasses)
+		do: [ :weaponClass | 
+			damage
+				at: weaponClass
+				put: weaponFactor * (parameters at: #symphonySharedWeaponDamage) ].
+	bonuses := {#weaponDamageByClass -> damage} asDictionary.
+	close
+		ifTrue: [ bonuses
+				at: #headshotDamage
+				put: multiplier * (parameters at: #symphonyCloseHeadshotDamage) ]
+		ifFalse: [ bonuses
+				at: #bonusArmor
+				put: multiplier * (parameters at: #symphonyFarBonusArmor) ].
+	^ bonuses
+]
+
+{ #category : 'combat' }
+CIGearFamilyActivation >> symphonyOnKillAtMetres: distance stacks: stacks qualifiesForStack: qualifies talentActive: active [
+	| parameters count combined bands multiplier profiles |
+	parameters := self effectiveSetParameters.
+	(parameters notNil and: [ parameters includesKey: #symphonyRangeMetres ])
+		ifFalse: [ ^ Dictionary new ].
+	count := stacks
+			+ ((qualifies and: [ active not ]) ifTrue: [ 1 ] ifFalse: [ 0 ]).
+	combined := qualifies
+			and: [ active not and: [ count >= (parameters at: #symphonyRequiredStacks) ] ].
+	bands := combined
+			ifTrue: [ #(close far) ]
+			ifFalse: [ distance <= (parameters at: #symphonyRangeMetres)
+					ifTrue: [ #(close) ]
+					ifFalse: [ #(far) ] ].
+	multiplier := combined
+			ifTrue: [ parameters at: #symphonyCombinedMultiplier ]
+			ifFalse: [ 1 ].
+	profiles := (bands
+			collect: [ :band | 
+				band
+					-> (self
+							symphonyBonusesFor: band
+							multipliedBy: multiplier
+							parameters: parameters) ]) asDictionary.
+	^ {#stacks -> count.
+		#combinedTriggered -> combined.
+		#durationSeconds -> (parameters at: #symphonyDurationSeconds).
+		#profiles -> profiles} asDictionary
+]
+
+{ #category : 'combat' }
 CIGearFamilyActivation >> throttleControlBonusesAtStacks: stacks [
 	| parameters count |
 	parameters := self effectiveSetParameters.

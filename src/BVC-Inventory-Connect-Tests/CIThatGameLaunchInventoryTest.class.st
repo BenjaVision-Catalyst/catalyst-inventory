@@ -915,6 +915,144 @@ CIThatGameLaunchInventoryTest >> testBeaconGeneratesAndReloads [
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testBelstoneAndVirtuosoThresholdsAndUpgrades [
+	| catalog runner loadout activate belstone virtuoso |
+	catalog := CIGameItemTypes buildCatalog.
+	runner := CIGearCatalogRunner new.
+	belstone := CIWorkbookFamilyData brandIdentifierFor: 'Belstone Armory'.
+	virtuoso := 'virtuoso'.
+	loadout := [ :family :slots | 
+		slots
+			collect: [ :slot | 
+				| type row |
+				type := catalog activeDefinitions
+						detect: [ :definition | 
+							(definition isKindOf: CIWorkbookFamilyGearType)
+								and: [ definition gearFamilyIdentifier = family
+										and: [ definition gearSlotIdentifier = slot ] ] ].
+				row := CIInventoryReadStore new
+						grantItem: type id
+						type: type id
+						values: (runner
+								generationValuesFor: type generationLayout
+								layoutBoundary: #maximum)
+						from: catalog
+						forOwner: 'families'
+						using: [ 0 ].
+				row equippedSlotIdentifier: slot.
+				row ] ].
+	activate := [ :family :slots :mode | 
+		(CILoadoutFamilyEvaluator new
+			evaluateRows: (loadout value: family value: slots)
+			catalogue: catalog
+			mode: mode) detect: [ :activation | activation family id = family ] ].
+	#(pve pvp)
+		do: [ :mode | 
+			(0 to: 3)
+				do: [ :count | 
+					| activation expected |
+					activation := activate
+							value: belstone
+							value: (#('Mask' 'Gloves' 'KneePads') first: count)
+							value: mode.
+					expected := mode = #pve
+							ifTrue: [ #(0.01 1 0.36) ]
+							ifFalse: [ #(0.01 1 0.20) ].
+					self
+						assert: (activation activeTiers collect: #pieceCount) asArray
+						equals: (1 to: count) asArray.
+					self
+						assert: (activation modifiers collect: #magnitude) asArray
+						equals: (expected first: count) ] ].
+	#('Liquid Engineer' 'Everyday Carrier')
+		do: [ :name | 
+			| variant |
+			variant := catalog
+					typeAt: (catalog namedGearReferenceAt: name) itemDefinitionIdentifier.
+			self assert: variant gearFamily identicalTo: (catalog gearFamilyAt: belstone) ].
+	(1 to: 3)
+		do: [ :count | 
+			| activation |
+			activation := activate
+					value: virtuoso
+					value: (#('Mask' 'Chest' 'Backpack') first: count)
+					value: #pve.
+			self
+				assert: (activation activeTiers collect: #pieceCount) asArray
+				equals: (2 to: count) asArray.
+			self
+				assertEmpty: (activation
+						symphonyOnKillAtMetres: 25
+						stacks: 0
+						qualifiesForStack: true
+						talentActive: false) ].
+	#(#('Mask' 'Gloves' 'KneePads' 'Chest') #('Mask' 'Gloves' 'KneePads' 'Backpack') #('Mask' 'Gloves' 'Chest' 'Backpack'))
+		withIndexDo: [ :slots :index | 
+			| activation threshold weaponBonus close far pending combined active |
+			activation := activate
+					value: virtuoso
+					value: slots
+					value: #pve.
+			threshold := #(4 3 3) at: index.
+			weaponBonus := #(0.80 0.40 0.80) at: index.
+			self
+				assert: (activation activeTiers collect: #pieceCount) asArray
+				equals: #(2 3 4).
+			self
+				assert: (activation modifiers collect: #magnitude) asArray
+				equals: #(0.15 0.15 0.15).
+			close := activation
+					symphonyOnKillAtMetres: 25
+					stacks: 0
+					qualifiesForStack: false
+					talentActive: false.
+			self assert: (close at: #profiles) keys asArray equals: #(close).
+			self
+				assert: (((close at: #profiles) at: #close) at: #headshotDamage)
+				equals: 0.30.
+			self
+				assert: ((((close at: #profiles) at: #close) at: #weaponDamageByClass) at: #rifle)
+				equals: weaponBonus.
+			far := activation
+					symphonyOnKillAtMetres: 25.1
+					stacks: 0
+					qualifiesForStack: false
+					talentActive: false.
+			self assert: (far at: #profiles) keys asArray equals: #(far).
+			self assert: (((far at: #profiles) at: #far) at: #bonusArmor) equals: 0.25.
+			self
+				assert: ((((far at: #profiles) at: #far) at: #weaponDamageByClass) at: #smg)
+				equals: weaponBonus.
+			pending := activation
+					symphonyOnKillAtMetres: 25
+					stacks: threshold - 2
+					qualifiesForStack: true
+					talentActive: false.
+			self assert: (pending at: #stacks) equals: threshold - 1.
+			self deny: (pending at: #combinedTriggered).
+			combined := activation
+					symphonyOnKillAtMetres: 26
+					stacks: threshold - 1
+					qualifiesForStack: true
+					talentActive: false.
+			self assert: (combined at: #combinedTriggered).
+			self assert: (combined at: #durationSeconds) equals: 15.
+			self
+				assert: (((combined at: #profiles) at: #far) at: #bonusArmor)
+				equals: 0.375.
+			self
+				assert: (((((combined at: #profiles) at: #close) at: #weaponDamageByClass) at: #rifle)
+						- (weaponBonus * 1.5)) abs < 0.00001.
+			active := activation
+					symphonyOnKillAtMetres: 25
+					stacks: threshold - 1
+					qualifiesForStack: true
+					talentActive: true.
+			self assert: (active at: #stacks) equals: threshold - 1.
+			self deny: (active at: #combinedTriggered) ]
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testBirdieQuickFixPackGeneratesAndReloads [
 	| catalog type layout talent rule path store item |
 	catalog := CIGameItemTypes buildCatalog.
@@ -2829,7 +2967,7 @@ CIThatGameLaunchInventoryTest >> testGearFamilyThresholdsAndModeValues [
 	self
 		assert: (catalog gearFamilies
 				count: [ :family | (family id beginsWith: 'brand.workbook.') not ])
-		equals: 26.
+		equals: 27.
 	rows := self
 			gearRowsForFamily: 'rookStandard'
 			slots: #('Mask' 'Gloves')
@@ -3649,7 +3787,7 @@ CIThatGameLaunchInventoryTest >> testLaunchInventoryAndTalentsSurviveRestart [
 	self
 		assert: (catalog activeDefinitions
 				count: [ :definition | definition isKindOf: CIGearType ])
-		equals: 295.
+		equals: 305.
 	self startInventory.
 	self
 		assert: (service provisionLaunchInventoryForVerifiedUser: owner)
@@ -5079,7 +5217,7 @@ CIThatGameLaunchInventoryTest >> testRegularFamilyGearGeneratesAndReloads [
 	catalog := CIGameItemTypes buildCatalog.
 	types := catalog activeDefinitions
 			select: [ :type | type isKindOf: CIWorkbookFamilyGearType ].
-	self assert: types size equals: 210.
+	self assert: types size equals: 220.
 	path := (directory / 'regular-family-gear.ston') fullName.
 	store := CIInventoryReadStore new.
 	runner := CIGearCatalogRunner new.
@@ -5114,7 +5252,7 @@ CIThatGameLaunchInventoryTest >> testRegularFamilyGearGeneratesAndReloads [
 		replaceRows: (store allRowsForOwner: 'families')
 		forOwner: 'families'.
 	restored := (CIInventorySnapshotStore at: path) allRowsForOwner: 'families'.
-	self assert: restored size equals: 420.
+	self assert: restored size equals: 440.
 	restored
 		do: [ :row | 
 			self

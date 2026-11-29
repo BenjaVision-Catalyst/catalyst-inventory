@@ -1140,3 +1140,21 @@ second. The backpack applies the same increases to the armor
 track. Gearsets F55 also refers to a 10-to-20 consumption change
 for the weapon track, while E55 lists movement-based loss of two
 or one per second. The interaction remains unspecified.
+
+## Belstone Armory and Virtuoso
+
+Brandsets C4:M4 and Gearsets B57:I57, A58 supply these families.
+Each has five regular non-holster pieces. Belstone Armory has Armor
+cores and links to Liquid Engineer and Everyday Carrier. Its tiers
+grant 1% Armor Regen, 100% Increased Threat and 36% Protection from
+Elites in PvE or 20% Protection from Elites in PvP.
+
+Virtuoso has Weapon Damage cores. Two pieces grant 15% Weapon
+Handling and 15% Magazine Size. Three add 15% Weapon Damage. Four
+unlock Symphony's close and far kill profiles, with 25 metres in
+the close band. Fortissimo doubles weapon damage in each profile.
+Accelerando lowers the combined trigger from four stacks to three.
+The combined trigger emits both profiles multiplied by 1.5 for 15
+seconds. Kill sequence qualification and talent activity are inputs.
+The workbook leaves sequence timing, stack reset, refresh behavior
+and the combination of overlapping AR and LMG bonuses unspecified.
