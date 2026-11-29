@@ -35,6 +35,11 @@ CIExoticWeaponEncounter class >> weapon: itemId talent: talent magazineCapacity:
 		magazineCapacity: capacity
 ]
 
+{ #category : 'accessing' }
+CIExoticWeaponEncounter >> actumEstHitStacks [
+	^ mechanic = #actumEst ifTrue: [ hitStacks ] ifFalse: [ 0 ]
+]
+
 { #category : 'combat' }
 CIExoticWeaponEncounter >> adaptiveInstinctsBonusesAt: seconds [
 	| active |
@@ -214,7 +219,7 @@ CIExoticWeaponEncounter >> expireBluescreenMarkOn: targetId [
 { #category : 'initialization' }
 CIExoticWeaponEncounter >> initializeWeapon: itemId talent: talent magazineCapacity: capacity [
 	| rule |
-	rule := #(#(eagleStrike 'weapon.assaultRifle.exotic.EagleBearer.talent' 'Weapons Named + Exotics!E104') #(caduceus 'weapon.assaultRifle.exotic.CaduceusPTS.talent' 'Weapons Named + Exotics!E102') #(adaptiveInstincts 'weapon.assaultRifle.exotic.Chameleon.talent' 'Weapons Named + Exotics!E100') #(chatterbox 'incessantChatter' 'Weapons Named + Exotics!E130') #(capacitor 'capacitance' 'Weapons Named + Exotics!E112') #(liberty 'libertyOrDeath' 'Weapons Named + Exotics!E173') #(doctorHome 'doctorHome' 'Weapons Named + Exotics!E156') #(nemesis 'electromagneticAccelerator' 'Weapons Named + Exotics!E167') #(scorpio 'septicShock' 'Weapons Named + Exotics!E148') #(bluescreen 'disruptorRounds' 'Weapons Named + Exotics!E120'))
+	rule := #(#(actumEst 'weapon.assaultRifle.exotic.StElmosEngine.talent' 'Weapons Named + Exotics!E106') #(eagleStrike 'weapon.assaultRifle.exotic.EagleBearer.talent' 'Weapons Named + Exotics!E104') #(caduceus 'weapon.assaultRifle.exotic.CaduceusPTS.talent' 'Weapons Named + Exotics!E102') #(adaptiveInstincts 'weapon.assaultRifle.exotic.Chameleon.talent' 'Weapons Named + Exotics!E100') #(chatterbox 'incessantChatter' 'Weapons Named + Exotics!E130') #(capacitor 'capacitance' 'Weapons Named + Exotics!E112') #(liberty 'libertyOrDeath' 'Weapons Named + Exotics!E173') #(doctorHome 'doctorHome' 'Weapons Named + Exotics!E156') #(nemesis 'electromagneticAccelerator' 'Weapons Named + Exotics!E167') #(scorpio 'septicShock' 'Weapons Named + Exotics!E148') #(bluescreen 'disruptorRounds' 'Weapons Named + Exotics!E120'))
 			detect: [ :spec | spec second = talent id ]
 			ifNone: [ self error: 'Unsupported exotic weapon talent' ].
 	weaponIdentifier := itemId copy.
@@ -242,6 +247,17 @@ CIExoticWeaponEncounter >> initializeWeapon: itemId talent: talent magazineCapac
 CIExoticWeaponEncounter >> libertyWeaponDamageBonus [
 	mechanic = #liberty ifFalse: [ ^ 0 ].
 	^ hitStacks * (parameters at: #weaponDamagePerHitStack)
+]
+
+{ #category : 'combat' }
+CIExoticWeaponEncounter >> loadActumEstMagazineFrom: itemId at: seconds [
+	self advanceTo: seconds.
+	(mechanic = #actumEst
+		and: [ itemId = weaponIdentifier and: [ hitStacks = (parameters at: #maxStacks) ] ])
+		ifFalse: [ ^ nil ].
+	hitStacks := 0.
+	^ {#ammoType -> (parameters at: #specialAmmo).
+		#fillFraction -> (parameters at: #magazineFillFraction)} asDictionary
 ]
 
 { #category : 'combat' }
@@ -352,7 +368,8 @@ CIExoticWeaponEncounter >> recordEagleStrikeKillFrom: itemId headshot: headshot 
 { #category : 'combat' }
 CIExoticWeaponEncounter >> recordEnemyHitFrom: itemId at: seconds [
 	self advanceTo: seconds.
-	(itemId = weaponIdentifier and: [ #(capacitor liberty) includes: mechanic ])
+	(itemId = weaponIdentifier
+		and: [ #(capacitor liberty actumEst) includes: mechanic ])
 		ifFalse: [ ^ false ].
 	hitStacks := hitStacks + 1 min: (parameters at: #maxStacks).
 	mechanic = #capacitor

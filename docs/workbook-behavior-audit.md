@@ -2010,3 +2010,12 @@ cancel it. The workbook does not give reduction amounts for one
 or two kills, so those settlements leave the payable amount
 unspecified. GT keeps the original expiry during an active window
 and counts wearer kills, including those with another weapon.
+
+## Actum Est on St. Elmo's Engine
+
+Weapons Named + Exotics E106 documents one stack per enemy hit
+with St. Elmo's Engine. At 100 stacks, the next magazine load
+emits a 100% Shock Ammo fill and consumes the stacks. GT caps the
+armed counter at 100 until that load. Ordinary loads below the
+threshold preserve the counter. The workbook leaves stack decay,
+swap behavior and Shock duration unspecified.

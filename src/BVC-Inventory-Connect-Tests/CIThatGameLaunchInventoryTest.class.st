@@ -343,6 +343,55 @@ CIThatGameLaunchInventoryTest >> testAcostaKneepadsGeneratesAndReloads [
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testActumEstCombatEvents [
+	| catalog store specs |
+	catalog := CIGameItemTypes buildCatalog.
+	store := CIInventoryReadStore new.
+	specs := #(#('weapon.assaultRifle.exotic.StElmosEngine' 'weapon.assaultRifle.exotic.StElmosEngine.talent')).
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| id pool roll item |
+			id := spec first.
+			pool := catalog talentPoolFor: id.
+			roll := ((pool indexOf: spec second) - 0.5) / pool size.
+			item := store
+					grantItem: id
+					type: id
+					values: {'weaponDamage' -> 0.10} asDictionary
+					from: catalog
+					forOwner: id
+					using: [ roll ].
+			self assert: item talentIdentifier equals: spec second.
+			item equippedSlotIdentifier: (catalog typeAt: id) slotIdentifier.
+			service replaceReadRows: {item} forOwner: id ].
+	service stop.
+	service := nil.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| encounter id ammo |
+			id := spec first.
+			encounter := service exoticWeaponEncounterFor: id forVerifiedUser: id.
+			self deny: (encounter recordEnemyHitFrom: 'other' at: 0).
+			99 timesRepeat: [ self assert: (encounter recordEnemyHitFrom: id at: 1) ].
+			self assert: encounter actumEstHitStacks equals: 99.
+			self assert: (encounter loadActumEstMagazineFrom: id at: 2) isNil.
+			self assert: encounter actumEstHitStacks equals: 99.
+			self assert: (encounter recordEnemyHitFrom: id at: 3).
+			self assert: (encounter recordEnemyHitFrom: id at: 3).
+			self assert: encounter actumEstHitStacks equals: 100.
+			self assert: (encounter loadActumEstMagazineFrom: 'other' at: 4) isNil.
+			ammo := encounter loadActumEstMagazineFrom: id at: 5.
+			self assert: (ammo at: #ammoType) equals: #shock.
+			self assert: (ammo at: #fillFraction) equals: 1.
+			self assert: encounter actumEstHitStacks equals: 0.
+			self assert: (encounter loadActumEstMagazineFrom: id at: 6) isNil.
+			self assert: (encounter recordEnemyHitFrom: id at: 7).
+			self assert: encounter actumEstHitStacks equals: 1 ]
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testAdaptiveInstinctsCombatEvents [
 	| catalog store specs |
 	catalog := CIGameItemTypes buildCatalog.
