@@ -27,7 +27,8 @@ Class {
 		'unnerveMarksByTarget',
 		'perturbHolsteredAt',
 		'perturbBonusUntil',
-		'coverShooterExpiresAt'
+		'coverShooterExpiresAt',
+		'plagueStacksByTarget'
 	],
 	#category : 'BVC-Inventory-Core',
 	#package : 'BVC-Inventory-Core'
@@ -39,6 +40,15 @@ CIExoticWeaponEncounter class >> weapon: itemId talent: talent magazineCapacity:
 		initializeWeapon: itemId
 		talent: talent
 		magazineCapacity: capacity
+]
+
+{ #category : 'private' }
+CIExoticWeaponEncounter >> activePlagueStacksOn: targetId at: seconds [
+	| stacks |
+	stacks := plagueStacksByTarget at: targetId ifAbsent: [ ^ #() ].
+	stacks removeAllSuchThat: [ :stack | stack expiresAt <= seconds ].
+	stacks ifEmpty: [ plagueStacksByTarget removeKey: targetId ].
+	^ stacks
 ]
 
 { #category : 'private' }
@@ -370,7 +380,7 @@ CIExoticWeaponEncounter >> expireBluescreenMarkOn: targetId [
 { #category : 'initialization' }
 CIExoticWeaponEncounter >> initializeWeapon: itemId talent: talent magazineCapacity: capacity [
 	| rule |
-	rule := #(#(pakhan 'weapon.lmg.exotic.Pakhan.talent' 'Weapons Named + Exotics!E124') #(ardent 'weapon.lmg.exotic.IronLung.talent' 'Weapons Named + Exotics!E122') #(coverShooter 'weapon.lmg.exotic.BigAlejandro.talent' 'Weapons Named + Exotics!E118') #(bulletHell 'weapon.lmg.exotic.BulletKing.talent' 'Weapons Named + Exotics!E116') #(perturb 'weapon.assaultRifle.exotic.Agitator.talent' 'Weapons Named + Exotics!E114') #(unnerve 'weapon.assaultRifle.exotic.Strega.talent' 'Weapons Named + Exotics!E110') #(bigGameHunter 'weapon.assaultRifle.exotic.TheBighorn.talent' 'Weapons Named + Exotics!E108') #(actumEst 'weapon.assaultRifle.exotic.StElmosEngine.talent' 'Weapons Named + Exotics!E106') #(eagleStrike 'weapon.assaultRifle.exotic.EagleBearer.talent' 'Weapons Named + Exotics!E104') #(caduceus 'weapon.assaultRifle.exotic.CaduceusPTS.talent' 'Weapons Named + Exotics!E102') #(adaptiveInstincts 'weapon.assaultRifle.exotic.Chameleon.talent' 'Weapons Named + Exotics!E100') #(chatterbox 'incessantChatter' 'Weapons Named + Exotics!E130') #(capacitor 'capacitance' 'Weapons Named + Exotics!E112') #(liberty 'libertyOrDeath' 'Weapons Named + Exotics!E173') #(doctorHome 'doctorHome' 'Weapons Named + Exotics!E156') #(nemesis 'electromagneticAccelerator' 'Weapons Named + Exotics!E167') #(scorpio 'septicShock' 'Weapons Named + Exotics!E148') #(bluescreen 'disruptorRounds' 'Weapons Named + Exotics!E120'))
+	rule := #(#(plagueOfTheOutcasts 'weapon.lmg.exotic.Pestilence.talent' 'Weapons Named + Exotics!E126') #(pakhan 'weapon.lmg.exotic.Pakhan.talent' 'Weapons Named + Exotics!E124') #(ardent 'weapon.lmg.exotic.IronLung.talent' 'Weapons Named + Exotics!E122') #(coverShooter 'weapon.lmg.exotic.BigAlejandro.talent' 'Weapons Named + Exotics!E118') #(bulletHell 'weapon.lmg.exotic.BulletKing.talent' 'Weapons Named + Exotics!E116') #(perturb 'weapon.assaultRifle.exotic.Agitator.talent' 'Weapons Named + Exotics!E114') #(unnerve 'weapon.assaultRifle.exotic.Strega.talent' 'Weapons Named + Exotics!E110') #(bigGameHunter 'weapon.assaultRifle.exotic.TheBighorn.talent' 'Weapons Named + Exotics!E108') #(actumEst 'weapon.assaultRifle.exotic.StElmosEngine.talent' 'Weapons Named + Exotics!E106') #(eagleStrike 'weapon.assaultRifle.exotic.EagleBearer.talent' 'Weapons Named + Exotics!E104') #(caduceus 'weapon.assaultRifle.exotic.CaduceusPTS.talent' 'Weapons Named + Exotics!E102') #(adaptiveInstincts 'weapon.assaultRifle.exotic.Chameleon.talent' 'Weapons Named + Exotics!E100') #(chatterbox 'incessantChatter' 'Weapons Named + Exotics!E130') #(capacitor 'capacitance' 'Weapons Named + Exotics!E112') #(liberty 'libertyOrDeath' 'Weapons Named + Exotics!E173') #(doctorHome 'doctorHome' 'Weapons Named + Exotics!E156') #(nemesis 'electromagneticAccelerator' 'Weapons Named + Exotics!E167') #(scorpio 'septicShock' 'Weapons Named + Exotics!E148') #(bluescreen 'disruptorRounds' 'Weapons Named + Exotics!E120'))
 			detect: [ :spec | spec second = talent id ]
 			ifNone: [ self error: 'Unsupported exotic weapon talent' ].
 	weaponIdentifier := itemId copy.
@@ -392,6 +402,8 @@ CIExoticWeaponEncounter >> initializeWeapon: itemId talent: talent magazineCapac
 	mechanic = #eagleStrike
 		ifTrue: [ tenacitySettlements := OrderedCollection new ].
 	mechanic = #unnerve ifTrue: [ unnerveMarksByTarget := Dictionary new ].
+	mechanic = #plagueOfTheOutcasts
+		ifTrue: [ plagueStacksByTarget := Dictionary new ].
 	^ self
 ]
 
@@ -478,6 +490,23 @@ CIExoticWeaponEncounter >> perturbShotFrom: firingWeapon at: seconds [
 		#weaponDamage
 			-> (active ifTrue: [ parameters at: #primedWeaponDamage ] ifFalse: [ 0 ]).
 		#threatMultiplier -> threat} asDictionary
+]
+
+{ #category : 'combat' }
+CIExoticWeaponEncounter >> plagueDamagePerSecondOn: targetId at: seconds [
+	"Return the active rate without choosing a damage tick interval."
+
+	| stacks |
+	stacks := self plagueStacksOn: targetId at: seconds.
+	stacks ifEmpty: [ ^ 0 ].
+	^ (stacks sum: #damage) / (parameters at: #durationSeconds)
+]
+
+{ #category : 'combat' }
+CIExoticWeaponEncounter >> plagueStacksOn: targetId at: seconds [
+	self advanceTo: seconds.
+	mechanic = #plagueOfTheOutcasts ifFalse: [ ^ #() ].
+	^ (self activePlagueStacksOn: targetId at: seconds) asArray
 ]
 
 { #category : 'accessing' }
@@ -685,6 +714,51 @@ CIExoticWeaponEncounter >> recordPerturbSwapFrom: previous to: next at: seconds 
 				and: [ seconds - perturbHolsteredAt >= (parameters at: #primeSeconds) ])
 				ifTrue: [ perturbBonusUntil := seconds + (parameters at: #durationSeconds) ].
 			perturbHolsteredAt := nil ]
+]
+
+{ #category : 'combat' }
+CIExoticWeaponEncounter >> recordPlagueDeathOf: targetId transferTo: nearbyId distance: distance at: seconds [
+	"Transfer still-active stacks to the observed eligible recipient."
+
+	| stacks recipient count |
+	self advanceTo: seconds.
+	mechanic = #plagueOfTheOutcasts ifFalse: [ ^ 0 ].
+	stacks := self activePlagueStacksOn: targetId at: seconds.
+	stacks ifEmpty: [ ^ 0 ].
+	nearbyId
+		ifNotNil: [ (distance isNumber and: [ distance >= 0 ])
+				ifFalse: [ self error: 'Invalid transfer distance' ] ].
+	plagueStacksByTarget removeKey: targetId.
+	(nearbyId isNil
+		or: [ nearbyId = targetId or: [ distance > (parameters at: #transferRangeMetres) ] ])
+		ifTrue: [ ^ 0 ].
+	self activePlagueStacksOn: nearbyId at: seconds.
+	recipient := plagueStacksByTarget
+			at: nearbyId copy
+			ifAbsentPut: [ OrderedCollection new ].
+	count := stacks size min: (parameters at: #maxStacks) - recipient size.
+	1 to: count do: [ :index | recipient add: (stacks at: index) ].
+	^ count
+]
+
+{ #category : 'combat' }
+CIExoticWeaponEncounter >> recordPlagueHitFrom: itemId on: targetId weaponDamage: amount at: seconds [
+	| stacks |
+	self advanceTo: seconds.
+	(mechanic = #plagueOfTheOutcasts
+		and: [ itemId = weaponIdentifier and: [ targetId notNil ] ])
+		ifFalse: [ ^ nil ].
+	(amount isNumber and: [ amount >= 0 ])
+		ifFalse: [ self error: 'Invalid weapon damage' ].
+	stacks := self activePlagueStacksOn: targetId at: seconds.
+	stacks size >= (parameters at: #maxStacks) ifTrue: [ ^ nil ].
+	stacks := plagueStacksByTarget
+			at: targetId copy
+			ifAbsentPut: [ OrderedCollection new ].
+	^ stacks
+		add: (CIPlagueDamageStack
+				damage: amount * (parameters at: #damageFractionPerStack)
+				expiresAt: seconds + (parameters at: #durationSeconds))
 ]
 
 { #category : 'combat' }

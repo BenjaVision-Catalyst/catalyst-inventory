@@ -9577,6 +9577,141 @@ CIThatGameLaunchInventoryTest >> testPerturbCombatEvents [
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testPestilenceCombatEventsAfterReload [
+	| catalog type store id item encounter hit rate stack |
+	catalog := CIGameItemTypes buildCatalog.
+	type := catalog typeAt: 'weapon.lmg.exotic.Pestilence'.
+	store := CIInventoryReadStore new.
+	id := 'generated-pestilence'.
+	self startInventory.
+	item := store
+			grantItem: id
+			type: type id
+			values: {'weaponDamage' -> 0.10} asDictionary
+			from: catalog
+			forOwner: id
+			using: [ 0.5 ].
+	self assert: item talentIdentifier equals: type id , '.talent'.
+	service replaceReadRows: {item} forOwner: id.
+	service
+		equipWeapon: id
+		inSlot: type slotIdentifier
+		forVerifiedUser: id.
+	service stop.
+	service := nil.
+	self startInventory.
+	encounter := service exoticWeaponEncounterFor: id forVerifiedUser: id.
+	self assert: encounter evidence equals: 'Weapons Named + Exotics!E126'.
+	hit := [ :target :damage :time | 
+		encounter
+			recordPlagueHitFrom: id
+			on: target
+			weaponDamage: damage
+			at: time ].
+	rate := [ :target :time | encounter plagueDamagePerSecondOn: target at: time ].
+	self
+		assert: (encounter
+				recordPlagueHitFrom: 'other'
+				on: 'source'
+				weaponDamage: 200
+				at: 0) isNil.
+	self
+		assert: (hit
+				value: nil
+				value: 200
+				value: 0) isNil.
+	self assert: (rate value: 'source' value: 0) equals: 0.
+	stack := hit
+			value: 'source'
+			value: 200
+			value: 0.
+	self assert: (stack damageDescription read: stack) equals: 200.
+	self assert: (stack expiresAtDescription read: stack) equals: 10.
+	self assert: (rate value: 'source' value: 0) equals: 20.
+	hit
+		value: 'source'
+		value: 100
+		value: 2.
+	self assert: (rate value: 'source' value: 2) equals: 30.
+	self assert: (rate value: 'recipient' value: 2) equals: 0.
+	self
+		assert: (encounter
+				recordPlagueDeathOf: 'source'
+				transferTo: 'recipient'
+				distance: 25
+				at: 4)
+		equals: 2.
+	self assert: (rate value: 'source' value: 4) equals: 0.
+	self assert: (rate value: 'recipient' value: 9.99) equals: 30.
+	self assert: (rate value: 'recipient' value: 10) equals: 10.
+	self
+		assert: (encounter
+				recordPlagueDeathOf: 'recipient'
+				transferTo: 'outside'
+				distance: 25.01
+				at: 11)
+		equals: 0.
+	self assert: (rate value: 'recipient' value: 11) equals: 0.
+	self assert: (rate value: 'outside' value: 11) equals: 0.
+	49
+		timesRepeat: [ hit
+				value: 'cap'
+				value: 100
+				value: 12 ].
+	self
+		assert: (hit
+				value: 'cap'
+				value: 100
+				value: 12) notNil.
+	self
+		assert: (hit
+				value: 'cap'
+				value: 200
+				value: 13) isNil.
+	self assert: (rate value: 'cap' value: 13) equals: 500.
+	2
+		timesRepeat: [ hit
+				value: 'occupied'
+				value: 200
+				value: 14 ].
+	self
+		assert: (encounter
+				recordPlagueDeathOf: 'cap'
+				transferTo: 'occupied'
+				distance: 24
+				at: 15)
+		equals: 48.
+	self assert: (rate value: 'occupied' value: 15) equals: 520.
+	self assert: (rate value: 'occupied' value: 22) equals: 40.
+	self assert: (rate value: 'occupied' value: 24) equals: 0.
+	self
+		assert: (encounter
+				recordPlagueDeathOf: 'occupied'
+				transferTo: 'other'
+				distance: 1
+				at: 24)
+		equals: 0.
+	hit
+		value: 'no-recipient'
+		value: 100
+		value: 25.
+	self
+		assert: (encounter
+				recordPlagueDeathOf: 'no-recipient'
+				transferTo: nil
+				distance: nil
+				at: 26)
+		equals: 0.
+	self assert: (rate value: 'no-recipient' value: 26) equals: 0.
+	hit
+		value: 'fresh'
+		value: 100
+		value: 27.
+	encounter := service exoticWeaponEncounterFor: id forVerifiedUser: id.
+	self assert: (rate value: 'fresh' value: 0) equals: 0
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testPetrovThresholdsAndNamedLinks [
 	| catalog family runner store evaluator rows |
 	catalog := CIGameItemTypes buildCatalog.

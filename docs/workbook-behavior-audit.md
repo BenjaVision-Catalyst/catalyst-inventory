@@ -2090,3 +2090,13 @@ The current workbook export agrees with the retained snapshot at `Weapons Named 
 GT consumes pending stacks when the owning weapon loads its next magazine. The returned capacity applies to that load, and a subsequent load without new qualifying kills returns to the normal fitted capacity. The workbook leaves ammunition reserves, whether a swap or combat exit clears pending stacks, and interactions with other temporary magazine effects unspecified.
 
 `CIThatGameLaunchInventoryTest>>testPakhanCombatEventsAfterReload` generates, equips and reloads the item through the service, then verifies kill and load eligibility, each capacity, the cap, consumption, and a fresh encounter. Pestilence's Plague of the Outcasts at `E126` follows in workbook order.
+
+### Pestilence — Plague of the Outcasts
+
+The current workbook export agrees with the retained snapshot at `Weapons Named + Exotics!E126:F126`, `J126` and the linked stat row. Pestilence already exists as `weapon.lmg.exotic.Pestilence` with a fixed talent. E126 applies a debuff dealing 100% Weapon Damage over 10 seconds per hit, up to 50 stacks per target. The stacks transfer when that target dies and an eligible enemy is within 25 metres. J126 identifies this as a debuff outside Eclipse Protocol's status spreading, while confirming that a death caused by Eclipse Protocol still triggers the ordinary death transfer.
+
+GT records each accepted hit's supplied Weapon Damage and independent expiry. The encounter exposes total damage per stack and the active damage rate without selecting a damage tick interval. Death removes the source debuff and transfers unexpired stacks to the supplied eligible recipient, preserving their original damage and expiry. When a recipient already has stacks, its existing stacks take priority and transferred stacks fill the remaining room in application order. Hits at cap preserve the existing stacks. E126 gives no recipient ranking, at-cap replacement rule, refresh or transfer-duration rule, or detailed Weapon Damage composition. The caller supplies the enemy and applicable Weapon Damage.
+
+`CIThatGameLaunchInventoryTest>>testPestilenceCombatEventsAfterReload` verifies the existing weapon through generation, equip and service reload. The combat trace covers source eligibility, damage and expiry, independent targets, the 50-stack cap, death transfer at and beyond 25 metres, an occupied recipient, missing recipients and a fresh encounter.
+
+Backfire’s Payment in Kind at `E128` follows in workbook order.
