@@ -1942,3 +1942,13 @@ Sleigher emits Confuse and starts the cooldown. Body hits and
 hits from other weapons do not trigger it. The workbook leaves
 Confuse duration and status stacking unspecified. Combat tests
 verify attribution and the cooldown boundary after inventory reload.
+
+## Refreshing on Cooler
+
+Weapons Named + Exotics E67 documents one stack per ally hit,
+a five-stack cap, decay every two seconds and 50% Hazard Protection
+while any stack remains. GT tracks each ally independently and
+removes one stack per decay tick. The first stack starts that ally's
+decay timer. Additional hits preserve the current timer because the
+workbook leaves refresh unspecified. Combat tests cover attribution,
+the cap, independent ally decay and loss of protection at zero stacks.

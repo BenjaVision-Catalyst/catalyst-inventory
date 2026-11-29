@@ -37,7 +37,8 @@ Class {
 		'vindictiveAllies',
 		'steadyHandedStacks',
 		'gadgetRepairUntil',
-		'hiddenRockReadyAt'
+		'hiddenRockReadyAt',
+		'refreshingByAlly'
 	],
 	#category : 'BVC-Inventory-Core',
 	#package : 'BVC-Inventory-Core'
@@ -551,6 +552,23 @@ CIWeaponTalentEncounter >> recordPummelKillFrom: itemId at: seconds [
 ]
 
 { #category : 'combat' }
+CIWeaponTalentEncounter >> recordRefreshingAllyHitFrom: itemId ally: ally at: seconds [
+	| state |
+	self advanceTo: seconds.
+	(mechanic = #refreshing and: [ itemId = weaponIdentifier and: [ ally notNil ] ])
+		ifFalse: [ ^ self ].
+	refreshingByAlly ifNil: [ refreshingByAlly := Dictionary new ].
+	state := self refreshingStateFor: ally at: seconds.
+	state
+		ifNil: [ refreshingByAlly
+				at: ally
+				put: {1.
+						seconds + (parameters at: #stackDecaySeconds)}.
+			^ self ].
+	state at: 1 put: (state first + 1 min: (parameters at: #maxStacks))
+]
+
+{ #category : 'combat' }
 CIWeaponTalentEncounter >> recordReloadFrom: itemId magazineCapacity: capacity roundsBeforeReload: remaining at: seconds [
 	self advanceTo: seconds.
 	mechanic = #jazzHands
@@ -706,6 +724,35 @@ CIWeaponTalentEncounter >> recordWeaponSwapFrom: previous to: next at: seconds [
 				recordSwapFrom: previous
 				to: next
 				at: seconds ]
+]
+
+{ #category : 'combat' }
+CIWeaponTalentEncounter >> refreshingBonusesFor: ally at: seconds [
+	| state |
+	self advanceTo: seconds.
+	mechanic = #refreshing ifFalse: [ ^ Dictionary new ].
+	state := self refreshingStateFor: ally at: seconds.
+	state
+		ifNil: [ ^ {#stacks -> 0.
+				#hazardProtection -> 0} asDictionary ].
+	^ {#stacks -> state first.
+		#hazardProtection -> (parameters at: #hazardProtectionBonus)} asDictionary
+]
+
+{ #category : 'private' }
+CIWeaponTalentEncounter >> refreshingStateFor: ally at: seconds [
+	| state interval elapsedStacks |
+	refreshingByAlly ifNil: [ ^ nil ].
+	state := refreshingByAlly at: ally ifAbsent: [ ^ nil ].
+	seconds < state second ifTrue: [ ^ state ].
+	interval := parameters at: #stackDecaySeconds.
+	elapsedStacks := (seconds - state second) // interval + 1.
+	elapsedStacks >= state first
+		ifTrue: [ refreshingByAlly removeKey: ally.
+			^ nil ].
+	state at: 1 put: state first - elapsedStacks.
+	state at: 2 put: state second + (elapsedStacks * interval).
+	^ state
 ]
 
 { #category : 'accessing' }

@@ -9038,6 +9038,99 @@ CIThatGameLaunchInventoryTest >> testReformationCombatEventsForBothVariants [
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testRefreshingCombatEvents [
+	| catalog store specs |
+	catalog := CIGameItemTypes buildCatalog.
+	store := CIInventoryReadStore new.
+	specs := #(#('weapon.rifle.named.Cooler' 'weapon.rifle.named.Cooler.talent')).
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| id pool roll item |
+			id := spec first.
+			pool := catalog talentPoolFor: id.
+			roll := ((pool indexOf: spec second) - 0.5) / pool size.
+			item := store
+					grantItem: id
+					type: id
+					values: {'weaponDamage' -> 0.10} asDictionary
+					from: catalog
+					forOwner: id
+					using: [ roll ].
+			self assert: item talentIdentifier equals: spec second.
+			item equippedSlotIdentifier: 'RangedWeapon'.
+			service replaceReadRows: {item} forOwner: id ].
+	service stop.
+	service := nil.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| encounter id check |
+			id := spec first.
+			encounter := service weaponTalentEncounterFor: id forVerifiedUser: id.
+			check := [ :ally :seconds :stacks | 
+				| bonuses |
+				bonuses := encounter refreshingBonusesFor: ally at: seconds.
+				self assert: (bonuses at: #stacks) equals: stacks.
+				self
+					assert: (bonuses at: #hazardProtection)
+					equals: (stacks > 0 ifTrue: [ 0.50 ] ifFalse: [ 0 ]) ].
+			encounter
+				recordRefreshingAllyHitFrom: 'other'
+				ally: 'a'
+				at: 0.
+			encounter
+				recordRefreshingAllyHitFrom: id
+				ally: nil
+				at: 0.
+			check
+				value: 'a'
+				value: 0
+				value: 0.
+			6
+				timesRepeat: [ encounter
+						recordRefreshingAllyHitFrom: id
+						ally: 'a'
+						at: 1 ].
+			encounter
+				recordRefreshingAllyHitFrom: id
+				ally: 'b'
+				at: 2.
+			check
+				value: 'a'
+				value: 2.99
+				value: 5.
+			check
+				value: 'a'
+				value: 3
+				value: 4.
+			check
+				value: 'b'
+				value: 3
+				value: 1.
+			check
+				value: 'b'
+				value: 4
+				value: 0.
+			check
+				value: 'a'
+				value: 10.99
+				value: 1.
+			check
+				value: 'a'
+				value: 11
+				value: 0.
+			encounter
+				recordRefreshingAllyHitFrom: id
+				ally: 'a'
+				at: 12.
+			check
+				value: 'a'
+				value: 12
+				value: 1 ]
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testRegularFamilyGearGeneratesAndReloads [
 	| catalog types runner store path expected restored |
 	catalog := CIGameItemTypes buildCatalog.
