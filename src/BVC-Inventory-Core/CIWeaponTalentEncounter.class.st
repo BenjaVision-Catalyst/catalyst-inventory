@@ -382,6 +382,14 @@ CIWeaponTalentEncounter >> weaponDamageMultiplierOnHitFrom: itemId targetPulsed:
 ]
 
 { #category : 'combat' }
+CIWeaponTalentEncounter >> weaponDamageMultiplierOnHitFrom: itemId targetStatusAffected: affected at: seconds [
+	self advanceTo: seconds.
+	(mechanic = #pressurePoint and: [ itemId = weaponIdentifier and: [ affected ] ])
+		ifFalse: [ ^ 1 ].
+	^ 1 + (parameters at: #statusTargetDamageAmplification)
+]
+
+{ #category : 'combat' }
 CIWeaponTalentEncounter >> weaponHandlingBonusAt: seconds [
 	self advanceTo: seconds.
 	^ unwaveringSwapState

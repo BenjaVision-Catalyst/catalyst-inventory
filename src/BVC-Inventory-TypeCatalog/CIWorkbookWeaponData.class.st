@@ -170,6 +170,10 @@ CIWorkbookWeaponData class >> importedCombatParametersFor: row evidence: source 
 				#damageAmplification -> 0.35.
 				#durationSeconds -> 5.
 				#evidence -> source} asDictionary ].
+	(#('C9' 'C36') includes: row)
+		ifTrue: [ ^ {#weaponMechanic -> #pressurePoint.
+				#statusTargetDamageAmplification -> 0.20.
+				#evidence -> source} asDictionary ].
 	spec := #(#('C3' ranger #(#(distanceStepMetres 3) #(damageAmplificationPerStep 0.02))) #('C33' sadist #(#(damageAgainstBleeding 0.35) #(killThreshold 3) #(status bleed))) #('C70' spike #(#(gadgetDamage 0.25) #(durationSeconds 15))) #('C72' inSync #(#(skillDamageOnWeaponHit 0.20) #(weaponDamageOnSkillUseOrHit 0.20) #(durationSeconds 5) #(dualBuffMultiplier 2))) #('C78' ranger #(#(distanceStepMetres 3) #(damageAmplificationPerStep 0.02))))
 			detect: [ :entry | entry first = row ]
 			ifNone: [ ^ Dictionary new ].

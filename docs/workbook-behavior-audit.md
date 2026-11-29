@@ -1493,3 +1493,12 @@ for five seconds. Damage evaluation takes the target distance. The
 workbook leaves the ordering of damage on the triggering hit and
 overlapping activations unspecified. GT allows one active window and
 keeps any newly earned stacks available until it expires.
+
+## Perfect Pressure Point
+
+Weapons Named + Exotics E9 and E36 supply the shared rule for Goalie
+and Rusty. A hit from the equipped weapon amplifies weapon damage by
+20% while the target is under a status effect. The hit event provides
+the target's current status. The rule applies no separate timer or
+status classification. The combat test covers both reloaded weapons,
+other-weapon hits, and damage before, during, and after a status effect.

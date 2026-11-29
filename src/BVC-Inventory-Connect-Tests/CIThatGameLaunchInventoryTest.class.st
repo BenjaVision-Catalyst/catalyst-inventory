@@ -6265,6 +6265,65 @@ CIThatGameLaunchInventoryTest >> testPerfectPrecisionStrikeCombatEventsForBothIm
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testPerfectPressurePointCombatEventsForBothImportedWeapons [
+	| catalog store ids |
+	catalog := CIGameItemTypes buildCatalog.
+	store := CIInventoryReadStore new.
+	ids := #('weapon.assaultRifle.named.Goalie' 'weapon.lmg.named.Rusty').
+	self startInventory.
+	ids
+		do: [ :id | 
+			| row |
+			row := store
+					grantItem: id
+					type: id
+					values: {'weaponDamage' -> 0.10} asDictionary
+					from: catalog
+					forOwner: id
+					using: [ self error: 'Expected a fixed talent' ].
+			row equippedSlotIdentifier: 'RangedWeapon'.
+			service replaceReadRows: {row} forOwner: id ].
+	service stop.
+	service := nil.
+	self startInventory.
+	ids
+		do: [ :id | 
+			| encounter |
+			encounter := service weaponTalentEncounterFor: id forVerifiedUser: id.
+			self
+				assert: (encounter
+						weaponDamageMultiplierOnHitFrom: id
+						targetStatusAffected: false
+						at: 0)
+				equals: 1.
+			self
+				assert: (encounter
+						weaponDamageMultiplierOnHitFrom: 'other'
+						targetStatusAffected: true
+						at: 1)
+				equals: 1.
+			self
+				assert: 100
+						* (encounter
+								weaponDamageMultiplierOnHitFrom: id
+								targetStatusAffected: true
+								at: 2)
+				closeTo: 120.
+			self
+				assert: (encounter
+						weaponDamageMultiplierOnHitFrom: id
+						targetStatusAffected: false
+						at: 3)
+				equals: 1.
+			self
+				assert: (encounter
+						weaponDamageMultiplierOnHitFrom: id
+						targetStatusAffected: true
+						at: 4)
+				closeTo: 1.20 ]
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testPerfectSledgehammerCombatEventsForBothImportedWeapons [
 	| catalog store ids |
 	catalog := CIGameItemTypes buildCatalog.
