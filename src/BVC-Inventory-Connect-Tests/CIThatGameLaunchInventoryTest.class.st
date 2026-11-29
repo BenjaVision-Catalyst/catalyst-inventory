@@ -3032,6 +3032,118 @@ CIThatGameLaunchInventoryTest >> testFeedbackLoopTargetsOtherGadgetAndAppliesSlo
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testFenrisAndCavalierThresholdsAndUpgrades [
+	| catalog runner loadout activate fenris cavalier |
+	catalog := CIGameItemTypes buildCatalog.
+	runner := CIGearCatalogRunner new.
+	fenris := CIWorkbookFamilyData brandIdentifierFor: 'Fenris Group AB'.
+	cavalier := 'cavalier'.
+	loadout := [ :family :slots | 
+		slots
+			collect: [ :slot | 
+				| type row |
+				type := catalog activeDefinitions
+						detect: [ :definition | 
+							(definition isKindOf: CIWorkbookFamilyGearType)
+								and: [ definition gearFamilyIdentifier = family
+										and: [ definition gearSlotIdentifier = slot ] ] ].
+				row := CIInventoryReadStore new
+						grantItem: type id
+						type: type id
+						values: (runner
+								generationValuesFor: type generationLayout
+								layoutBoundary: #maximum)
+						from: catalog
+						forOwner: 'families'
+						using: [ 0 ].
+				row equippedSlotIdentifier: slot.
+				row ] ].
+	activate := [ :family :slots :mode | 
+		(CILoadoutFamilyEvaluator new
+			evaluateRows: (loadout value: family value: slots)
+			catalogue: catalog
+			mode: mode) detect: [ :activation | activation family id = family ] ].
+	#(pve pvp)
+		do: [ :mode | 
+			(0 to: 3)
+				do: [ :count | 
+					| activation expected |
+					activation := activate
+							value: fenris
+							value: (#('Mask' 'Gloves' 'KneePads') first: count)
+							value: mode.
+					expected := mode = #pve
+							ifTrue: [ #(0.12 0.32 0.50) ]
+							ifFalse: [ #(0.12 0.20 0.50) ].
+					self
+						assert: (activation activeTiers collect: #pieceCount) asArray
+						equals: (1 to: count) asArray.
+					self
+						assert: (activation modifiers collect: #magnitude) asArray
+						equals: (expected first: count) ] ].
+	self
+		assert: (catalog
+				typeAt: (catalog namedGearReferenceAt: 'Ferocious Calm') itemDefinitionIdentifier)
+				gearFamily
+		identicalTo: (catalog gearFamilyAt: fenris).
+	(1 to: 3)
+		do: [ :count | 
+			| activation |
+			activation := activate
+					value: cavalier
+					value: (#('Mask' 'Chest' 'Backpack') first: count)
+					value: #pve.
+			self
+				assert: (activation activeTiers collect: #pieceCount) asArray
+				equals: (2 to: count) asArray.
+			self
+				assertEmpty: (activation cavalierChargedEffectsAtProtectionPoints: 70 hazardProtection: 0.30) ].
+	#(#('Mask' 'Gloves' 'KneePads' 'Chest') #('Mask' 'Gloves' 'KneePads' 'Backpack') #('Mask' 'Gloves' 'Chest' 'Backpack'))
+		withIndexDo: [ :slots :index | 
+			| activation cap seconds effects |
+			activation := activate
+					value: cavalier
+					value: slots
+					value: #pve.
+			cap := #(70 50 70) at: index.
+			seconds := #(14 5 7) at: index.
+			self
+				assert: (activation activeTiers collect: #pieceCount) asArray
+				equals: #(2 3 4).
+			self
+				assert: (activation modifiers collect: #magnitude) asArray
+				equals: #(0.30 0.40).
+			self
+				assert: (activation cavalierProtectionPointsFrom: 0 afterCombatSecondsOutOfCover: 1)
+				equals: (#(5 10 10) at: index).
+			self
+				assert: (activation cavalierProtectionPointsFrom: 20 afterCombatSecondsOutOfCover: 0)
+				equals: 20.
+			self
+				assertEmpty: (activation
+						cavalierChargedEffectsAtProtectionPoints: (activation
+								cavalierProtectionPointsFrom: 0
+								afterCombatSecondsOutOfCover: seconds - 1)
+						hazardProtection: 0.30).
+			self
+				assert: (activation
+						cavalierProtectionPointsFrom: 0
+						afterCombatSecondsOutOfCover: seconds)
+				equals: cap.
+			self
+				assert: (activation cavalierProtectionPointsFrom: cap afterCombatSecondsOutOfCover: 1)
+				equals: cap.
+			effects := activation
+					cavalierChargedEffectsAtProtectionPoints: cap
+					hazardProtection: 0.30.
+			self assert: (effects at: #durationSeconds) equals: 10.
+			self assert: (effects at: #movementSpeedDebuffImmunity).
+			self assert: (effects at: #sharedWithAllies).
+			self assert: (effects at: #sharedHazardProtection) equals: 0.30.
+			self assert: (effects at: #sharedGadgetDamageReduction) equals: cap / 100.0 ]
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testFirstSightUsesDocumentedEmptyReloadTime [
 	| catalog weapon reload item |
 	catalog := CIGameItemTypes buildCatalog.
@@ -3297,7 +3409,7 @@ CIThatGameLaunchInventoryTest >> testGearFamilyThresholdsAndModeValues [
 	self
 		assert: (catalog gearFamilies
 				count: [ :family | (family id beginsWith: 'brand.workbook.') not ])
-		equals: 30.
+		equals: 31.
 	rows := self
 			gearRowsForFamily: 'rookStandard'
 			slots: #('Mask' 'Gloves')
@@ -4117,7 +4229,7 @@ CIThatGameLaunchInventoryTest >> testLaunchInventoryAndTalentsSurviveRestart [
 	self
 		assert: (catalog activeDefinitions
 				count: [ :definition | definition isKindOf: CIGearType ])
-		equals: 335.
+		equals: 345.
 	self startInventory.
 	self
 		assert: (service provisionLaunchInventoryForVerifiedUser: owner)
@@ -5547,7 +5659,7 @@ CIThatGameLaunchInventoryTest >> testRegularFamilyGearGeneratesAndReloads [
 	catalog := CIGameItemTypes buildCatalog.
 	types := catalog activeDefinitions
 			select: [ :type | type isKindOf: CIWorkbookFamilyGearType ].
-	self assert: types size equals: 250.
+	self assert: types size equals: 260.
 	path := (directory / 'regular-family-gear.ston') fullName.
 	store := CIInventoryReadStore new.
 	runner := CIGearCatalogRunner new.
@@ -5582,7 +5694,7 @@ CIThatGameLaunchInventoryTest >> testRegularFamilyGearGeneratesAndReloads [
 		replaceRows: (store allRowsForOwner: 'families')
 		forOwner: 'families'.
 	restored := (CIInventorySnapshotStore at: path) allRowsForOwner: 'families'.
-	self assert: restored size equals: 500.
+	self assert: restored size equals: 520.
 	restored
 		do: [ :row | 
 			self

@@ -1210,3 +1210,21 @@ bonus. Natural expiration refills the magazine. Point of No Return
 raises duration to 40 seconds and Point of Honor raises Weapon
 Damage to 9% per stack. The rule emits a refill request without
 specifying how the refill interacts with reserve ammunition.
+
+## Fenris Group AB and Cavalier
+
+Brandsets C27:M27 and Gearsets B8:I8, A9 supply these families.
+Each has five regular non-holster pieces. Fenris pieces have
+Weapon Damage cores and Ferocious Calm links to Fenris. Its
+thresholds grant 12% Assault Rifle Damage, 32% Magazine Size in
+PvE or 20% in PvP, and 50% Stability.
+
+Cavalier has Armor cores. Two pieces grant 30% Hazard Protection
+and three add 40% Gadget Repair. Four activate Charging, which
+builds 5 percentage points of incoming gadget damage reduction
+per second out of cover during combat, up to 50%. Overcharging
+raises the cap to 70% and Safe Charging raises gain to 10 points
+per second. Charged emits movement speed debuff immunity and a
+10-second ally share of that immunity, hazard protection and
+gadget damage reduction. The workbook leaves the Charged
+consumption trigger and charge retention on interruption unspecified.

@@ -114,6 +114,34 @@ CIGearFamilyActivation >> apexPredatorWeaponDamageMultiplierAt: distance activeS
 ]
 
 { #category : 'combat' }
+CIGearFamilyActivation >> cavalierChargedEffectsAtProtectionPoints: points hazardProtection: hazardProtection [
+	| parameters cap |
+	parameters := self effectiveSetParameters.
+	(parameters notNil
+		and: [ parameters includesKey: #cavalierMaximumProtectionPoints ])
+		ifFalse: [ ^ Dictionary new ].
+	cap := parameters at: #cavalierMaximumProtectionPoints.
+	points < cap ifTrue: [ ^ Dictionary new ].
+	^ {#movementSpeedDebuffImmunity -> true.
+		#sharedWithAllies -> true.
+		#sharedHazardProtection -> hazardProtection.
+		#sharedGadgetDamageReduction -> (cap / 100.0).
+		#durationSeconds -> (parameters at: #cavalierChargedDurationSeconds)}
+		asDictionary
+]
+
+{ #category : 'combat' }
+CIGearFamilyActivation >> cavalierProtectionPointsFrom: points afterCombatSecondsOutOfCover: seconds [
+	| parameters |
+	parameters := self effectiveSetParameters.
+	(parameters notNil
+		and: [ parameters includesKey: #cavalierMaximumProtectionPoints ])
+		ifFalse: [ ^ 0 ].
+	^ points + (seconds * (parameters at: #cavalierProtectionPointsPerSecond))
+		min: (parameters at: #cavalierMaximumProtectionPoints)
+]
+
+{ #category : 'combat' }
 CIGearFamilyActivation >> combustionEffectsForStatus: status roll: roll [
 	| parameters chance |
 	parameters := self effectiveSetParameters.
