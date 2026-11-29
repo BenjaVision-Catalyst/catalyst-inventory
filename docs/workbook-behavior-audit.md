@@ -1878,3 +1878,13 @@ does not define refresh behavior at the stack cap.
 Both named weapons use the existing gadget encounter rule. Future
 Perfect can roll on imported base weapons. Tests drive the kill
 events through the inventory service's gadget encounter after reload.
+
+## Allegro and Perfect Allegro
+
+Weapons Named + Exotics E7 documents 15% Rate of Fire for Perfect
+Allegro on Invisible Hand. The source workbook contains no separate
+standard Allegro value or eligibility rule. Standard is registered
+with the shared mechanic and an unspecified magnitude, outside the
+production roll pools. A shot from the talent weapon returns the
+passive Rate of Fire modifier, with an unspecified result for the
+standard magnitude. Tests exercise both paths after inventory reload.

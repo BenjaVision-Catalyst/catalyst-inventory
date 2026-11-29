@@ -609,6 +609,9 @@ CIWeaponTalentEncounter >> recordWeaponShotFrom: itemId at: seconds [
 CIWeaponTalentEncounter >> recordWeaponShotFrom: itemId magazineCapacity: capacity roundsBeforeShot: remaining at: seconds [
 	| doubledRemaining boundary |
 	self recordWeaponShotFrom: itemId at: seconds.
+	(mechanic = #allegro and: [ itemId = weaponIdentifier and: [ remaining > 0 ] ])
+		ifTrue: [ ^ {#rateOfFire -> (parameters at: #rateOfFireBonus ifAbsent: [ nil ])}
+				asDictionary ].
 	(mechanic = #nearSighted
 		and: [ itemId = weaponIdentifier and: [ remaining > 0 ] ])
 		ifTrue: [ ^ {#stability -> (parameters at: #stabilityBonus).
