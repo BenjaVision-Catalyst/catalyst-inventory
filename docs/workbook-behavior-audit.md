@@ -1312,3 +1312,12 @@ thresholds. Five regular non-holster pieces use that core. Firm
 Handshake links to the brand from Gear Named + Exotics row 54.
 PvE and PvP both grant 12% SMG Damage at one piece, 13% Critical
 Hit Damage at two and 8% Critical Hit Chance at three.
+
+## Urban Lookout
+
+Brandsets C36:M36 supplies the Weapon Damage core and three brand
+thresholds. Five regular non-holster pieces use that core. Sleight
+links to the brand from Gear Named + Exotics row 44. Spot-On
+(row 58) is a holster. PvE bonuses are 5% Weapon Handling, 24%
+Marksman Rifle Damage and 45% Gadget Duration. The corresponding
+PvP bonuses are 10%, 12% and 30%.

@@ -1747,6 +1747,22 @@ CIWorkbookFamilyData class >> registerUnitAlloysAndTruePatriotGearIn: catalog [
 ]
 
 { #category : 'registration' }
+CIWorkbookFamilyData class >> registerUrbanLookoutGearIn: catalog [
+	| urbanLookout |
+	urbanLookout := catalog
+			gearFamilyAt: (self brandIdentifierFor: 'Urban Lookout').
+	(catalog
+		typeAt: (catalog namedGearReferenceAt: 'Sleight') itemDefinitionIdentifier)
+		gearFamily: urbanLookout.
+	self
+		registerRegularPiecesFor: urbanLookout
+		classified: false
+		core: 'gear.core.weaponDamage'
+		evidence: 'Brandsets!D36, Gear Named + Exotics!H44:J44, Attribute Info!A66'
+		in: catalog
+]
+
+{ #category : 'registration' }
 CIWorkbookFamilyData class >> registerUzinaAndHeartbreakerGearIn: catalog [
 	| uzina heartbreaker base chest backpack |
 	uzina := catalog gearFamilyAt: (self brandIdentifierFor: 'Uzina Getica').
