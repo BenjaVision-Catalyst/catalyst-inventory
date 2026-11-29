@@ -7,7 +7,8 @@ Class {
 		'eligibility',
 		'parameters',
 		'comment',
-		'modeProfiles'
+		'modeProfiles',
+		'gadgetTalentRule'
 	],
 	#category : 'BVC-Inventory-Core',
 	#package : 'BVC-Inventory-Core'
@@ -86,6 +87,31 @@ CIItemTalent >> eligibilityTextDescription [
 		beReadOnly;
 		yourself)
 		priority: 30;
+		yourself
+]
+
+{ #category : 'accessing' }
+CIItemTalent >> gadgetTalentRule [
+	^ gadgetTalentRule
+]
+
+{ #category : 'initialization' }
+CIItemTalent >> gadgetTalentRule: aRule [
+	gadgetTalentRule := aRule
+]
+
+{ #category : 'descriptions' }
+CIItemTalent >> gadgetTalentRuleDescription [
+	<magritteDescription>
+	^ MAToOneRelationDescription new
+		accessor: #gadgetTalentRule;
+		label: 'Gadget talent rule';
+		classes: {CIAcostaGoBagRule};
+		reference: (MAStringDescription new
+				accessor: #evidence;
+				yourself) asContainer;
+		priority: 86;
+		beReadOnly;
 		yourself
 ]
 

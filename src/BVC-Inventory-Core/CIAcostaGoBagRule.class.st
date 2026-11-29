@@ -8,6 +8,17 @@ Class {
 	#package : 'BVC-Inventory-Core'
 }
 
+{ #category : 'descriptions' }
+CIAcostaGoBagRule >> cooldownDescription [
+	<magritteDescription>
+	^ MANumberDescription new
+		accessor: #cooldownSeconds;
+		label: 'Cooldown (seconds)';
+		priority: 10;
+		beReadOnly;
+		yourself
+]
+
 { #category : 'accessing' }
 CIAcostaGoBagRule >> cooldownSeconds [
 	^ 60
@@ -33,6 +44,17 @@ CIAcostaGoBagRule >> effectsOnGrenadeThrowAtGadgetTier: tier secondsSinceLastAct
 { #category : 'accessing' }
 CIAcostaGoBagRule >> evidence [
 	^ 'Gear Named + Exotics!F79:G79; https://www.dailymotion.com/video/xbkblva (04:12)'
+]
+
+{ #category : 'descriptions' }
+CIAcostaGoBagRule >> evidenceDescription [
+	<magritteDescription>
+	^ MAMemoDescription new
+		accessor: #evidence;
+		label: 'Evidence';
+		priority: 20;
+		beReadOnly;
+		yourself
 ]
 
 { #category : 'accessing' }

@@ -45,6 +45,35 @@ CIWorkbookNamedGearData class >> coreSlotFor: reference in: catalog [
 ]
 
 { #category : 'registration' }
+CIWorkbookNamedGearData class >> registerAcostaGoBagIn: catalog [
+	| reference attributes rule |
+	reference := catalog namedGearReferenceAt: 'Acosta''s Go-Bag'.
+	attributes := catalog attributeCatalogue.
+	rule := reference gadgetTalentRule.
+	self
+		registerFixedTalentGear: reference
+		minors: {CIGearAttributeSlot
+					id: 'minor1'
+					role: #minor
+					choices: {attributes definitionAt: 'gear.minor.skillDamage'}
+					fixed: nil
+					minimum: 0.013
+					maximum: 0.10.
+				CIGearAttributeSlot
+					id: 'minor2'
+					role: #minor
+					choices: {attributes definitionAt: 'gear.minor.skillHaste'}
+					fixed: nil
+					minimum: 0.06
+					maximum: 0.12}
+		sockets: {CIItemSocket id: 'gearMod1' interface: #gearMod}
+		talentId: 'oneInTheHandTwoInTheBag'
+		parameters: rule passiveBonuses
+		in: catalog.
+	(catalog talentAt: 'oneInTheHandTwoInTheBag') gadgetTalentRule: rule
+]
+
+{ #category : 'registration' }
 CIWorkbookNamedGearData class >> registerAdditionalIn: catalog [
 	self registerPunchDrunkIn: catalog.
 	self registerChillOutIn: catalog.
@@ -64,7 +93,8 @@ CIWorkbookNamedGearData class >> registerAdditionalIn: catalog [
 	self registerEventKneepadsIn: catalog.
 	self registerFixedTalentBackpacksIn: catalog.
 	self registerFixedTalentChestsIn: catalog.
-	self registerExoticMasksIn: catalog
+	self registerExoticMasksIn: catalog.
+	self registerAcostaGoBagIn: catalog
 ]
 
 { #category : 'registration' }

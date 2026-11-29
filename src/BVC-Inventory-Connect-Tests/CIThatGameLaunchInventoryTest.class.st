@@ -111,6 +111,49 @@ CIThatGameLaunchInventoryTest >> testAchillesExpertiseAmplifiesOnlyHitsOnMarkedZ
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testAcostaGoBagGeneratesAndReloads [
+	| catalog type layout talent rule path store item |
+	catalog := CIGameItemTypes buildCatalog.
+	type := catalog typeAt: 'gear.workbook.acostasGoBag'.
+	layout := type generationLayout.
+	talent := (type magritteDescription children
+			detect: [ :description | description label = 'Fixed talent' ]) read: type.
+	rule := (talent magritteDescription children
+			detect: [ :description | description label = 'Gadget talent rule' ])
+			read: talent.
+	self
+		assert: rule
+		identicalTo: (catalog namedGearReferenceAt: 'Acosta''s Go-Bag') gadgetTalentRule.
+	self assert: talent parameters equals: rule passiveBonuses.
+	self assert: layout slots first fixedValue equals: 1.
+	self
+		assert: layout slots second eligibleAttributeIds asArray
+		equals: #('gear.minor.skillDamage').
+	self assert: layout slots second minimum equals: 0.013.
+	self assert: layout slots second maximum equals: 0.10.
+	self
+		assert: layout slots third eligibleAttributeIds asArray
+		equals: #('gear.minor.skillHaste').
+	self assert: layout slots third minimum equals: 0.06.
+	self assert: layout slots third maximum equals: 0.12.
+	self assert: (layout modSockets collect: #id) equals: #('gearMod1').
+	path := (directory / 'acostas-go-bag.ston') fullName.
+	store := CIInventorySnapshotStore at: path.
+	store
+		grantItem: 'acosta'
+		type: type id
+		values: {'minor1' -> 0.013.
+				'minor2' -> 0.12} asDictionary
+		from: catalog
+		forOwner: 'acosta-owner'.
+	item := ((CIInventorySnapshotStore at: path) allRowsForOwner: 'acosta-owner')
+			first.
+	self assert: item talentIdentifier equals: talent id.
+	self assert: (item rolledAttributes collect: #value) equals: #(0.013 0.12).
+	self assert: item modSlots size equals: 1
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testAcostaGoBagRefundsOnActivationAndGrantsTierOrOvercharge [
 	| catalog rule effects |
 	catalog := CIGameItemTypes buildCatalog.
@@ -2420,7 +2463,7 @@ CIThatGameLaunchInventoryTest >> testNamedGearReferencesPreserveSplitRowsAndExpo
 	self assert: (rows count: [ :each | each kind = #exotic ]) equals: 32.
 	self
 		assert: (rows count: [ :each | each itemDefinitionIdentifier notNil ])
-		equals: 65.
+		equals: 66.
 	reference := catalog namedGearReferenceAt: 'Vile'.
 	self assert: (reference fieldAt: #talent) equals: 'Toxic Delivery'.
 	self

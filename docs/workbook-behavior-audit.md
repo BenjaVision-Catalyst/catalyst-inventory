@@ -538,3 +538,13 @@ per red minor, +5% Gadget Efficiency per yellow minor, or +1% Armor
 Regeneration per blue minor (+0.5% in PvP). Investor-specific roll
 minima, selection weights, distributions, and duplicate handling
 remain unspecified.
+
+## Acosta’s Go-Bag
+
+Gear Named + Exotics F79:K79 and D80 give Acosta’s Go-Bag +1 Utility,
+1.3–10% Gadget Damage, 6–12% Gadget cooldown reduction (Skill Haste
+in the workbook), and one gear mod socket. The generated backpack
+pins its layout and fixed talent. The talent references the existing
+Acosta rule for grenade refunds, Utility, Overcharge, cooldown,
+and passive bonuses. Activation while already Overcharged, stacking
+with other sources, and undocumented roll distributions remain unspecified.
