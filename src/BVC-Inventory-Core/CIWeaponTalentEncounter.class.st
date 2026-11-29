@@ -166,6 +166,22 @@ CIWeaponTalentEncounter >> initializeWeapon: itemId talent: aTalent [
 ]
 
 { #category : 'combat' }
+CIWeaponTalentEncounter >> luckyShotMagazineCapacityFrom: capacity [
+	capacity ifNil: [ ^ nil ].
+	mechanic = #luckyShot ifFalse: [ ^ capacity ].
+	^ capacity * (100 + (parameters at: #magazineCapacityBonusPercent)) / 100
+]
+
+{ #category : 'combat' }
+CIWeaponTalentEncounter >> luckyShotRoundsReturnedFrom: itemId missed: missed inCover: inCover at: seconds [
+	self advanceTo: seconds.
+	(mechanic = #luckyShot
+		and: [ itemId = weaponIdentifier and: [ missed and: [ inCover ] ] ])
+		ifTrue: [ ^ 1 ].
+	^ 0
+]
+
+{ #category : 'combat' }
 CIWeaponTalentEncounter >> precisionStrikeDamageMultiplierAgainstEnemyAtMetres: distance at: seconds [
 	self advanceTo: seconds.
 	(mechanic = #precisionStrike

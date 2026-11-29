@@ -5121,6 +5121,79 @@ CIThatGameLaunchInventoryTest >> testLootAwardPersistsSelectionAndGeneratedTalen
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testLuckyShotCombatEventsForBothVariants [
+	| catalog store specs |
+	catalog := CIGameItemTypes buildCatalog.
+	store := CIInventoryReadStore new.
+	specs := #(#('weapon.rifle.ACRSS' 'luckyShot' 36) #('weapon.rifle.named.BakersDozen' 'weapon.rifle.named.BakersDozen.talent' 39)).
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| id pool roll item |
+			id := spec first.
+			pool := catalog talentPoolFor: id.
+			roll := ((pool indexOf: spec second) - 0.5) / pool size.
+			item := store
+					grantItem: id
+					type: id
+					values: {'weaponDamage' -> 0.10} asDictionary
+					from: catalog
+					forOwner: id
+					using: [ roll ].
+			self assert: item talentIdentifier equals: spec second.
+			item equippedSlotIdentifier: 'RangedWeapon'.
+			service replaceReadRows: {item} forOwner: id ].
+	service stop.
+	service := nil.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| encounter id |
+			id := spec first.
+			encounter := service weaponTalentEncounterFor: id forVerifiedUser: id.
+			self assert: (encounter luckyShotMagazineCapacityFrom: nil) isNil.
+			self assert: (encounter luckyShotMagazineCapacityFrom: 30) equals: spec third.
+			self
+				assert: (encounter luckyShotMagazineCapacityFrom: 31)
+				equals: 31 * spec third / 30.
+			self
+				assert: (encounter
+						luckyShotRoundsReturnedFrom: id
+						missed: false
+						inCover: true
+						at: 0)
+				equals: 0.
+			self
+				assert: (encounter
+						luckyShotRoundsReturnedFrom: id
+						missed: true
+						inCover: false
+						at: 1)
+				equals: 0.
+			self
+				assert: (encounter
+						luckyShotRoundsReturnedFrom: 'other'
+						missed: true
+						inCover: true
+						at: 2)
+				equals: 0.
+			self
+				assert: (encounter
+						luckyShotRoundsReturnedFrom: id
+						missed: true
+						inCover: true
+						at: 3)
+				equals: 1.
+			self
+				assert: (encounter
+						luckyShotRoundsReturnedFrom: id
+						missed: true
+						inCover: true
+						at: 4)
+				equals: 1 ]
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testMementoPreservesThreeCoreAttributesAfterReload [
 	| catalog type talent path store item cores |
 	catalog := CIGameItemTypes buildCatalog.

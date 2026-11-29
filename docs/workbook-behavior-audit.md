@@ -1620,3 +1620,14 @@ next shot, with consumption at firing. Combat tests cover both
 reloaded weapons, sample boundaries and one-time consumption.
 The workbook leaves interactions with magazine limits, reloads and
 weapon swaps unspecified.
+
+## Lucky Shot and Perfect Lucky Shot
+
+Weapon Talents D31, D47 and D74 supply standard Lucky Shot for
+rifles, marksman rifles and pistols. Weapons Named + Exotics E68
+confirms Perfect Lucky Shot for Baker's Dozen. The capacity increase
+is 20% standard or 30% Perfect. Every missed shot from cover returns
+one round in either variant. GT exposes the exact capacity increase
+and the per-shot round return. The workbook leaves fractional
+capacity rounding and interaction with attachment bonuses unspecified.
+Combat tests check both reloaded variants, cover, misses and attribution.
