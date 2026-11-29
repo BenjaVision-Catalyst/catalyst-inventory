@@ -726,3 +726,23 @@ on a cover-to-cover move or vault and grants +25% bonus armor for
 five seconds. Aura stacking, reload interactions, bonus refresh,
 and roll distributions remain unspecified. All 85 non-holster
 named and exotic workbook references now resolve to item definitions.
+
+## Pathfinder and Memento damage trace
+
+Load GearSimulationTests and evaluate the following in GT with TypeCatalog
+loaded. This one-trophy scenario treats Weapon Damage bonuses as additive
+and samples independent full-magazine, noncritical body shots at base range.
+It excludes unrelated effects and does not assume trophy refresh behavior.
+
+```smalltalk
+| catalog store rifle pack trace |
+catalog := CIGameItemTypes buildCatalog.
+store := CIInventoryReadStore new.
+rifle := store grantItem: 'trace-rifle' type: 'weapon.ranged.pathfinder' values: {'weaponDamage' -> 0.05} asDictionary from: catalog forOwner: 'trace-owner' using: [ 0 ].
+pack := store grantItem: 'trace-pack' type: 'gear.workbook.memento' values: {'core' -> 0.10. 'armorCore' -> 50000} asDictionary from: catalog forOwner: 'trace-owner'.
+trace := CIGearSimulator new pathfinderMementoDamageTraceFor: rifle and: pack talent: (catalog talentAt: pack talentIdentifier) pickedUpAt: 1.
+trace
+```
+
+Expected damage at 0, 1, 11, and 301 seconds is 28.75, 30.25, 29.00,
+and 28.75 respectively.

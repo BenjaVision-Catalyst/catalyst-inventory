@@ -90,6 +90,47 @@ CIGearSimulator >> outfitsFor: catalogue [
 ]
 
 { #category : 'simulation' }
+CIGearSimulator >> pathfinderMementoDamageTraceFor: rifle and: backpack talent: talent pickedUpAt: pickupTime [
+	| revision roll parameters coreIds coreDamage shortDamage longDamage base expiresShort expiresLong |
+	revision := rifle weaponDefinitionRevision.
+	roll := rifle weaponGeneration damageRoll.
+	(revision definitionIdentifier = 'weapon.ranged.pathfinder'
+		and: [ (backpack isKindOf: CIInventoryCatalogGear)
+				and: [ backpack talentIdentifier = talent id and: [ talent id = 'killConfirmed' ] ] ])
+		ifFalse: [ self error: 'The scenario requires generated Pathfinder and Memento items' ].
+	parameters := talent parameters.
+	coreIds := backpack coreAttributes collect: #attributeIdentifier.
+	coreDamage := (backpack coreAttributes
+			select: [ :attribute | attribute attributeIdentifier = 'weaponDamage' ])
+			sum: #value.
+	shortDamage := (coreIds occurrencesOf: 'weaponDamage')
+			* (parameters at: #shortBuffWeaponDamagePerRedCore).
+	longDamage := parameters at: #longBuffWeaponDamagePerStack.
+	base := revision weaponDamage.
+	expiresShort := pickupTime + (parameters at: #shortBuffDurationSeconds).
+	expiresLong := pickupTime + (parameters at: #longBuffDurationSeconds).
+	^ {pickupTime - 1.
+		pickupTime.
+		expiresShort.
+		expiresLong}
+		collect: [ :time | 
+			| short long |
+			short := (time >= pickupTime and: [ time < expiresShort ])
+					ifTrue: [ shortDamage ]
+					ifFalse: [ 0 ].
+			long := (time >= pickupTime and: [ time < expiresLong ])
+					ifTrue: [ longDamage ]
+					ifFalse: [ 0 ].
+			{#seconds -> time.
+				#baseDamage -> base.
+				#weaponDamageRoll -> roll.
+				#backpackWeaponDamageCore -> coreDamage.
+				#shortWeaponDamageBonus -> short.
+				#longWeaponDamageBonus -> long.
+				#damage -> (base * (1 + roll + coreDamage + short + long))} asDictionary ]
+]
+
+{ #category : 'simulation' }
 CIGearSimulator >> rank: rows scenario: scenarioId goals: goals [
 	"Each goal is {metric. minimum. positive normalization value. weight}."
 
