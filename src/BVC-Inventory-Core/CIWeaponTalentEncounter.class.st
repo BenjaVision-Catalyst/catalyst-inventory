@@ -12,7 +12,8 @@ Class {
 		'lastTime',
 		'statusTriggerKills',
 		'unwaveringSwapState',
-		'criticalHitDamageUntil'
+		'criticalHitDamageUntil',
+		'frenzyBonus'
 	],
 	#category : 'BVC-Inventory-Core',
 	#package : 'BVC-Inventory-Core'
@@ -71,6 +72,13 @@ CIWeaponTalentEncounter >> consumeStatusOnEnemyHitFrom: itemId at: seconds [
 CIWeaponTalentEncounter >> damageBonusesAt: seconds [
 	| weaponBonus skillBonus scale |
 	self advanceTo: seconds.
+	mechanic = #frenzy
+		ifTrue: [ weaponBonus := (weaponDamageUntil notNil and: [ seconds < weaponDamageUntil ])
+					ifTrue: [ frenzyBonus ]
+					ifFalse: [ 0 ].
+			^ {#weaponDamage -> weaponBonus.
+				#skillDamage -> 0.
+				#rateOfFire -> weaponBonus} asDictionary ].
 	mechanic = #killer
 		ifTrue: [ ^ {#weaponDamage -> 0.
 				#skillDamage -> 0.
@@ -182,6 +190,20 @@ CIWeaponTalentEncounter >> recordGrenadeDamage: damage toEnemy: target from: ite
 			-> (1 + (parameters at: #damageToArmorTakenIncrease)).
 		#movementSpeedMultiplier -> (1 - (parameters at: #movementSpeedReduction))}
 		asDictionary
+]
+
+{ #category : 'combat' }
+CIWeaponTalentEncounter >> recordReloadFrom: itemId magazineCapacity: capacity roundsBeforeReload: remaining at: seconds [
+	self advanceTo: seconds.
+	(mechanic = #frenzy and: [ itemId = weaponIdentifier and: [ remaining = 0 ] ])
+		ifFalse: [ ^ self ].
+	(capacity isInteger and: [ capacity > 0 ])
+		ifFalse: [ self error: 'Invalid magazine capacity' ].
+	(weaponDamageUntil notNil and: [ seconds < weaponDamageUntil ])
+		ifTrue: [ ^ self ].
+	frenzyBonus := capacity // (parameters at: #roundsPerStep)
+			* (parameters at: #bonusPerStep).
+	weaponDamageUntil := seconds + (parameters at: #durationSeconds)
 ]
 
 { #category : 'combat' }

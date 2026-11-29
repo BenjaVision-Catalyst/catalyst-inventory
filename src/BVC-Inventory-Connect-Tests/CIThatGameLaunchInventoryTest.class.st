@@ -6049,6 +6049,69 @@ CIThatGameLaunchInventoryTest >> testPerfectFlatlineCombatEventsForBothImportedW
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testPerfectFrenzyReloadEventsForBothImportedWeapons [
+	| catalog store ids |
+	catalog := CIGameItemTypes buildCatalog.
+	store := CIInventoryReadStore new.
+	ids := #('weapon.assaultRifle.named.Huntsman' 'weapon.lmg.named.Sleipner').
+	self startInventory.
+	ids
+		do: [ :id | 
+			| row |
+			row := store
+					grantItem: id
+					type: id
+					values: {'weaponDamage' -> 0.10} asDictionary
+					from: catalog
+					forOwner: id
+					using: [ self error: 'Expected a fixed talent' ].
+			row equippedSlotIdentifier: 'RangedWeapon'.
+			service replaceReadRows: {row} forOwner: id ].
+	service stop.
+	service := nil.
+	self startInventory.
+	ids
+		withIndexDo: [ :id :index | 
+			| encounter capacity expected bonuses |
+			encounter := service weaponTalentEncounterFor: id forVerifiedUser: id.
+			capacity := #(31 56) at: index.
+			expected := #(0.09 0.21) at: index.
+			encounter
+				recordReloadFrom: id
+				magazineCapacity: capacity
+				roundsBeforeReload: 1
+				at: 0.
+			encounter
+				recordReloadFrom: 'other'
+				magazineCapacity: capacity
+				roundsBeforeReload: 0
+				at: 1.
+			self assert: ((encounter damageBonusesAt: 1) at: #rateOfFire) equals: 0.
+			encounter
+				recordReloadFrom: id
+				magazineCapacity: capacity
+				roundsBeforeReload: 0
+				at: 2.
+			bonuses := encounter damageBonusesAt: 2.
+			self assert: (bonuses at: #weaponDamage) closeTo: expected.
+			self assert: (bonuses at: #rateOfFire) closeTo: expected.
+			self
+				assert: ((encounter damageBonusesAt: 10.99) at: #weaponDamage)
+				closeTo: expected.
+			bonuses := encounter damageBonusesAt: 11.
+			self assert: (bonuses at: #weaponDamage) equals: 0.
+			self assert: (bonuses at: #rateOfFire) equals: 0.
+			encounter
+				recordReloadFrom: id
+				magazineCapacity: 8
+				roundsBeforeReload: 0
+				at: 12.
+			self
+				assert: ((encounter damageBonusesAt: 12) at: #weaponDamage)
+				closeTo: 0.03 ]
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testPerfectKillerCombatEventsForBothImportedWeapons [
 	| catalog store ids |
 	catalog := CIGameItemTypes buildCatalog.

@@ -1431,3 +1431,17 @@ unspecified.
 The combat test generates and equips both weapons, restarts the
 inventory service, and verifies damage, kill attribution and one-time
 consumption.
+
+## Perfect Frenzy
+
+Weapons Named + Exotics E10 and E30 supply the rule for Huntsman
+and Sleipner. Reloading from an empty magazine grants 3% Weapon
+Damage and 3% Rate of Fire per complete eight rounds of magazine
+capacity for nine seconds. The reload event supplies capacity and
+the number of rounds before reload. The workbook leaves stacking
+and refresh unspecified. The rule applies the documented window
+and does not extend it on another reload while active.
+
+The combat test exercises both generated and reloaded weapons.
+It checks partial-magazine and other-weapon reloads, scaling,
+expiry at nine seconds, and activation after expiry.
