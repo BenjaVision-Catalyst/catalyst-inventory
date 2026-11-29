@@ -1531,6 +1531,118 @@ CIThatGameLaunchInventoryTest >> testDoctorHomeMarksExpireAndNemesisKeepsItsDocu
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testElectriqueAndNegotiatorsDilemmaThresholdsAndUpgrades [
+	| catalog runner loadout activate electrique negotiatorsDilemma |
+	catalog := CIGameItemTypes buildCatalog.
+	runner := CIGearCatalogRunner new.
+	electrique := 'brand.workbook.electrique'.
+	negotiatorsDilemma := 'negotiatorsDilemma'.
+	loadout := [ :family :slots | 
+		slots
+			collect: [ :slot | 
+				| type row |
+				type := catalog activeDefinitions
+						detect: [ :definition | 
+							(definition isKindOf: CIWorkbookFamilyGearType)
+								and: [ definition gearFamilyIdentifier = family
+										and: [ definition gearSlotIdentifier = slot ] ] ].
+				row := CIInventoryReadStore new
+						grantItem: type id
+						type: type id
+						values: (runner
+								generationValuesFor: type generationLayout
+								layoutBoundary: #maximum)
+						from: catalog
+						forOwner: 'families'
+						using: [ 0 ].
+				row equippedSlotIdentifier: slot.
+				row ] ].
+	activate := [ :family :slots :mode | 
+		(CILoadoutFamilyEvaluator new
+			evaluateRows: (loadout value: family value: slots)
+			catalogue: catalog
+			mode: mode) detect: [ :activation | activation family id = family ] ].
+	#('Lavoisier' 'Henri' 'Snow Machine')
+		do: [ :name | 
+			| type |
+			type := catalog
+					typeAt: (catalog namedGearReferenceAt: name) itemDefinitionIdentifier.
+			self assert: type gearFamily identicalTo: (catalog gearFamilyAt: electrique) ].
+	#(0 1 2 3)
+		do: [ :count | 
+			#(pve pvp)
+				do: [ :mode | 
+					| activation |
+					activation := activate
+							value: electrique
+							value: (#('Mask' 'Gloves' 'KneePads') first: count)
+							value: mode.
+					self
+						assert: (activation activeTiers collect: #pieceCount) asArray
+						equals: (1 to: count) asArray.
+					self
+						assert: (activation modifiers collect: #magnitude) asArray
+						equals: ((mode = #pve
+								ifTrue: [ mode = #pvp ifTrue: [ #(0.10 0.20 0.06) ] ifFalse: [ #(0.10 0.20 0.08) ] ]
+								ifFalse: [ mode = #pvp ifTrue: [ #(0.10 0.20 0.06) ] ifFalse: [ #(0.10 0.20 0.08) ] ])
+								first: count) ] ].
+	#(1 2 3)
+		do: [ :count | 
+			| activation state |
+			activation := activate
+					value: negotiatorsDilemma
+					value: (#('Mask' 'Chest' 'Backpack') first: count)
+					value: #pve.
+			self
+				assert: (activation activeTiers collect: #pieceCount) asArray
+				equals: (2 to: count) asArray.
+			state := CINegotiatorsDilemmaEncounterState forActivation: activation.
+			self deny: (state markOnCriticalHit: 1 at: 0) ].
+	#(#('Mask' 'Gloves' 'KneePads' 'Chest') #('Mask' 'Gloves' 'KneePads' 'Backpack') #('Mask' 'Gloves' 'Chest' 'Backpack'))
+		withIndexDo: [ :slots :index | 
+			| activation state cap transfer damage |
+			activation := activate
+					value: negotiatorsDilemma
+					value: slots
+					value: #pve.
+			self
+				assert: (activation activeTiers collect: #pieceCount) asArray
+				equals: #(2 3 4).
+			self
+				assert: (activation modifiers collect: #magnitude) asArray
+				equals: #(0.15 0.20).
+			state := CINegotiatorsDilemmaEncounterState forActivation: activation.
+			cap := #(5 3 5) at: index.
+			transfer := #(60 112 112) at: index.
+			1
+				to: cap
+				do: [ :enemy | self assert: (state markOnCriticalHit: enemy at: 0) ].
+			self deny: (state markOnCriticalHit: cap + 1 at: 0).
+			damage := state
+					damageTransferredFromCriticalHitOn: 1
+					damageDealt: 100
+					at: 19.99.
+			self assert: damage size equals: cap - 1.
+			self deny: (damage includesKey: 1).
+			damage valuesDo: [ :amount | self assert: amount closeTo: transfer ].
+			self
+				assertEmpty: (state
+						damageTransferredFromCriticalHitOn: 1
+						damageDealt: 100
+						at: 20).
+			1
+				to: 11
+				do: [ :enemy | 
+					self assert: (state markOnCriticalHit: enemy at: 20).
+					state recordEnemyDeath: enemy at: 20 ].
+			self assert: state criticalHitDamageBonus closeTo: 1.
+			self assert: (state markOnCriticalHit: 1 at: 20).
+			state endCombat.
+			self assert: state criticalHitDamageBonus equals: 0.
+			self assert: state markedEnemyCount equals: 0 ]
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testEnergizeVariantsRespectCooldownAndPreserveUnknownOverchargeDuration [
 	| catalog reference standard perfect tierBonus overcharge |
 	catalog := CIGameItemTypes buildCatalog.
@@ -2276,7 +2388,7 @@ CIThatGameLaunchInventoryTest >> testGearFamilyThresholdsAndModeValues [
 	self
 		assert: (catalog gearFamilies
 				count: [ :family | (family id beginsWith: 'brand.workbook.') not ])
-		equals: 14.
+		equals: 15.
 	rows := self
 			gearRowsForFamily: 'rookStandard'
 			slots: #('Mask' 'Gloves')
@@ -2989,7 +3101,7 @@ CIThatGameLaunchInventoryTest >> testLaunchInventoryAndTalentsSurviveRestart [
 	self
 		assert: (catalog activeDefinitions
 				count: [ :definition | definition isKindOf: CIGearType ])
-		equals: 175.
+		equals: 185.
 	self startInventory.
 	self
 		assert: (service provisionLaunchInventoryForVerifiedUser: owner)
@@ -4318,7 +4430,7 @@ CIThatGameLaunchInventoryTest >> testRegularFamilyGearGeneratesAndReloads [
 	catalog := CIGameItemTypes buildCatalog.
 	types := catalog activeDefinitions
 			select: [ :type | type isKindOf: CIWorkbookFamilyGearType ].
-	self assert: types size equals: 90.
+	self assert: types size equals: 100.
 	path := (directory / 'regular-family-gear.ston') fullName.
 	store := CIInventorySnapshotStore at: path.
 	runner := CIGearCatalogRunner new.
@@ -4350,7 +4462,7 @@ CIThatGameLaunchInventoryTest >> testRegularFamilyGearGeneratesAndReloads [
 					self assert: item talentIdentifier equals: id.
 					expected at: item itemIdentifier put: (runner inventorySignatureFor: item) ] ].
 	restored := (CIInventorySnapshotStore at: path) allRowsForOwner: 'families'.
-	self assert: restored size equals: 180.
+	self assert: restored size equals: 200.
 	restored
 		do: [ :row | 
 			self

@@ -921,3 +921,22 @@ reduces the base interception cooldown from 10 to 1 second.
 Both upgrades were checked independently and together on generated
 loadouts. The ally-dependent interception cooldown formula and
 undocumented roll distributions remain unspecified.
+
+## Electrique and Negotiator’s Dilemma
+
+Brandsets C15:M15 and Gearsets B33:I33, A34 supply these families.
+Each has five regular non-holster pieces. Lavoisier, Henri, and Snow
+Machine reference Electrique by family. Electrique's PvE bonuses are
+10% Status Effects, 20% Hazard Protection and 8% Gadget Efficiency.
+In PvP, the last two are 20% Electricity Protection and 6% Gadget
+Efficiency.
+
+Negotiator’s Dilemma grants 15% Critical Hit Chance at two pieces
+and 20% Critical Hit Damage at three. Crowd Control marks enemies
+for 20 seconds, transfers 60% damage to other marked enemies, and
+adds 10% Critical Hit Damage per marked death, capped at ten stacks
+until combat ends. Target Rich Environment raises the mark cap from
+three to five and Critical Measures raises transferred damage to 112%.
+Both upgrades were verified independently and together. The encounter
+leaves mark eviction and refresh unresolved and exposes marking and
+damage transfer as separate events so the caller can specify ordering.
