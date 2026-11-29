@@ -2164,6 +2164,97 @@ CIThatGameLaunchInventoryTest >> testCoreStrengthCoreChoicesSurviveReload [
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testDeterminedCombatEventsForBothVariants [
+	| catalog store specs |
+	catalog := CIGameItemTypes buildCatalog.
+	store := CIInventoryReadStore new.
+	specs := #(#('weapon.rifle.ACRSS' 'determined' false) #('weapon.marksmanRifle.named.Relic' 'weapon.marksmanRifle.named.Relic.talent' true) #('weapon.pistol.named.Prophet' 'weapon.pistol.named.Prophet.talent' true)).
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| id pool roll item |
+			id := spec first.
+			pool := catalog talentPoolFor: id.
+			roll := ((pool indexOf: spec second) - 0.5) / pool size.
+			item := store
+					grantItem: id
+					type: id
+					values: {'weaponDamage' -> 0.10} asDictionary
+					from: catalog
+					forOwner: id
+					using: [ roll ].
+			self assert: item talentIdentifier equals: spec second.
+			item equippedSlotIdentifier: (catalog typeAt: id) slotIdentifier.
+			service replaceReadRows: {item} forOwner: id ].
+	service stop.
+	service := nil.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| encounter id hit |
+			id := spec first.
+			encounter := service weaponTalentEncounterFor: id forVerifiedUser: id.
+			encounter
+				recordDeterminedKillFrom: id
+				headshot: false
+				usedDetermined: false
+				at: 0.
+			encounter
+				recordDeterminedKillFrom: 'other'
+				headshot: true
+				usedDetermined: false
+				at: 0.
+			self
+				assert: (encounter
+						consumeDeterminedHitFrom: id
+						landed: true
+						at: 1) isNil.
+			encounter
+				recordDeterminedKillFrom: id
+				headshot: true
+				usedDetermined: false
+				at: 2.
+			self
+				assert: (encounter
+						consumeDeterminedHitFrom: id
+						landed: false
+						at: 3) isNil.
+			self
+				assert: (encounter
+						consumeDeterminedHitFrom: 'other'
+						landed: true
+						at: 4) isNil.
+			hit := encounter
+					consumeDeterminedHitFrom: id
+					landed: true
+					at: 5.
+			self assert: (hit at: #headshot).
+			self assert: (hit includesKey: #critical) equals: spec third.
+			spec third
+				ifTrue: [ self assert: (hit at: #critical).
+					encounter
+						recordDeterminedKillFrom: id
+						headshot: true
+						usedDetermined: true
+						at: 5 ].
+			self
+				assert: (encounter
+						consumeDeterminedHitFrom: id
+						landed: true
+						at: 6) isNil.
+			encounter
+				recordDeterminedKillFrom: id
+				headshot: true
+				usedDetermined: false
+				at: 7.
+			self
+				assert: ((encounter
+						consumeDeterminedHitFrom: id
+						landed: true
+						at: 8) at: #headshot) ]
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testDoctorHomeMarksExpireAndNemesisKeepsItsDocumentedBounds [
 	| catalog doctor nemesis pickup |
 	catalog := CIGameItemTypes buildCatalog.

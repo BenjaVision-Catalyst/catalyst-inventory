@@ -1631,3 +1631,15 @@ one round in either variant. GT exposes the exact capacity increase
 and the per-shot round return. The workbook leaves fractional
 capacity rounding and interaction with attachment bonuses unspecified.
 Combat tests check both reloaded variants, cover, misses and attribution.
+
+## Determined and Perfectly Determined
+
+Weapon Talents D32, D48 and D75 supply Determined for rifles,
+marksman rifles and pistols. Weapons Named + Exotics E84 and E89
+supply Perfectly Determined for Relic and Prophet. A headshot kill
+arms a guaranteed headshot on the next landed shot from that
+weapon. Perfect also guarantees a critical hit. A miss preserves
+the effect. The named rows prevent the Perfect effect from arming
+itself through the kill it produces. The kill event explicitly
+supplies that attribution. The workbook does not specify an
+expiry or interactions with reloads and swaps.

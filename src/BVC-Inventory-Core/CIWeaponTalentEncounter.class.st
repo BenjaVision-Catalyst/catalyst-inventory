@@ -20,7 +20,8 @@ Class {
 		'precisionStrikeStacks',
 		'streamlineBlocked',
 		'riflemanStacks',
-		'boomerangArmed'
+		'boomerangArmed',
+		'determinedArmed'
 	],
 	#category : 'BVC-Inventory-Core',
 	#package : 'BVC-Inventory-Core'
@@ -75,6 +76,20 @@ CIWeaponTalentEncounter >> consumeBoomerangShotDamageFrom: itemId at: seconds [
 		ifFalse: [ ^ 0 ].
 	boomerangArmed := false.
 	^ parameters at: #nextShotDamageBonus
+]
+
+{ #category : 'combat' }
+CIWeaponTalentEncounter >> consumeDeterminedHitFrom: itemId landed: landed at: seconds [
+	| result |
+	self advanceTo: seconds.
+	(mechanic = #determined
+		and: [ itemId = weaponIdentifier and: [ landed and: [ determinedArmed = true ] ] ])
+		ifFalse: [ ^ nil ].
+	determinedArmed := false.
+	result := {#headshot -> true} asDictionary.
+	(parameters at: #guaranteesCritical ifAbsent: [ false ])
+		ifTrue: [ result at: #critical put: true ].
+	^ result
 ]
 
 { #category : 'combat' }
@@ -200,6 +215,16 @@ CIWeaponTalentEncounter >> recordBoomerangHitFrom: itemId critical: critical at:
 	sample value < (parameters at: #returnChance) ifFalse: [ ^ 0 ].
 	boomerangArmed := true.
 	^ 1
+]
+
+{ #category : 'combat' }
+CIWeaponTalentEncounter >> recordDeterminedKillFrom: itemId headshot: headshot usedDetermined: usedDetermined at: seconds [
+	self advanceTo: seconds.
+	(mechanic = #determined and: [ itemId = weaponIdentifier and: [ headshot ] ])
+		ifFalse: [ ^ self ].
+	((parameters at: #blocksRetriggerWhileActive ifAbsent: [ false ])
+		and: [ determinedArmed = true or: [ usedDetermined ] ]) ifTrue: [ ^ self ].
+	determinedArmed := true
 ]
 
 { #category : 'combat' }
