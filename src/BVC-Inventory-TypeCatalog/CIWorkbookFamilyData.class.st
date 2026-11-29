@@ -1296,6 +1296,22 @@ CIWorkbookFamilyData class >> registerMurakamiAndOrtizReficereGearIn: catalog [
 ]
 
 { #category : 'registration' }
+CIWorkbookFamilyData class >> registerOverlordGearIn: catalog [
+	| overlord |
+	overlord := catalog
+			gearFamilyAt: (self brandIdentifierFor: 'Overlord Armaments').
+	(catalog
+		typeAt: (catalog namedGearReferenceAt: 'Fox’s Prayer') itemDefinitionIdentifier)
+		gearFamily: overlord.
+	self
+		registerRegularPiecesFor: overlord
+		classified: false
+		core: 'gear.core.weaponDamage'
+		evidence: 'Brandsets!D31, Gear Named + Exotics!H61:J61, Attribute Info!A66'
+		in: catalog
+]
+
+{ #category : 'registration' }
 CIWorkbookFamilyData class >> registerPalisadeAndHardWiredGearIn: catalog [
 	| palisade hardWired base chest backpack |
 	palisade := catalog

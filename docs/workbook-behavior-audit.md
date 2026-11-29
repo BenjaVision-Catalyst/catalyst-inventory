@@ -1272,3 +1272,11 @@ brand thresholds. Five regular non-holster pieces use that core.
 Visionario and Vigil link to the brand from Gear Named + Exotics rows
 5 and 17. The PvE bonuses are 15% Magazine Size, 24% SMG Damage and
 105% Optimal Range. The corresponding PvP bonuses are 10%, 12% and 75%.
+
+## Overlord Armaments
+
+Brandsets C31:M31 supplies the Weapon Damage core and three brand
+thresholds. Five regular non-holster pieces use that core. Fox’s
+Prayer links to the brand from Gear Named + Exotics row 61. PvE and
+PvP both grant 12% Rifle Damage at one piece, 30% Accuracy at two
+and 30% Weapon Handling at three.
