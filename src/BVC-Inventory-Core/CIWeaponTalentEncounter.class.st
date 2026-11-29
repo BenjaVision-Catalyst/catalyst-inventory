@@ -27,7 +27,7 @@ Class {
 		'headshotDamageUntil',
 		'firstBloodShotsRemaining',
 		'outsiderUntil',
-		'overwhelmExpiries',
+		'weaponDamageStackExpiries',
 		'pummelKills'
 	],
 	#category : 'BVC-Inventory-Core',
@@ -37,6 +37,15 @@ Class {
 { #category : 'instance creation' }
 CIWeaponTalentEncounter class >> weapon: itemId talent: aTalent [
 	^ self new initializeWeapon: itemId talent: aTalent
+]
+
+{ #category : 'private' }
+CIWeaponTalentEncounter >> addTimedWeaponDamageStackAt: seconds [
+	weaponDamageStackExpiries := (weaponDamageStackExpiries ifNil: [ #() ])
+			select: [ :expiry | seconds < expiry ].
+	weaponDamageStackExpiries size < (parameters at: #maxStacks)
+		ifTrue: [ weaponDamageStackExpiries := weaponDamageStackExpiries
+					copyWith: seconds + (parameters at: #durationSeconds) ]
 ]
 
 { #category : 'private' }
@@ -152,8 +161,8 @@ CIWeaponTalentEncounter >> damageBonusesAt: seconds [
 							ifTrue: [ parameters at: #criticalHitDamage ]
 							ifFalse: [ 0 ])} asDictionary ].
 	weaponBonus := 0.
-	mechanic = #overwhelm
-		ifTrue: [ weaponBonus := ((overwhelmExpiries ifNil: [ #() ])
+	(#(overwhelm pumpedUp) includes: mechanic)
+		ifTrue: [ weaponBonus := ((weaponDamageStackExpiries ifNil: [ #() ])
 					count: [ :expiry | seconds < expiry ])
 					* (parameters at: #weaponDamagePerStack) ].
 	(mechanic = #rifleman
@@ -365,11 +374,7 @@ CIWeaponTalentEncounter >> recordEnemySuppressedFrom: itemId previouslySuppresse
 	(mechanic = #overwhelm
 		and: [ itemId = weaponIdentifier and: [ alreadySuppressed = false ] ])
 		ifFalse: [ ^ self ].
-	overwhelmExpiries := (overwhelmExpiries ifNil: [ #() ])
-			select: [ :expiry | seconds < expiry ].
-	overwhelmExpiries size < (parameters at: #maxStacks)
-		ifTrue: [ overwhelmExpiries := overwhelmExpiries
-					copyWith: seconds + (parameters at: #durationSeconds) ]
+	self addTimedWeaponDamageStackAt: seconds
 ]
 
 { #category : 'combat' }
@@ -437,6 +442,10 @@ CIWeaponTalentEncounter >> recordPummelKillFrom: itemId at: seconds [
 { #category : 'combat' }
 CIWeaponTalentEncounter >> recordReloadFrom: itemId magazineCapacity: capacity roundsBeforeReload: remaining at: seconds [
 	self advanceTo: seconds.
+	mechanic = #pumpedUp
+		ifTrue: [ itemId = weaponIdentifier
+				ifTrue: [ self addTimedWeaponDamageStackAt: seconds ].
+			^ self ].
 	mechanic = #overflowing
 		ifTrue: [ (itemId = weaponIdentifier and: [ remaining = 0 ]) ifFalse: [ ^ nil ].
 			overflowingEmptyReloads := (overflowingEmptyReloads ifNil: [ 0 ]) + 1.

@@ -7954,6 +7954,68 @@ CIThatGameLaunchInventoryTest >> testPummelCombatEventsForBothVariants [
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testPumpedUpCombatEventsForBothVariants [
+	| catalog store specs |
+	catalog := CIGameItemTypes buildCatalog.
+	store := CIInventoryReadStore new.
+	specs := #(#('weapon.shotgun.DoubleBarrelShotgun' 'pumpedUp' 0.012 25) #('weapon.shotgun.named.Boomstick' 'weapon.shotgun.named.Boomstick.talent' 0.06 5)).
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| id pool roll item |
+			id := spec first.
+			pool := catalog talentPoolFor: id.
+			roll := ((pool indexOf: spec second) - 0.5) / pool size.
+			item := store
+					grantItem: id
+					type: id
+					values: {'weaponDamage' -> 0.10} asDictionary
+					from: catalog
+					forOwner: id
+					using: [ roll ].
+			self assert: item talentIdentifier equals: spec second.
+			item equippedSlotIdentifier: (catalog typeAt: id) slotIdentifier.
+			service replaceReadRows: {item} forOwner: id ].
+	service stop.
+	service := nil.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| encounter id bonus |
+			id := spec first.
+			encounter := service weaponTalentEncounterFor: id forVerifiedUser: id.
+			bonus := [ :seconds | (encounter damageBonusesAt: seconds) at: #weaponDamage ].
+			encounter
+				recordReloadFrom: 'other'
+				magazineCapacity: 5
+				roundsBeforeReload: 0
+				at: 0.
+			self assert: (bonus value: 0) equals: 0.
+			encounter
+				recordReloadFrom: id
+				magazineCapacity: 5
+				roundsBeforeReload: 1
+				at: 1.
+			self assert: (bonus value: 1) closeTo: spec third.
+			spec fourth
+				timesRepeat: [ encounter
+						recordReloadFrom: id
+						magazineCapacity: 5
+						roundsBeforeReload: 0
+						at: 2 ].
+			self assert: (bonus value: 2) closeTo: 0.30.
+			self assert: (bonus value: 10.99) closeTo: 0.30.
+			self assert: (bonus value: 11) closeTo: spec third * (spec fourth - 1).
+			self assert: (bonus value: 12) equals: 0.
+			encounter
+				recordReloadFrom: id
+				magazineCapacity: 5
+				roundsBeforeReload: 0
+				at: 13.
+			self assert: (bonus value: 13) closeTo: spec third ]
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testPvPGearTalentProfilesPreserveConflictsAndUseDocumentedOverrides [
 	| catalog normal perfect conflicting missing owner row encounter cover |
 	catalog := self catalogWithPrototypeGearFixtures.

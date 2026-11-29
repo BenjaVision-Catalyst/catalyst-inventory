@@ -1749,3 +1749,12 @@ streak. A completed streak starts a new count. The workbook leaves
 other streak breaks, reserve ammunition handling and bonus refresh
 unspecified. GT emits refill on each completed streak and keeps the
 original expiry while the damage bonus is active.
+
+## Pumped Up and Perfect Pumped Up
+
+Weapon Talents D68 supplies Pumped Up for shotguns. Weapons Named +
+Exotics E54 confirms Perfect Pumped Up on Boomstick. Each qualifying
+reload adds 1.2% Weapon Damage up to 25 stacks for standard or 6% up
+to five stacks for Perfect. Both reach 30%. Each granted stack
+lasts ten seconds. The workbook leaves refresh or replacement at
+cap unspecified. GT retains each stack's original expiry.
