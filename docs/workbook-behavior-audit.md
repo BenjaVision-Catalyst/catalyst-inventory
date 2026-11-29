@@ -1682,3 +1682,14 @@ other weapons' reloads do not contribute to the count. The workbook leaves
 capacity increase duration, stacking, and interaction with other
 modifiers unspecified. GT emits the multiplier at the trigger
 without imposing a lifetime.
+
+## Naked and Perfectly Naked
+
+Weapon Talents D45 supplies Naked for marksman rifles. Weapons
+Named + Exotics E82 confirms Perfectly Naked for Commando. A hit
+against an unarmored enemy grants 50% Headshot Damage. The bonus
+lasts five seconds for standard and eight for Perfect. The combat
+event supplies the target's armor state. The workbook leaves
+stacking and refresh unspecified. GT keeps the original expiry
+while active. Combat tests cover both reloaded variants, trigger
+attribution, the exact expiry and reactivation.

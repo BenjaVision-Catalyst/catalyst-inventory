@@ -5484,6 +5484,65 @@ CIThatGameLaunchInventoryTest >> testMurakamiAndOrtizReficereThresholdsAndUpgrad
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testNakedCombatEventsForBothVariants [
+	| catalog store specs |
+	catalog := CIGameItemTypes buildCatalog.
+	store := CIInventoryReadStore new.
+	specs := #(#('weapon.marksmanRifle.ClassicM44Carbine' 'naked' 5) #('weapon.marksmanRifle.named.Commando' 'weapon.marksmanRifle.named.Commando.talent' 8)).
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| id pool roll item |
+			id := spec first.
+			pool := catalog talentPoolFor: id.
+			roll := ((pool indexOf: spec second) - 0.5) / pool size.
+			item := store
+					grantItem: id
+					type: id
+					values: {'weaponDamage' -> 0.10} asDictionary
+					from: catalog
+					forOwner: id
+					using: [ roll ].
+			self assert: item talentIdentifier equals: spec second.
+			item equippedSlotIdentifier: (catalog typeAt: id) slotIdentifier.
+			service replaceReadRows: {item} forOwner: id ].
+	service stop.
+	service := nil.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| encounter id expiry |
+			id := spec first.
+			encounter := service weaponTalentEncounterFor: id forVerifiedUser: id.
+			encounter
+				recordEnemyHitFrom: id
+				targetHasArmor: true
+				at: 0.
+			encounter
+				recordEnemyHitFrom: 'other'
+				targetHasArmor: false
+				at: 1.
+			encounter
+				recordEnemyHitFrom: id
+				targetHasArmor: nil
+				at: 1.
+			self assert: (encounter headshotDamageBonusAt: 1) equals: 0.
+			encounter
+				recordEnemyHitFrom: id
+				targetHasArmor: false
+				at: 2.
+			self assert: (encounter headshotDamageBonusAt: 2) equals: 0.50.
+			expiry := 2 + spec third.
+			self assert: (encounter headshotDamageBonusAt: expiry - 0.01) equals: 0.50.
+			self assert: (encounter headshotDamageBonusAt: expiry) equals: 0.
+			encounter
+				recordEnemyHitFrom: id
+				targetHasArmor: false
+				at: expiry + 1.
+			self assert: (encounter headshotDamageBonusAt: expiry + 1) equals: 0.50 ]
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testNamedFixedAndExoticMinorAttributesSurviveInventoryRestart [
 	| owner rows named exotic |
 	self startInventory.
@@ -10024,7 +10083,7 @@ CIThatGameLaunchInventoryTest >> testStandardWorkbookWeaponTalentCombatEvents [
 		do: [ :spec | 
 			| talentId typeId pool roll item |
 			talentId := spec first.
-			typeId := #('weapon.assaultRifle.AUGA3CQC' 'weapon.lmg.StonerLAMG' 'weapon.rifle.ACRSS')
+			typeId := #('weapon.assaultRifle.AUGA3CQC' 'weapon.lmg.StonerLAMG' 'weapon.rifle.ACRSS' 'weapon.marksmanRifle.ClassicM44Carbine')
 					detect: [ :candidate | (catalog talentPoolFor: candidate) includes: talentId ].
 			pool := catalog talentPoolFor: typeId.
 			roll := ((pool indexOf: talentId) - 0.5) / pool size.

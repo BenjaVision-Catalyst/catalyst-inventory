@@ -23,7 +23,8 @@ Class {
 		'boomerangArmed',
 		'determinedArmed',
 		'weaponHandlingUntil',
-		'overflowingEmptyReloads'
+		'overflowingEmptyReloads',
+		'headshotDamageUntil'
 	],
 	#category : 'BVC-Inventory-Core',
 	#package : 'BVC-Inventory-Core'
@@ -162,6 +163,15 @@ CIWeaponTalentEncounter >> evidence [
 	^ (parameters at: #evidence) copy
 ]
 
+{ #category : 'combat' }
+CIWeaponTalentEncounter >> headshotDamageBonusAt: seconds [
+	self advanceTo: seconds.
+	(mechanic = #naked
+		and: [ headshotDamageUntil notNil and: [ seconds < headshotDamageUntil ] ])
+		ifFalse: [ ^ 0 ].
+	^ parameters at: #headshotDamageBonus
+]
+
 { #category : 'initialization' }
 CIWeaponTalentEncounter >> initializeWeapon: itemId talent: aTalent [
 	| rule |
@@ -269,6 +279,16 @@ CIWeaponTalentEncounter >> recordEnemyHitFrom: itemId distanceMetres: distance a
 	precisionStrikeStacks := 0.
 	weaponDamageUntil := seconds + (parameters at: #durationSeconds).
 	^ consumed
+]
+
+{ #category : 'combat' }
+CIWeaponTalentEncounter >> recordEnemyHitFrom: itemId targetHasArmor: armored at: seconds [
+	self advanceTo: seconds.
+	(mechanic = #naked
+		and: [ itemId = weaponIdentifier
+				and: [ armored = false
+						and: [ headshotDamageUntil isNil or: [ seconds >= headshotDamageUntil ] ] ] ])
+		ifTrue: [ headshotDamageUntil := seconds + (parameters at: #durationSeconds) ]
 ]
 
 { #category : 'combat' }
