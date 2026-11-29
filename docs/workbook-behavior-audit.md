@@ -1653,3 +1653,12 @@ E75 specifies 20% on Whisper and E87 specifies 25% on Brutus. GT
 uses those item-specific values for the fixed talents. Each hit
 supplies the current targeting state. Unknown targeting grants
 no amplifier. Target selection behavior remains unspecified.
+
+## Near Sighted and Perfectly Near Sighted
+
+Weapon Talents D37 documents the Standard and Perfect values.
+Weapons Named + Exotics E15 confirms Perfectly Near Sighted on
+Glory Daze. Both reduce Optimal Range by 35%. Standard adds 80%
+Stability and Perfect adds 100%. The GT shot event returns these
+passive modifiers for the weapon that fired. The workbook leaves
+their interaction with other stat modifiers unspecified.

@@ -5841,6 +5841,59 @@ CIThatGameLaunchInventoryTest >> testNamedGearReferencesPreserveSplitRowsAndExpo
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testNearSightedCombatEventsForBothVariants [
+	| catalog store specs |
+	catalog := CIGameItemTypes buildCatalog.
+	store := CIInventoryReadStore new.
+	specs := #(#('weapon.assaultRifle.AUGA3CQC' 'nearSighted' 0.80) #('weapon.assaultRifle.named.GloryDaze' 'weapon.assaultRifle.named.GloryDaze.talent' 1.0)).
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| id pool roll item |
+			id := spec first.
+			pool := catalog talentPoolFor: id.
+			roll := ((pool indexOf: spec second) - 0.5) / pool size.
+			item := store
+					grantItem: id
+					type: id
+					values: {'weaponDamage' -> 0.10} asDictionary
+					from: catalog
+					forOwner: id
+					using: [ roll ].
+			self assert: item talentIdentifier equals: spec second.
+			item equippedSlotIdentifier: (catalog typeAt: id) slotIdentifier.
+			service replaceReadRows: {item} forOwner: id ].
+	service stop.
+	service := nil.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| encounter id modifiers |
+			id := spec first.
+			encounter := service weaponTalentEncounterFor: id forVerifiedUser: id.
+			self
+				assert: (encounter
+						recordWeaponShotFrom: 'other'
+						magazineCapacity: 30
+						roundsBeforeShot: 30
+						at: 0) isNil.
+			modifiers := encounter
+					recordWeaponShotFrom: id
+					magazineCapacity: 30
+					roundsBeforeShot: 30
+					at: 1.
+			self assert: (modifiers at: #stability) closeTo: spec third.
+			self assert: 100 * (1 + (modifiers at: #optimalRange)) closeTo: 65.
+			self
+				assert: (encounter
+						recordWeaponShotFrom: id
+						magazineCapacity: 30
+						roundsBeforeShot: 1
+						at: 10)
+				equals: modifiers ]
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testNinjaBikeMessengerBackpackPreservesThreeCoreAttributesAfterReload [
 	| catalog type talent path store item cores |
 	catalog := CIGameItemTypes buildCatalog.

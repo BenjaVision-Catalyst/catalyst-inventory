@@ -369,6 +369,10 @@ CIWeaponTalentEncounter >> recordWeaponShotFrom: itemId at: seconds [
 CIWeaponTalentEncounter >> recordWeaponShotFrom: itemId magazineCapacity: capacity roundsBeforeShot: remaining at: seconds [
 	| doubledRemaining boundary |
 	self recordWeaponShotFrom: itemId at: seconds.
+	(mechanic = #nearSighted
+		and: [ itemId = weaponIdentifier and: [ remaining > 0 ] ])
+		ifTrue: [ ^ {#stability -> (parameters at: #stabilityBonus).
+				#optimalRange -> (parameters at: #optimalRangePenalty) negated} asDictionary ].
 	(mechanic = #measured and: [ itemId = weaponIdentifier ]) ifFalse: [ ^ nil ].
 	(capacity isInteger
 		and: [ capacity > 0
