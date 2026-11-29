@@ -838,3 +838,19 @@ ally repair. Tactical Superiority raises the damage to 25% and
 Advanced Combat Tactics raises the repair to 120%. Both upgrades
 combine. Repair stacking, duplicate delivery to the original
 recipient, and roll distributions remain unspecified.
+
+## Palisade Steelworks and Hard Wired
+
+Brandsets C10:M10 and Gearsets B23:I23, A24 supply the next families.
+Each has five regular non-holster pieces. Palisade uses Armor and
+Hard Wired uses Utility. Proxy and Combustor reference Palisade by
+family. Palisade grants 10% Armor on Kill, 24% Protection from Elites
+(12% in PvP), and +1 Utility at one, two, and three pieces.
+
+Hard Wired grants 15% Gadget Cooldown Reduction at two pieces,
+then 15% Gadget Damage and 30% Gadget Repair at three. At four,
+Feedback Loop reuses the workbook rule for Gadget use and cancel.
+Positive Reinforcement raises the 20-second damage and repair
+bonuses from 10% to 25%. Short Circuit reduces the cooldown
+from ten seconds to five. Both upgrades combine. Gadget-specific
+cancel eligibility and undocumented roll distributions remain open.

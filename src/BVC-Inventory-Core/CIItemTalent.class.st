@@ -108,7 +108,8 @@ CIItemTalent >> gadgetTalentRuleDescription [
 		label: 'Gadget talent rule';
 		classes: {CIAcostaGoBagRule.
 				CICombatMedicRule.
-				CITransferenceOverclockRule};
+				CITransferenceOverclockRule.
+				CIHardWiredFeedbackLoopRule};
 		reference: (MAStringDescription new
 				accessor: #evidence;
 				yourself) asContainer;

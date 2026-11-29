@@ -91,6 +91,24 @@ CIGearFamilyActivation >> family [
 ]
 
 { #category : 'combat' }
+CIGearFamilyActivation >> feedbackLoopEffectsOn: event secondsSinceLastActivation: elapsed [
+	| talent rule |
+	talent := self family setTalent.
+	(talent notNil and: [ self activeTalents includes: talent ])
+		ifFalse: [ ^ Dictionary new ].
+	rule := talent gadgetTalentRule.
+	(rule isKindOf: CIHardWiredFeedbackLoopRule) ifFalse: [ ^ Dictionary new ].
+	^ rule
+		effectsOnGadgetEvent: event
+		equippedPieces: self equippedCount
+		secondsSinceLastActivation: elapsed
+		positiveReinforcement: (self activeTalents
+				includes: (self family upgradeAtSlot: 'Chest'))
+		shortCircuit: (self activeTalents
+				includes: (self family upgradeAtSlot: 'Backpack'))
+]
+
+{ #category : 'combat' }
 CIGearFamilyActivation >> groundControlDamageBonusesAtFullArmor: atFullArmor [
 	| parameters fraction |
 	atFullArmor ifFalse: [ ^ Dictionary new ].

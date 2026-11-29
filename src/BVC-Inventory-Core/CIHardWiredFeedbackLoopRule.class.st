@@ -32,3 +32,14 @@ CIHardWiredFeedbackLoopRule >> effectsOnGadgetEvent: event equippedPieces: count
 CIHardWiredFeedbackLoopRule >> evidence [
 	^ 'Gearsets!E23:G23'
 ]
+
+{ #category : 'descriptions' }
+CIHardWiredFeedbackLoopRule >> evidenceDescription [
+	<magritteDescription>
+	^ MAMemoDescription new
+		accessor: #evidence;
+		label: 'Evidence';
+		priority: 10;
+		beReadOnly;
+		yourself
+]

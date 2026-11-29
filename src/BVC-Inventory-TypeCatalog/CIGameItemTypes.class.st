@@ -35,6 +35,7 @@ CIGameItemTypes class >> buildCatalog [
 	CIWorkbookFamilyData registerGolanAndEmberGearIn: catalog.
 	CIWorkbookFamilyData registerHabsburgAndFoundryGearIn: catalog.
 	CIWorkbookFamilyData registerLengmoAndFutureInitiativeGearIn: catalog.
+	CIWorkbookFamilyData registerPalisadeAndHardWiredGearIn: catalog.
 	CIWorkbookSpecializationData registerIn: catalog.
 	CIWorkbookGadgetData registerExpertiseRulesIn: catalog.
 	CIWorkbookAttributeData linkWeaponClassGenerationRulesIn: catalog.
