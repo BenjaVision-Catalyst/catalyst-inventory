@@ -2040,7 +2040,7 @@ CIThatGameLaunchInventoryTest >> testGearFamilyThresholdsAndModeValues [
 	self
 		assert: (catalog gearFamilies
 				count: [ :family | (family id beginsWith: 'brand.workbook.') not ])
-		equals: 11.
+		equals: 12.
 	rows := self
 			gearRowsForFamily: 'rookStandard'
 			slots: #('Mask' 'Gloves')
@@ -2753,7 +2753,7 @@ CIThatGameLaunchInventoryTest >> testLaunchInventoryAndTalentsSurviveRestart [
 	self
 		assert: (catalog activeDefinitions
 				count: [ :definition | definition isKindOf: CIGearType ])
-		equals: 145.
+		equals: 155.
 	self startInventory.
 	self
 		assert: (service provisionLaunchInventoryForVerifiedUser: owner)
@@ -4082,7 +4082,7 @@ CIThatGameLaunchInventoryTest >> testRegularFamilyGearGeneratesAndReloads [
 	catalog := CIGameItemTypes buildCatalog.
 	types := catalog activeDefinitions
 			select: [ :type | type isKindOf: CIWorkbookFamilyGearType ].
-	self assert: types size equals: 60.
+	self assert: types size equals: 70.
 	path := (directory / 'regular-family-gear.ston') fullName.
 	store := CIInventorySnapshotStore at: path.
 	runner := CIGearCatalogRunner new.
@@ -4114,7 +4114,7 @@ CIThatGameLaunchInventoryTest >> testRegularFamilyGearGeneratesAndReloads [
 					self assert: item talentIdentifier equals: id.
 					expected at: item itemIdentifier put: (runner inventorySignatureFor: item) ] ].
 	restored := (CIInventorySnapshotStore at: path) allRowsForOwner: 'families'.
-	self assert: restored size equals: 120.
+	self assert: restored size equals: 140.
 	restored
 		do: [ :row | 
 			self
@@ -7530,4 +7530,133 @@ CIThatGameLaunchInventoryTest >> testWorkbookTalentReferencesPreserveScopesAndEx
 	reference := (catalog talentReferencesNamed: 'Perpetuation') first.
 	self assert: reference talentIdentifier isNil.
 	self assert: (catalog talentAt: 'perpetuation' ifAbsent: [ nil ]) isNil
+]
+
+{ #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testYaahlAndHotshotThresholdsAndUpgrades [
+	| catalog runner loadout activate yaahl hotshot |
+	catalog := CIGameItemTypes buildCatalog.
+	runner := CIGearCatalogRunner new.
+	yaahl := 'brand.workbook.yaahlgear'.
+	hotshot := 'hotshot'.
+	loadout := [ :family :slots | 
+		slots
+			collect: [ :slot | 
+				| type row |
+				type := catalog activeDefinitions
+						detect: [ :definition | 
+							(definition isKindOf: CIWorkbookFamilyGearType)
+								and: [ definition gearFamilyIdentifier = family
+										and: [ definition gearSlotIdentifier = slot ] ] ].
+				row := CIInventoryReadStore new
+						grantItem: type id
+						type: type id
+						values: (runner
+								generationValuesFor: type generationLayout
+								layoutBoundary: #maximum)
+						from: catalog
+						forOwner: 'families'
+						using: [ 0 ].
+				row equippedSlotIdentifier: slot.
+				row ] ].
+	activate := [ :family :slots :mode | 
+		(CILoadoutFamilyEvaluator new
+			evaluateRows: (loadout value: family value: slots)
+			catalogue: catalog
+			mode: mode) detect: [ :activation | activation family id = family ] ].
+	#('The Hollow Man')
+		do: [ :name | 
+			| type |
+			type := catalog
+					typeAt: (catalog namedGearReferenceAt: name) itemDefinitionIdentifier.
+			self assert: type gearFamily identicalTo: (catalog gearFamilyAt: yaahl) ].
+	#(0 1 2 3)
+		do: [ :count | 
+			#(pve pvp)
+				do: [ :mode | 
+					| activation |
+					activation := activate
+							value: yaahl
+							value: (#('Mask' 'Gloves' 'KneePads') first: count)
+							value: mode.
+					self
+						assert: (activation activeTiers collect: #pieceCount) asArray
+						equals: (1 to: count) asArray.
+					self
+						assert: (activation modifiers collect: #magnitude) asArray
+						equals: ((mode = #pve ifTrue: [ #(0.10 0.10 0.40) ] ifFalse: [ #(0.10 0.10 0.40) ])
+								first: count) ] ].
+	#(1 2 3)
+		do: [ :count | 
+			| activation state |
+			activation := activate
+					value: hotshot
+					value: (#('Mask' 'Chest' 'Backpack') first: count)
+					value: #pve.
+			self
+				assert: (activation activeTiers collect: #pieceCount) asArray
+				equals: (2 to: count) asArray.
+			state := CIHotshotEncounterState forActivation: activation.
+			self
+				assertEmpty: (state
+						recordMarksmanRifleShotHeadshot: true
+						kill: true
+						atFullArmor: true) ].
+	#(#('Mask' 'Gloves' 'KneePads' 'Chest') #('Mask' 'Gloves' 'KneePads' 'Backpack') #('Mask' 'Gloves' 'Chest' 'Backpack'))
+		withIndexDo: [ :slots :index | 
+			| activation state cap reward |
+			activation := activate
+					value: hotshot
+					value: slots
+					value: #pve.
+			self
+				assert: (activation activeTiers collect: #pieceCount) asArray
+				equals: #(2 3 4).
+			self
+				assert: (activation modifiers collect: #magnitude) asArray
+				equals: #(0.30 0.30 0.30).
+			state := CIHotshotEncounterState forActivation: activation.
+			cap := #(1 0.50 1) at: index.
+			reward := state
+					recordMarksmanRifleShotHeadshot: true
+					kill: false
+					atFullArmor: false.
+			self assert: (reward at: #nextHeadshotAmplification) equals: 0.80.
+			reward := state
+					recordMarksmanRifleShotHeadshot: true
+					kill: false
+					atFullArmor: false.
+			self assert: (reward at: #armorRepairFraction) equals: 0.10.
+			reward := state
+					recordMarksmanRifleShotHeadshot: true
+					kill: false
+					atFullArmor: true.
+			self assert: (reward at: #refillMagazine).
+			self
+				assertEmpty: (state
+						recordMarksmanRifleShotHeadshot: true
+						kill: false
+						atFullArmor: true).
+			reward := state
+					recordMarksmanRifleShotHeadshot: true
+					kill: true
+					atFullArmor: true.
+			self
+				assert: reward
+				equals: {#nextHeadshotAmplification -> 0.80.
+						#bonusArmorFraction -> 0.10.
+						#maximumBonusArmorFraction -> cap.
+						#refillMagazine -> true} asDictionary.
+			self
+				assertEmpty: (state
+						recordMarksmanRifleShotHeadshot: false
+						kill: false
+						atFullArmor: true).
+			self assert: state headshots equals: (index = 1 ifTrue: [ 0 ] ifFalse: [ 5 ]).
+			self
+				assertEmpty: (state
+						recordMarksmanRifleShotHeadshot: false
+						kill: false
+						atFullArmor: true).
+			self assert: state headshots equals: 0 ]
 ]

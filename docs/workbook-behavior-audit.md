@@ -871,3 +871,18 @@ one-second decay events for the two-stack reduction. Max BPM raises
 the cap from 50 to 100 and Cold doubles bonus armor per stack from
 1% to 2%. Both upgrades combine. Same-hit Pulse ordering, decay
 tick scheduling, and undocumented roll distributions remain open.
+
+## Yaahl Gear and Hotshot
+
+Brandsets C12:M12 and Gearsets B27:I27, A28 supply the next families.
+Each has five regular non-holster pieces, with Armor (Yaahl) and
+Weapon Damage (Hotshot) cores. The Hollow Man links to Yaahl by family.
+Yaahl's thresholds grant 10% Hazard Protection, 10% Weapon Damage, and
+40% Pulse Resistance in PvE and PvP. Hotshot grants 30% Marksman Rifle
+Damage at two pieces and 30% Headshot Damage and Weapon Handling at
+three. At four pieces, Headache emits the documented headshot
+rewards in sequence. Stand Tall raises the bonus armor cap from
+50% to 100%. Lucky tolerates one miss in the modeled cycle.
+Checks cover both upgrades independently and together. Interactions
+with other weapon classes, bonus consumption and roll distributions
+remain outside the scenario.
