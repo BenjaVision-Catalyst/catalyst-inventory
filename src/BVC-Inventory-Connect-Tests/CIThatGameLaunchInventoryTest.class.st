@@ -283,6 +283,110 @@ CIThatGameLaunchInventoryTest >> testAcostaKneepadsGeneratesAndReloads [
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testAiraldiAndTipOfTheSpearThresholdsAndUpgrades [
+	| catalog runner loadout activate airaldi tipOfTheSpear variant |
+	catalog := CIGameItemTypes buildCatalog.
+	runner := CIGearCatalogRunner new.
+	airaldi := 'brand.workbook.airaldiholdings'.
+	tipOfTheSpear := 'tipOfTheSpear'.
+	loadout := [ :family :slots | 
+		slots
+			collect: [ :slot | 
+				| type row |
+				type := catalog activeDefinitions
+						detect: [ :definition | 
+							(definition isKindOf: CIWorkbookFamilyGearType)
+								and: [ definition gearFamilyIdentifier = family
+										and: [ definition gearSlotIdentifier = slot ] ] ].
+				row := CIInventoryReadStore new
+						grantItem: type id
+						type: type id
+						values: (runner
+								generationValuesFor: type generationLayout
+								layoutBoundary: #maximum)
+						from: catalog
+						forOwner: 'families'
+						using: [ 0 ].
+				row equippedSlotIdentifier: slot.
+				row ] ].
+	activate := [ :family :slots :mode | 
+		(CILoadoutFamilyEvaluator new
+			evaluateRows: (loadout value: family value: slots)
+			catalogue: catalog
+			mode: mode) detect: [ :activation | activation family id = family ] ].
+	#(0 1 2 3)
+		do: [ :count | 
+			#(pve pvp)
+				do: [ :mode | 
+					| activation |
+					activation := activate
+							value: airaldi
+							value: (#('Mask' 'Gloves' 'KneePads') first: count)
+							value: mode.
+					self
+						assert: (activation activeTiers collect: #pieceCount) asArray
+						equals: (1 to: count) asArray.
+					self
+						assert: (activation modifiers collect: #magnitude) asArray
+						equals: ((mode = #pve
+								ifTrue: [ mode = #pvp ifTrue: [ #(0.12 0.26 0.05) ] ifFalse: [ #(0.12 0.26 0.05) ] ]
+								ifFalse: [ mode = #pvp ifTrue: [ #(0.12 0.26 0.05) ] ifFalse: [ #(0.12 0.26 0.05) ] ])
+								first: count) ] ].
+	variant := catalog
+			typeAt: (catalog namedGearReferenceAt: 'Pristine Example') itemDefinitionIdentifier.
+	self assert: variant gearFamily identicalTo: (catalog gearFamilyAt: airaldi).
+	#(1 2 3)
+		do: [ :count | 
+			| activation |
+			activation := activate
+					value: tipOfTheSpear
+					value: (#('Mask' 'Chest' 'Backpack') first: count)
+					value: #pve.
+			self
+				assert: (activation activeTiers collect: #pieceCount) asArray
+				equals: (2 to: count) asArray.
+			self
+				assertEmpty: (activation aggressiveReconEffectsOnSignatureWeaponKillNumber: 3).
+			self assertEmpty: activation aggressiveReconPeriodicAmmoRule.
+			self assertEmpty: activation signatureMovesEffectsOnSignatureAmmoDepleted ].
+	#(#('Mask' 'Gloves' 'KneePads' 'Chest') #('Mask' 'Gloves' 'KneePads' 'Backpack') #('Mask' 'Gloves' 'Chest' 'Backpack'))
+		withIndexDo: [ :slots :index | 
+			| activation kill third multiplier |
+			activation := activate
+					value: tipOfTheSpear
+					value: slots
+					value: #pve.
+			self
+				assert: (activation activeTiers collect: #pieceCount) asArray
+				equals: #(2 3 4).
+			self
+				assert: (activation modifiers collect: #magnitude) asArray
+				equals: #(0.20 0.10).
+			multiplier := #(1 2 2) at: index.
+			self
+				assert: activation aggressiveReconPeriodicAmmoRule
+				equals: {#intervalSeconds -> 60.
+						#ammoGenerationMultiplier -> multiplier} asDictionary.
+			kill := activation aggressiveReconEffectsOnSignatureWeaponKillNumber: 2.
+			self
+				assert: kill
+				equals: {#signatureWeaponDamageAmplification -> (#(0.30 0.15 0.30) at: index).
+						#damageDurationSeconds -> 10.
+						#nextReloadSpeedBonus -> 0.25.
+						#stacks -> false} asDictionary.
+			third := activation aggressiveReconEffectsOnSignatureWeaponKillNumber: 3.
+			index = 2
+				ifTrue: [ self assert: third equals: kill ]
+				ifFalse: [ self assert: (third at: #ammoGenerationMultiplier) equals: multiplier ].
+			index = 1
+				ifTrue: [ self assertEmpty: activation signatureMovesEffectsOnSignatureAmmoDepleted ]
+				ifFalse: [ self
+						assert: activation signatureMovesEffectsOnSignatureAmmoDepleted
+						equals: {#totalWeaponDamage -> 0.50.
+								#durationSeconds -> 15} asDictionary ] ]
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testAllDocumentedGadgetHasteTracksResolveAsSpeed [
 	| catalog cases track variant result |
 	catalog := CIGameItemTypes buildCatalog.
@@ -2608,7 +2712,7 @@ CIThatGameLaunchInventoryTest >> testGearFamilyThresholdsAndModeValues [
 	self
 		assert: (catalog gearFamilies
 				count: [ :family | (family id beginsWith: 'brand.workbook.') not ])
-		equals: 22.
+		equals: 23.
 	rows := self
 			gearRowsForFamily: 'rookStandard'
 			slots: #('Mask' 'Gloves')
@@ -3428,7 +3532,7 @@ CIThatGameLaunchInventoryTest >> testLaunchInventoryAndTalentsSurviveRestart [
 	self
 		assert: (catalog activeDefinitions
 				count: [ :definition | definition isKindOf: CIGearType ])
-		equals: 255.
+		equals: 265.
 	self startInventory.
 	self
 		assert: (service provisionLaunchInventoryForVerifiedUser: owner)
@@ -4858,7 +4962,7 @@ CIThatGameLaunchInventoryTest >> testRegularFamilyGearGeneratesAndReloads [
 	catalog := CIGameItemTypes buildCatalog.
 	types := catalog activeDefinitions
 			select: [ :type | type isKindOf: CIWorkbookFamilyGearType ].
-	self assert: types size equals: 170.
+	self assert: types size equals: 180.
 	path := (directory / 'regular-family-gear.ston') fullName.
 	store := CIInventoryReadStore new.
 	runner := CIGearCatalogRunner new.
@@ -4893,7 +4997,7 @@ CIThatGameLaunchInventoryTest >> testRegularFamilyGearGeneratesAndReloads [
 		replaceRows: (store allRowsForOwner: 'families')
 		forOwner: 'families'.
 	restored := (CIInventorySnapshotStore at: path) allRowsForOwner: 'families'.
-	self assert: restored size equals: 340.
+	self assert: restored size equals: 360.
 	restored
 		do: [ :row | 
 			self

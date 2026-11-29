@@ -1068,3 +1068,22 @@ upgrades combine. Damage is modeled as an amplifier for the documented
 sources in H47, using complete 5% bonus armor steps and a 20% cap.
 Partial-step treatment, armor stacking and roll distributions remain
 unspecified.
+
+## Airaldi Holdings and Tip of the Spear
+
+Brandsets C23:M23 and Gearsets B49:I49, A50 supply these families.
+Each has five regular non-holster pieces with Weapon Damage cores.
+Pristine Example links to Airaldi by family. The brand grants 12%
+Marksman Rifle Damage, 26% Headshot Damage, and 5% Damage to Armor
+in PvE and PvP.
+
+Tip of the Spear grants 20% Signature Weapon Damage and 10% Weapon
+Damage at two and three pieces. At four, Aggressive Recon emits a
+10-second signature weapon damage amplifier on kill, a next-reload
+speed bonus, and a periodic ammo grant rule. Specialized Destruction
+raises the amplifier from 15% to 30% and generates ammo on every
+third signature weapon kill. Signature Moves doubles the generated
+ammo and emits 50% total weapon damage for 15 seconds on full
+signature ammo depletion. Both upgrades were checked separately and
+together. Base ammo quantity, timer restart details, and undocumented
+roll distributions remain unspecified.

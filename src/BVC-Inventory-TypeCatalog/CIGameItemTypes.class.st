@@ -46,6 +46,7 @@ CIGameItemTypes class >> buildCatalog [
 	CIWorkbookFamilyData registerMurakamiAndOrtizReficereGearIn: catalog.
 	CIWorkbookFamilyData registerRichterKaiserAndRefactorGearIn: catalog.
 	CIWorkbookFamilyData registerWyvernAndSystemCorruptionGearIn: catalog.
+	CIWorkbookFamilyData registerAiraldiAndTipOfTheSpearGearIn: catalog.
 	CIWorkbookFamilyData registerShinyMonkeyAndRiggerGearIn: catalog.
 	CIWorkbookFamilyData registerEdelweissAndStrikersBattlegearGearIn: catalog.
 	CIWorkbookSpecializationData registerIn: catalog.

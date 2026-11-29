@@ -53,6 +53,38 @@ CIGearFamilyActivation >> activeTiers [
 ]
 
 { #category : 'combat' }
+CIGearFamilyActivation >> aggressiveReconEffectsOnSignatureWeaponKillNumber: killNumber [
+	| parameters interval effects |
+	parameters := self effectiveSetParameters.
+	(parameters notNil
+		and: [ parameters includesKey: #signatureKillDamageAmplification ])
+		ifFalse: [ ^ Dictionary new ].
+	effects := {#signatureWeaponDamageAmplification
+				-> (parameters at: #signatureKillDamageAmplification).
+			#damageDurationSeconds -> (parameters at: #signatureKillDamageSeconds).
+			#nextReloadSpeedBonus -> (parameters at: #signatureNextReloadSpeedBonus).
+			#stacks -> false} asDictionary.
+	interval := parameters at: #signatureKillsPerAmmoGrant ifAbsent: [ nil ].
+	(interval notNil and: [ killNumber > 0 and: [ killNumber \\ interval = 0 ] ])
+		ifTrue: [ effects
+				at: #ammoGenerationMultiplier
+				put: (parameters at: #signatureAmmoGenerationMultiplier) ].
+	^ effects
+]
+
+{ #category : 'combat' }
+CIGearFamilyActivation >> aggressiveReconPeriodicAmmoRule [
+	| parameters |
+	parameters := self effectiveSetParameters.
+	(parameters notNil
+		and: [ parameters includesKey: #signatureAmmoRegenerationSeconds ])
+		ifFalse: [ ^ Dictionary new ].
+	^ {#intervalSeconds -> (parameters at: #signatureAmmoRegenerationSeconds).
+		#ammoGenerationMultiplier
+			-> (parameters at: #signatureAmmoGenerationMultiplier)} asDictionary
+]
+
+{ #category : 'combat' }
 CIGearFamilyActivation >> apexPredatorEffectsOnKillWithWeapon: weaponKill targetDebuffed: debuffed [
 	| parameters |
 	(weaponKill and: [ debuffed ]) ifFalse: [ ^ Dictionary new ].
@@ -363,4 +395,17 @@ CIGearFamilyActivation >> riggerDamageBuffOnGadgetInteraction: action buffActive
 				equippedPieces: self equippedCount
 				buffActive: active
 				bestBuds: (self activeTalents includes: (self family upgradeAtSlot: 'Chest')) ]
+]
+
+{ #category : 'combat' }
+CIGearFamilyActivation >> signatureMovesEffectsOnSignatureAmmoDepleted [
+	| parameters |
+	parameters := self effectiveSetParameters.
+	(parameters notNil
+		and: [ parameters includesKey: #totalWeaponDamageOnSignatureAmmoDepleted ])
+		ifFalse: [ ^ Dictionary new ].
+	^ {#totalWeaponDamage
+			-> (parameters at: #totalWeaponDamageOnSignatureAmmoDepleted).
+		#durationSeconds -> (parameters at: #signatureAmmoDepletedBonusSeconds)}
+		asDictionary
 ]
