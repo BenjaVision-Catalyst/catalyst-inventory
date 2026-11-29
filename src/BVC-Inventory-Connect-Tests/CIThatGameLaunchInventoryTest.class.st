@@ -8514,6 +8514,58 @@ CIThatGameLaunchInventoryTest >> testSlingshotGeneratesWithDocumentedTotalOptima
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testSoftSpotCombatEventsForBothVariants [
+	| catalog store specs |
+	catalog := CIGameItemTypes buildCatalog.
+	store := CIInventoryReadStore new.
+	specs := #(#('weapon.assaultRifle.AUGA3CQC' 'softSpot' 0.19) #('weapon.rifle.named.Achilles' 'weapon.rifle.named.Achilles.talent' 0.24) #('weapon.marksmanRifle.named.Instigator' 'weapon.marksmanRifle.named.Instigator.talent' 0.24)).
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| id pool roll item |
+			id := spec first.
+			pool := catalog talentPoolFor: id.
+			roll := ((pool indexOf: spec second) - 0.5) / pool size.
+			item := store
+					grantItem: id
+					type: id
+					values: {'weaponDamage' -> 0.10} asDictionary
+					from: catalog
+					forOwner: id
+					using: [ roll ].
+			self assert: item talentIdentifier equals: spec second.
+			item equippedSlotIdentifier: 'RangedWeapon'.
+			service replaceReadRows: {item} forOwner: id ].
+	service stop.
+	service := nil.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| encounter id |
+			id := spec first.
+			encounter := service weaponTalentEncounterFor: id forVerifiedUser: id.
+			encounter
+				recordEnemyHitFrom: id
+				critical: false
+				headshot: true
+				at: 0.
+			encounter recordWeakpointDestroyedFrom: 'other' at: 1.
+			self assert: ((encounter damageBonusesAt: 1) at: #weaponDamage) equals: 0.
+			encounter recordWeakpointDestroyedFrom: id at: 2.
+			self
+				assert: ((encounter damageBonusesAt: 2) at: #weaponDamage)
+				closeTo: spec third.
+			self
+				assert: ((encounter damageBonusesAt: 16.99) at: #weaponDamage)
+				closeTo: spec third.
+			self assert: ((encounter damageBonusesAt: 17) at: #weaponDamage) equals: 0.
+			encounter recordWeakpointDestroyedFrom: id at: 18.
+			self
+				assert: ((encounter damageBonusesAt: 18) at: #weaponDamage)
+				closeTo: spec third ]
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testSokolovThresholdsAndNamedLinks [
 	| catalog family runner store evaluator rows |
 	catalog := CIGameItemTypes buildCatalog.

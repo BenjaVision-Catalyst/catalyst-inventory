@@ -106,6 +106,9 @@ CIWeaponTalentEncounter >> damageBonusesAt: seconds [
 							ifTrue: [ parameters at: #criticalHitDamage ]
 							ifFalse: [ 0 ])} asDictionary ].
 	weaponBonus := 0.
+	(mechanic = #softSpot
+		and: [ weaponDamageUntil notNil and: [ seconds < weaponDamageUntil ] ])
+		ifTrue: [ weaponBonus := parameters at: #weaponDamageBonus ].
 	skillBonus := 0.
 	mechanic = #inSync
 		ifTrue: [ (weaponDamageUntil notNil and: [ seconds < weaponDamageUntil ])
@@ -272,6 +275,15 @@ CIWeaponTalentEncounter >> recordReloadFrom: itemId magazineCapacity: capacity r
 	frenzyBonus := capacity // (parameters at: #roundsPerStep)
 			* (parameters at: #bonusPerStep).
 	weaponDamageUntil := seconds + (parameters at: #durationSeconds)
+]
+
+{ #category : 'combat' }
+CIWeaponTalentEncounter >> recordWeakpointDestroyedFrom: itemId at: seconds [
+	self advanceTo: seconds.
+	(mechanic = #softSpot
+		and: [ itemId = weaponIdentifier
+				and: [ weaponDamageUntil isNil or: [ seconds >= weaponDamageUntil ] ] ])
+		ifTrue: [ weaponDamageUntil := seconds + (parameters at: #durationSeconds) ]
 ]
 
 { #category : 'combat' }

@@ -1577,3 +1577,14 @@ damage ordering on the hit that applies Ensnare unspecified.
 
 Combat tests exercise both variants after inventory reload, including
 kill attribution, one-time consumption and damage on ensnared targets.
+
+## Soft Spot and Perfect Soft Spot
+
+Weapon Talents D26 supplies standard Soft Spot. Weapons Named +
+Exotics E74 and E86 confirm Perfect Soft Spot for Achilles and
+Instigator. A weakpoint destruction event attributed to the equipped
+weapon grants 19% standard or 24% Perfect Weapon Damage for 15
+seconds. The workbook leaves stacking and refresh unspecified.
+The rule keeps one active window and does not extend it on a second
+destruction event while active. Combat tests cover both variants
+after inventory reload, including attribution and exact expiry.
