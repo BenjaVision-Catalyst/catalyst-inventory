@@ -1770,3 +1770,14 @@ following the sheet's color key. The combat event supplies pellet
 hits on one target. A qualifying result arms the next shot from the
 same weapon and that shot consumes the modifier. The workbook leaves
 multi-target aggregation, reload and weapon-swap behavior unspecified.
+
+## Salvage and Perfect Salvage
+
+Weapon Talents D72 supplies standard Salvage for pistols. Weapons
+Named + Exotics E96 confirms Perfect Salvage for Lightning Rod. A
+kill attributed to the weapon has a 70% standard or 85% Perfect
+chance to emit a magazine refill. The event uses one supplied random
+sample for each qualifying kill and none for another weapon. The
+workbook leaves interaction with reserve ammunition unspecified.
+Combat tests verify the probability boundary for both variants
+after inventory reload.

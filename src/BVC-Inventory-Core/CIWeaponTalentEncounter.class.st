@@ -500,6 +500,14 @@ CIWeaponTalentEncounter >> recordReloadFrom: itemId magazineCapacity: capacity r
 ]
 
 { #category : 'combat' }
+CIWeaponTalentEncounter >> recordSalvageKillFrom: itemId at: seconds using: sample [
+	self advanceTo: seconds.
+	(mechanic = #salvage and: [ itemId = weaponIdentifier ]) ifFalse: [ ^ nil ].
+	sample value < (parameters at: #magazineRefillChance) ifFalse: [ ^ nil ].
+	^ {#refillMagazine -> true} asDictionary
+]
+
+{ #category : 'combat' }
 CIWeaponTalentEncounter >> recordWeakpointDestroyedFrom: itemId at: seconds [
 	self advanceTo: seconds.
 	(mechanic = #softSpot

@@ -8827,6 +8827,64 @@ CIThatGameLaunchInventoryTest >> testSadistArmsOneBleedOnTheNextHitFromTheSameWe
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testSalvageCombatEventsForBothVariants [
+	| catalog store specs |
+	catalog := CIGameItemTypes buildCatalog.
+	store := CIInventoryReadStore new.
+	specs := #(#('weapon.pistol.M1911' 'salvage' 0.70) #('weapon.pistol.named.LightningRod' 'weapon.pistol.named.LightningRod.talent' 0.85)).
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| id pool roll item |
+			id := spec first.
+			pool := catalog talentPoolFor: id.
+			roll := ((pool indexOf: spec second) - 0.5) / pool size.
+			item := store
+					grantItem: id
+					type: id
+					values: {'weaponDamage' -> 0.10} asDictionary
+					from: catalog
+					forOwner: id
+					using: [ roll ].
+			self assert: item talentIdentifier equals: spec second.
+			item equippedSlotIdentifier: (catalog typeAt: id) slotIdentifier.
+			service replaceReadRows: {item} forOwner: id ].
+	service stop.
+	service := nil.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| encounter id |
+			id := spec first.
+			encounter := service weaponTalentEncounterFor: id forVerifiedUser: id.
+			self
+				assert: (encounter
+						recordSalvageKillFrom: 'other'
+						at: 0
+						using: [ self error: 'Other weapon kill sampled' ]) isNil.
+			self
+				assert: (encounter
+						recordSalvageKillFrom: id
+						at: 1
+						using: [ spec third ]) isNil.
+			self
+				assert: ((encounter
+						recordSalvageKillFrom: id
+						at: 2
+						using: [ spec third - 0.001 ]) at: #refillMagazine).
+			self
+				assert: (encounter
+						recordSalvageKillFrom: id
+						at: 3
+						using: [ 0.99 ]) isNil.
+			self
+				assert: ((encounter
+						recordSalvageKillFrom: id
+						at: 4
+						using: [ 0 ]) at: #refillMagazine) ]
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testSavedSpecializationChangesGadgetTierAndSurvivesRestart [
 	| owner catalog gadget loadout stats graph |
 	self startInventory.
@@ -10548,7 +10606,7 @@ CIThatGameLaunchInventoryTest >> testStandardWorkbookWeaponTalentCombatEvents [
 		do: [ :spec | 
 			| talentId typeId pool roll item |
 			talentId := spec first.
-			typeId := #('weapon.assaultRifle.AUGA3CQC' 'weapon.lmg.StonerLAMG' 'weapon.rifle.ACRSS' 'weapon.marksmanRifle.ClassicM44Carbine' 'weapon.smg.ConvertedSMG9' 'weapon.shotgun.DoubleBarrelShotgun')
+			typeId := #('weapon.assaultRifle.AUGA3CQC' 'weapon.lmg.StonerLAMG' 'weapon.rifle.ACRSS' 'weapon.marksmanRifle.ClassicM44Carbine' 'weapon.smg.ConvertedSMG9' 'weapon.shotgun.DoubleBarrelShotgun' 'weapon.pistol.M1911')
 					detect: [ :candidate | (catalog talentPoolFor: candidate) includes: talentId ].
 			pool := catalog talentPoolFor: typeId.
 			roll := ((pool indexOf: talentId) - 0.5) / pool size.
