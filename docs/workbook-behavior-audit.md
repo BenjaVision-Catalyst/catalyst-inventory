@@ -854,3 +854,20 @@ Positive Reinforcement raises the 20-second damage and repair
 bonuses from 10% to 25%. Short Circuit reduces the cooldown
 from ten seconds to five. Both upgrades combine. Gadget-specific
 cancel eligibility and undocumented roll distributions remain open.
+
+## Uzina Getica and Heartbreaker
+
+Brandsets C11:M11 and Gearsets B25:I25, A26 supply these families.
+Each has five regular non-holster pieces with Armor cores. The Setup
+and Closer reference Uzina Getica by family. Uzina grants 5% Total
+Armor, 10% Armor on Kill, and 30% Hazard Protection at one, two,
+and three pieces in PvE and PvP.
+
+Heartbreaker grants 15% assault rifle and LMG damage at two pieces,
+then 15% Weapon Handling at three. Heartstopper applies five seconds
+of Pulse on headshots and adds and refreshes five-second stacks on
+weapon hits against pulsed enemies. The encounter uses explicit
+one-second decay events for the two-stack reduction. Max BPM raises
+the cap from 50 to 100 and Cold doubles bonus armor per stack from
+1% to 2%. Both upgrades combine. Same-hit Pulse ordering, decay
+tick scheduling, and undocumented roll distributions remain open.

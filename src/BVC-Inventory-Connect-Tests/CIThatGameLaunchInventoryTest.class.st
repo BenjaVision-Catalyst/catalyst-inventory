@@ -2040,7 +2040,7 @@ CIThatGameLaunchInventoryTest >> testGearFamilyThresholdsAndModeValues [
 	self
 		assert: (catalog gearFamilies
 				count: [ :family | (family id beginsWith: 'brand.workbook.') not ])
-		equals: 10.
+		equals: 11.
 	rows := self
 			gearRowsForFamily: 'rookStandard'
 			slots: #('Mask' 'Gloves')
@@ -2753,7 +2753,7 @@ CIThatGameLaunchInventoryTest >> testLaunchInventoryAndTalentsSurviveRestart [
 	self
 		assert: (catalog activeDefinitions
 				count: [ :definition | definition isKindOf: CIGearType ])
-		equals: 135.
+		equals: 145.
 	self startInventory.
 	self
 		assert: (service provisionLaunchInventoryForVerifiedUser: owner)
@@ -4082,7 +4082,7 @@ CIThatGameLaunchInventoryTest >> testRegularFamilyGearGeneratesAndReloads [
 	catalog := CIGameItemTypes buildCatalog.
 	types := catalog activeDefinitions
 			select: [ :type | type isKindOf: CIWorkbookFamilyGearType ].
-	self assert: types size equals: 50.
+	self assert: types size equals: 60.
 	path := (directory / 'regular-family-gear.ston') fullName.
 	store := CIInventorySnapshotStore at: path.
 	runner := CIGearCatalogRunner new.
@@ -4114,7 +4114,7 @@ CIThatGameLaunchInventoryTest >> testRegularFamilyGearGeneratesAndReloads [
 					self assert: item talentIdentifier equals: id.
 					expected at: item itemIdentifier put: (runner inventorySignatureFor: item) ] ].
 	restored := (CIInventorySnapshotStore at: path) allRowsForOwner: 'families'.
-	self assert: restored size equals: 100.
+	self assert: restored size equals: 120.
 	restored
 		do: [ :row | 
 			self
@@ -6509,6 +6509,108 @@ CIThatGameLaunchInventoryTest >> testUnwaveringRefreshAndSwapLockoutApplyAcrossW
 		at: 16.
 	self assert: (second weaponHandlingBonusAt: 16) equals: 4.
 	self assert: (first weaponHandlingBonusAt: 16) equals: 0
+]
+
+{ #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testUzinaAndHeartbreakerThresholdsAndUpgrades [
+	| catalog runner loadout activate uzina heartbreaker |
+	catalog := CIGameItemTypes buildCatalog.
+	runner := CIGearCatalogRunner new.
+	uzina := 'brand.workbook.uzinagetica'.
+	heartbreaker := 'heartbreaker'.
+	loadout := [ :family :slots | 
+		slots
+			collect: [ :slot | 
+				| type row |
+				type := catalog activeDefinitions
+						detect: [ :definition | 
+							(definition isKindOf: CIWorkbookFamilyGearType)
+								and: [ definition gearFamilyIdentifier = family
+										and: [ definition gearSlotIdentifier = slot ] ] ].
+				row := CIInventoryReadStore new
+						grantItem: type id
+						type: type id
+						values: (runner
+								generationValuesFor: type generationLayout
+								layoutBoundary: #maximum)
+						from: catalog
+						forOwner: 'families'
+						using: [ 0 ].
+				row equippedSlotIdentifier: slot.
+				row ] ].
+	activate := [ :family :slots :mode | 
+		(CILoadoutFamilyEvaluator new
+			evaluateRows: (loadout value: family value: slots)
+			catalogue: catalog
+			mode: mode) detect: [ :activation | activation family id = family ] ].
+	#('The Setup' 'Closer')
+		do: [ :name | 
+			| type |
+			type := catalog
+					typeAt: (catalog namedGearReferenceAt: name) itemDefinitionIdentifier.
+			self assert: type gearFamily identicalTo: (catalog gearFamilyAt: uzina) ].
+	#(0 1 2 3)
+		do: [ :count | 
+			#(pve pvp)
+				do: [ :mode | 
+					| activation |
+					activation := activate
+							value: uzina
+							value: (#('Mask' 'Gloves' 'KneePads') first: count)
+							value: mode.
+					self
+						assert: (activation activeTiers collect: #pieceCount) asArray
+						equals: (1 to: count) asArray.
+					self
+						assert: (activation modifiers collect: #magnitude) asArray
+						equals: ((mode = #pve ifTrue: [ #(0.05 0.10 0.30) ] ifFalse: [ #(0.05 0.10 0.30) ])
+								first: count) ] ].
+	#(1 2 3)
+		do: [ :count | 
+			| activation state |
+			activation := activate
+					value: heartbreaker
+					value: (#('Mask' 'Chest' 'Backpack') first: count)
+					value: #pve.
+			self
+				assert: (activation activeTiers collect: #pieceCount) asArray
+				equals: (2 to: count) asArray.
+			state := CIHeartbreakerEncounterState forActivation: activation.
+			self assert: state pulseDurationOnHeadshot equals: 0.
+			self assert: (state recordWeaponHitAgainstPulsed: true at: 0) equals: 0 ].
+	#(#('Mask' 'Gloves' 'KneePads' 'Chest') #('Mask' 'Gloves' 'KneePads' 'Backpack') #('Mask' 'Gloves' 'Chest' 'Backpack'))
+		withIndexDo: [ :slots :index | 
+			| activation state cap armorPerStack |
+			activation := activate
+					value: heartbreaker
+					value: slots
+					value: #pve.
+			self
+				assert: (activation activeTiers collect: #pieceCount) asArray
+				equals: #(2 3 4).
+			self
+				assert: (activation modifiers collect: #magnitude) asArray
+				equals: #(0.15 0.15 0.15).
+			state := CIHeartbreakerEncounterState forActivation: activation.
+			cap := #(100 50 100) at: index.
+			armorPerStack := #(0.01 0.02 0.02) at: index.
+			self assert: state pulseDurationOnHeadshot equals: 5.
+			self assert: (state recordWeaponHitAgainstPulsed: false at: 0) equals: 0.
+			101 timesRepeat: [ state recordWeaponHitAgainstPulsed: true at: 0 ].
+			self assert: state stacks equals: cap.
+			self assert: state bonusArmorFraction closeTo: cap * armorPerStack.
+			self
+				assert: (state weaponDamageMultiplierAgainstPulsed: true)
+				closeTo: 1 + (0.011 * cap).
+			self assert: (state weaponDamageMultiplierAgainstPulsed: false) equals: 1.
+			self assert: (state recordDecayTickAt: 1) equals: cap - 2.
+			self assert: (state recordWeaponHitAgainstPulsed: true at: 2) equals: cap - 1.
+			self assert: state expiresAt equals: 7.
+			state advanceTo: 6.99.
+			self assert: state stacks equals: cap - 1.
+			state advanceTo: 7.
+			self assert: state stacks equals: 0.
+			self assert: state bonusArmorFraction equals: 0 ]
 ]
 
 { #category : 'tests' }
