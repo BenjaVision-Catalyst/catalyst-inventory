@@ -1609,3 +1609,14 @@ five-second window even at cap. At expiry the next headshot starts
 a new stack. Triggering-hit damage ordering remains unspecified.
 Combat tests cover attribution, stack gain and cap, refresh, exact
 expiry and rebuilding after inventory reload.
+
+## Boomerang and Perfect Boomerang
+
+Weapon Talents D30 supplies standard Boomerang and Weapons Named +
+Exotics E65 confirms Perfect Boomerang for The Virginian. Critical
+hits have a 50% standard or 75% Perfect chance to return one round.
+A successful return arms 40% standard or 50% Perfect damage on the
+next shot, with consumption at firing. Combat tests cover both
+reloaded weapons, sample boundaries and one-time consumption.
+The workbook leaves interactions with magazine limits, reloads and
+weapon swaps unspecified.

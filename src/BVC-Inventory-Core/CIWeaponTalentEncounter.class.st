@@ -19,7 +19,8 @@ Class {
 		'strainedFiringStartedAt',
 		'precisionStrikeStacks',
 		'streamlineBlocked',
-		'riflemanStacks'
+		'riflemanStacks',
+		'boomerangArmed'
 	],
 	#category : 'BVC-Inventory-Core',
 	#package : 'BVC-Inventory-Core'
@@ -64,6 +65,16 @@ CIWeaponTalentEncounter >> burnResistanceReductionOnEnemyDamageFrom: itemId [
 		stat: #burnResistance
 		fraction: (parameters at: #burnResistanceReduction)
 		durationSeconds: (parameters at: #durationSeconds)
+]
+
+{ #category : 'combat' }
+CIWeaponTalentEncounter >> consumeBoomerangShotDamageFrom: itemId at: seconds [
+	self advanceTo: seconds.
+	(mechanic = #boomerang
+		and: [ itemId = weaponIdentifier and: [ boomerangArmed = true ] ])
+		ifFalse: [ ^ 0 ].
+	boomerangArmed := false.
+	^ parameters at: #nextShotDamageBonus
 ]
 
 { #category : 'combat' }
@@ -163,6 +174,16 @@ CIWeaponTalentEncounter >> precisionStrikeDamageMultiplierAgainstEnemyAtMetres: 
 						and: [ distance between: 0 and: (parameters at: #rangeMetres) ] ] ])
 		ifFalse: [ ^ 1 ].
 	^ 1 + (parameters at: #damageAmplification)
+]
+
+{ #category : 'combat' }
+CIWeaponTalentEncounter >> recordBoomerangHitFrom: itemId critical: critical at: seconds using: sample [
+	self advanceTo: seconds.
+	(mechanic = #boomerang and: [ itemId = weaponIdentifier and: [ critical ] ])
+		ifFalse: [ ^ 0 ].
+	sample value < (parameters at: #returnChance) ifFalse: [ ^ 0 ].
+	boomerangArmed := true.
+	^ 1
 ]
 
 { #category : 'combat' }

@@ -1207,6 +1207,75 @@ CIThatGameLaunchInventoryTest >> testBluescreenStackBandsShieldGateAndMarkedKill
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testBoomerangCombatEventsForBothVariants [
+	| catalog store specs |
+	catalog := CIGameItemTypes buildCatalog.
+	store := CIInventoryReadStore new.
+	specs := #(#('weapon.rifle.ACRSS' 'boomerang' 0.50 0.40) #('weapon.rifle.named.TheVirginian' 'weapon.rifle.named.TheVirginian.talent' 0.75 0.50)).
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| id pool roll item |
+			id := spec first.
+			pool := catalog talentPoolFor: id.
+			roll := ((pool indexOf: spec second) - 0.5) / pool size.
+			item := store
+					grantItem: id
+					type: id
+					values: {'weaponDamage' -> 0.10} asDictionary
+					from: catalog
+					forOwner: id
+					using: [ roll ].
+			self assert: item talentIdentifier equals: spec second.
+			item equippedSlotIdentifier: 'RangedWeapon'.
+			service replaceReadRows: {item} forOwner: id ].
+	service stop.
+	service := nil.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| encounter id |
+			id := spec first.
+			encounter := service weaponTalentEncounterFor: id forVerifiedUser: id.
+			self
+				assert: (encounter
+						recordBoomerangHitFrom: id
+						critical: false
+						at: 0
+						using: [ self error: 'Noncritical hit sampled' ])
+				equals: 0.
+			self
+				assert: (encounter
+						recordBoomerangHitFrom: 'other'
+						critical: true
+						at: 0
+						using: [ self error: 'Other weapon sampled' ])
+				equals: 0.
+			self
+				assert: (encounter
+						recordBoomerangHitFrom: id
+						critical: true
+						at: 1
+						using: [ spec third ])
+				equals: 0.
+			self assert: (encounter consumeBoomerangShotDamageFrom: id at: 2) equals: 0.
+			self
+				assert: (encounter
+						recordBoomerangHitFrom: id
+						critical: true
+						at: 3
+						using: [ spec third - 0.001 ])
+				equals: 1.
+			self
+				assert: (encounter consumeBoomerangShotDamageFrom: 'other' at: 4)
+				equals: 0.
+			self
+				assert: (encounter consumeBoomerangShotDamageFrom: id at: 4)
+				closeTo: spec fourth.
+			self assert: (encounter consumeBoomerangShotDamageFrom: id at: 5) equals: 0 ]
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testBrazosAndAcesThresholdsAndUpgrades [
 	| catalog runner loadout activate brazos acesAndEights |
 	catalog := CIGameItemTypes buildCatalog.
@@ -9544,11 +9613,8 @@ CIThatGameLaunchInventoryTest >> testStandardWorkbookWeaponTalentCombatEvents [
 		do: [ :spec | 
 			| talentId typeId pool roll item |
 			talentId := spec first.
-			typeId := talentId = 'frenzy'
-					ifTrue: [ 'weapon.lmg.StonerLAMG' ]
-					ifFalse: [ talentId = 'rifleman'
-							ifTrue: [ 'weapon.rifle.ACRSS' ]
-							ifFalse: [ 'weapon.assaultRifle.AUGA3CQC' ] ].
+			typeId := #('weapon.assaultRifle.AUGA3CQC' 'weapon.lmg.StonerLAMG' 'weapon.rifle.ACRSS')
+					detect: [ :candidate | (catalog talentPoolFor: candidate) includes: talentId ].
 			pool := catalog talentPoolFor: typeId.
 			roll := ((pool indexOf: talentId) - 0.5) / pool size.
 			item := store
