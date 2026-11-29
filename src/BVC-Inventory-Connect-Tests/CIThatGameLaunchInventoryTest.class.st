@@ -6172,6 +6172,99 @@ CIThatGameLaunchInventoryTest >> testPerfectKillerCombatEventsForBothImportedWea
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testPerfectPrecisionStrikeCombatEventsForBothImportedWeapons [
+	| catalog store ids |
+	catalog := CIGameItemTypes buildCatalog.
+	store := CIInventoryReadStore new.
+	ids := #('weapon.assaultRifle.named.TheDrill' 'weapon.lmg.named.Cricket').
+	self startInventory.
+	ids
+		do: [ :id | 
+			| row |
+			row := store
+					grantItem: id
+					type: id
+					values: {'weaponDamage' -> 0.10} asDictionary
+					from: catalog
+					forOwner: id
+					using: [ self error: 'Expected a fixed talent' ].
+			row equippedSlotIdentifier: 'RangedWeapon'.
+			service replaceReadRows: {row} forOwner: id ].
+	service stop.
+	service := nil.
+	self startInventory.
+	ids
+		do: [ :id | 
+			| encounter |
+			encounter := service weaponTalentEncounterFor: id forVerifiedUser: id.
+			encounter
+				recordEnemyKillFrom: id
+				distanceMetres: 20
+				at: 0.
+			encounter
+				recordEnemyKillFrom: 'other'
+				distanceMetres: 21
+				at: 0.
+			self
+				assert: (encounter
+						recordEnemyHitFrom: id
+						distanceMetres: 20
+						at: 1)
+				equals: 0.
+			3
+				timesRepeat: [ encounter
+						recordEnemyKillFrom: id
+						distanceMetres: 20.01
+						at: 2 ].
+			self
+				assert: (encounter
+						recordEnemyHitFrom: id
+						distanceMetres: 20.01
+						at: 3)
+				equals: 0.
+			self
+				assert: (encounter
+						recordEnemyHitFrom: 'other'
+						distanceMetres: 20
+						at: 3)
+				equals: 0.
+			self
+				assert: (encounter
+						recordEnemyHitFrom: id
+						distanceMetres: 20
+						at: 4)
+				equals: 2.
+			self
+				assert: 100 * (encounter precisionStrikeDamageMultiplierAgainstEnemyAtMetres: 20 at: 4)
+				closeTo: 135.
+			self
+				assert: (encounter precisionStrikeDamageMultiplierAgainstEnemyAtMetres: 20.01 at: 4)
+				equals: 1.
+			self
+				assert: (encounter precisionStrikeDamageMultiplierAgainstEnemyAtMetres: 10 at: 8.99)
+				closeTo: 1.35.
+			self
+				assert: (encounter precisionStrikeDamageMultiplierAgainstEnemyAtMetres: 10 at: 9)
+				equals: 1.
+			self
+				assert: (encounter
+						recordEnemyHitFrom: id
+						distanceMetres: 10
+						at: 9)
+				equals: 0.
+			encounter
+				recordEnemyKillFrom: id
+				distanceMetres: 30
+				at: 10.
+			self
+				assert: (encounter
+						recordEnemyHitFrom: id
+						distanceMetres: 10
+						at: 11)
+				equals: 1 ]
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testPerfectSledgehammerCombatEventsForBothImportedWeapons [
 	| catalog store ids |
 	catalog := CIGameItemTypes buildCatalog.

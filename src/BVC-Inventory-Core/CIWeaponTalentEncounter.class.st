@@ -16,7 +16,8 @@ Class {
 		'frenzyBonus',
 		'stabilizeShots',
 		'stabilizeResetAt',
-		'strainedFiringStartedAt'
+		'strainedFiringStartedAt',
+		'precisionStrikeStacks'
 	],
 	#category : 'BVC-Inventory-Core',
 	#package : 'BVC-Inventory-Core'
@@ -146,6 +147,17 @@ CIWeaponTalentEncounter >> initializeWeapon: itemId talent: aTalent [
 ]
 
 { #category : 'combat' }
+CIWeaponTalentEncounter >> precisionStrikeDamageMultiplierAgainstEnemyAtMetres: distance at: seconds [
+	self advanceTo: seconds.
+	(mechanic = #precisionStrike
+		and: [ weaponDamageUntil notNil
+				and: [ seconds < weaponDamageUntil
+						and: [ distance between: 0 and: (parameters at: #rangeMetres) ] ] ])
+		ifFalse: [ ^ 1 ].
+	^ 1 + (parameters at: #damageAmplification)
+]
+
+{ #category : 'combat' }
 CIWeaponTalentEncounter >> recordEnemyHitFrom: itemId critical: critical at: seconds [
 	^ self
 		recordEnemyHitFrom: itemId
@@ -164,6 +176,22 @@ CIWeaponTalentEncounter >> recordEnemyHitFrom: itemId critical: critical headsho
 		ifTrue: [ skillDamageUntil := seconds + (parameters at: #durationSeconds) ].
 	(mechanic = #spike and: [ headshot ])
 		ifTrue: [ skillDamageUntil := seconds + (parameters at: #durationSeconds) ]
+]
+
+{ #category : 'combat' }
+CIWeaponTalentEncounter >> recordEnemyHitFrom: itemId distanceMetres: distance at: seconds [
+	| consumed |
+	self advanceTo: seconds.
+	(mechanic = #precisionStrike
+		and: [ itemId = weaponIdentifier
+				and: [ distance between: 0 and: (parameters at: #rangeMetres) ] ])
+		ifFalse: [ ^ 0 ].
+	(weaponDamageUntil notNil and: [ seconds < weaponDamageUntil ]) ifTrue: [ ^ 0 ].
+	consumed := precisionStrikeStacks ifNil: [ 0 ].
+	consumed = 0 ifTrue: [ ^ 0 ].
+	precisionStrikeStacks := 0.
+	weaponDamageUntil := seconds + (parameters at: #durationSeconds).
+	^ consumed
 ]
 
 { #category : 'combat' }
@@ -187,6 +215,16 @@ CIWeaponTalentEncounter >> recordEnemyKillFrom: itemId critical: critical at: se
 					min: (parameters at: #killThreshold) ].
 	unwaveringSwapState
 		ifNotNil: [ unwaveringSwapState recordKillFrom: itemId at: seconds ]
+]
+
+{ #category : 'combat' }
+CIWeaponTalentEncounter >> recordEnemyKillFrom: itemId distanceMetres: distance at: seconds [
+	self recordEnemyKillFrom: itemId at: seconds.
+	(mechanic = #precisionStrike
+		and: [ itemId = weaponIdentifier and: [ distance > (parameters at: #rangeMetres) ] ])
+		ifFalse: [ ^ self ].
+	precisionStrikeStacks := (precisionStrikeStacks ifNil: [ 0 ]) + 1
+			min: (parameters at: #maxStacks)
 ]
 
 { #category : 'combat' }

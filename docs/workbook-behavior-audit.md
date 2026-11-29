@@ -1482,3 +1482,14 @@ and stop events. An explicit stop clears the firing interval. The
 workbook gives no grace period or separate rules for reloads, swaps,
 and other interruptions. The combat test covers both reloaded
 weapons, exact stack boundaries, the cap, and rebuilding after a stop.
+
+## Perfect Precision Strike
+
+Weapons Named + Exotics E6 and E35 supply the shared rule for The
+Drill and Cricket. Kills beyond 20 metres grant one stack up to two.
+An enemy hit at or within 20 metres spends the available stacks to
+activate 35% amplified damage against enemies at or within that range
+for five seconds. Damage evaluation takes the target distance. The
+workbook leaves the ordering of damage on the triggering hit and
+overlapping activations unspecified. GT allows one active window and
+keeps any newly earned stacks available until it expires.
