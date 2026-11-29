@@ -370,7 +370,7 @@ CIExoticWeaponEncounter >> expireBluescreenMarkOn: targetId [
 { #category : 'initialization' }
 CIExoticWeaponEncounter >> initializeWeapon: itemId talent: talent magazineCapacity: capacity [
 	| rule |
-	rule := #(#(ardent 'weapon.lmg.exotic.IronLung.talent' 'Weapons Named + Exotics!E122') #(coverShooter 'weapon.lmg.exotic.BigAlejandro.talent' 'Weapons Named + Exotics!E118') #(bulletHell 'weapon.lmg.exotic.BulletKing.talent' 'Weapons Named + Exotics!E116') #(perturb 'weapon.assaultRifle.exotic.Agitator.talent' 'Weapons Named + Exotics!E114') #(unnerve 'weapon.assaultRifle.exotic.Strega.talent' 'Weapons Named + Exotics!E110') #(bigGameHunter 'weapon.assaultRifle.exotic.TheBighorn.talent' 'Weapons Named + Exotics!E108') #(actumEst 'weapon.assaultRifle.exotic.StElmosEngine.talent' 'Weapons Named + Exotics!E106') #(eagleStrike 'weapon.assaultRifle.exotic.EagleBearer.talent' 'Weapons Named + Exotics!E104') #(caduceus 'weapon.assaultRifle.exotic.CaduceusPTS.talent' 'Weapons Named + Exotics!E102') #(adaptiveInstincts 'weapon.assaultRifle.exotic.Chameleon.talent' 'Weapons Named + Exotics!E100') #(chatterbox 'incessantChatter' 'Weapons Named + Exotics!E130') #(capacitor 'capacitance' 'Weapons Named + Exotics!E112') #(liberty 'libertyOrDeath' 'Weapons Named + Exotics!E173') #(doctorHome 'doctorHome' 'Weapons Named + Exotics!E156') #(nemesis 'electromagneticAccelerator' 'Weapons Named + Exotics!E167') #(scorpio 'septicShock' 'Weapons Named + Exotics!E148') #(bluescreen 'disruptorRounds' 'Weapons Named + Exotics!E120'))
+	rule := #(#(pakhan 'weapon.lmg.exotic.Pakhan.talent' 'Weapons Named + Exotics!E124') #(ardent 'weapon.lmg.exotic.IronLung.talent' 'Weapons Named + Exotics!E122') #(coverShooter 'weapon.lmg.exotic.BigAlejandro.talent' 'Weapons Named + Exotics!E118') #(bulletHell 'weapon.lmg.exotic.BulletKing.talent' 'Weapons Named + Exotics!E116') #(perturb 'weapon.assaultRifle.exotic.Agitator.talent' 'Weapons Named + Exotics!E114') #(unnerve 'weapon.assaultRifle.exotic.Strega.talent' 'Weapons Named + Exotics!E110') #(bigGameHunter 'weapon.assaultRifle.exotic.TheBighorn.talent' 'Weapons Named + Exotics!E108') #(actumEst 'weapon.assaultRifle.exotic.StElmosEngine.talent' 'Weapons Named + Exotics!E106') #(eagleStrike 'weapon.assaultRifle.exotic.EagleBearer.talent' 'Weapons Named + Exotics!E104') #(caduceus 'weapon.assaultRifle.exotic.CaduceusPTS.talent' 'Weapons Named + Exotics!E102') #(adaptiveInstincts 'weapon.assaultRifle.exotic.Chameleon.talent' 'Weapons Named + Exotics!E100') #(chatterbox 'incessantChatter' 'Weapons Named + Exotics!E130') #(capacitor 'capacitance' 'Weapons Named + Exotics!E112') #(liberty 'libertyOrDeath' 'Weapons Named + Exotics!E173') #(doctorHome 'doctorHome' 'Weapons Named + Exotics!E156') #(nemesis 'electromagneticAccelerator' 'Weapons Named + Exotics!E167') #(scorpio 'septicShock' 'Weapons Named + Exotics!E148') #(bluescreen 'disruptorRounds' 'Weapons Named + Exotics!E120'))
 			detect: [ :spec | spec second = talent id ]
 			ifNone: [ self error: 'Unsupported exotic weapon talent' ].
 	weaponIdentifier := itemId copy.
@@ -413,6 +413,20 @@ CIExoticWeaponEncounter >> loadActumEstMagazineFrom: itemId at: seconds [
 ]
 
 { #category : 'combat' }
+CIExoticWeaponEncounter >> loadPakhanMagazineFrom: itemId at: seconds [
+	"Return capacity for this load and consume its pending kill stacks."
+
+	| capacity |
+	self advanceTo: seconds.
+	(mechanic = #pakhan and: [ itemId = weaponIdentifier ]) ifFalse: [ ^ nil ].
+	magazineCapacity ifNil: [ ^ nil ].
+	capacity := magazineCapacity
+			+ (hitStacks * (parameters at: #extraRoundsPerKill)).
+	hitStacks := 0.
+	^ capacity
+]
+
+{ #category : 'combat' }
 CIExoticWeaponEncounter >> magazineRefillOnKillFrom: itemId remaining: remaining [
 	| rounds |
 	(mechanic = #chatterbox and: [ itemId = weaponIdentifier ]) ifFalse: [ ^ 0 ].
@@ -430,6 +444,21 @@ CIExoticWeaponEncounter >> nemesisChargeDamageBounds [
 	mechanic = #nemesis ifFalse: [ ^ nil ].
 	^ {parameters at: #minimumChargedDamage.
 		parameters at: #maximumChargedDamage}
+]
+
+{ #category : 'accessing' }
+CIExoticWeaponEncounter >> pakhanKillStacks [
+	^ mechanic = #pakhan ifTrue: [ hitStacks ] ifFalse: [ 0 ]
+]
+
+{ #category : 'descriptions' }
+CIExoticWeaponEncounter >> pakhanKillStacksDescription [
+	<magritteDescription>
+	^ MANumberDescription new
+		accessor: #pakhanKillStacks;
+		label: 'Pakhan pending kill stacks';
+		beReadOnly;
+		yourself
 ]
 
 { #category : 'combat' }
@@ -634,6 +663,14 @@ CIExoticWeaponEncounter >> recordEnemyHitFrom: itemId at: seconds [
 CIExoticWeaponEncounter >> recordMagazineEndedFrom: itemId [
 	(mechanic = #chatterbox and: [ itemId = weaponIdentifier ])
 		ifTrue: [ reloadStacks := 0 ]
+]
+
+{ #category : 'combat' }
+CIExoticWeaponEncounter >> recordPakhanKillFrom: itemId at: seconds [
+	self advanceTo: seconds.
+	(mechanic = #pakhan and: [ itemId = weaponIdentifier ]) ifFalse: [ ^ false ].
+	hitStacks := hitStacks + 1 min: (parameters at: #maxStacks).
+	^ true
 ]
 
 { #category : 'combat' }

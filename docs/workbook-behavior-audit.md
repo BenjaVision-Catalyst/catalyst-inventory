@@ -2082,3 +2082,11 @@ The current workbook export matches the retained snapshot for `Weapons Named + E
 Iron Lung shots build one heat unit even if they miss. GT checks heat at the start of the shot, so the shot that fills the meter enables ignition on later shots. A full-heat hit on an enemy emits Burn with no specified duration. Heat remains capped, and an observed idle cooling event lowers heat toward zero. Reloading or swapping away clears heat. The workbook leaves cooling rate, idle onset, Burn duration, Burn damage and interactions unspecified. GT takes the observed amount from the event caller and does not schedule cooling from elapsed time alone.
 
 `CIThatGameLaunchInventoryTest>>testArdentCombatEventsAfterReload` generates, equips and reloads the existing item, then checks source eligibility, the 24/25-shot boundary, ignition and misses, observed cooling and reheating, reload and swap resets, and fresh encounter state. Pakhan's talent at `E124` follows in workbook order.
+
+### Pakhan
+
+The current workbook export agrees with the retained snapshot at `Weapons Named + Exotics!E124:F124` and `Weapons!E104:F104`. The existing `weapon.lmg.exotic.Pakhan` catalog entry pins its named talent. E124 adds 75% of base magazine size per kill with Pakhan to its next magazine, up to four stacks. The base is 40 rounds, so each stack adds 30. The fixed magazine contributes 20 rounds, giving a normal fitted capacity of 60 and next-load capacities of 90, 120, 150 and 180 for one through four stacks.
+
+GT consumes pending stacks when the owning weapon loads its next magazine. The returned capacity applies to that load, and a subsequent load without new qualifying kills returns to the normal fitted capacity. The workbook leaves ammunition reserves, whether a swap or combat exit clears pending stacks, and interactions with other temporary magazine effects unspecified.
+
+`CIThatGameLaunchInventoryTest>>testPakhanCombatEventsAfterReload` generates, equips and reloads the item through the service, then verifies kill and load eligibility, each capacity, the cap, consumption, and a fresh encounter. Pestilence's Plague of the Outcasts at `E126` follows in workbook order.

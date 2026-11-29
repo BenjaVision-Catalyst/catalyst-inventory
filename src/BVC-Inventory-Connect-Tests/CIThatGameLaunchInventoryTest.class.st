@@ -8352,6 +8352,52 @@ CIThatGameLaunchInventoryTest >> testOverwhelmCombatEventsForBothVariants [
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testPakhanCombatEventsAfterReload [
+	| catalog type store id item encounter |
+	catalog := CIGameItemTypes buildCatalog.
+	type := catalog typeAt: 'weapon.lmg.exotic.Pakhan'.
+	store := CIInventoryReadStore new.
+	id := 'generated-pakhan'.
+	self startInventory.
+	item := store
+			grantItem: id
+			type: type id
+			values: {'weaponDamage' -> 0.10} asDictionary
+			from: catalog
+			forOwner: id
+			using: [ 0.5 ].
+	self assert: item talentIdentifier equals: type id , '.talent'.
+	self assert: type baseMagazineCapacity equals: 40.
+	service replaceReadRows: {item} forOwner: id.
+	service
+		equipWeapon: id
+		inSlot: type slotIdentifier
+		forVerifiedUser: id.
+	service stop.
+	service := nil.
+	self startInventory.
+	encounter := service exoticWeaponEncounterFor: id forVerifiedUser: id.
+	self assert: encounter evidence equals: 'Weapons Named + Exotics!E124'.
+	self assert: (encounter loadPakhanMagazineFrom: id at: 0) equals: 60.
+	self deny: (encounter recordPakhanKillFrom: 'other' at: 1).
+	self assert: encounter pakhanKillStacks equals: 0.
+	#(#(1 90) #(2 120) #(3 150) #(4 180) #(5 180))
+		do: [ :spec | 
+			spec first
+				timesRepeat: [ self assert: (encounter recordPakhanKillFrom: id at: 2) ].
+			self
+				assert: (encounter pakhanKillStacksDescription read: encounter)
+				equals: (spec first min: 4).
+			self assert: (encounter loadPakhanMagazineFrom: 'other' at: 2) isNil.
+			self assert: (encounter loadPakhanMagazineFrom: id at: 2) equals: spec second.
+			self assert: encounter pakhanKillStacks equals: 0.
+			self assert: (encounter loadPakhanMagazineFrom: id at: 2) equals: 60 ].
+	self assert: (encounter recordPakhanKillFrom: id at: 3).
+	encounter := service exoticWeaponEncounterFor: id forVerifiedUser: id.
+	self assert: (encounter loadPakhanMagazineFrom: id at: 0) equals: 60
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testPalisadeAndHardWiredThresholdsAndUpgrades [
 	| catalog runner loadout activate palisade hardWired |
 	catalog := CIGameItemTypes buildCatalog.
