@@ -11456,6 +11456,67 @@ CIThatGameLaunchInventoryTest >> testSpikeHeadshotsAndPrimerRoundsUseWorkbookMag
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testSportModeCombatEvents [
+	| catalog store specs |
+	catalog := CIGameItemTypes buildCatalog.
+	store := CIInventoryReadStore new.
+	specs := #(#('weapon.pistol.named.Quickstep' 'weapon.pistol.named.Quickstep.talent')).
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| id pool roll item |
+			id := spec first.
+			pool := catalog talentPoolFor: id.
+			roll := ((pool indexOf: spec second) - 0.5) / pool size.
+			item := store
+					grantItem: id
+					type: id
+					values: {'weaponDamage' -> 0.10} asDictionary
+					from: catalog
+					forOwner: id
+					using: [ roll ].
+			self assert: item talentIdentifier equals: spec second.
+			item equippedSlotIdentifier: (catalog typeAt: id) slotIdentifier.
+			service replaceReadRows: {item} forOwner: id ].
+	service stop.
+	service := nil.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| encounter id |
+			id := spec first.
+			encounter := service weaponTalentEncounterFor: id forVerifiedUser: id.
+			self
+				assert: (encounter
+						sportModeMovementBonusFrom: 'other'
+						otherMovementBonusActive: false
+						at: 0)
+				equals: 0.
+			self
+				assert: (encounter
+						sportModeMovementBonusFrom: id
+						otherMovementBonusActive: false
+						at: 1)
+				equals: 0.20.
+			self
+				assert: (encounter
+						sportModeMovementBonusFrom: id
+						otherMovementBonusActive: true
+						at: 2) isNil.
+			self
+				assert: (encounter
+						sportModeMovementBonusFrom: id
+						otherMovementBonusActive: nil
+						at: 3) isNil.
+			self
+				assert: (encounter
+						sportModeMovementBonusFrom: id
+						otherMovementBonusActive: false
+						at: 4)
+				equals: 0.20 ]
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testStandardWeaponClassGenerationUsesOnlyDocumentedCaps [
 	| catalog generator ar lmg rifle mmr pistol exotic item create |
 	catalog := CIGameItemTypes buildCatalog.

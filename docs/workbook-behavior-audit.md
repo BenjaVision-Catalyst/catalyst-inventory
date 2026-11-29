@@ -1952,3 +1952,12 @@ removes one stack per decay tick. The first stack starts that ally's
 decay timer. Additional hits preserve the current timer because the
 workbook leaves refresh unspecified. Combat tests cover attribution,
 the cap, independent ally decay and loss of protection at zero stacks.
+
+## Sport Mode on Quickstep
+
+Weapons Named + Exotics E93 documents a passive 20% Movement Speed
+bonus that does not stack with other Movement Speed bonuses. The
+movement event identifies the active weapon and whether another
+bonus is active. GT emits 20% for Quickstep alone and leaves the
+combined result unspecified if another bonus is active or unknown.
+The workbook supplies no precedence, timer, or sprint condition.

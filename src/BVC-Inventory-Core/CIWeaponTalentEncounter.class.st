@@ -762,6 +762,14 @@ CIWeaponTalentEncounter >> reloadSpeedBonus [
 ]
 
 { #category : 'combat' }
+CIWeaponTalentEncounter >> sportModeMovementBonusFrom: itemId otherMovementBonusActive: otherActive at: seconds [
+	self advanceTo: seconds.
+	(mechanic = #sportMode and: [ itemId = weaponIdentifier ]) ifFalse: [ ^ 0 ].
+	otherActive = false ifFalse: [ ^ nil ].
+	^ parameters at: #movementSpeedBonus
+]
+
+{ #category : 'combat' }
 CIWeaponTalentEncounter >> stabilizeBonusesAt: seconds [
 	| bonus |
 	self advanceTo: seconds.
