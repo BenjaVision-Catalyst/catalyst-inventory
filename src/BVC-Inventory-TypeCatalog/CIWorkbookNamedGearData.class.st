@@ -167,7 +167,8 @@ CIWorkbookNamedGearData class >> registerAdditionalIn: catalog [
 	self registerOverdogsIn: catalog.
 	self registerRuggedGauntletsIn: catalog.
 	self registerSawyersKneepadsIn: catalog.
-	self registerAcostaKneepadsIn: catalog
+	self registerAcostaKneepadsIn: catalog.
+	self registerBlacklistersIn: catalog
 ]
 
 { #category : 'registration' }
@@ -265,6 +266,38 @@ CIWorkbookNamedGearData class >> registerBirdieQuickFixPackIn: catalog [
 				#hiveEfficiencyBonus -> rule hiveEfficiencyBonus} asDictionary
 		in: catalog.
 	(catalog talentAt: 'combatMedic') gadgetTalentRule: rule
+]
+
+{ #category : 'registration' }
+CIWorkbookNamedGearData class >> registerBlacklistersIn: catalog [
+	| attributes |
+	attributes := catalog attributeCatalogue.
+	self
+		registerFixedTalentGear: (catalog namedGearReferenceAt: 'Blacklisters')
+		minors: {CIGearAttributeSlot
+					id: 'minor1'
+					role: #minor
+					choices: {attributes definitionAt: 'gear.minor.criticalHitChance'}
+					fixed: nil
+					minimum: 0.012
+					maximum: 0.06.
+				CIGearAttributeSlot
+					id: 'minor2'
+					role: #minor
+					choices: {attributes definitionAt: 'gear.minor.criticalHitDamage'}
+					fixed: nil
+					minimum: 0.06
+					maximum: 0.12}
+		sockets: #()
+		talentId: 'ostracize'
+		parameters: {#markTrigger -> #enemyShot.
+				#maximumActiveMarks -> 1.
+				#markDurationSeconds -> 15.
+				#clearsOnMarkedEnemyDeath -> true.
+				#markedEnemyIncomingDamageAmplification -> 6.0.
+				#unmarkedEnemyOutgoingDamageAmplification -> 0.20.
+				#clearsAndBlocksMarkWithOneEnemyRemaining -> true} asDictionary
+		in: catalog
 ]
 
 { #category : 'registration' }

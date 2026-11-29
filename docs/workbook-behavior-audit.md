@@ -705,3 +705,13 @@ speed bonuses and durations, the 20% movement speed bonus cap,
 the restriction on stacking with other sources, and 50% status
 movement impairment reduction. Internal trigger priority and
 refresh rules, and roll distributions, remain unspecified.
+
+## Blacklisters
+
+Gear Named + Exotics F125:K125 specifies 1.5–15% Weapon Damage,
+1.2–6% Critical Hit Chance, 6–12% Critical Hit Damage, and zero
+gear mod sockets. Ostracize records one active mark, its 15-second
+duration, removal on target death, 600% incoming amplification from
+the marked enemy and 20% outgoing amplification to unmarked enemies.
+One remaining enemy clears and blocks the mark. Mark replacement
+rules and roll distributions remain unspecified.
