@@ -2506,7 +2506,7 @@ CIThatGameLaunchInventoryTest >> testGearFamilyThresholdsAndModeValues [
 	self
 		assert: (catalog gearFamilies
 				count: [ :family | (family id beginsWith: 'brand.workbook.') not ])
-		equals: 16.
+		equals: 17.
 	rows := self
 			gearRowsForFamily: 'rookStandard'
 			slots: #('Mask' 'Gloves')
@@ -2823,6 +2823,113 @@ CIThatGameLaunchInventoryTest >> testHabsburgAndFoundryThresholdsAndUpgrades [
 							self assert: effect fraction equals: (#(0.25 0.35 0.35) at: index).
 							self assert: effect durationSeconds equals: (#(5 10 5) at: index) ] ].
 			self assertEmpty: (activation damageRepairEffectsForDamageTo: #ally) ]
+]
+
+{ #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testHanaUAndOrtizExuroThresholdsAndUpgrades [
+	| catalog runner loadout activate hana ortizExuro |
+	catalog := CIGameItemTypes buildCatalog.
+	runner := CIGearCatalogRunner new.
+	hana := 'brand.workbook.hanaucorporation'.
+	ortizExuro := 'ortizExuro'.
+	loadout := [ :family :slots | 
+		slots
+			collect: [ :slot | 
+				| type row |
+				type := catalog activeDefinitions
+						detect: [ :definition | 
+							(definition isKindOf: CIWorkbookFamilyGearType)
+								and: [ definition gearFamilyIdentifier = family
+										and: [ definition gearSlotIdentifier = slot ] ] ].
+				row := CIInventoryReadStore new
+						grantItem: type id
+						type: type id
+						values: (runner
+								generationValuesFor: type generationLayout
+								layoutBoundary: #maximum)
+						from: catalog
+						forOwner: 'families'
+						using: [ 0 ].
+				row equippedSlotIdentifier: slot.
+				row ] ].
+	activate := [ :family :slots :mode | 
+		(CILoadoutFamilyEvaluator new
+			evaluateRows: (loadout value: family value: slots)
+			catalogue: catalog
+			mode: mode) detect: [ :activation | activation family id = family ] ].
+	#('Force Multiplier')
+		do: [ :name | 
+			| type |
+			type := catalog
+					typeAt: (catalog namedGearReferenceAt: name) itemDefinitionIdentifier.
+			self assert: type gearFamily identicalTo: (catalog gearFamilyAt: hana) ].
+	#(0 1 2 3)
+		do: [ :count | 
+			#(pve pvp)
+				do: [ :mode | 
+					| activation |
+					activation := activate
+							value: hana
+							value: (#('Mask' 'Gloves' 'KneePads') first: count)
+							value: mode.
+					self
+						assert: (activation activeTiers collect: #pieceCount) asArray
+						equals: (1 to: count) asArray.
+					self
+						assert: (activation modifiers collect: #magnitude) asArray
+						equals: ((mode = #pve
+								ifTrue: [ mode = #pvp ifTrue: [ #(0.10 0.13 0.18) ] ifFalse: [ #(0.10 0.13 0.18) ] ]
+								ifFalse: [ mode = #pvp ifTrue: [ #(0.10 0.13 0.18) ] ifFalse: [ #(0.10 0.13 0.18) ] ])
+								first: count) ] ].
+	#(1 2 3)
+		do: [ :count | 
+			| activation |
+			activation := activate
+					value: ortizExuro
+					value: (#('Mask' 'Chest' 'Backpack') first: count)
+					value: #pve.
+			self
+				assert: (activation activeTiers collect: #pieceCount) asArray
+				equals: (2 to: count) asArray.
+			self assertEmpty: activation ortizPrototypeTurretEffects ].
+	#(#('Mask' 'Gloves' 'KneePads' 'Chest') #('Mask' 'Gloves' 'KneePads' 'Backpack') #('Mask' 'Gloves' 'Chest' 'Backpack'))
+		withIndexDo: [ :slots :index | 
+			| activation targets effects |
+			activation := activate
+					value: ortizExuro
+					value: slots
+					value: #pve.
+			self
+				assert: (activation activeTiers collect: #pieceCount) asArray
+				equals: #(2 3 4).
+			self
+				assert: (activation modifiers collect: #magnitude) asArray
+				equals: #(0.20 0.15 0.40).
+			effects := activation ortizPrototypeTurretEffects.
+			self
+				assert: effects
+				equals: {#rotationDegrees -> 360.
+						#wearerImmuneToOwnTurretFire -> true.
+						#explodesWhenDisabled -> true.
+						#rangeMultiplier -> (#(1 1.25 1.25) at: index)} asDictionary.
+			targets := {'near' -> 9.
+					'edge' -> 10.
+					'far' -> 10.01} asDictionary.
+			self
+				assert: (activation
+						ortizChainIgnitionTargetsAtDistances: targets
+						ignitedByPrototype: true) asSet
+				equals: (index = 2 ifTrue: [ #() ] ifFalse: [ #('near' 'edge') ]) asSet.
+			self
+				assertEmpty: (activation
+						ortizChainIgnitionTargetsAtDistances: targets
+						ignitedByPrototype: false).
+			self
+				assert: (activation ortizWeaponDamageMultiplierAgainstPrototypeBurn: true)
+				equals: (#(1 1.40 1.40) at: index).
+			self
+				assert: (activation ortizWeaponDamageMultiplierAgainstPrototypeBurn: false)
+				equals: 1 ]
 ]
 
 { #category : 'tests' }
@@ -3219,7 +3326,7 @@ CIThatGameLaunchInventoryTest >> testLaunchInventoryAndTalentsSurviveRestart [
 	self
 		assert: (catalog activeDefinitions
 				count: [ :definition | definition isKindOf: CIGearType ])
-		equals: 195.
+		equals: 205.
 	self startInventory.
 	self
 		assert: (service provisionLaunchInventoryForVerifiedUser: owner)
@@ -4548,7 +4655,7 @@ CIThatGameLaunchInventoryTest >> testRegularFamilyGearGeneratesAndReloads [
 	catalog := CIGameItemTypes buildCatalog.
 	types := catalog activeDefinitions
 			select: [ :type | type isKindOf: CIWorkbookFamilyGearType ].
-	self assert: types size equals: 110.
+	self assert: types size equals: 120.
 	path := (directory / 'regular-family-gear.ston') fullName.
 	store := CIInventoryReadStore new.
 	runner := CIGearCatalogRunner new.
@@ -4583,7 +4690,7 @@ CIThatGameLaunchInventoryTest >> testRegularFamilyGearGeneratesAndReloads [
 		replaceRows: (store allRowsForOwner: 'families')
 		forOwner: 'families'.
 	restored := (CIInventorySnapshotStore at: path) allRowsForOwner: 'families'.
-	self assert: restored size equals: 220.
+	self assert: restored size equals: 240.
 	restored
 		do: [ :row | 
 			self

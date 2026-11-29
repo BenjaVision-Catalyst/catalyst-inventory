@@ -959,3 +959,21 @@ increases the wearer’s Bleed duration by 50% and doubles Bleed
 damage. Both upgrades were checked independently and together.
 Mark refresh, ammunition rounding and undocumented roll
 distributions remain unspecified.
+
+## Hana-U Corporation and Ortiz: Exuro
+
+Brandsets C17:M17 and Gearsets B37:I37, A38 supply these families.
+Each has five regular non-holster pieces with Utility cores. Force
+Multiplier links to Hana-U by family. Hana-U grants 10% Gadget
+Cooldown Reduction, 13% Gadget Damage, and 18% Weapon Damage at
+one, two, and three pieces in PvE and PvP.
+
+Ortiz: Exuro grants 20% Burn Duration and 15% Gadget Health at
+two pieces and 40% Burn Damage at three. The four-piece turret
+effects describe 360-degree rotation, immunity to the wearer's
+own turret fire, and an explosion when disabled. Chain Combustion
+ignites other enemies within 10 m of a target ignited by the
+prototype. Heatstroke increases prototype range by 25% and amplifies
+weapon damage against prototype-ignited targets by 40%. Explosion
+damage, chain recursion and undocumented roll distributions remain
+unspecified.

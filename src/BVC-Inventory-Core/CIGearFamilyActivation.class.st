@@ -210,3 +210,38 @@ CIGearFamilyActivation >> mode [
 CIGearFamilyActivation >> modifiers [
 	^ activeTiers flatCollect: [ :tier | tier modifiersForMode: mode ]
 ]
+
+{ #category : 'combat' }
+CIGearFamilyActivation >> ortizChainIgnitionTargetsAtDistances: targets ignitedByPrototype: prototypeBurn [
+	| parameters radius |
+	prototypeBurn ifFalse: [ ^ #() ].
+	parameters := self effectiveSetParameters.
+	parameters ifNil: [ ^ #() ].
+	radius := parameters at: #chainIgnitionRadiusMetres ifAbsent: [ ^ #() ].
+	^ (targets associations select: [ :entry | entry value between: 0 and: radius ])
+		collect: #key
+]
+
+{ #category : 'combat' }
+CIGearFamilyActivation >> ortizPrototypeTurretEffects [
+	| parameters |
+	parameters := self effectiveSetParameters.
+	(parameters notNil and: [ parameters includesKey: #rotationDegrees ])
+		ifFalse: [ ^ Dictionary new ].
+	^ {#rotationDegrees -> (parameters at: #rotationDegrees).
+		#wearerImmuneToOwnTurretFire -> (parameters at: #wearerImmuneToOwnTurretFire).
+		#explodesWhenDisabled -> (parameters at: #explodesWhenDisabled).
+		#rangeMultiplier
+			-> (1 + (parameters at: #prototypeTurretRangeIncrease ifAbsent: [ 0 ]))}
+		asDictionary
+]
+
+{ #category : 'combat' }
+CIGearFamilyActivation >> ortizWeaponDamageMultiplierAgainstPrototypeBurn: prototypeBurn [
+	| parameters |
+	prototypeBurn ifFalse: [ ^ 1 ].
+	parameters := self effectiveSetParameters.
+	parameters ifNil: [ ^ 1 ].
+	^ 1
+		+ (parameters at: #weaponDamageAmplificationAgainstPrototypeBurn ifAbsent: [ 0 ])
+]
