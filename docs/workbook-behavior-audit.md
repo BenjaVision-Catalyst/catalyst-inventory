@@ -2044,3 +2044,15 @@ a mark.
 ### Agitator — Perturb
 
 `Weapons Named + Exotics!E114` specifies 50% less Threat when shooting while Agitator is holstered. Swapping back after at least 10 seconds holstered grants +25% Rate of Fire, +30% Weapon Damage and double Threat when shooting for 20 seconds. Swapping away ends the active bonuses immediately. The encounter tracks the holster interval from an observed swap. Initial holster duration and combination with other Threat modifiers are unspecified.
+
+### Bullet King — Bullet Hell
+
+The [current workbook export](https://docs.google.com/spreadsheets/d/1nrPBmOrtpkEW1j5fbcRT7L-AXgsGOqMqxXoVtopsiGM/edit?gid=1380412817) matches the retained snapshot for the relevant cells. The workspace migration ledger labels this link as an earlier reference. Its other link opens the first Division workbook, which lacks the cited sheets.
+
+`Weapons Named + Exotics!E116` gives reload-free firing and reserve replenishment for the owner and all allies after every 100 bullets that hit enemies. `J116` specifies 100 rounds for Bullet King itself and explicitly says the weapon can run out of ammunition, resolving the apparent infinite-ammo claim in the quoted flavour text. `Weapons!E97` records `100*` and `P97` explains that 100 is the internal magazine size used for such purposes as magazine bonuses. That internal value remains in the source record. It does not impose a reload after 100 shots.
+
+The verified-owner service resolves the encounter for the equipped, reloaded weapon. Its reload bypass applies to that weapon instance. The Bullet Hell shot event counts qualifying enemy hits and emits a reserve-replenishment event on each 100th hit, restarting the encounter counter at zero after emission. Misses and other weapon instances do not contribute. A new encounter starts at zero. The event carries the 100-round amount for Bullet King and includes all allies. Ally amounts, other ammo types or reserve allocation, reserve caps and consumption, detailed target eligibility, counter behavior across swaps or combat breaks, and interactions with magazine bonuses or special ammunition remain unspecified.
+
+`CIThatGameLaunchInventoryTest>>testBulletHellCombatEvents` generates, equips and reloads the item, checks ownership and equip eligibility, fires past the nominal magazine size, and verifies the first and repeated replenishment boundaries, ineligible shots and a fresh encounter. The existing shared catalog combat runner covers named and exotic gear talents. This exotic weapon mechanic is exercised through its service-backed combat test.
+
+The next workbook entry to investigate is Big Alejandro's Cover Shooter, `Weapons Named + Exotics!E118`.

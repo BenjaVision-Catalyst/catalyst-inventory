@@ -1989,6 +1989,103 @@ CIThatGameLaunchInventoryTest >> testBreadbasketCombatEventsForBothVariants [
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testBulletHellCombatEvents [
+	| catalog store definition id item encounter effect |
+	catalog := CIGameItemTypes buildCatalog.
+	store := CIInventoryReadStore new.
+	definition := 'weapon.lmg.exotic.BulletKing'.
+	id := 'bullet-king'.
+	self startInventory.
+	item := store
+			grantItem: id
+			type: definition
+			values: {'weaponDamage' -> 0.10} asDictionary
+			from: catalog
+			forOwner: id
+			using: [ 0.5 ].
+	self assert: item talentIdentifier equals: definition , '.talent'.
+	self
+		assert: ((catalog typeAt: definition) statisticsReference fieldAt: #baseMagazine)
+		equals: '100*'.
+	service replaceReadRows: {item} forOwner: id.
+	self
+		should: [ service exoticWeaponEncounterFor: id forVerifiedUser: id ]
+		raise: Error.
+	service
+		equipWeapon: id
+		inSlot: (catalog typeAt: definition) slotIdentifier
+		forVerifiedUser: id.
+	service stop.
+	service := nil.
+	self startInventory.
+	self
+		should: [ service exoticWeaponEncounterFor: id forVerifiedUser: 'other-owner' ]
+		raise: Error.
+	encounter := service exoticWeaponEncounterFor: id forVerifiedUser: id.
+	self assert: encounter evidence equals: 'Weapons Named + Exotics!E116'.
+	self deny: (encounter canFireWithoutReloadFrom: 'other-weapon').
+	101
+		timesRepeat: [ self assert: (encounter canFireWithoutReloadFrom: id).
+			self
+				assert: (encounter
+						bulletHellShotFrom: id
+						hitEnemy: false
+						at: 0) isNil ].
+	99
+		timesRepeat: [ self
+				assert: (encounter
+						bulletHellShotFrom: id
+						hitEnemy: true
+						at: 1) isNil ].
+	self
+		assert: (encounter
+				bulletHellShotFrom: 'other-weapon'
+				hitEnemy: true
+				at: 2) isNil.
+	self
+		assert: (encounter
+				bulletHellShotFrom: id
+				hitEnemy: false
+				at: 2) isNil.
+	effect := encounter
+			bulletHellShotFrom: id
+			hitEnemy: true
+			at: 3.
+	self assert: effect sourceWeaponIdentifier equals: id.
+	self assert: effect sourceWeaponRounds equals: 100.
+	self assert: effect includesAllies.
+	self assert: (effect sourceWeaponRoundsDescription read: effect) equals: 100.
+	99
+		timesRepeat: [ self
+				assert: (encounter
+						bulletHellShotFrom: id
+						hitEnemy: true
+						at: 4) isNil ].
+	self
+		assert: (encounter
+				bulletHellShotFrom: id
+				hitEnemy: true
+				at: 5) notNil.
+	self
+		assert: (encounter
+				bulletHellShotFrom: id
+				hitEnemy: true
+				at: 6) isNil.
+	encounter := service exoticWeaponEncounterFor: id forVerifiedUser: id.
+	99
+		timesRepeat: [ self
+				assert: (encounter
+						bulletHellShotFrom: id
+						hitEnemy: true
+						at: 0) isNil ].
+	self
+		assert: (encounter
+				bulletHellShotFrom: id
+				hitEnemy: true
+				at: 1) notNil
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testCaduceusPTSCombatEvents [
 	| catalog store specs |
 	catalog := CIGameItemTypes buildCatalog.

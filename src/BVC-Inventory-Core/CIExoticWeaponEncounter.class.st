@@ -146,6 +146,18 @@ CIExoticWeaponEncounter >> bluescreenApplicationsOnKillOf: targetId nearbyByMark
 ]
 
 { #category : 'combat' }
+CIExoticWeaponEncounter >> bulletHellShotFrom: itemId hitEnemy: hitEnemy at: seconds [
+	self advanceTo: seconds.
+	((self canFireWithoutReloadFrom: itemId) and: [ hitEnemy ]) ifFalse: [ ^ nil ].
+	hitStacks := hitStacks + 1.
+	hitStacks < (parameters at: #replenishmentHitThreshold) ifTrue: [ ^ nil ].
+	hitStacks := 0.
+	^ CIAmmoReserveReplenishment
+		sourceWeaponIdentifier: weaponIdentifier
+		sourceWeaponRounds: (parameters at: #sourceWeaponReplenishmentRounds)
+]
+
+{ #category : 'combat' }
 CIExoticWeaponEncounter >> caduceusRepairOnHitFrom: itemId critical: critical damageDealt: damage at: seconds [
 	self advanceTo: seconds.
 	(mechanic = #caduceus
@@ -155,6 +167,11 @@ CIExoticWeaponEncounter >> caduceusRepairOnHitFrom: itemId critical: critical da
 	^ {#repairAmount -> (damage * (parameters at: #repairFractionOfDamageDealt)).
 		#appliesToWearer -> true.
 		#appliesToAllies -> true} asDictionary
+]
+
+{ #category : 'combat' }
+CIExoticWeaponEncounter >> canFireWithoutReloadFrom: itemId [
+	^ mechanic = #bulletHell and: [ itemId = weaponIdentifier ]
 ]
 
 { #category : 'accessing' }
@@ -263,7 +280,7 @@ CIExoticWeaponEncounter >> expireBluescreenMarkOn: targetId [
 { #category : 'initialization' }
 CIExoticWeaponEncounter >> initializeWeapon: itemId talent: talent magazineCapacity: capacity [
 	| rule |
-	rule := #(#(perturb 'weapon.assaultRifle.exotic.Agitator.talent' 'Weapons Named + Exotics!E114') #(unnerve 'weapon.assaultRifle.exotic.Strega.talent' 'Weapons Named + Exotics!E110') #(bigGameHunter 'weapon.assaultRifle.exotic.TheBighorn.talent' 'Weapons Named + Exotics!E108') #(actumEst 'weapon.assaultRifle.exotic.StElmosEngine.talent' 'Weapons Named + Exotics!E106') #(eagleStrike 'weapon.assaultRifle.exotic.EagleBearer.talent' 'Weapons Named + Exotics!E104') #(caduceus 'weapon.assaultRifle.exotic.CaduceusPTS.talent' 'Weapons Named + Exotics!E102') #(adaptiveInstincts 'weapon.assaultRifle.exotic.Chameleon.talent' 'Weapons Named + Exotics!E100') #(chatterbox 'incessantChatter' 'Weapons Named + Exotics!E130') #(capacitor 'capacitance' 'Weapons Named + Exotics!E112') #(liberty 'libertyOrDeath' 'Weapons Named + Exotics!E173') #(doctorHome 'doctorHome' 'Weapons Named + Exotics!E156') #(nemesis 'electromagneticAccelerator' 'Weapons Named + Exotics!E167') #(scorpio 'septicShock' 'Weapons Named + Exotics!E148') #(bluescreen 'disruptorRounds' 'Weapons Named + Exotics!E120'))
+	rule := #(#(bulletHell 'weapon.lmg.exotic.BulletKing.talent' 'Weapons Named + Exotics!E116') #(perturb 'weapon.assaultRifle.exotic.Agitator.talent' 'Weapons Named + Exotics!E114') #(unnerve 'weapon.assaultRifle.exotic.Strega.talent' 'Weapons Named + Exotics!E110') #(bigGameHunter 'weapon.assaultRifle.exotic.TheBighorn.talent' 'Weapons Named + Exotics!E108') #(actumEst 'weapon.assaultRifle.exotic.StElmosEngine.talent' 'Weapons Named + Exotics!E106') #(eagleStrike 'weapon.assaultRifle.exotic.EagleBearer.talent' 'Weapons Named + Exotics!E104') #(caduceus 'weapon.assaultRifle.exotic.CaduceusPTS.talent' 'Weapons Named + Exotics!E102') #(adaptiveInstincts 'weapon.assaultRifle.exotic.Chameleon.talent' 'Weapons Named + Exotics!E100') #(chatterbox 'incessantChatter' 'Weapons Named + Exotics!E130') #(capacitor 'capacitance' 'Weapons Named + Exotics!E112') #(liberty 'libertyOrDeath' 'Weapons Named + Exotics!E173') #(doctorHome 'doctorHome' 'Weapons Named + Exotics!E156') #(nemesis 'electromagneticAccelerator' 'Weapons Named + Exotics!E167') #(scorpio 'septicShock' 'Weapons Named + Exotics!E148') #(bluescreen 'disruptorRounds' 'Weapons Named + Exotics!E120'))
 			detect: [ :spec | spec second = talent id ]
 			ifNone: [ self error: 'Unsupported exotic weapon talent' ].
 	weaponIdentifier := itemId copy.
