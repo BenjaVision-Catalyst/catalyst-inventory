@@ -484,6 +484,15 @@ CIWeaponTalentEncounter >> weaponDamageMultiplierAtDistance: metres [
 ]
 
 { #category : 'combat' }
+CIWeaponTalentEncounter >> weaponDamageMultiplierOnHitFrom: itemId targetAimingAtWearer: targeting at: seconds [
+	self advanceTo: seconds.
+	(mechanic = #behindYou
+		and: [ itemId = weaponIdentifier and: [ targeting = false ] ])
+		ifFalse: [ ^ 1 ].
+	^ 1 + (parameters at: #unfocusedTargetDamageAmplification)
+]
+
+{ #category : 'combat' }
 CIWeaponTalentEncounter >> weaponDamageMultiplierOnHitFrom: itemId targetConfused: confused at: seconds [
 	self advanceTo: seconds.
 	(mechanic = #headScratcher and: [ itemId = weaponIdentifier and: [ confused ] ])

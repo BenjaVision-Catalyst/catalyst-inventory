@@ -1643,3 +1643,13 @@ the effect. The named rows prevent the Perfect effect from arming
 itself through the kill it produces. The kill event explicitly
 supplies that attribution. The workbook does not specify an
 expiry or interactions with reloads and swaps.
+
+## Behind You and Perfectly Behind You
+
+Weapon Talents D33 and D49 document 20% standard and 25% Perfect
+weapon damage amplification against enemies targeting someone
+other than the wielder or having no target. Weapons Named + Exotics
+E75 specifies 20% on Whisper and E87 specifies 25% on Brutus. GT
+uses those item-specific values for the fixed talents. Each hit
+supplies the current targeting state. Unknown targeting grants
+no amplifier. Target selection behavior remains unspecified.

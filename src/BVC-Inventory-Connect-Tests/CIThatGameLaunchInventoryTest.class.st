@@ -915,6 +915,69 @@ CIThatGameLaunchInventoryTest >> testBeaconGeneratesAndReloads [
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testBehindYouCombatEventsForBothVariants [
+	| catalog store specs |
+	catalog := CIGameItemTypes buildCatalog.
+	store := CIInventoryReadStore new.
+	specs := #(#('weapon.rifle.ACRSS' 'behindYou' 1.20) #('weapon.rifle.named.Whisper' 'weapon.rifle.named.Whisper.talent' 1.20) #('weapon.marksmanRifle.named.Brutus' 'weapon.marksmanRifle.named.Brutus.talent' 1.25)).
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| id pool roll item |
+			id := spec first.
+			pool := catalog talentPoolFor: id.
+			roll := ((pool indexOf: spec second) - 0.5) / pool size.
+			item := store
+					grantItem: id
+					type: id
+					values: {'weaponDamage' -> 0.10} asDictionary
+					from: catalog
+					forOwner: id
+					using: [ roll ].
+			self assert: item talentIdentifier equals: spec second.
+			item equippedSlotIdentifier: (catalog typeAt: id) slotIdentifier.
+			service replaceReadRows: {item} forOwner: id ].
+	service stop.
+	service := nil.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| encounter id |
+			id := spec first.
+			encounter := service weaponTalentEncounterFor: id forVerifiedUser: id.
+			self
+				assert: (encounter
+						weaponDamageMultiplierOnHitFrom: id
+						targetAimingAtWearer: true
+						at: 0)
+				equals: 1.
+			self
+				assert: (encounter
+						weaponDamageMultiplierOnHitFrom: 'other'
+						targetAimingAtWearer: false
+						at: 1)
+				equals: 1.
+			self
+				assert: (encounter
+						weaponDamageMultiplierOnHitFrom: id
+						targetAimingAtWearer: false
+						at: 2)
+				closeTo: spec third.
+			self
+				assert: (encounter
+						weaponDamageMultiplierOnHitFrom: id
+						targetAimingAtWearer: true
+						at: 3)
+				equals: 1.
+			self
+				assert: (encounter
+						weaponDamageMultiplierOnHitFrom: id
+						targetAimingAtWearer: nil
+						at: 4)
+				equals: 1 ]
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testBelstoneAndVirtuosoThresholdsAndUpgrades [
 	| catalog runner loadout activate belstone virtuoso |
 	catalog := CIGameItemTypes buildCatalog.
