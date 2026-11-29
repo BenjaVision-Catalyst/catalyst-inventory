@@ -1347,6 +1347,59 @@ CIThatGameLaunchInventoryTest >> testBloodyKnucklesGeneratesAndReloads [
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testBlossomHarvestCombatEvents [
+	| catalog store specs |
+	catalog := CIGameItemTypes buildCatalog.
+	store := CIInventoryReadStore new.
+	specs := #(#('weapon.assaultRifle.named.FirstBloom' 'weapon.assaultRifle.named.FirstBloom.talent')).
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| id pool roll item |
+			id := spec first.
+			pool := catalog talentPoolFor: id.
+			roll := ((pool indexOf: spec second) - 0.5) / pool size.
+			item := store
+					grantItem: id
+					type: id
+					values: {'weaponDamage' -> 0.10} asDictionary
+					from: catalog
+					forOwner: id
+					using: [ roll ].
+			self assert: item talentIdentifier equals: spec second.
+			item equippedSlotIdentifier: (catalog typeAt: id) slotIdentifier.
+			service replaceReadRows: {item} forOwner: id ].
+	service stop.
+	service := nil.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| encounter id hit |
+			id := spec first.
+			encounter := service weaponTalentEncounterFor: id forVerifiedUser: id.
+			hit := [ :remaining :seconds | 
+				encounter
+					blossomHarvestMultiplierOnHitFrom: id
+					combinedArmorAndHealthRemaining: remaining
+					maximum: 1000
+					at: seconds ].
+			self
+				assert: (encounter
+						blossomHarvestMultiplierOnHitFrom: 'other'
+						combinedArmorAndHealthRemaining: 1000
+						maximum: 1000
+						at: 0)
+				equals: 1.
+			self assert: (hit value: 1000 value: 1) closeTo: 1.33.
+			self assert: (hit value: 999 value: 2) closeTo: 1.297.
+			self assert: (hit value: 400 value: 3) closeTo: 1.132.
+			self assert: (hit value: 100 value: 4) closeTo: 1.033.
+			self assert: (hit value: 99 value: 5) equals: 1.
+			self assert: (hit value: 0 value: 6) equals: 1.
+			self assert: (hit value: nil value: 7) isNil ]
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testBluescreenStackBandsShieldGateAndMarkedKill [
 	| catalog bluescreen result nearby |
 	catalog := CIGameItemTypes buildCatalog.

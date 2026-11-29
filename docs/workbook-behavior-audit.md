@@ -1961,3 +1961,14 @@ movement event identifies the active weapon and whether another
 bonus is active. GT emits 20% for Quickstep alone and leaves the
 combined result unspecified if another bonus is active or unknown.
 The workbook supplies no precedence, timer, or sprint condition.
+
+## Blossom Harvest on First Bloom
+
+Weapons Named + Exotics E18 documents 3.3% amplified Weapon Damage
+per complete 10% of an enemy's combined Armor and Health remaining.
+The GT hit calculation receives the current and maximum combined
+pools and adds the increments to a single multiplier. It returns
+an unspecified result if the pools are unknown. The workbook does
+not define sampling order relative to applying damage or interactions
+with other amplifiers. Tests cover attribution, full pools and
+thresholds after inventory reload.

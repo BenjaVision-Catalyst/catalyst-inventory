@@ -85,6 +85,21 @@ CIWeaponTalentEncounter >> armorRepairOnKillFrom: itemId headshot: headshot [
 ]
 
 { #category : 'combat' }
+CIWeaponTalentEncounter >> blossomHarvestMultiplierOnHitFrom: itemId combinedArmorAndHealthRemaining: remaining maximum: maximum at: seconds [
+	| steps |
+	self advanceTo: seconds.
+	(mechanic = #blossomHarvest and: [ itemId = weaponIdentifier ])
+		ifFalse: [ ^ 1 ].
+	(maximum isNumber
+		and: [ maximum > 0
+				and: [ remaining isNumber and: [ remaining between: 0 and: maximum ] ] ])
+		ifFalse: [ ^ nil ].
+	steps := remaining * 100
+			// (maximum * (parameters at: #remainingPoolStepPercent)).
+	^ 1 + (steps * (parameters at: #amplificationPerStep))
+]
+
+{ #category : 'combat' }
 CIWeaponTalentEncounter >> burnResistanceReductionOnEnemyDamageFrom: itemId [
 	(mechanic = #primerRounds and: [ itemId = weaponIdentifier ])
 		ifFalse: [ ^ nil ].
