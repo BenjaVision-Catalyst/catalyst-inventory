@@ -2040,7 +2040,7 @@ CIThatGameLaunchInventoryTest >> testGearFamilyThresholdsAndModeValues [
 	self
 		assert: (catalog gearFamilies
 				count: [ :family | (family id beginsWith: 'brand.workbook.') not ])
-		equals: 6.
+		equals: 7.
 	rows := self
 			gearRowsForFamily: 'rookStandard'
 			slots: #('Mask' 'Gloves')
@@ -2127,6 +2127,118 @@ CIThatGameLaunchInventoryTest >> testGeneratedWeaponClassRollSurvivesInventoryRe
 		assert: retained comparisonStats last statIdentifier
 		equals: 'criticalHitChance'.
 	self assert: retained comparisonStats last value equals: 0.19
+]
+
+{ #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testGolanAndEmberThresholdsAndUpgrades [
+	| catalog runner types make activate golan ember slots mask gloves knees chest backpack |
+	catalog := CIGameItemTypes buildCatalog.
+	runner := CIGearCatalogRunner new.
+	types := catalog activeDefinitions
+			select: [ :type | type isKindOf: CIWorkbookFamilyGearType ].
+	make := [ :family :slot | 
+		| type row |
+		type := types
+				detect: [ :candidate | 
+					candidate gearFamilyIdentifier = family
+						and: [ candidate gearSlotIdentifier = slot ] ].
+		row := CIInventoryReadStore new
+				grantItem: type id
+				type: type id
+				values: (runner
+						generationValuesFor: type generationLayout
+						layoutBoundary: #maximum)
+				from: catalog
+				forOwner: 'sets'
+				using: [ 0 ].
+		row equippedSlotIdentifier: slot.
+		row ].
+	activate := [ :family :rows :mode | 
+		(CILoadoutFamilyEvaluator new
+			evaluateRows: rows
+			catalogue: catalog
+			mode: mode) detect: [ :activation | activation family id = family ] ].
+	golan := 'brand.workbook.golangearltd'.
+	ember := 'emberEngine'.
+	slots := #('Mask' 'Gloves' 'KneePads').
+	#('Anarchist''s Cookbook' 'Hunter-Killer')
+		do: [ :name | 
+			| item |
+			item := catalog
+					typeAt: (catalog namedGearReferenceAt: name) itemDefinitionIdentifier.
+			self assert: item gearFamily identicalTo: (catalog gearFamilyAt: golan) ].
+	#(0 1 2 3)
+		do: [ :count | 
+			| rows |
+			rows := (slots first: count)
+					collect: [ :slot | make value: golan value: slot ].
+			#(pve pvp)
+				do: [ :mode | 
+					| activation |
+					activation := activate
+							value: golan
+							value: rows
+							value: mode.
+					self
+						assert: (activation activeTiers collect: #pieceCount) asArray
+						equals: (1 to: count) asArray.
+					self
+						assert: (activation modifiers collect: #magnitude) asArray
+						equals: (#(0.20 0.015 1.50) first: count) ] ].
+	mask := make value: ember value: 'Mask'.
+	gloves := make value: ember value: 'Gloves'.
+	knees := make value: ember value: 'KneePads'.
+	chest := make value: ember value: 'Chest'.
+	backpack := make value: ember value: 'Backpack'.
+	{{mask}.
+		{mask.
+			gloves}.
+		{mask.
+			chest.
+			backpack}}
+		withIndexDo: [ :rows :count | 
+			| activation |
+			activation := activate
+					value: ember
+					value: rows
+					value: #pve.
+			self
+				assert: (activation activeTiers collect: #pieceCount) asArray
+				equals: (2 to: count) asArray.
+			self assertEmpty: (activation combustionEffectsForStatus: #burn roll: 0) ].
+	{{mask.
+			gloves.
+			knees.
+			chest}.
+		{mask.
+			gloves.
+			knees.
+			backpack}.
+		{mask.
+			gloves.
+			chest.
+			backpack}}
+		withIndexDo: [ :rows :index | 
+			| activation effects chance |
+			activation := activate
+					value: ember
+					value: rows
+					value: #pve.
+			self
+				assert: (activation modifiers collect: #magnitude) asArray
+				equals: #(0.08 0.30).
+			chance := #(0.60 0.40 0.60) at: index.
+			effects := activation combustionEffectsForStatus: #burn roll: chance - 0.01.
+			self assert: (effects at: #appliesBurn).
+			self
+				deny: ((activation combustionEffectsForStatus: #burn roll: chance) at: #appliesBurn).
+			self assert: (effects at: #burnDamageDebuff) equals: 0.25.
+			self
+				assert: (effects at: #burnDamageDebuffDurationMultiplier)
+				equals: (#(1 1.50 1.50) at: index).
+			self
+				assert: ((activation combustionEffectsForStatus: #bleed roll: 0) at: #burnDamageDebuff)
+				equals: 0 ]
 ]
 
 { #category : 'tests' }
@@ -2552,7 +2664,7 @@ CIThatGameLaunchInventoryTest >> testLaunchInventoryAndTalentsSurviveRestart [
 	self
 		assert: (catalog activeDefinitions
 				count: [ :definition | definition isKindOf: CIGearType ])
-		equals: 95.
+		equals: 105.
 	self startInventory.
 	self
 		assert: (service provisionLaunchInventoryForVerifiedUser: owner)
@@ -3680,7 +3792,7 @@ CIThatGameLaunchInventoryTest >> testRegularFamilyGearGeneratesAndReloads [
 	catalog := CIGameItemTypes buildCatalog.
 	types := catalog activeDefinitions
 			select: [ :type | type isKindOf: CIWorkbookFamilyGearType ].
-	self assert: types size equals: 10.
+	self assert: types size equals: 20.
 	path := (directory / 'regular-family-gear.ston') fullName.
 	store := CIInventorySnapshotStore at: path.
 	runner := CIGearCatalogRunner new.
@@ -3712,7 +3824,7 @@ CIThatGameLaunchInventoryTest >> testRegularFamilyGearGeneratesAndReloads [
 					self assert: item talentIdentifier equals: id.
 					expected at: item itemIdentifier put: (runner inventorySignatureFor: item) ] ].
 	restored := (CIInventorySnapshotStore at: path) allRowsForOwner: 'families'.
-	self assert: restored size equals: 20.
+	self assert: restored size equals: 40.
 	restored
 		do: [ :row | 
 			self

@@ -32,6 +32,23 @@ CIGearFamilyActivation >> activeTiers [
 	^ activeTiers copy
 ]
 
+{ #category : 'combat' }
+CIGearFamilyActivation >> combustionEffectsForStatus: status roll: roll [
+	| parameters chance |
+	parameters := self effectiveSetParameters.
+	parameters ifNil: [ ^ Dictionary new ].
+	chance := parameters at: #burnApplicationChance ifAbsent: [ ^ Dictionary new ].
+	((roll isNumber and: [ roll >= 0 ]) and: [ roll < 1 ])
+		ifFalse: [ self error: 'Invalid chance roll' ].
+	^ {#appliesBurn -> (roll < chance).
+		#burnDamageDebuff
+			-> (status = #burn ifTrue: [ parameters at: #burnDamageBonus ] ifFalse: [ 0 ]).
+		#burnDamageDebuffDurationMultiplier
+			-> (status = #burn
+					ifTrue: [ parameters at: #burnDebuffDurationMultiplier ]
+					ifFalse: [ nil ])} asDictionary
+]
+
 { #category : 'accessing' }
 CIGearFamilyActivation >> effectiveSetParameters [
 	| base parameters |

@@ -789,3 +789,21 @@ pieces to the set upgrades. Verified generation and reload for all ten
 pieces and all registered Gila talent options, Gila thresholds and PvP
 Hazard Protection, Eclipse thresholds, and both upgrades independently
 and together.
+
+## Golan Gear and Ember Engine
+
+The next entries after the Gila Guard and Eclipse Protocol pilot are
+Golan Gear Ltd (Brandsets C7:M7) and Ember Engine (Gearsets B17:G17,
+A18). Each has five regular non-holster pieces using the pilot's
+slot and roll conventions. Anarchist’s Cookbook and Hunter-Killer
+link to Golan by family. These gear rows identify brand and slot;
+the separate Weapons page shows color-coded variant relationships.
+
+Golan grants 20% Explosive Resistance, 1.5% Armor Regeneration, and
+150% Increased Threat at one, two, and three pieces in PvE and PvP.
+Ember Engine grants 8% Gadget Efficiency and 30% Status Effects at
+two and three pieces. At four pieces, Spontaneous Combustion has a
+40% chance to apply Burn on status application, or 60% with
+Flashpoint. An initially applied Burn also causes a 25% Burn damage
+debuff. White Hot multiplies its duration by 1.5. Secondary Burn
+duration, refresh behavior, and any further interaction are unspecified.
