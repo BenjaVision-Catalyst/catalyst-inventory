@@ -2833,7 +2833,7 @@ CIThatGameLaunchInventoryTest >> testNamedGearReferencesPreserveSplitRowsAndExpo
 	self assert: (rows count: [ :each | each kind = #exotic ]) equals: 32.
 	self
 		assert: (rows count: [ :each | each itemDefinitionIdentifier notNil ])
-		equals: 83.
+		equals: 85.
 	reference := catalog namedGearReferenceAt: 'Vile'.
 	self assert: (reference fieldAt: #talent) equals: 'Toxic Delivery'.
 	self
@@ -2920,6 +2920,72 @@ CIThatGameLaunchInventoryTest >> testNinjaBikeMessengerBackpackPreservesThreeCor
 				read: item).
 	self assert: item talentIdentifier equals: talent id.
 	self assert: item modSlots size equals: 1
+]
+
+{ #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testNinjaBikeMessengerKneepadsGeneratesAndReloads [
+	| catalog type layout talent path store item |
+	catalog := CIGameItemTypes buildCatalog.
+	type := catalog typeAt: 'gear.workbook.ninjaBikeMessengerKneepads'.
+	layout := type generationLayout.
+	talent := (type magritteDescription children
+			detect: [ :description | description label = 'Fixed talent' ]) read: type.
+	self assert: talent identicalTo: (catalog talentAt: 'parkour').
+	self assert: (talent parameters at: #bonusArmor) equals: 0.25.
+	self assert: (talent parameters at: #durationSeconds) equals: 5.
+	self assert: (layout slots collect: #role) equals: #(core minor minor).
+	self assert: (layout slots collect: #minimum) equals: #(0.015 0.012 0.06).
+	self assert: (layout slots collect: #maximum) equals: #(0.15 0.06 0.12).
+	self assert: layout hasModSocketLayout.
+	self assertEmpty: layout modSockets.
+	path := (directory / 'ninjaBikeMessengerKneepads.ston') fullName.
+	store := CIInventorySnapshotStore at: path.
+	store
+		grantItem: 'ninjaBikeMessengerKneepads'
+		type: type id
+		values: {'core' -> 0.10.
+				'minor1' -> 0.012.
+				'minor2' -> 0.12} asDictionary
+		from: catalog
+		forOwner: 'ninjaBikeMessengerKneepads-owner'.
+	item := ((CIInventorySnapshotStore at: path)
+			allRowsForOwner: 'ninjaBikeMessengerKneepads-owner') first.
+	self assert: item talentIdentifier equals: talent id.
+	self assert: (item rolledAttributes collect: #value) equals: #(0.012 0.12).
+	self assertEmpty: item modSlots
+]
+
+{ #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testNursesKneepadsGeneratesAndReloads [
+	| catalog type layout talent path store item |
+	catalog := CIGameItemTypes buildCatalog.
+	type := catalog typeAt: 'gear.workbook.nursesKneepads'.
+	layout := type generationLayout.
+	talent := (type magritteDescription children
+			detect: [ :description | description label = 'Fixed talent' ]) read: type.
+	self assert: talent identicalTo: (catalog talentAt: 'impervious').
+	self assert: (talent parameters at: #allyRadiusMetres) equals: 10.
+	self assert: (talent parameters at: #hazardProtectionBonus) equals: 0.40.
+	self assert: (layout slots collect: #role) equals: #(core minor minor).
+	self assert: (layout slots collect: #minimum) equals: #(0.015 0.012 0.06).
+	self assert: (layout slots collect: #maximum) equals: #(0.15 0.06 0.12).
+	self assert: layout hasModSocketLayout.
+	self assertEmpty: layout modSockets.
+	path := (directory / 'nursesKneepads.ston') fullName.
+	store := CIInventorySnapshotStore at: path.
+	store
+		grantItem: 'nursesKneepads'
+		type: type id
+		values: {'core' -> 0.10.
+				'minor1' -> 0.012.
+				'minor2' -> 0.12} asDictionary
+		from: catalog
+		forOwner: 'nursesKneepads-owner'.
+	item := ((CIInventorySnapshotStore at: path)
+			allRowsForOwner: 'nursesKneepads-owner') first.
+	self assert: item talentIdentifier equals: talent id.
+	self assert: (item rolledAttributes collect: #value) equals: #(0.012 0.12).
+	self assertEmpty: item modSlots
 ]
 
 { #category : 'tests' }

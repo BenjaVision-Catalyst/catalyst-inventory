@@ -715,3 +715,14 @@ duration, removal on target death, 600% incoming amplification from
 the marked enemy and 20% outgoing amplification to unmarked enemies.
 One remaining enemy clears and blocks the mark. Mark replacement
 rules and roll distributions remain unspecified.
+
+## Nurse’s Kneepads and NinjaBike Messenger Kneepads
+
+Gear Named + Exotics F127:K127 and F129:K129 gives both 1.5–15%
+Weapon Damage, 1.2–6% Critical Hit Chance, 6–12% Critical Hit Damage,
+and zero gear mod sockets. Impervious grants the wearer and allies
+within 10 m +40% Hazard Protection. Parkour! reloads the drawn weapon
+on a cover-to-cover move or vault and grants +25% bonus armor for
+five seconds. Aura stacking, reload interactions, bonus refresh,
+and roll distributions remain unspecified. All 85 non-holster
+named and exotic workbook references now resolve to item definitions.

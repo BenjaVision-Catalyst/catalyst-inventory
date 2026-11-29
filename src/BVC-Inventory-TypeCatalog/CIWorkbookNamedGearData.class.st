@@ -168,7 +168,9 @@ CIWorkbookNamedGearData class >> registerAdditionalIn: catalog [
 	self registerRuggedGauntletsIn: catalog.
 	self registerSawyersKneepadsIn: catalog.
 	self registerAcostaKneepadsIn: catalog.
-	self registerBlacklistersIn: catalog
+	self registerBlacklistersIn: catalog.
+	self registerNursesKneepadsIn: catalog.
+	self registerNinjaBikeMessengerKneepadsIn: catalog
 ]
 
 { #category : 'registration' }
@@ -1310,6 +1312,64 @@ CIWorkbookNamedGearData class >> registerNinjaBikeMessengerBackpackIn: catalog [
 				#requiresEquippedSetItem -> true.
 				#setRequirementContribution -> 1.
 				#supportsMultipleSetsSimultaneously -> true} asDictionary
+		in: catalog
+]
+
+{ #category : 'registration' }
+CIWorkbookNamedGearData class >> registerNinjaBikeMessengerKneepadsIn: catalog [
+	| attributes |
+	attributes := catalog attributeCatalogue.
+	self
+		registerFixedTalentGear: (catalog
+				namedGearReferenceAt: 'NinjaBike Messenger Kneepads')
+		minors: {CIGearAttributeSlot
+					id: 'minor1'
+					role: #minor
+					choices: {attributes definitionAt: 'gear.minor.criticalHitChance'}
+					fixed: nil
+					minimum: 0.012
+					maximum: 0.06.
+				CIGearAttributeSlot
+					id: 'minor2'
+					role: #minor
+					choices: {attributes definitionAt: 'gear.minor.criticalHitDamage'}
+					fixed: nil
+					minimum: 0.06
+					maximum: 0.12}
+		sockets: #()
+		talentId: 'parkour'
+		parameters: {#triggers -> #(coverToCover vault).
+				#reloadWeapon -> #drawnWeapon.
+				#bonusArmor -> 0.25.
+				#durationSeconds -> 5} asDictionary
+		in: catalog
+]
+
+{ #category : 'registration' }
+CIWorkbookNamedGearData class >> registerNursesKneepadsIn: catalog [
+	| attributes |
+	attributes := catalog attributeCatalogue.
+	self
+		registerFixedTalentGear: (catalog namedGearReferenceAt: 'Nurse''s Kneepads')
+		minors: {CIGearAttributeSlot
+					id: 'minor1'
+					role: #minor
+					choices: {attributes definitionAt: 'gear.minor.criticalHitChance'}
+					fixed: nil
+					minimum: 0.012
+					maximum: 0.06.
+				CIGearAttributeSlot
+					id: 'minor2'
+					role: #minor
+					choices: {attributes definitionAt: 'gear.minor.criticalHitDamage'}
+					fixed: nil
+					minimum: 0.06
+					maximum: 0.12}
+		sockets: #()
+		talentId: 'impervious'
+		parameters: {#wearerReceivesBonus -> true.
+				#allyRadiusMetres -> 10.
+				#hazardProtectionBonus -> 0.40} asDictionary
 		in: catalog
 ]
 
