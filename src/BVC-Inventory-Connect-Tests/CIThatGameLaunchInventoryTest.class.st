@@ -6555,6 +6555,68 @@ CIThatGameLaunchInventoryTest >> testOverlordThresholdsAndNamedLinks [
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testOverwhelmCombatEventsForBothVariants [
+	| catalog store specs |
+	catalog := CIGameItemTypes buildCatalog.
+	store := CIInventoryReadStore new.
+	specs := #(#('weapon.lmg.StonerLAMG' 'overwhelm' 0.10) #('weapon.lmg.named.QuietRoar' 'weapon.lmg.named.QuietRoar.talent' 0.12)).
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| id pool roll item |
+			id := spec first.
+			pool := catalog talentPoolFor: id.
+			roll := ((pool indexOf: spec second) - 0.5) / pool size.
+			item := store
+					grantItem: id
+					type: id
+					values: {'weaponDamage' -> 0.10} asDictionary
+					from: catalog
+					forOwner: id
+					using: [ roll ].
+			self assert: item talentIdentifier equals: spec second.
+			item equippedSlotIdentifier: (catalog typeAt: id) slotIdentifier.
+			service replaceReadRows: {item} forOwner: id ].
+	service stop.
+	service := nil.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| encounter id bonus |
+			id := spec first.
+			encounter := service weaponTalentEncounterFor: id forVerifiedUser: id.
+			bonus := [ :seconds | (encounter damageBonusesAt: seconds) at: #weaponDamage ].
+			encounter
+				recordEnemySuppressedFrom: id
+				previouslySuppressed: true
+				at: 0.
+			encounter
+				recordEnemySuppressedFrom: 'other'
+				previouslySuppressed: false
+				at: 1.
+			self assert: (bonus value: 1) equals: 0.
+			encounter
+				recordEnemySuppressedFrom: id
+				previouslySuppressed: false
+				at: 2.
+			self assert: (bonus value: 2) closeTo: spec third.
+			4
+				timesRepeat: [ encounter
+						recordEnemySuppressedFrom: id
+						previouslySuppressed: false
+						at: 3 ].
+			self assert: (bonus value: 13.99) closeTo: spec third * 4.
+			self assert: (bonus value: 14) closeTo: spec third * 3.
+			encounter
+				recordEnemySuppressedFrom: id
+				previouslySuppressed: false
+				at: 14.
+			self assert: (bonus value: 14) closeTo: spec third * 4.
+			self assert: (bonus value: 15) closeTo: spec third.
+			self assert: (bonus value: 26) equals: 0 ]
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testPalisadeAndHardWiredThresholdsAndUpgrades [
 	| catalog runner loadout activate palisade hardWired |
 	catalog := CIGameItemTypes buildCatalog.

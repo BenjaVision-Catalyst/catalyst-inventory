@@ -1726,3 +1726,14 @@ variants apply 25% Stability and Accuracy penalties. Standard
 grants 18% Weapon Damage and Perfect grants 22%. A shot event
 returns the passive modifiers for the weapon that fired. The
 workbook leaves their interaction with other modifiers unspecified.
+
+## Overwhelm and Perfect Overwhelm
+
+Weapon Talents D62 supplies Overwhelm for LMGs. Weapons Named +
+Exotics E37 confirms Perfect Overwhelm on Quiet Roar. Suppressing an
+enemy that was not already suppressed grants 10% Weapon Damage per
+stack for standard or 12% for Perfect. Both cap at four stacks.
+GT tracks a twelve-second lifetime for each granted stack. The
+workbook gives no refresh or replacement rule at cap. GT preserves
+the existing expiration times. Tests cover both variants after reload,
+including event attribution, the cap and staggered expiry.

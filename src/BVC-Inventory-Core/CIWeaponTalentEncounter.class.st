@@ -26,7 +26,8 @@ Class {
 		'overflowingEmptyReloads',
 		'headshotDamageUntil',
 		'firstBloodShotsRemaining',
-		'outsiderUntil'
+		'outsiderUntil',
+		'overwhelmExpiries'
 	],
 	#category : 'BVC-Inventory-Core',
 	#package : 'BVC-Inventory-Core'
@@ -150,6 +151,10 @@ CIWeaponTalentEncounter >> damageBonusesAt: seconds [
 							ifTrue: [ parameters at: #criticalHitDamage ]
 							ifFalse: [ 0 ])} asDictionary ].
 	weaponBonus := 0.
+	mechanic = #overwhelm
+		ifTrue: [ weaponBonus := ((overwhelmExpiries ifNil: [ #() ])
+					count: [ :expiry | seconds < expiry ])
+					* (parameters at: #weaponDamagePerStack) ].
 	(mechanic = #rifleman
 		and: [ weaponDamageUntil notNil and: [ seconds < weaponDamageUntil ] ])
 		ifTrue: [ weaponBonus := riflemanStacks * (parameters at: #weaponDamagePerStack) ].
@@ -350,6 +355,19 @@ CIWeaponTalentEncounter >> recordEnemyKillFrom: itemId distanceMetres: distance 
 		ifFalse: [ ^ self ].
 	precisionStrikeStacks := (precisionStrikeStacks ifNil: [ 0 ]) + 1
 			min: (parameters at: #maxStacks)
+]
+
+{ #category : 'combat' }
+CIWeaponTalentEncounter >> recordEnemySuppressedFrom: itemId previouslySuppressed: alreadySuppressed at: seconds [
+	self advanceTo: seconds.
+	(mechanic = #overwhelm
+		and: [ itemId = weaponIdentifier and: [ alreadySuppressed = false ] ])
+		ifFalse: [ ^ self ].
+	overwhelmExpiries := (overwhelmExpiries ifNil: [ #() ])
+			select: [ :expiry | seconds < expiry ].
+	overwhelmExpiries size < (parameters at: #maxStacks)
+		ifTrue: [ overwhelmExpiries := overwhelmExpiries
+					copyWith: seconds + (parameters at: #durationSeconds) ]
 ]
 
 { #category : 'combat' }
