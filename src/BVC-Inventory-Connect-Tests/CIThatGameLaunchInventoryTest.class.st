@@ -9006,6 +9006,123 @@ CIThatGameLaunchInventoryTest >> testPerfectlyStrainedFiringEventsForBothImporte
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testPerturbCombatEvents [
+	| catalog store specs |
+	catalog := CIGameItemTypes buildCatalog.
+	store := CIInventoryReadStore new.
+	specs := #(#('weapon.assaultRifle.exotic.Agitator' 'weapon.assaultRifle.exotic.Agitator.talent')).
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| id pool roll item |
+			id := spec first.
+			pool := catalog talentPoolFor: id.
+			roll := ((pool indexOf: spec second) - 0.5) / pool size.
+			item := store
+					grantItem: id
+					type: id
+					values: {'weaponDamage' -> 0.10} asDictionary
+					from: catalog
+					forOwner: id
+					using: [ roll ].
+			self assert: item talentIdentifier equals: spec second.
+			item equippedSlotIdentifier: (catalog typeAt: id) slotIdentifier.
+			service replaceReadRows: {item} forOwner: id ].
+	service stop.
+	service := nil.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| encounter id check |
+			id := spec first.
+			encounter := service exoticWeaponEncounterFor: id forVerifiedUser: id.
+			check := [ :shooter :time :rate :damage :threat | 
+				| shot |
+				shot := encounter perturbShotFrom: shooter at: time.
+				self assert: (shot at: #rateOfFire) closeTo: rate.
+				self assert: (shot at: #weaponDamage) closeTo: damage.
+				self assert: (shot at: #threatMultiplier) closeTo: threat ].
+			encounter
+				recordPerturbSwapFrom: id
+				to: 'other'
+				at: 1.
+			check
+				valueWithArguments: {'other'.
+						2.
+						0.
+						0.
+						0.5}.
+			encounter
+				recordPerturbSwapFrom: 'other'
+				to: id
+				at: 10.
+			check
+				valueWithArguments: {id.
+						10.
+						0.
+						0.
+						1}.
+			encounter
+				recordPerturbSwapFrom: id
+				to: 'other'
+				at: 11.
+			encounter
+				recordPerturbSwapFrom: 'other'
+				to: 'third'
+				at: 20.
+			encounter
+				recordPerturbSwapFrom: 'third'
+				to: id
+				at: 21.
+			check
+				valueWithArguments: {id.
+						21.
+						0.25.
+						0.30.
+						2}.
+			encounter
+				recordPerturbSwapFrom: id
+				to: 'other'
+				at: 22.
+			check
+				valueWithArguments: {'other'.
+						22.
+						0.
+						0.
+						0.5}.
+			encounter
+				recordPerturbSwapFrom: 'other'
+				to: id
+				at: 23.
+			check
+				valueWithArguments: {id.
+						23.
+						0.
+						0.
+						1}.
+			encounter
+				recordPerturbSwapFrom: id
+				to: 'other'
+				at: 24.
+			encounter
+				recordPerturbSwapFrom: 'other'
+				to: id
+				at: 34.
+			check
+				valueWithArguments: {id.
+						53.99.
+						0.25.
+						0.30.
+						2}.
+			check
+				valueWithArguments: {id.
+						54.
+						0.
+						0.
+						1} ]
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testPetrovThresholdsAndNamedLinks [
 	| catalog family runner store evaluator rows |
 	catalog := CIGameItemTypes buildCatalog.

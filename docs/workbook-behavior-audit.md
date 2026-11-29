@@ -2040,3 +2040,7 @@ that target. Strega hits amplify Weapon Damage by 15% per mark.
 The workbook leaves refresh at cap and interaction with other
 amplifiers unspecified. GT only changes the expiry when it adds
 a mark.
+
+### Agitator — Perturb
+
+`Weapons Named + Exotics!E114` specifies 50% less Threat when shooting while Agitator is holstered. Swapping back after at least 10 seconds holstered grants +25% Rate of Fire, +30% Weapon Damage and double Threat when shooting for 20 seconds. Swapping away ends the active bonuses immediately. The encounter tracks the holster interval from an observed swap. Initial holster duration and combination with other Threat modifiers are unspecified.

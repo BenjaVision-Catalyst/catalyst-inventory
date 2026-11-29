@@ -24,7 +24,9 @@ Class {
 		'tenacitySettlements',
 		'bigGameHunterDecaying',
 		'bigGameHunterNextDecayAt',
-		'unnerveMarksByTarget'
+		'unnerveMarksByTarget',
+		'perturbHolsteredAt',
+		'perturbBonusUntil'
 	],
 	#category : 'BVC-Inventory-Core',
 	#package : 'BVC-Inventory-Core'
@@ -261,7 +263,7 @@ CIExoticWeaponEncounter >> expireBluescreenMarkOn: targetId [
 { #category : 'initialization' }
 CIExoticWeaponEncounter >> initializeWeapon: itemId talent: talent magazineCapacity: capacity [
 	| rule |
-	rule := #(#(unnerve 'weapon.assaultRifle.exotic.Strega.talent' 'Weapons Named + Exotics!E110') #(bigGameHunter 'weapon.assaultRifle.exotic.TheBighorn.talent' 'Weapons Named + Exotics!E108') #(actumEst 'weapon.assaultRifle.exotic.StElmosEngine.talent' 'Weapons Named + Exotics!E106') #(eagleStrike 'weapon.assaultRifle.exotic.EagleBearer.talent' 'Weapons Named + Exotics!E104') #(caduceus 'weapon.assaultRifle.exotic.CaduceusPTS.talent' 'Weapons Named + Exotics!E102') #(adaptiveInstincts 'weapon.assaultRifle.exotic.Chameleon.talent' 'Weapons Named + Exotics!E100') #(chatterbox 'incessantChatter' 'Weapons Named + Exotics!E130') #(capacitor 'capacitance' 'Weapons Named + Exotics!E112') #(liberty 'libertyOrDeath' 'Weapons Named + Exotics!E173') #(doctorHome 'doctorHome' 'Weapons Named + Exotics!E156') #(nemesis 'electromagneticAccelerator' 'Weapons Named + Exotics!E167') #(scorpio 'septicShock' 'Weapons Named + Exotics!E148') #(bluescreen 'disruptorRounds' 'Weapons Named + Exotics!E120'))
+	rule := #(#(perturb 'weapon.assaultRifle.exotic.Agitator.talent' 'Weapons Named + Exotics!E114') #(unnerve 'weapon.assaultRifle.exotic.Strega.talent' 'Weapons Named + Exotics!E110') #(bigGameHunter 'weapon.assaultRifle.exotic.TheBighorn.talent' 'Weapons Named + Exotics!E108') #(actumEst 'weapon.assaultRifle.exotic.StElmosEngine.talent' 'Weapons Named + Exotics!E106') #(eagleStrike 'weapon.assaultRifle.exotic.EagleBearer.talent' 'Weapons Named + Exotics!E104') #(caduceus 'weapon.assaultRifle.exotic.CaduceusPTS.talent' 'Weapons Named + Exotics!E102') #(adaptiveInstincts 'weapon.assaultRifle.exotic.Chameleon.talent' 'Weapons Named + Exotics!E100') #(chatterbox 'incessantChatter' 'Weapons Named + Exotics!E130') #(capacitor 'capacitance' 'Weapons Named + Exotics!E112') #(liberty 'libertyOrDeath' 'Weapons Named + Exotics!E173') #(doctorHome 'doctorHome' 'Weapons Named + Exotics!E156') #(nemesis 'electromagneticAccelerator' 'Weapons Named + Exotics!E167') #(scorpio 'septicShock' 'Weapons Named + Exotics!E148') #(bluescreen 'disruptorRounds' 'Weapons Named + Exotics!E120'))
 			detect: [ :spec | spec second = talent id ]
 			ifNone: [ self error: 'Unsupported exotic weapon talent' ].
 	weaponIdentifier := itemId copy.
@@ -321,6 +323,25 @@ CIExoticWeaponEncounter >> nemesisChargeDamageBounds [
 	mechanic = #nemesis ifFalse: [ ^ nil ].
 	^ {parameters at: #minimumChargedDamage.
 		parameters at: #maximumChargedDamage}
+]
+
+{ #category : 'combat' }
+CIExoticWeaponEncounter >> perturbShotFrom: firingWeapon at: seconds [
+	| active threat |
+	self advanceTo: seconds.
+	mechanic = #perturb ifFalse: [ ^ nil ].
+	active := firingWeapon = weaponIdentifier
+			and: [ perturbBonusUntil notNil and: [ seconds < perturbBonusUntil ] ].
+	threat := active
+			ifTrue: [ parameters at: #primedThreatMultiplier ]
+			ifFalse: [ (firingWeapon ~= weaponIdentifier and: [ perturbHolsteredAt notNil ])
+					ifTrue: [ parameters at: #holsteredThreatMultiplier ]
+					ifFalse: [ 1 ] ].
+	^ {#rateOfFire
+			-> (active ifTrue: [ parameters at: #primedRateOfFire ] ifFalse: [ 0 ]).
+		#weaponDamage
+			-> (active ifTrue: [ parameters at: #primedWeaponDamage ] ifFalse: [ 0 ]).
+		#threatMultiplier -> threat} asDictionary
 ]
 
 { #category : 'accessing' }
@@ -451,6 +472,20 @@ CIExoticWeaponEncounter >> recordEnemyHitFrom: itemId at: seconds [
 CIExoticWeaponEncounter >> recordMagazineEndedFrom: itemId [
 	(mechanic = #chatterbox and: [ itemId = weaponIdentifier ])
 		ifTrue: [ reloadStacks := 0 ]
+]
+
+{ #category : 'combat' }
+CIExoticWeaponEncounter >> recordPerturbSwapFrom: previous to: next at: seconds [
+	self advanceTo: seconds.
+	(mechanic = #perturb and: [ previous ~= next ]) ifFalse: [ ^ self ].
+	previous = weaponIdentifier
+		ifTrue: [ perturbHolsteredAt := seconds.
+			perturbBonusUntil := nil ].
+	next = weaponIdentifier
+		ifTrue: [ (perturbHolsteredAt notNil
+				and: [ seconds - perturbHolsteredAt >= (parameters at: #primeSeconds) ])
+				ifTrue: [ perturbBonusUntil := seconds + (parameters at: #durationSeconds) ].
+			perturbHolsteredAt := nil ]
 ]
 
 { #category : 'combat' }
