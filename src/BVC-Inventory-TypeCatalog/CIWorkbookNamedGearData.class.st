@@ -127,7 +127,8 @@ CIWorkbookNamedGearData class >> registerAdditionalIn: catalog [
 	self registerBloodyKnucklesIn: catalog.
 	self registerBTSUDataglovesIn: catalog.
 	self registerExodusGlovesIn: catalog.
-	self registerOverdogsIn: catalog
+	self registerOverdogsIn: catalog.
+	self registerRuggedGauntletsIn: catalog
 ]
 
 { #category : 'registration' }
@@ -1399,6 +1400,33 @@ CIWorkbookNamedGearData class >> registerRidgewaysPrideIn: catalog [
 							3 -> 0.12.
 							4 -> 0.24.
 							5 -> 0.48} asDictionary} asDictionary
+		in: catalog
+]
+
+{ #category : 'registration' }
+CIWorkbookNamedGearData class >> registerRuggedGauntletsIn: catalog [
+	| attributes |
+	attributes := catalog attributeCatalogue.
+	self
+		registerFixedTalentGear: (catalog namedGearReferenceAt: 'Rugged Gauntlets')
+		minors: {CIGearAttributeSlot
+					id: 'minor1'
+					role: #minor
+					choices: {attributes definitionAt: 'gear.minor.criticalHitChance'}
+					fixed: nil
+					minimum: 0.012
+					maximum: 0.06.
+				CIGearAttributeSlot
+					id: 'minor2'
+					role: #minor
+					choices: {attributes definitionAt: 'gear.minor.criticalHitDamage'}
+					fixed: nil
+					minimum: 0.06
+					maximum: 0.12}
+		sockets: #()
+		talentId: 'ironGrip'
+		parameters: {#hipFireRecoilPenaltyReduction -> 0.50.
+				#blindFireFromCoverRecoilPenaltyReduction -> 0.50} asDictionary
 		in: catalog
 ]
 

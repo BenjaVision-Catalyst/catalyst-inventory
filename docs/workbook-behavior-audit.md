@@ -677,3 +677,11 @@ amplification against the lowest-ranked enemies currently in combat.
 The catalog records both enumerated role groups and the tier-3
 fallback for other enemies or Gadget proxies, with tier 3 lowest.
 Combat membership timing and roll distributions remain unspecified.
+
+## Rugged Gauntlets
+
+Gear Named + Exotics F107:K107 and D108 specifies 1.5–15% Weapon
+Damage, 1.2–6% Critical Hit Chance, 6–12% Critical Hit Damage, and
+zero gear mod sockets. Iron Grip reduces the recoil penalty by 50%
+for hip-fire and 50% for blind-fire from cover. Modifier composition
+and roll distributions remain unspecified.

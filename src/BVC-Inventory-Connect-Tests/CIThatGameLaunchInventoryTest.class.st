@@ -2756,7 +2756,7 @@ CIThatGameLaunchInventoryTest >> testNamedGearReferencesPreserveSplitRowsAndExpo
 	self assert: (rows count: [ :each | each kind = #exotic ]) equals: 32.
 	self
 		assert: (rows count: [ :each | each itemDefinitionIdentifier notNil ])
-		equals: 79.
+		equals: 80.
 	reference := catalog namedGearReferenceAt: 'Vile'.
 	self assert: (reference fieldAt: #talent) equals: 'Toxic Delivery'.
 	self
@@ -3529,6 +3529,43 @@ CIThatGameLaunchInventoryTest >> testRoundAfterRoundQualifiesAfterTwentySecondsA
 		equals: {#marksmanRifle -> 10.
 				#rifle -> 10} asDictionary.
 	self assert: (encounter roundAfterRoundAmmoAccrualAfterCoverSeconds: 0) isNil
+]
+
+{ #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testRuggedGauntletsGeneratesAndReloads [
+	| catalog type layout talent path store item |
+	catalog := CIGameItemTypes buildCatalog.
+	type := catalog typeAt: 'gear.workbook.ruggedGauntlets'.
+	layout := type generationLayout.
+	talent := (type magritteDescription children
+			detect: [ :description | description label = 'Fixed talent' ]) read: type.
+	self assert: talent identicalTo: (catalog talentAt: 'ironGrip').
+	self
+		assert: (talent parameters at: #hipFireRecoilPenaltyReduction)
+		equals: 0.50.
+	self
+		assert: (talent parameters at: #blindFireFromCoverRecoilPenaltyReduction)
+		equals: 0.50.
+	self assert: (layout slots collect: #role) equals: #(core minor minor).
+	self assert: (layout slots collect: #minimum) equals: #(0.015 0.012 0.06).
+	self assert: (layout slots collect: #maximum) equals: #(0.15 0.06 0.12).
+	self assert: layout hasModSocketLayout.
+	self assertEmpty: layout modSockets.
+	path := (directory / 'ruggedGauntlets.ston') fullName.
+	store := CIInventorySnapshotStore at: path.
+	store
+		grantItem: 'ruggedGauntlets'
+		type: type id
+		values: {'core' -> 0.10.
+				'minor1' -> 0.012.
+				'minor2' -> 0.12} asDictionary
+		from: catalog
+		forOwner: 'ruggedGauntlets-owner'.
+	item := ((CIInventorySnapshotStore at: path)
+			allRowsForOwner: 'ruggedGauntlets-owner') first.
+	self assert: item talentIdentifier equals: talent id.
+	self assert: (item rolledAttributes collect: #value) equals: #(0.012 0.12).
+	self assertEmpty: item modSlots
 ]
 
 { #category : 'tests' }
