@@ -166,7 +166,7 @@ CIThatGameLaunchInventoryTest >> testAchillesExpertiseAmplifiesOnlyHitsOnMarkedZ
 CIThatGameLaunchInventoryTest >> testAcostaGoBagGeneratesAndReloads [
 	| catalog type layout talent rule path store item |
 	catalog := CIGameItemTypes buildCatalog.
-	type := catalog typeAt: 'gear.workbook.acostasGoBag'.
+	type := catalog typeAt: 'gear.backpack.exotic.AcostasGoBag'.
 	layout := type generationLayout.
 	talent := (type magritteDescription children
 			detect: [ :description | description label = 'Fixed talent' ]) read: type.
@@ -242,7 +242,7 @@ CIThatGameLaunchInventoryTest >> testAcostaGoBagRefundsOnActivationAndGrantsTier
 CIThatGameLaunchInventoryTest >> testAcostaKneepadsGeneratesAndReloads [
 	| catalog type layout talent path store item |
 	catalog := CIGameItemTypes buildCatalog.
-	type := catalog typeAt: 'gear.workbook.acostaKneepads'.
+	type := catalog typeAt: 'gear.kneepads.exotic.AcostaKneepads'.
 	layout := type generationLayout.
 	talent := (type magritteDescription children
 			detect: [ :description | description label = 'Fixed talent' ]) read: type.
@@ -494,7 +494,7 @@ CIThatGameLaunchInventoryTest >> testAttributeCataloguePreservesScopeMissingValu
 CIThatGameLaunchInventoryTest >> testBTSUDataglovesGeneratesAndReloads [
 	| catalog type layout talent rule path store item |
 	catalog := CIGameItemTypes buildCatalog.
-	type := catalog typeAt: 'gear.workbook.btsuDatagloves'.
+	type := catalog typeAt: 'gear.gloves.exotic.BTSUDatagloves'.
 	layout := type generationLayout.
 	talent := (type magritteDescription children
 			detect: [ :description | description label = 'Fixed talent' ]) read: type.
@@ -558,7 +558,7 @@ CIThatGameLaunchInventoryTest >> testBackupBoomstickGeneratesAsShotgunInSidearmS
 CIThatGameLaunchInventoryTest >> testBeaconGeneratesAndReloads [
 	| catalog type layout talent path store item |
 	catalog := CIGameItemTypes buildCatalog.
-	type := catalog typeAt: 'gear.workbook.beacon'.
+	type := catalog typeAt: 'gear.chest.exotic.Beacon'.
 	layout := type generationLayout.
 	talent := (type magritteDescription children
 			detect: [ :description | description label = 'Fixed talent' ]) read: type.
@@ -590,7 +590,7 @@ CIThatGameLaunchInventoryTest >> testBeaconGeneratesAndReloads [
 CIThatGameLaunchInventoryTest >> testBirdieQuickFixPackGeneratesAndReloads [
 	| catalog type layout talent rule path store item |
 	catalog := CIGameItemTypes buildCatalog.
-	type := catalog typeAt: 'gear.workbook.birdiesQuickFixPack'.
+	type := catalog typeAt: 'gear.backpack.exotic.BirdiesQuickFixPack'.
 	layout := type generationLayout.
 	talent := (type magritteDescription children
 			detect: [ :description | description label = 'Fixed talent' ]) read: type.
@@ -635,7 +635,7 @@ CIThatGameLaunchInventoryTest >> testBirdieQuickFixPackGeneratesAndReloads [
 CIThatGameLaunchInventoryTest >> testBlacklistersGeneratesAndReloads [
 	| catalog type layout talent path store item |
 	catalog := CIGameItemTypes buildCatalog.
-	type := catalog typeAt: 'gear.workbook.blacklisters'.
+	type := catalog typeAt: 'gear.kneepads.exotic.Blacklisters'.
 	layout := type generationLayout.
 	talent := (type magritteDescription children
 			detect: [ :description | description label = 'Fixed talent' ]) read: type.
@@ -668,7 +668,7 @@ CIThatGameLaunchInventoryTest >> testBlacklistersGeneratesAndReloads [
 CIThatGameLaunchInventoryTest >> testBloodyKnucklesGeneratesAndReloads [
 	| catalog type layout talent path store item |
 	catalog := CIGameItemTypes buildCatalog.
-	type := catalog typeAt: 'gear.workbook.bloodyKnuckles'.
+	type := catalog typeAt: 'gear.gloves.exotic.BloodyKnuckles'.
 	layout := type generationLayout.
 	talent := (type magritteDescription children
 			detect: [ :description | description label = 'Fixed talent' ]) read: type.
@@ -934,7 +934,7 @@ CIThatGameLaunchInventoryTest >> testCatalogRunnerReplaysMementoAndNinjaBike [
 			using: [ 0 ].
 	pack := store
 			grantItem: 'memento'
-			type: 'gear.workbook.memento'
+			type: 'gear.backpack.exotic.Memento'
 			values: {'core' -> 0.10.
 					'armorCore' -> 50000} asDictionary
 			from: catalog
@@ -944,14 +944,14 @@ CIThatGameLaunchInventoryTest >> testCatalogRunnerReplaysMementoAndNinjaBike [
 			and: pack
 			talent: (catalog talentAt: 'killConfirmed')
 			events: #(#(0 trophyPickup) #(0 hit) #(1 enemyKill) #(1 hit) #(2 trophyPickup) #(2 hit) #(12 hit) #(302 hit) #(303 enemyKill) #(304 trophyPickup) #(304 unequip) #(304 hit)).
-	equipped := #('gear.launch.jupiterTechnologies.mask' 'gear.launch.redLotusAssault.chest' 'gear.workbook.ninjaBikeMessengerBackpack')
+	equipped := #('gear.launch.jupiterTechnologies.mask' 'gear.launch.redLotusAssault.chest' 'gear.backpack.exotic.NinjaBikeMessengerBackpack')
 			collect: [ :id | 
 				| values definition |
 				definition := catalog typeAt: id.
 				values := id = 'gear.launch.redLotusAssault.chest'
 						ifTrue: [ {'weaponDamage' -> 0.10} asDictionary ]
 						ifFalse: [ Dictionary new ].
-				id = 'gear.workbook.ninjaBikeMessengerBackpack'
+				id = 'gear.backpack.exotic.NinjaBikeMessengerBackpack'
 					ifTrue: [ values
 							at: 'core' put: 0.10;
 							at: 'armorCore' put: 50000 ].
@@ -1035,7 +1035,7 @@ CIThatGameLaunchInventoryTest >> testChatterboxReloadAndRefillUseEffectiveMagazi
 CIThatGameLaunchInventoryTest >> testChillOutUsesOneMinorAndTwoIndependentGearSockets [
 	| catalog type layout minor values store path item restored description |
 	catalog := CIGameItemTypes buildCatalog.
-	type := catalog typeAt: 'gear.workbook.chillOut'.
+	type := catalog typeAt: 'gear.mask.named.ChillOut'.
 	description := type magritteDescription children
 			detect: [ :field | field label = 'Generation layout' ].
 	layout := description read: type.
@@ -1174,7 +1174,7 @@ CIThatGameLaunchInventoryTest >> testClassifiedUpgradesFollowEquippedSlots [
 CIThatGameLaunchInventoryTest >> testCollectorGeneratesAndReloads [
 	| catalog type layout talent path store item |
 	catalog := CIGameItemTypes buildCatalog.
-	type := catalog typeAt: 'gear.workbook.collector'.
+	type := catalog typeAt: 'gear.chest.exotic.Collector'.
 	layout := type generationLayout.
 	talent := (type magritteDescription children
 			detect: [ :description | description label = 'Fixed talent' ]) read: type.
@@ -1397,8 +1397,8 @@ CIThatGameLaunchInventoryTest >> testEquippedCreepingDeathSpreadsWithCooldown [
 CIThatGameLaunchInventoryTest >> testEventKneepadsGenerateDocumentedTalentsAttributesAndSockets [
 	| catalog snow turmoil basic rolls store path snowItem turmoilItem restored |
 	catalog := CIGameItemTypes buildCatalog.
-	snow := catalog typeAt: 'gear.workbook.snowMachine'.
-	turmoil := catalog typeAt: 'gear.workbook.turmoil'.
+	snow := catalog typeAt: 'gear.kneepads.named.SnowMachine'.
+	turmoil := catalog typeAt: 'gear.kneepads.named.Turmoil'.
 	basic := ((catalog attributeCatalogue definitionsIn: #gearMinor) collect: #id)
 			asSet.
 	{snow.
@@ -1479,7 +1479,7 @@ CIThatGameLaunchInventoryTest >> testEventKneepadsGenerateDocumentedTalentsAttri
 CIThatGameLaunchInventoryTest >> testExodusGlovesGeneratesAndReloads [
 	| catalog type layout talent path store item |
 	catalog := CIGameItemTypes buildCatalog.
-	type := catalog typeAt: 'gear.workbook.exodusGloves'.
+	type := catalog typeAt: 'gear.gloves.exotic.ExodusGloves'.
 	layout := type generationLayout.
 	talent := (type magritteDescription children
 			detect: [ :description | description label = 'Fixed talent' ]) read: type.
@@ -1586,7 +1586,7 @@ CIThatGameLaunchInventoryTest >> testExoticMasksGenerateAndReload [
 	catalog := CIGameItemTypes buildCatalog.
 	path := (directory / 'exotic-masks.ston') fullName.
 	store := CIInventorySnapshotStore at: path.
-	cases := #(#('Vile' 'gear.workbook.vile' 'toxicDelivery' nil 'gear.minor.statusEffects' 0.05 0.10 'gear.minor.hazardProtection' 0.05 0.10) #('Catharsis' 'gear.workbook.catharsis' 'viciousCycle' 50000 'gear.exotic.catharsis.incomingRepair' 0.078 0.20 'gear.minor.armorRegeneration' 1689 4925) #('Coyote’s Mask' 'gear.workbook.coyotesMask' 'packInstincts' 0.10 'gear.minor.criticalHitChance' 0.012 0.06 'gear.minor.criticalHitDamage' 0.06 0.12) #('Catalyst' 'gear.workbook.catalyst' 'chemicalAgent' 0.10 'gear.minor.hazardProtection' 0.05 0.10 'gear.minor.statusEffects' 0.05 0.10) #('Tinkerer' 'gear.workbook.tinkerer' 'abridged' 0.10 'gear.minor.criticalHitChance' 0.012 0.06 'gear.minor.criticalHitDamage' 0.06 0.12)).
+	cases := #(#('Vile' 'gear.mask.exotic.Vile' 'toxicDelivery' nil 'gear.minor.statusEffects' 0.05 0.10 'gear.minor.hazardProtection' 0.05 0.10) #('Catharsis' 'gear.mask.exotic.Catharsis' 'viciousCycle' 50000 'gear.exotic.catharsis.incomingRepair' 0.078 0.20 'gear.minor.armorRegeneration' 1689 4925) #('Coyote’s Mask' 'gear.mask.exotic.CoyotesMask' 'packInstincts' 0.10 'gear.minor.criticalHitChance' 0.012 0.06 'gear.minor.criticalHitDamage' 0.06 0.12) #('Catalyst' 'gear.mask.exotic.Catalyst' 'chemicalAgent' 0.10 'gear.minor.hazardProtection' 0.05 0.10 'gear.minor.statusEffects' 0.05 0.10) #('Tinkerer' 'gear.mask.exotic.Tinkerer' 'abridged' 0.10 'gear.minor.criticalHitChance' 0.012 0.06 'gear.minor.criticalHitDamage' 0.06 0.12)).
 	self
 		assert: ((catalog talentAt: 'packInstincts') parameters at: #midDistanceMetres)
 		equals: #(15 25).
@@ -1858,7 +1858,7 @@ CIThatGameLaunchInventoryTest >> testFixedTalentGearGeneratesAndReloads [
 			'minor2'
 				-> (CIGearAttributeRoll attribute: 'gear.minor.criticalHitDamage' value: 0.10)}
 			asDictionary.
-	cases := #(#('gear.workbook.liquidEngineer' 'perfectBloodsucker' bonusArmorPerStack 0.12 10) #('gear.workbook.backbone' 'perfectlyUnstoppableForce' totalWeaponDamagePerStack 0.07 15) #('gear.workbook.anarchistsCookbook' 'perfectlyWicked' totalWeaponDamage 0.18 27) #('gear.workbook.strategicAlignment' 'perfectShockAndAwe' totalGadgetDamage 0.20 27) #('gear.workbook.lavoisier' 'perfectGalvanize' bonusArmorFractionOfWearerArmor 0.50 10) #('gear.workbook.matador' 'perfectAdrenalineRush' bonusArmorPerStack 0.23 5) #('gear.workbook.theGift' 'perfectVigilance' totalWeaponDamage 0.25 nil) #('gear.workbook.vigil' 'perfectVersatile' closeAmplification 0.45 10) #('gear.workbook.devilsDue' 'perfectClutch' missingArmorRepairFraction 0.025 nil) #('gear.workbook.batteryPack' 'perfectlyCalculated' cooldownReductionFraction 0.15 nil) #('gear.workbook.theSetup' 'perfectlyOpportunistic' damageTakenAmplification 0.15 5) #('gear.workbook.axel' 'perfectEnergize' gadgetTierIncrease 1 15) #('gear.workbook.capn' 'perfectLeadership' bonusArmorFractionOfWearerArmor 0.20 10) #('gear.workbook.mommaBadger' 'perfectSafeguard' totalGadgetRepairIncrease 1.60 nil) #('gear.workbook.festiveDelivery' 'fireworksShow' pvpDamageFraction 0.15 nil) #('gear.workbook.henri' 'perfectCompanion' totalWeaponDamage 0.20 nil) #('gear.workbook.hunterKiller' 'perfectIntimidate' totalWeaponDamagePerStack 0.04 nil) #('gear.workbook.everydayCarrier' 'perfectlyEfficient' kitRetentionChance 0.75 nil) #('gear.workbook.chainkiller' 'perfectHeadhunter' highHeadshotWeaponDamageCapMultiplier 12.50 nil) #('gear.workbook.pointman' 'perfectVanguard' shieldInvulnerabilitySeconds 5 nil) #('gear.workbook.vedmedytsyaVest' 'perfectBraced' weaponHandlingIncrease 0.50 nil) #('gear.workbook.theSacrifice' 'perfectGlassCannon' allDamageTakenAmplification 0.60 nil) #('gear.workbook.doorKickersKnock' 'perfectSpark' totalWeaponDamage 0.18 20) #('gear.workbook.caesarsGuard' 'perfectlySkilled' gadgetCooldownResetChance 0.30 nil) #('gear.workbook.closer' 'perfectSpotter' totalGadgetDamageAmplification 0.20 nil) #('gear.workbook.cherished' 'perfectTrauma' chestHitCooldownSeconds 20 nil) #('gear.workbook.carpenter' 'perfectlyMadBomber' grenadeRadiusIncrease 0.75 nil) #('gear.workbook.bober' 'perfectEntrench' armorRepairFraction 0.30 nil) #('gear.workbook.pristineExample' 'perfectFocus' totalWeaponDamagePerSecond 0.06 nil) #('gear.workbook.sleight' 'perfectProtectedReload' selfBonusArmorFraction 0.40 nil) #('gear.workbook.combustor' 'perfectlyExplosiveDelivery' initialDelaySeconds 1.5 nil) #('gear.workbook.impetus' 'perfectKineticMomentum' maximumStacksPerGadget 18 nil) #('gear.workbook.robin' 'perfectGunslinger' totalWeaponDamage 0.28 5) #('gear.workbook.benefactor' 'perfectEmpathicResolve' allyDamageBonusRange #(0.03 0.20) 10)).
+	cases := #(#('gear.backpack.named.LiquidEngineer' 'perfectBloodsucker' bonusArmorPerStack 0.12 10) #('gear.backpack.named.Backbone' 'perfectlyUnstoppableForce' totalWeaponDamagePerStack 0.07 15) #('gear.backpack.named.AnarchistsCookbook' 'perfectlyWicked' totalWeaponDamage 0.18 27) #('gear.backpack.named.StrategicAlignment' 'perfectShockAndAwe' totalGadgetDamage 0.20 27) #('gear.backpack.named.Lavoisier' 'perfectGalvanize' bonusArmorFractionOfWearerArmor 0.50 10) #('gear.backpack.named.Matador' 'perfectAdrenalineRush' bonusArmorPerStack 0.23 5) #('gear.backpack.named.TheGift' 'perfectVigilance' totalWeaponDamage 0.25 nil) #('gear.backpack.named.Vigil' 'perfectVersatile' closeAmplification 0.45 10) #('gear.backpack.named.DevilsDue' 'perfectClutch' missingArmorRepairFraction 0.025 nil) #('gear.backpack.named.BatteryPack' 'perfectlyCalculated' cooldownReductionFraction 0.15 nil) #('gear.backpack.named.TheSetup' 'perfectlyOpportunistic' damageTakenAmplification 0.15 5) #('gear.backpack.named.Axel' 'perfectEnergize' gadgetTierIncrease 1 15) #('gear.backpack.named.Capn' 'perfectLeadership' bonusArmorFractionOfWearerArmor 0.20 10) #('gear.backpack.named.MommaBadger' 'perfectSafeguard' totalGadgetRepairIncrease 1.60 nil) #('gear.backpack.named.FestiveDelivery' 'fireworksShow' pvpDamageFraction 0.15 nil) #('gear.chest.named.Henri' 'perfectCompanion' totalWeaponDamage 0.20 nil) #('gear.chest.named.HunterKiller' 'perfectIntimidate' totalWeaponDamagePerStack 0.04 nil) #('gear.chest.named.EverydayCarrier' 'perfectlyEfficient' kitRetentionChance 0.75 nil) #('gear.chest.named.Chainkiller' 'perfectHeadhunter' highHeadshotWeaponDamageCapMultiplier 12.50 nil) #('gear.chest.named.Pointman' 'perfectVanguard' shieldInvulnerabilitySeconds 5 nil) #('gear.chest.named.VedmedytsyaVest' 'perfectBraced' weaponHandlingIncrease 0.50 nil) #('gear.chest.named.TheSacrifice' 'perfectGlassCannon' allDamageTakenAmplification 0.60 nil) #('gear.chest.named.DoorKickersKnock' 'perfectSpark' totalWeaponDamage 0.18 20) #('gear.chest.named.CaesarsGuard' 'perfectlySkilled' gadgetCooldownResetChance 0.30 nil) #('gear.chest.named.Closer' 'perfectSpotter' totalGadgetDamageAmplification 0.20 nil) #('gear.chest.named.Cherished' 'perfectTrauma' chestHitCooldownSeconds 20 nil) #('gear.chest.named.Carpenter' 'perfectlyMadBomber' grenadeRadiusIncrease 0.75 nil) #('gear.chest.named.Bober' 'perfectEntrench' armorRepairFraction 0.30 nil) #('gear.chest.named.PristineExample' 'perfectFocus' totalWeaponDamagePerSecond 0.06 nil) #('gear.chest.named.Sleight' 'perfectProtectedReload' selfBonusArmorFraction 0.40 nil) #('gear.chest.named.Combustor' 'perfectlyExplosiveDelivery' initialDelaySeconds 1.5 nil) #('gear.chest.named.Impetus' 'perfectKineticMomentum' maximumStacksPerGadget 18 nil) #('gear.chest.named.Robin' 'perfectGunslinger' totalWeaponDamage 0.28 5) #('gear.chest.named.Benefactor' 'perfectEmpathicResolve' allyDamageBonusRange #(0.03 0.20) 10)).
 	self
 		assert: (((catalog talentAt: 'perfectGunslinger') parametersForMode: #pvp)
 				at: #totalWeaponDamage)
@@ -1882,10 +1882,10 @@ CIThatGameLaunchInventoryTest >> testFixedTalentGearGeneratesAndReloads [
 			self assert: (layout slots collect: #role) equals: #(core minor minor).
 			core := layout slots first.
 			grantValues := values copy.
-			(#('gear.workbook.strategicAlignment' 'gear.workbook.lavoisier' 'gear.workbook.batteryPack' 'gear.workbook.axel' 'gear.workbook.mommaBadger' 'gear.workbook.henri' 'gear.workbook.caesarsGuard' 'gear.workbook.impetus' 'gear.workbook.benefactor')
+			(#('gear.backpack.named.StrategicAlignment' 'gear.backpack.named.Lavoisier' 'gear.backpack.named.BatteryPack' 'gear.backpack.named.Axel' 'gear.backpack.named.MommaBadger' 'gear.chest.named.Henri' 'gear.chest.named.CaesarsGuard' 'gear.chest.named.Impetus' 'gear.chest.named.Benefactor')
 				includes: type id)
 				ifTrue: [ self assert: core fixedValue equals: 1 ]
-				ifFalse: [ (#('gear.workbook.matador' 'gear.workbook.theGift' 'gear.workbook.vigil' 'gear.workbook.devilsDue' 'gear.workbook.capn' 'gear.workbook.festiveDelivery' 'gear.workbook.chainkiller' 'gear.workbook.vedmedytsyaVest' 'gear.workbook.theSacrifice' 'gear.workbook.doorKickersKnock' 'gear.workbook.bober' 'gear.workbook.pristineExample' 'gear.workbook.sleight' 'gear.workbook.robin')
+				ifFalse: [ (#('gear.backpack.named.Matador' 'gear.backpack.named.TheGift' 'gear.backpack.named.Vigil' 'gear.backpack.named.DevilsDue' 'gear.backpack.named.Capn' 'gear.backpack.named.FestiveDelivery' 'gear.chest.named.Chainkiller' 'gear.chest.named.VedmedytsyaVest' 'gear.chest.named.TheSacrifice' 'gear.chest.named.DoorKickersKnock' 'gear.chest.named.Bober' 'gear.chest.named.PristineExample' 'gear.chest.named.Sleight' 'gear.chest.named.Robin')
 						includes: type id)
 						ifTrue: [ self assert: core minimum equals: 0.015.
 							self assert: core maximum equals: 0.15.
@@ -2162,7 +2162,7 @@ CIThatGameLaunchInventoryTest >> testGunnerEncounterUsesSelectedPerksAndDocument
 CIThatGameLaunchInventoryTest >> testHarrierPridePreservesThreeCoreAttributesAfterReload [
 	| catalog type talent path store item cores |
 	catalog := CIGameItemTypes buildCatalog.
-	type := catalog typeAt: 'gear.workbook.harrierPride'.
+	type := catalog typeAt: 'gear.backpack.exotic.HarrierPride'.
 	self
 		assert: (type generationLayout slots collect: #role)
 		equals: #(core core core).
@@ -2405,7 +2405,7 @@ CIThatGameLaunchInventoryTest >> testInstalledModEffectsUseWorkbookMagazineAndOw
 CIThatGameLaunchInventoryTest >> testInvestorUsesAnyCoreAndThreeRestrictedMinorSlots [
 	| catalog type layout talent eligible path store values cases restored |
 	catalog := CIGameItemTypes buildCatalog.
-	type := catalog typeAt: 'gear.workbook.investor'.
+	type := catalog typeAt: 'gear.mask.exotic.Investor'.
 	layout := (type magritteDescription children
 			detect: [ :description | description label = 'Generation layout' ])
 			read: type.
@@ -2668,7 +2668,7 @@ CIThatGameLaunchInventoryTest >> testLootAwardPersistsSelectionAndGeneratedTalen
 CIThatGameLaunchInventoryTest >> testMementoPreservesThreeCoreAttributesAfterReload [
 	| catalog type talent path store item cores |
 	catalog := CIGameItemTypes buildCatalog.
-	type := catalog typeAt: 'gear.workbook.memento'.
+	type := catalog typeAt: 'gear.backpack.exotic.Memento'.
 	self
 		assert: (type generationLayout slots collect: #role)
 		equals: #(core core core).
@@ -2738,7 +2738,7 @@ CIThatGameLaunchInventoryTest >> testNamedFixedMinorGlovesKeepTypedRollsWithoutM
 	| catalog cases path store basic |
 	catalog := CIGameItemTypes buildCatalog.
 	basic := (catalog attributeCatalogue definitionsIn: #gearMinor) collect: #id.
-	cases := #(#('gear.workbook.eaglesGrasp' 'gear.minor.weaponHandling' 0.15 0.10) #('gear.workbook.firmHandshake' 'gear.minor.statusEffects' 0.16 0.10) #('gear.workbook.deathgrips' 'gear.named.deathgrips.armorOnKill' 0.10 50000) #('gear.workbook.contractorsGloves' 'gear.named.contractorsGloves.damageToArmor' 0.08 0.10) #('gear.workbook.motherlyLove' 'gear.named.motherlyLove.gadgetHealth' 0.25 1) #('gear.workbook.foxsPrayer' 'gear.named.foxsPrayer.damageToTargetsOutOfCover' 0.08 0.10) #('gear.workbook.emperorsGuard' 'gear.named.emperorsGuard.armorRegenerationPercent' 0.01 1) #('gear.workbook.grease' 'gear.minor.statusEffects' 0.16 1) #('gear.workbook.cloak' 'gear.named.cloak.reducedThreat' 0.50 0.15)).
+	cases := #(#('gear.gloves.named.EaglesGrasp' 'gear.minor.weaponHandling' 0.15 0.10) #('gear.gloves.named.FirmHandshake' 'gear.minor.statusEffects' 0.16 0.10) #('gear.gloves.named.Deathgrips' 'gear.named.deathgrips.armorOnKill' 0.10 50000) #('gear.gloves.named.ContractorsGloves' 'gear.named.contractorsGloves.damageToArmor' 0.08 0.10) #('gear.gloves.named.MotherlyLove' 'gear.named.motherlyLove.gadgetHealth' 0.25 1) #('gear.kneepads.named.FoxsPrayer' 'gear.named.foxsPrayer.damageToTargetsOutOfCover' 0.08 0.10) #('gear.kneepads.named.EmperorsGuard' 'gear.named.emperorsGuard.armorRegenerationPercent' 0.01 1) #('gear.kneepads.named.Grease' 'gear.minor.statusEffects' 0.16 1) #('gear.kneepads.named.Cloak' 'gear.named.cloak.reducedThreat' 0.50 0.15)).
 	path := (directory / 'fixed-minor-gloves.ston') fullName.
 	store := CIInventorySnapshotStore at: path.
 	cases
@@ -2752,14 +2752,15 @@ CIThatGameLaunchInventoryTest >> testNamedFixedMinorGlovesKeepTypedRollsWithoutM
 					detect: [ :description | description label = 'Attribute slots' ])
 					read: layout.
 			self assert: (slots collect: #role) equals: #(core minor minor).
-			(spec first = 'gear.workbook.cloak'
-				or: [ #('gear.workbook.emperorsGuard' 'gear.workbook.grease') includes: spec first ])
+			(spec first = 'gear.kneepads.named.Cloak'
+				or: [ #('gear.kneepads.named.EmperorsGuard' 'gear.kneepads.named.Grease')
+						includes: spec first ])
 				ifTrue: [ self assert: slots first fixedValue equals: spec fourth ].
 			self assert: slots second fixedValue equals: spec third.
 			self assert: slots second eligibleAttributeIds equals: {spec second}.
 			self
 				assert: slots third eligibleAttributeIds asSet
-				equals: (spec first = 'gear.workbook.grease'
+				equals: (spec first = 'gear.kneepads.named.Grease'
 						ifTrue: [ basic asSet ]
 						ifFalse: [ (basic reject: [ :id | id = spec second ]) asSet ]).
 			self assert: slots third minimum isNil.
@@ -2770,7 +2771,7 @@ CIThatGameLaunchInventoryTest >> testNamedFixedMinorGlovesKeepTypedRollsWithoutM
 					'minor2'
 						-> (CIGearAttributeRoll attribute: 'gear.minor.criticalHitChance' value: 0.05)}
 					asDictionary.
-			spec first = 'gear.workbook.grease'
+			spec first = 'gear.kneepads.named.Grease'
 				ifFalse: [ self
 						should: [ layout
 								completeValues: (values copy
@@ -2813,7 +2814,7 @@ CIThatGameLaunchInventoryTest >> testNamedFixedMinorMasksKeepTypedRollsAndModSoc
 	| catalog cases path store basic |
 	catalog := CIGameItemTypes buildCatalog.
 	basic := (catalog attributeCatalogue definitionsIn: #gearMinor) collect: #id.
-	cases := #(#('gear.workbook.nightwatcher' 'gear.named.nightwatcher.scannerPulseHaste' 1 50000) #('gear.workbook.visionario' 'gear.named.visionario.optimalRange' 0.50 0.10) #('gear.workbook.theHollowMan' 'gear.named.theHollowMan.damageToHealth' 0.14 50000)).
+	cases := #(#('gear.mask.named.Nightwatcher' 'gear.named.nightwatcher.scannerPulseHaste' 1 50000) #('gear.mask.named.Visionario' 'gear.named.visionario.optimalRange' 0.50 0.10) #('gear.mask.named.TheHollowMan' 'gear.named.theHollowMan.damageToHealth' 0.14 50000)).
 	path := (directory / 'fixed-minor-masks.ston') fullName.
 	store := CIInventorySnapshotStore at: path.
 	cases
@@ -2880,7 +2881,7 @@ CIThatGameLaunchInventoryTest >> testNamedFixedMinorMasksKeepTypedRollsAndModSoc
 CIThatGameLaunchInventoryTest >> testNamedGearLayoutsEnforceFixedRollsExclusionsAndSocketCounts [
 	| catalog type layout path store owner punch chill missing roll snapshot description socket |
 	catalog := CIGameItemTypes buildCatalog.
-	type := catalog typeAt: 'gear.workbook.punchDrunk'.
+	type := catalog typeAt: 'gear.mask.named.PunchDrunk'.
 	description := type magritteDescription children
 			detect: [ :field | field label = 'Generation layout' ].
 	layout := description read: type.
@@ -2953,7 +2954,7 @@ CIThatGameLaunchInventoryTest >> testNamedGearLayoutsEnforceFixedRollsExclusions
 	self assert: (punch modSlots collect: #slotIdentifier) equals: #('gearMod1').
 	chill := store
 			grantItem: 'chill'
-			type: 'gear.workbook.chillOut'
+			type: 'gear.mask.named.ChillOut'
 			values: (Dictionary new
 					at: 'core' put: 170000;
 					at: 'minor1' put: roll;
@@ -3018,7 +3019,7 @@ CIThatGameLaunchInventoryTest >> testNamedGearReferencesPreserveSplitRowsAndExpo
 	reference := catalog namedGearReferenceAt: 'The Courier'.
 	self
 		assert: reference itemDefinitionIdentifier
-		equals: 'gear.workbook.theCourier'.
+		equals: 'gear.backpack.named.TheCourier'.
 	store := CIInventoryReadStore new.
 	minor1 := CIGearAttributeRoll
 			attribute: 'gear.minor.criticalHitChance'
@@ -3043,7 +3044,7 @@ CIThatGameLaunchInventoryTest >> testNamedGearReferencesPreserveSplitRowsAndExpo
 	self assert: courier modSlots size equals: 1.
 	gloves := store
 			grantItem: 'gloves'
-			type: 'gear.workbook.firmHandshake'
+			type: 'gear.gloves.named.FirmHandshake'
 			values: (Dictionary new
 					at: 'core' put: 0.10;
 					at: 'minor2' put: minor1;
@@ -3059,7 +3060,7 @@ CIThatGameLaunchInventoryTest >> testNamedGearReferencesPreserveSplitRowsAndExpo
 CIThatGameLaunchInventoryTest >> testNinjaBikeMessengerBackpackPreservesThreeCoreAttributesAfterReload [
 	| catalog type talent path store item cores |
 	catalog := CIGameItemTypes buildCatalog.
-	type := catalog typeAt: 'gear.workbook.ninjaBikeMessengerBackpack'.
+	type := catalog typeAt: 'gear.backpack.exotic.NinjaBikeMessengerBackpack'.
 	self
 		assert: (type generationLayout slots collect: #role)
 		equals: #(core core core).
@@ -3096,7 +3097,7 @@ CIThatGameLaunchInventoryTest >> testNinjaBikeMessengerBackpackPreservesThreeCor
 CIThatGameLaunchInventoryTest >> testNinjaBikeMessengerKneepadsGeneratesAndReloads [
 	| catalog type layout talent path store item |
 	catalog := CIGameItemTypes buildCatalog.
-	type := catalog typeAt: 'gear.workbook.ninjaBikeMessengerKneepads'.
+	type := catalog typeAt: 'gear.kneepads.exotic.NinjaBikeMessengerKneepads'.
 	layout := type generationLayout.
 	talent := (type magritteDescription children
 			detect: [ :description | description label = 'Fixed talent' ]) read: type.
@@ -3129,7 +3130,7 @@ CIThatGameLaunchInventoryTest >> testNinjaBikeMessengerKneepadsGeneratesAndReloa
 CIThatGameLaunchInventoryTest >> testNursesKneepadsGeneratesAndReloads [
 	| catalog type layout talent path store item |
 	catalog := CIGameItemTypes buildCatalog.
-	type := catalog typeAt: 'gear.workbook.nursesKneepads'.
+	type := catalog typeAt: 'gear.kneepads.exotic.NursesKneepads'.
 	layout := type generationLayout.
 	talent := (type magritteDescription children
 			detect: [ :description | description label = 'Fixed talent' ]) read: type.
@@ -3237,7 +3238,7 @@ CIThatGameLaunchInventoryTest >> testOverclockUsesWorkbookRangeAndReducesOnlyAct
 CIThatGameLaunchInventoryTest >> testOverdogsGeneratesAndReloads [
 	| catalog type layout talent path store item |
 	catalog := CIGameItemTypes buildCatalog.
-	type := catalog typeAt: 'gear.workbook.overdogs'.
+	type := catalog typeAt: 'gear.gloves.exotic.Overdogs'.
 	layout := type generationLayout.
 	talent := (type magritteDescription children
 			detect: [ :description | description label = 'Fixed talent' ]) read: type.
@@ -3528,7 +3529,7 @@ CIThatGameLaunchInventoryTest >> testPrototypeConversionRequiresEligibleQualityL
 CIThatGameLaunchInventoryTest >> testProvocatorGeneratesAndReloads [
 	| catalog type layout talent path store item |
 	catalog := CIGameItemTypes buildCatalog.
-	type := catalog typeAt: 'gear.workbook.provocator'.
+	type := catalog typeAt: 'gear.chest.exotic.Provocator'.
 	layout := type generationLayout.
 	talent := (type magritteDescription children
 			detect: [ :description | description label = 'Fixed talent' ]) read: type.
@@ -3561,7 +3562,9 @@ CIThatGameLaunchInventoryTest >> testProxyGeneratesWithFixedPerfectlyTamperProof
 	| catalog reference values proxy |
 	catalog := CIGameItemTypes buildCatalog.
 	reference := catalog namedGearReferenceAt: 'Proxy'.
-	self assert: reference itemDefinitionIdentifier equals: 'gear.workbook.proxy'.
+	self
+		assert: reference itemDefinitionIdentifier
+		equals: 'gear.backpack.named.Proxy'.
 	self assert: (catalog talentAt: 'tamperProof') eligibility equals: #Chest.
 	self
 		assert: (catalog talentAt: 'perfectlyTamperProof') eligibility
@@ -3675,7 +3678,7 @@ CIThatGameLaunchInventoryTest >> testRedLotusCombatStacksDecayAndRefreshWithLoad
 CIThatGameLaunchInventoryTest >> testRidgewaysPrideGeneratesAndReloads [
 	| catalog type layout talent path store item |
 	catalog := CIGameItemTypes buildCatalog.
-	type := catalog typeAt: 'gear.workbook.ridgewaysPride'.
+	type := catalog typeAt: 'gear.chest.exotic.RidgewaysPride'.
 	layout := type generationLayout.
 	talent := (type magritteDescription children
 			detect: [ :description | description label = 'Fixed talent' ]) read: type.
@@ -3849,7 +3852,7 @@ CIThatGameLaunchInventoryTest >> testRoundAfterRoundQualifiesAfterTwentySecondsA
 CIThatGameLaunchInventoryTest >> testRuggedGauntletsGeneratesAndReloads [
 	| catalog type layout talent path store item |
 	catalog := CIGameItemTypes buildCatalog.
-	type := catalog typeAt: 'gear.workbook.ruggedGauntlets'.
+	type := catalog typeAt: 'gear.gloves.exotic.RuggedGauntlets'.
 	layout := type generationLayout.
 	talent := (type magritteDescription children
 			detect: [ :description | description label = 'Fixed talent' ]) read: type.
@@ -3976,7 +3979,7 @@ CIThatGameLaunchInventoryTest >> testSavedSpecializationOnlyExposesItsSelectedEq
 CIThatGameLaunchInventoryTest >> testSawyersKneepadsGeneratesAndReloads [
 	| catalog type layout talent path store item |
 	catalog := CIGameItemTypes buildCatalog.
-	type := catalog typeAt: 'gear.workbook.sawyersKneepads'.
+	type := catalog typeAt: 'gear.kneepads.exotic.SawyersKneepads'.
 	layout := type generationLayout.
 	talent := (type magritteDescription children
 			detect: [ :description | description label = 'Fixed talent' ]) read: type.
@@ -5795,7 +5798,7 @@ CIThatGameLaunchInventoryTest >> testTamperProofArmsAndCoolsDownPerDeployment [
 CIThatGameLaunchInventoryTest >> testTardigradeArmorSystemGeneratesAndReloads [
 	| catalog type layout talent path store item |
 	catalog := CIGameItemTypes buildCatalog.
-	type := catalog typeAt: 'gear.workbook.tardigradeArmorSystem'.
+	type := catalog typeAt: 'gear.chest.exotic.TardigradeArmorSystem'.
 	layout := type generationLayout.
 	talent := (type magritteDescription children
 			detect: [ :description | description label = 'Fixed talent' ]) read: type.
@@ -6572,7 +6575,7 @@ CIThatGameLaunchInventoryTest >> testWorkbookFamiliesRetainModeColumnsMultiCoreA
 			yourself.
 	row := store
 			grantItem: 'courier'
-			type: 'gear.workbook.theCourier'
+			type: 'gear.backpack.named.TheCourier'
 			values: values
 			from: catalog
 			forOwner: 'owner'.

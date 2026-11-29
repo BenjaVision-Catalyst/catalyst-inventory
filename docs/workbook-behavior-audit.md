@@ -739,7 +739,7 @@ It excludes unrelated effects and does not assume trophy refresh behavior.
 catalog := CIGameItemTypes buildCatalog.
 store := CIInventoryReadStore new.
 rifle := store grantItem: 'trace-rifle' type: 'weapon.ranged.pathfinder' values: {'weaponDamage' -> 0.05} asDictionary from: catalog forOwner: 'trace-owner' using: [ 0 ].
-pack := store grantItem: 'trace-pack' type: 'gear.workbook.memento' values: {'core' -> 0.10. 'armorCore' -> 50000} asDictionary from: catalog forOwner: 'trace-owner'.
+pack := store grantItem: 'trace-pack' type: 'gear.backpack.exotic.Memento' values: {'core' -> 0.10. 'armorCore' -> 50000} asDictionary from: catalog forOwner: 'trace-owner'.
 trace := CIGearSimulator new pathfinderMementoDamageTraceFor: rifle and: pack talent: (catalog talentAt: pack talentIdentifier) pickedUpAt: 1.
 trace
 ```
@@ -757,3 +757,14 @@ exercise the family and classified bonus rules. The workbook family
 models and their source evidence are retained. The local
 inventory-launch-test snapshot was migrated from 25 prototype gear
 pieces to the five-piece selection, preserving its 28 weapon rows.
+
+## Canonical gear identifiers
+
+Named and exotic gear use `gear.<slot>.named.<ItemName>` and
+`gear.<slot>.exotic.<ItemName>`. Slot names are `mask`,
+`backpack`, `chest`, `gloves`, and `kneepads`. The named
+rows do not consistently specify a distinct base item. Future
+brand pieces can use `gear.<Brand>.<slot>.<ItemName>`, and
+classified pieces can use `gear.classified.<Set>.<slot>.<ItemName>`.
+The local test snapshot keeps its existing instance IDs and talents
+with five canonical gear definition references.

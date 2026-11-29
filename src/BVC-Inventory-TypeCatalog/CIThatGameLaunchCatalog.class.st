@@ -118,21 +118,21 @@ CIThatGameLaunchCatalog class >> workbookGearSpawnSpecs [
 	critical := CIGearAttributeRoll
 			attribute: 'gear.minor.criticalHitChance'
 			value: 0.05.
-	^ {'gear.workbook.vile'
+	^ {'gear.mask.exotic.Vile'
 			-> {'minor1' -> 0.08.
 					'minor2' -> 0.08} asDictionary.
-		'gear.workbook.henri'
+		'gear.chest.named.Henri'
 			-> {'minor1' -> critical.
 					'minor2'
 						-> (CIGearAttributeRoll attribute: 'gear.minor.skillDamage' value: 0.08)}
 					asDictionary.
-		'gear.workbook.memento'
+		'gear.backpack.exotic.Memento'
 			-> {'core' -> 0.10.
 					'armorCore' -> 50000} asDictionary.
-		'gear.workbook.contractorsGloves'
+		'gear.gloves.named.ContractorsGloves'
 			-> {'core' -> 0.10.
 					'minor2' -> critical} asDictionary.
-		'gear.workbook.foxsPrayer'
+		'gear.kneepads.named.FoxsPrayer'
 			-> {'core' -> 0.10.
 					'minor2' -> critical} asDictionary}
 ]
