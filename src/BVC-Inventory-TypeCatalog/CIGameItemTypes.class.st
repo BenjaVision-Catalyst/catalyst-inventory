@@ -48,6 +48,7 @@ CIGameItemTypes class >> buildCatalog [
 	CIWorkbookFamilyData registerWyvernAndSystemCorruptionGearIn: catalog.
 	CIWorkbookFamilyData registerAiraldiAndTipOfTheSpearGearIn: catalog.
 	CIWorkbookFamilyData registerUnitAlloysAndTruePatriotGearIn: catalog.
+	CIWorkbookFamilyData registerTacticalAndTippingScalesGearIn: catalog.
 	CIWorkbookFamilyData registerShinyMonkeyAndRiggerGearIn: catalog.
 	CIWorkbookFamilyData registerEdelweissAndStrikersBattlegearGearIn: catalog.
 	CIWorkbookSpecializationData registerIn: catalog.

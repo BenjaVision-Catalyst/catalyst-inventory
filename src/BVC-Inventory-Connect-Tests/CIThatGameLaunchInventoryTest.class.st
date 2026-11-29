@@ -2712,7 +2712,7 @@ CIThatGameLaunchInventoryTest >> testGearFamilyThresholdsAndModeValues [
 	self
 		assert: (catalog gearFamilies
 				count: [ :family | (family id beginsWith: 'brand.workbook.') not ])
-		equals: 24.
+		equals: 25.
 	rows := self
 			gearRowsForFamily: 'rookStandard'
 			slots: #('Mask' 'Gloves')
@@ -3532,7 +3532,7 @@ CIThatGameLaunchInventoryTest >> testLaunchInventoryAndTalentsSurviveRestart [
 	self
 		assert: (catalog activeDefinitions
 				count: [ :definition | definition isKindOf: CIGearType ])
-		equals: 275.
+		equals: 285.
 	self startInventory.
 	self
 		assert: (service provisionLaunchInventoryForVerifiedUser: owner)
@@ -4962,7 +4962,7 @@ CIThatGameLaunchInventoryTest >> testRegularFamilyGearGeneratesAndReloads [
 	catalog := CIGameItemTypes buildCatalog.
 	types := catalog activeDefinitions
 			select: [ :type | type isKindOf: CIWorkbookFamilyGearType ].
-	self assert: types size equals: 190.
+	self assert: types size equals: 200.
 	path := (directory / 'regular-family-gear.ston') fullName.
 	store := CIInventoryReadStore new.
 	runner := CIGearCatalogRunner new.
@@ -4997,7 +4997,7 @@ CIThatGameLaunchInventoryTest >> testRegularFamilyGearGeneratesAndReloads [
 		replaceRows: (store allRowsForOwner: 'families')
 		forOwner: 'families'.
 	restored := (CIInventorySnapshotStore at: path) allRowsForOwner: 'families'.
-	self assert: restored size equals: 380.
+	self assert: restored size equals: 400.
 	restored
 		do: [ :row | 
 			self
@@ -7205,6 +7205,118 @@ CIThatGameLaunchInventoryTest >> testSwapChainGeneratesWithPerfectUnwaveringAndS
 		to: 'standard'
 		at: 18.
 	self assert: (standard weaponHandlingBonusAt: 18) equals: 0
+]
+
+{ #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testTacticalAndTippingScalesThresholdsAndUpgrades [
+	| catalog runner loadout activate tactical tippingScales variant |
+	catalog := CIGameItemTypes buildCatalog.
+	runner := CIGearCatalogRunner new.
+	tactical := CIWorkbookFamilyData brandIdentifierFor: '5.11 Tactical'.
+	tippingScales := 'tippingScales'.
+	loadout := [ :family :slots | 
+		slots
+			collect: [ :slot | 
+				| type row |
+				type := catalog activeDefinitions
+						detect: [ :definition | 
+							(definition isKindOf: CIWorkbookFamilyGearType)
+								and: [ definition gearFamilyIdentifier = family
+										and: [ definition gearSlotIdentifier = slot ] ] ].
+				row := CIInventoryReadStore new
+						grantItem: type id
+						type: type id
+						values: (runner
+								generationValuesFor: type generationLayout
+								layoutBoundary: #maximum)
+						from: catalog
+						forOwner: 'families'
+						using: [ 0 ].
+				row equippedSlotIdentifier: slot.
+				row ] ].
+	activate := [ :family :slots :mode | 
+		(CILoadoutFamilyEvaluator new
+			evaluateRows: (loadout value: family value: slots)
+			catalogue: catalog
+			mode: mode) detect: [ :activation | activation family id = family ] ].
+	#(pve pvp)
+		do: [ :mode | 
+			(0 to: 3)
+				do: [ :count | 
+					| activation expected |
+					activation := activate
+							value: tactical
+							value: (#('Mask' 'Gloves' 'KneePads') first: count)
+							value: mode.
+					expected := mode = #pve
+							ifTrue: [ #(0.12 1 0.30) ]
+							ifFalse: [ #(0.10 1 0.30) ].
+					self
+						assert: (activation activeTiers collect: #pieceCount) asArray
+						equals: (1 to: count) asArray.
+					self
+						assert: (activation modifiers collect: #magnitude) asArray
+						equals: (expected first: count) ] ].
+	variant := catalog
+			typeAt: (catalog namedGearReferenceAt: 'Deathgrips') itemDefinitionIdentifier.
+	self assert: variant gearFamily identicalTo: (catalog gearFamilyAt: tactical).
+	(1 to: 3)
+		do: [ :count | 
+			| activation |
+			activation := activate
+					value: tippingScales
+					value: (#('Mask' 'Chest' 'Backpack') first: count)
+					value: #pve.
+			self
+				assert: (activation activeTiers collect: #pieceCount) asArray
+				equals: (2 to: count) asArray.
+			self assertEmpty: (activation throttleControlBonusesAtStacks: 10) ].
+	#(#('Mask' 'Gloves' 'KneePads' 'Chest') #('Mask' 'Gloves' 'KneePads' 'Backpack') #('Mask' 'Gloves' 'Chest' 'Backpack'))
+		withIndexDo: [ :slots :index | 
+			| activation limit bonuses |
+			activation := activate
+					value: tippingScales
+					value: slots
+					value: #pve.
+			limit := #(75 50 75) at: index.
+			self
+				assert: (activation activeTiers collect: #pieceCount) asArray
+				equals: #(2 3 4).
+			self
+				assert: (activation modifiers collect: #magnitude) asArray
+				equals: #(0.30 0.30).
+			self
+				assert: (activation
+						throttleControlStacksFrom: 40
+						gainedWhileShooting: 60
+						idleTicks: 0
+						enemySuppressed: false)
+				equals: limit.
+			self
+				assert: (activation
+						throttleControlStacksFrom: limit
+						gainedWhileShooting: 0
+						idleTicks: 2
+						enemySuppressed: false)
+				equals: limit - 12.
+			self
+				assert: (activation
+						throttleControlStacksFrom: 2
+						gainedWhileShooting: 0
+						idleTicks: 1
+						enemySuppressed: false)
+				equals: 0.
+			self
+				assert: (activation
+						throttleControlStacksFrom: limit
+						gainedWhileShooting: 0
+						idleTicks: 2
+						enemySuppressed: true)
+				equals: limit.
+			bonuses := activation throttleControlBonusesAtStacks: 10.
+			self assert: (bonuses at: #weaponHandling) equals: 0.05.
+			self
+				assert: ((bonuses at: #criticalHitDamage) - (#(0.50 0.80 0.80) at: index)) abs < 0.00001 ]
 ]
 
 { #category : 'tests' }

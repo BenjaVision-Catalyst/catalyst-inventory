@@ -1106,3 +1106,20 @@ flags at death and records a five-metre radius and reduced damage on
 Named deaths. Cells E53 and H53 disagree on the explosion damage basis.
 That basis, the Named reduction amount, flag lifetime and undocumented
 roll distributions remain unspecified.
+
+## 5.11 Tactical and Tipping Scales
+
+Brandsets C2:M2 and Gearsets B51:I51, A52 supply these families.
+Each has five regular non-holster pieces. 5.11 Tactical has Armor
+cores and links to Deathgrips. Its one-piece Protection from Elites
+is 12% in PvE and 10% in PvP. Both modes grant 100% Increased Threat
+at two pieces and 30% Hazard Protection at three.
+
+Tipping Scales has Weapon Damage cores. Two pieces grant 30%
+Magazine Size and three grant 30% LMG Damage. Four activate Throttle
+Control, with a 50-stack cap, 0.5% Weapon Handling and 5% Critical
+Hit Damage per stack. Six stacks decay per idle second unless an
+enemy is suppressed. Sustainability raises the cap to 75 and
+Snowball raises Critical Hit Damage to 8% per stack. The workbook
+does not specify how many stacks a shot grants. The rule accepts
+the awarded stack count as input.

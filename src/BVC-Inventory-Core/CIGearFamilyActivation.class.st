@@ -424,6 +424,32 @@ CIGearFamilyActivation >> signatureMovesEffectsOnSignatureAmmoDepleted [
 ]
 
 { #category : 'combat' }
+CIGearFamilyActivation >> throttleControlBonusesAtStacks: stacks [
+	| parameters count |
+	parameters := self effectiveSetParameters.
+	(parameters notNil and: [ parameters includesKey: #throttleStackCap ])
+		ifFalse: [ ^ Dictionary new ].
+	count := (stacks max: 0) min: (parameters at: #throttleStackCap).
+	^ {#weaponHandling
+			-> (count * (parameters at: #throttleWeaponHandlingPerStack)).
+		#criticalHitDamage
+			-> (count * (parameters at: #throttleCriticalHitDamagePerStack))}
+		asDictionary
+]
+
+{ #category : 'combat' }
+CIGearFamilyActivation >> throttleControlStacksFrom: stacks gainedWhileShooting: gained idleTicks: ticks enemySuppressed: suppressed [
+	| parameters loss |
+	parameters := self effectiveSetParameters.
+	(parameters notNil and: [ parameters includesKey: #throttleStackCap ])
+		ifFalse: [ ^ 0 ].
+	loss := suppressed
+			ifTrue: [ 0 ]
+			ifFalse: [ ticks * (parameters at: #throttleStackLossPerIdleSecond) ].
+	^ (stacks + gained min: (parameters at: #throttleStackCap)) - loss max: 0
+]
+
+{ #category : 'combat' }
 CIGearFamilyActivation >> truePatriotEffectsForFlags: flags secondsSinceLastWhiteRepair: elapsed [
 	| parameters effects interval |
 	parameters := self effectiveSetParameters.
