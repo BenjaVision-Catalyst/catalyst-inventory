@@ -28,7 +28,8 @@ Class {
 		'firstBloodShotsRemaining',
 		'outsiderUntil',
 		'weaponDamageStackExpiries',
-		'pummelKills'
+		'pummelKills',
+		'brazenPellets'
 	],
 	#category : 'BVC-Inventory-Core',
 	#package : 'BVC-Inventory-Core'
@@ -92,6 +93,26 @@ CIWeaponTalentEncounter >> consumeBoomerangShotDamageFrom: itemId at: seconds [
 		ifFalse: [ ^ 0 ].
 	boomerangArmed := false.
 	^ parameters at: #nextShotDamageBonus
+]
+
+{ #category : 'combat' }
+CIWeaponTalentEncounter >> consumeBrazenShotMultiplierFrom: itemId mode: mode at: seconds [
+	| rate pellets |
+	self advanceTo: seconds.
+	(mechanic = #brazen
+		and: [ itemId = weaponIdentifier and: [ brazenPellets notNil ] ])
+		ifFalse: [ ^ 1 ].
+	rate := parameters
+			at: (mode = #pve
+					ifTrue: [ #pveAmplificationPerPellet ]
+					ifFalse: [ mode = #pvp ifFalse: [ self error: 'Invalid combat mode' ].
+						#pvpAmplificationPerPellet ]).
+	^ 1
+		+ (rate
+				* (brazenPellets
+						ifNotNil: [ :pellets | 
+							brazenPellets := nil.
+							pellets ]))
 ]
 
 { #category : 'combat' }
@@ -267,6 +288,15 @@ CIWeaponTalentEncounter >> recordBoomerangHitFrom: itemId critical: critical at:
 	sample value < (parameters at: #returnChance) ifFalse: [ ^ 0 ].
 	boomerangArmed := true.
 	^ 1
+]
+
+{ #category : 'combat' }
+CIWeaponTalentEncounter >> recordBrazenPelletHitsFrom: itemId pelletsOnTarget: pellets at: seconds [
+	self advanceTo: seconds.
+	(mechanic = #brazen
+		and: [ itemId = weaponIdentifier and: [ pellets >= (parameters at: #minimumPellets) ] ])
+		ifFalse: [ ^ self ].
+	brazenPellets := pellets min: (parameters at: #maximumPellets)
 ]
 
 { #category : 'combat' }

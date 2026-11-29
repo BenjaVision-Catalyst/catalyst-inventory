@@ -1339,6 +1339,95 @@ CIThatGameLaunchInventoryTest >> testBoomerangCombatEventsForBothVariants [
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testBrazenCombatEventsForBothVariants [
+	| catalog store specs |
+	catalog := CIGameItemTypes buildCatalog.
+	store := CIInventoryReadStore new.
+	specs := #(#('weapon.shotgun.DoubleBarrelShotgun' 'brazen' 6 0.035 0.02) #('weapon.shotgun.named.LikeGlue' 'weapon.shotgun.named.LikeGlue.talent' 4 0.01 0.03) #('weapon.shotgun.named.Thorn' 'weapon.shotgun.named.Thorn.talent' 4 0.01 0.03)).
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| id pool roll item |
+			id := spec first.
+			pool := catalog talentPoolFor: id.
+			roll := ((pool indexOf: spec second) - 0.5) / pool size.
+			item := store
+					grantItem: id
+					type: id
+					values: {'weaponDamage' -> 0.10} asDictionary
+					from: catalog
+					forOwner: id
+					using: [ roll ].
+			self assert: item talentIdentifier equals: spec second.
+			item equippedSlotIdentifier: (catalog typeAt: id) slotIdentifier.
+			service replaceReadRows: {item} forOwner: id ].
+	service stop.
+	service := nil.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| encounter id |
+			id := spec first.
+			encounter := service weaponTalentEncounterFor: id forVerifiedUser: id.
+			encounter
+				recordBrazenPelletHitsFrom: id
+				pelletsOnTarget: spec third - 1
+				at: 0.
+			encounter
+				recordBrazenPelletHitsFrom: 'other'
+				pelletsOnTarget: 8
+				at: 0.
+			self
+				assert: (encounter
+						consumeBrazenShotMultiplierFrom: id
+						mode: #pve
+						at: 1)
+				equals: 1.
+			encounter
+				recordBrazenPelletHitsFrom: id
+				pelletsOnTarget: spec third
+				at: 2.
+			self
+				assert: (encounter
+						consumeBrazenShotMultiplierFrom: 'other'
+						mode: #pve
+						at: 3)
+				equals: 1.
+			self
+				assert: (encounter
+						consumeBrazenShotMultiplierFrom: id
+						mode: #pve
+						at: 3)
+				closeTo: 1 + (spec third * spec fourth).
+			self
+				assert: (encounter
+						consumeBrazenShotMultiplierFrom: id
+						mode: #pve
+						at: 4)
+				equals: 1.
+			encounter
+				recordBrazenPelletHitsFrom: id
+				pelletsOnTarget: 8
+				at: 5.
+			self
+				assert: (encounter
+						consumeBrazenShotMultiplierFrom: id
+						mode: #pve
+						at: 6)
+				closeTo: 1 + (8 * spec fourth).
+			encounter
+				recordBrazenPelletHitsFrom: id
+				pelletsOnTarget: 8
+				at: 7.
+			self
+				assert: (encounter
+						consumeBrazenShotMultiplierFrom: id
+						mode: #pvp
+						at: 8)
+				closeTo: 1 + (8 * spec fifth) ]
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testBrazosAndAcesThresholdsAndUpgrades [
 	| catalog runner loadout activate brazos acesAndEights |
 	catalog := CIGameItemTypes buildCatalog.

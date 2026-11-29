@@ -1758,3 +1758,15 @@ reload adds 1.2% Weapon Damage up to 25 stacks for standard or 6% up
 to five stacks for Perfect. Both reach 30%. Each granted stack
 lasts ten seconds. The workbook leaves refresh or replacement at
 cap unspecified. GT retains each stack's original expiry.
+
+## Brazen and Perfect Brazen
+
+Weapon Talents D69:E69 supplies a six-pellet trigger and 3.5% PvE
+amplification per pellet for Brazen, a four-pellet trigger for
+Perfect, and a maximum of eight counted pellets. Weapons Named +
+Exotics E61 and E63 supply the 1% per-pellet PvE value for Like Glue
+and Thorn. The green PvP values in D69 are 2% and 3% respectively,
+following the sheet's color key. The combat event supplies pellet
+hits on one target. A qualifying result arms the next shot from the
+same weapon and that shot consumes the modifier. The workbook leaves
+multi-target aggregation, reload and weapon-swap behavior unspecified.
