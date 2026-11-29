@@ -5982,6 +5982,73 @@ CIThatGameLaunchInventoryTest >> testPathfinderUsesSocketTalentAndFalloffObjects
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testPerfectFlatlineCombatEventsForBothImportedWeapons [
+	| catalog store ids |
+	catalog := CIGameItemTypes buildCatalog.
+	store := CIInventoryReadStore new.
+	ids := #('weapon.assaultRifle.named.Kingbreaker' 'weapon.lmg.named.Dare').
+	self startInventory.
+	ids
+		do: [ :id | 
+			| row |
+			row := store
+					grantItem: id
+					type: id
+					values: {'weaponDamage' -> 0.10} asDictionary
+					from: catalog
+					forOwner: id
+					using: [ self error: 'Expected a fixed talent' ].
+			row equippedSlotIdentifier: 'RangedWeapon'.
+			service replaceReadRows: {row} forOwner: id ].
+	service stop.
+	service := nil.
+	self startInventory.
+	ids
+		do: [ :id | 
+			| encounter |
+			encounter := service weaponTalentEncounterFor: id forVerifiedUser: id.
+			self
+				assert: (encounter
+						weaponDamageMultiplierOnHitFrom: id
+						targetPulsed: false
+						at: 0)
+				equals: 1.
+			self
+				assert: (encounter
+						weaponDamageMultiplierOnHitFrom: 'other'
+						targetPulsed: true
+						at: 0)
+				equals: 1.
+			self
+				assert: 100
+						* (encounter
+								weaponDamageMultiplierOnHitFrom: id
+								targetPulsed: true
+								at: 0)
+				closeTo: 120.
+			encounter recordEnemyKillFrom: id at: 1.
+			encounter recordEnemyKillFrom: 'other' at: 2.
+			encounter recordEnemyKillFrom: id at: 3.
+			self assert: (encounter consumeStatusOnEnemyHitFrom: id at: 3) isNil.
+			encounter recordEnemyKillFrom: id at: 4.
+			self assert: (encounter consumeStatusOnEnemyHitFrom: 'other' at: 5) isNil.
+			self assert: (encounter consumeStatusOnEnemyHitFrom: id at: 5) equals: #pulse.
+			self assert: (encounter consumeStatusOnEnemyHitFrom: id at: 6) isNil.
+			self
+				assert: (encounter
+						weaponDamageMultiplierOnHitFrom: id
+						targetPulsed: true
+						at: 6)
+				closeTo: 1.20.
+			self
+				assert: (encounter
+						weaponDamageMultiplierOnHitFrom: id
+						targetPulsed: false
+						at: 7)
+				equals: 1 ]
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testPerfectKillerCombatEventsForBothImportedWeapons [
 	| catalog store ids |
 	catalog := CIGameItemTypes buildCatalog.

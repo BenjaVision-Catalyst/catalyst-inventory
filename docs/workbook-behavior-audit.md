@@ -1417,3 +1417,17 @@ The combat test generates and equips both weapons, restarts the
 inventory service, and checks mark targeting and magnitudes. It also
 checks that zero damage, a missing target and a different source
 weapon do not emit a mark.
+
+## Perfect Flatline
+
+Weapons Named + Exotics E20 and E23 document the same rule for
+Kingbreaker and Dare. Hits against pulsed enemies amplify weapon
+damage by 20%. Three kills with the weapon arm one Pulse application
+on the next enemy hit. The hit evaluator takes the target's current
+Pulse state and the status event emits Pulse separately. Pulse
+duration and damage ordering on the hit that applies it remain
+unspecified.
+
+The combat test generates and equips both weapons, restarts the
+inventory service, and verifies damage, kill attribution and one-time
+consumption.

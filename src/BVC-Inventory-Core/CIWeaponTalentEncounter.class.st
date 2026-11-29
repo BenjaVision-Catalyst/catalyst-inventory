@@ -10,7 +10,7 @@ Class {
 		'skillDamageUntil',
 		'weaponDamageUntil',
 		'lastTime',
-		'sadistKills',
+		'statusTriggerKills',
 		'unwaveringSwapState',
 		'criticalHitDamageUntil'
 	],
@@ -59,10 +59,11 @@ CIWeaponTalentEncounter >> burnResistanceReductionOnEnemyDamageFrom: itemId [
 { #category : 'combat' }
 CIWeaponTalentEncounter >> consumeStatusOnEnemyHitFrom: itemId at: seconds [
 	self advanceTo: seconds.
-	(mechanic = #sadist
+	((parameters includesKey: #killThreshold)
 		and: [ itemId = weaponIdentifier
-				and: [ sadistKills = (parameters at: #killThreshold) ] ]) ifFalse: [ ^ nil ].
-	sadistKills := 0.
+				and: [ statusTriggerKills = (parameters at: #killThreshold) ] ])
+		ifFalse: [ ^ nil ].
+	statusTriggerKills := 0.
 	^ parameters at: #status
 ]
 
@@ -113,7 +114,7 @@ CIWeaponTalentEncounter >> initializeWeapon: itemId talent: aTalent [
 				parameters at: #evidence put: rule fourth.
 				rule first ].
 	criticalStacks := 0.
-	sadistKills := 0.
+	statusTriggerKills := 0.
 	mechanic = #unwavering
 		ifTrue: [ self useUnwaveringSwapState: CIUnwaveringSwapState new ].
 	^ self
@@ -156,8 +157,9 @@ CIWeaponTalentEncounter >> recordEnemyKillFrom: itemId critical: critical at: se
 		and: [ critical
 				and: [ criticalHitDamageUntil isNil or: [ seconds >= criticalHitDamageUntil ] ] ])
 		ifTrue: [ criticalHitDamageUntil := seconds + (parameters at: #durationSeconds) ].
-	mechanic = #sadist
-		ifTrue: [ sadistKills := sadistKills + 1 min: (parameters at: #killThreshold) ].
+	(parameters includesKey: #killThreshold)
+		ifTrue: [ statusTriggerKills := statusTriggerKills + 1
+					min: (parameters at: #killThreshold) ].
 	unwaveringSwapState
 		ifNotNil: [ unwaveringSwapState recordKillFrom: itemId at: seconds ]
 ]
@@ -233,6 +235,14 @@ CIWeaponTalentEncounter >> weaponDamageMultiplierAtDistance: metres [
 		ifFalse: [ self error: 'Invalid target distance' ].
 	intervals := (metres / (parameters at: #distanceStepMetres)) floor.
 	^ 1 + (intervals * (parameters at: #damageAmplificationPerStep))
+]
+
+{ #category : 'combat' }
+CIWeaponTalentEncounter >> weaponDamageMultiplierOnHitFrom: itemId targetPulsed: pulsed at: seconds [
+	self advanceTo: seconds.
+	(mechanic = #flatline and: [ itemId = weaponIdentifier and: [ pulsed ] ])
+		ifFalse: [ ^ 1 ].
+	^ 1 + (parameters at: #pulsedTargetDamageAmplification)
 ]
 
 { #category : 'combat' }
