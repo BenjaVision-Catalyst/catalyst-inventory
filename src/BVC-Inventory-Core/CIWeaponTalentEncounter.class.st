@@ -22,7 +22,8 @@ Class {
 		'riflemanStacks',
 		'boomerangArmed',
 		'determinedArmed',
-		'weaponHandlingUntil'
+		'weaponHandlingUntil',
+		'overflowingEmptyReloads'
 	],
 	#category : 'BVC-Inventory-Core',
 	#package : 'BVC-Inventory-Core'
@@ -338,6 +339,14 @@ CIWeaponTalentEncounter >> recordGrenadeDamage: damage toEnemy: target from: ite
 { #category : 'combat' }
 CIWeaponTalentEncounter >> recordReloadFrom: itemId magazineCapacity: capacity roundsBeforeReload: remaining at: seconds [
 	self advanceTo: seconds.
+	mechanic = #overflowing
+		ifTrue: [ (itemId = weaponIdentifier and: [ remaining = 0 ]) ifFalse: [ ^ nil ].
+			overflowingEmptyReloads := (overflowingEmptyReloads ifNil: [ 0 ]) + 1.
+			overflowingEmptyReloads < (parameters at: #emptyReloadsPerGrant)
+				ifTrue: [ ^ nil ].
+			overflowingEmptyReloads := 0.
+			^ {#baseMagazineCapacityMultiplier
+					-> (1 + (parameters at: #baseMagazineCapacityIncrease))} asDictionary ].
 	(mechanic = #onEmpty and: [ itemId = weaponIdentifier and: [ remaining = 0 ] ])
 		ifTrue: [ (weaponHandlingUntil isNil or: [ seconds >= weaponHandlingUntil ])
 				ifTrue: [ weaponHandlingUntil := seconds + (parameters at: #durationSeconds) ].

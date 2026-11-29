@@ -6163,6 +6163,79 @@ CIThatGameLaunchInventoryTest >> testOverdogsGeneratesAndReloads [
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testOverflowingCombatEventsForBothVariants [
+	| catalog store specs |
+	catalog := CIGameItemTypes buildCatalog.
+	store := CIInventoryReadStore new.
+	specs := #(#('weapon.assaultRifle.AUGA3CQC' 'overflowing' 3) #('weapon.assaultRifle.named.Manic' 'weapon.assaultRifle.named.Manic.talent' 2)).
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| id pool roll item |
+			id := spec first.
+			pool := catalog talentPoolFor: id.
+			roll := ((pool indexOf: spec second) - 0.5) / pool size.
+			item := store
+					grantItem: id
+					type: id
+					values: {'weaponDamage' -> 0.10} asDictionary
+					from: catalog
+					forOwner: id
+					using: [ roll ].
+			self assert: item talentIdentifier equals: spec second.
+			item equippedSlotIdentifier: (catalog typeAt: id) slotIdentifier.
+			service replaceReadRows: {item} forOwner: id ].
+	service stop.
+	service := nil.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| encounter id reload effect |
+			id := spec first.
+			encounter := service weaponTalentEncounterFor: id forVerifiedUser: id.
+			reload := [ :source :remaining :seconds | 
+				encounter
+					recordReloadFrom: source
+					magazineCapacity: 30
+					roundsBeforeReload: remaining
+					at: seconds ].
+			self
+				assert: (reload
+						value: 'other'
+						value: 0
+						value: 0) isNil.
+			self
+				assert: (reload
+						value: id
+						value: 1
+						value: 1) isNil.
+			spec third - 1
+				timesRepeat: [ self
+						assert: (reload
+								value: id
+								value: 0
+								value: 2) isNil ].
+			effect := reload
+					value: id
+					value: 0
+					value: 3.
+			self assert: 30 * (effect at: #baseMagazineCapacityMultiplier) equals: 60.
+			self deny: (effect includesKey: #durationSeconds).
+			spec third - 1
+				timesRepeat: [ self
+						assert: (reload
+								value: id
+								value: 0
+								value: 4) isNil ].
+			self
+				assert: ((reload
+						value: id
+						value: 0
+						value: 5) at: #baseMagazineCapacityMultiplier)
+				equals: 2 ]
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testOverlordThresholdsAndNamedLinks [
 	| catalog family runner store evaluator rows |
 	catalog := CIGameItemTypes buildCatalog.

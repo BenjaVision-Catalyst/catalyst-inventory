@@ -1671,3 +1671,14 @@ grants 60% standard or 80% Perfect Weapon Handling for 10 seconds.
 GT tests both reloaded variants, reload attribution, exact expiry
 and reactivation. The workbook leaves stacking and refresh
 unspecified. GT keeps the original expiry while the bonus is active.
+
+## Overflowing and Perfectly Overflowing
+
+Weapon Talents D40 documents Overflowing and Weapons Named +
+Exotics E5 confirms Perfectly Overflowing on Manic. Every third
+empty reload for standard or every second for Perfect emits a
+100% increase to base magazine capacity. Partial reloads and
+other weapons' reloads do not contribute to the count. The workbook leaves
+capacity increase duration, stacking, and interaction with other
+modifiers unspecified. GT emits the multiplier at the trigger
+without imposing a lifetime.
