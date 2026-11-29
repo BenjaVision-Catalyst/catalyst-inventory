@@ -2108,3 +2108,11 @@ The current workbook export agrees with the retained snapshot at `Weapons Named 
 GT tracks expiry per stack, preserves existing stacks at cap, and reads the current count on reload without spending it. A normal Backfire reload snapshots the damage fraction for the self-bleed. At zero stacks there is no application. The event caller identifies a Parkour! reload, which suppresses the bleed. This migration does not implement the kneepads' Parkour! activation. E128 and J128 leave shared refresh, cap replacement, swap behavior, bleed tick cadence, the detailed armor basis, resistance and overlapping bleeds unspecified.
 
 `CIThatGameLaunchInventoryTest>>testBackfireCombatEventsAfterReload` generates, equips and reloads Backfire through the service, then verifies damage and reload eligibility, independent expiry, the 100-stack cap, self-bleed magnitude and duration, the Parkour! exception, and a fresh encounter. The Chatterbox's Incessant Chatter at `E130` follows in workbook order and already has encounter code to compare with the workbook.
+
+### The Chatterbox — Incessant Chatter
+
+The current workbook export agrees with the retained snapshot at `Weapons Named + Exotics!E130:F130`, `J130` and `Weapons!E151:F151`. Live GT already resolves The Chatterbox as `weapon.launch.chatterbox` with the fixed `incessantChatter` talent. On reload, the encounter counts enemies within 15 metres, including the boundary, grants +25% Rate of Fire per enemy up to five stacks, and clears the bonus when that magazine ends. The factory +10 rounds give a 60-round fitted magazine. A qualifying kill refills up to 30 rounds, limited by available space, while leaving the current magazine's Rate of Fire bonus active. The workbook does not specify rounding for odd fitted capacities or reserve accounting.
+
+`CIThatGameLaunchInventoryTest>>testChatterboxReloadAndRefillUseEffectiveMagazine` now generates and equips the weapon, restarts the service, and drives the existing encounter. It verifies weapon eligibility, the range boundary and five-stack cap, refills at multiple remaining-round values, the magazine-end reset and recalculation on a new reload. No gameplay rule change was needed.
+
+Lady Death's Breathe Free at `E132` follows in workbook order.

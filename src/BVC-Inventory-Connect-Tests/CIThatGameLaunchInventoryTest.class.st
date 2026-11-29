@@ -2780,19 +2780,25 @@ CIThatGameLaunchInventoryTest >> testChatterboxReloadAndRefillUseEffectiveMagazi
 	row := CIItemGenerator new
 			generate: 'chatterbox'
 			type: 'weapon.launch.chatterbox'
-			values: (Dictionary new
-					at: 'weaponDamage' put: 0.1;
-					yourself)
+			values: {'weaponDamage' -> 0.1} asDictionary
 			from: catalog
 			using: [ 0 ].
-	row equippedSlotIdentifier: 'RangedWeapon'.
+	self assert: row talentIdentifier equals: 'incessantChatter'.
 	service replaceReadRows: {row} forOwner: owner.
+	service
+		equipWeapon: 'chatterbox'
+		inSlot: 'RangedWeapon'
+		forVerifiedUser: owner.
+	service stop.
+	service := nil.
+	self startInventory.
 	encounter := service
 			exoticWeaponEncounterFor: 'chatterbox'
 			forVerifiedUser: owner.
+	self assert: encounter evidence equals: 'Weapons Named + Exotics!E130'.
 	distances := {'a' -> 4.
 			'b' -> 15.
-			'c' -> 16} asDictionary.
+			'c' -> 15.01} asDictionary.
 	self
 		deny: (encounter recordReloadFrom: 'another' enemiesAtDistances: distances).
 	self assert: encounter rateOfFireBonus equals: 0.
@@ -2800,16 +2806,26 @@ CIThatGameLaunchInventoryTest >> testChatterboxReloadAndRefillUseEffectiveMagazi
 		assert: (encounter recordReloadFrom: 'chatterbox' enemiesAtDistances: distances).
 	self assert: encounter rateOfFireBonus equals: 0.50.
 	self
+		assert: (encounter magazineRefillOnKillFrom: 'another' remaining: 8)
+		equals: 0.
+	self
 		assert: (encounter magazineRefillOnKillFrom: 'chatterbox' remaining: 8)
 		equals: 30.
 	self
 		assert: (encounter magazineRefillOnKillFrom: 'chatterbox' remaining: 55)
 		equals: 5.
+	self
+		assert: (encounter magazineRefillOnKillFrom: 'chatterbox' remaining: 60)
+		equals: 0.
+	encounter recordMagazineEndedFrom: 'another'.
 	self assert: encounter rateOfFireBonus equals: 0.50.
 	1 to: 8 do: [ :index | distances at: index put: 3 ].
 	encounter recordReloadFrom: 'chatterbox' enemiesAtDistances: distances.
 	self assert: encounter rateOfFireBonus equals: 1.25.
 	encounter recordMagazineEndedFrom: 'chatterbox'.
+	self assert: encounter rateOfFireBonus equals: 0.
+	encounter recordReloadFrom: 'chatterbox' enemiesAtDistances: distances.
+	encounter recordReloadFrom: 'chatterbox' enemiesAtDistances: Dictionary new.
 	self assert: encounter rateOfFireBonus equals: 0
 ]
 
