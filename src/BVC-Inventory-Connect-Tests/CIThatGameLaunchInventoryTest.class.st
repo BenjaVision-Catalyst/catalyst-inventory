@@ -2205,6 +2205,41 @@ CIThatGameLaunchInventoryTest >> testLootAwardPersistsSelectionAndGeneratedTalen
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testMementoPreservesThreeCoreAttributesAfterReload [
+	| catalog type talent path store item cores |
+	catalog := CIGameItemTypes buildCatalog.
+	type := catalog typeAt: 'gear.workbook.memento'.
+	self
+		assert: (type generationLayout slots collect: #role)
+		equals: #(core core core).
+	talent := (type magritteDescription children
+			detect: [ :description | description label = 'Fixed talent' ]) read: type.
+	self assert: talent identicalTo: (catalog talentAt: 'killConfirmed').
+	self assert: (talent parameters at: #shortBuffDurationSeconds) equals: 10.
+	self assert: (talent parameters at: #longBuffMaximumStacks) equals: 30.
+	path := (directory / 'memento.ston') fullName.
+	store := CIInventorySnapshotStore at: path.
+	store
+		grantItem: 'memento'
+		type: type id
+		values: {'core' -> 0.10.
+				'armorCore' -> 50000} asDictionary
+		from: catalog
+		forOwner: 'memento-owner'.
+	item := ((CIInventorySnapshotStore at: path) allRowsForOwner: 'memento-owner')
+			first.
+	cores := (item magritteDescription children
+			detect: [ :description | description label = 'Core attributes' ]) read: item.
+	self assert: (cores collect: #value) equals: #(0.10 50000 1).
+	self
+		assertEmpty: ((item magritteDescription children
+				detect: [ :description | description label = 'Rolled minor attributes' ])
+				read: item).
+	self assert: item talentIdentifier equals: talent id.
+	self assert: item modSlots size equals: 1
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testNamedFixedAndExoticMinorAttributesSurviveInventoryRestart [
 	| owner rows named exotic |
 	self startInventory.
@@ -2508,7 +2543,7 @@ CIThatGameLaunchInventoryTest >> testNamedGearReferencesPreserveSplitRowsAndExpo
 	self assert: (rows count: [ :each | each kind = #exotic ]) equals: 32.
 	self
 		assert: (rows count: [ :each | each itemDefinitionIdentifier notNil ])
-		equals: 67.
+		equals: 68.
 	reference := catalog namedGearReferenceAt: 'Vile'.
 	self assert: (reference fieldAt: #talent) equals: 'Toxic Delivery'.
 	self

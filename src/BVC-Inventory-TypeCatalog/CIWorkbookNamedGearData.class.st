@@ -95,7 +95,8 @@ CIWorkbookNamedGearData class >> registerAdditionalIn: catalog [
 	self registerFixedTalentChestsIn: catalog.
 	self registerExoticMasksIn: catalog.
 	self registerAcostaGoBagIn: catalog.
-	self registerBirdieQuickFixPackIn: catalog
+	self registerBirdieQuickFixPackIn: catalog.
+	self registerMementoIn: catalog
 ]
 
 { #category : 'registration' }
@@ -961,6 +962,42 @@ CIWorkbookNamedGearData class >> registerInvestorIn: catalog [
 				sources: {'Gear Named + Exotics!G78' -> 'PvP Only: 0.5% Armor Regen'}
 						asDictionary)
 		for: #pvp
+]
+
+{ #category : 'registration' }
+CIWorkbookNamedGearData class >> registerMementoIn: catalog [
+	| attributes |
+	attributes := catalog attributeCatalogue.
+	self
+		registerFixedTalentGear: (catalog namedGearReferenceAt: 'Memento')
+		minors: {CIGearAttributeSlot
+					id: 'armorCore'
+					role: #core
+					choices: {attributes definitionAt: 'gear.core.armor'}
+					fixed: nil
+					minimum: 16594
+					maximum: 170000.
+				CIGearAttributeSlot
+					id: 'utilityCore'
+					role: #core
+					choices: {attributes definitionAt: 'gear.core.skillTier'}
+					fixed: 1
+					minimum: nil
+					maximum: nil}
+		sockets: {CIItemSocket id: 'gearMod1' interface: #gearMod}
+		talentId: 'killConfirmed'
+		parameters: {#trophyDropTrigger -> #enemyKill.
+				#buffTrigger -> #trophyCollected.
+				#shortBuffDurationSeconds -> 10.
+				#shortBuffWeaponDamagePerRedCore -> 0.05.
+				#shortBuffBonusArmorPerBlueCore -> 0.10.
+				#shortBuffGadgetEfficiencyPerYellowCore -> 0.05.
+				#longBuffDurationSeconds -> 300.
+				#longBuffMaximumStacks -> 30.
+				#longBuffWeaponDamagePerStack -> 0.01.
+				#longBuffGadgetEfficiencyPerStack -> 0.01.
+				#longBuffArmorRegenerationPerStack -> 0.001} asDictionary
+		in: catalog
 ]
 
 { #category : 'registration' }

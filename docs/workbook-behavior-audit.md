@@ -556,3 +556,14 @@ Cooldown Reduction, 7.8–20% Gadget Repair, and one gear mod socket.
 The fixed Combat Medic talent references the existing GT revive
 rule and exposes it through Magritte. Undocumented roll
 distributions and stacking remain unspecified.
+
+## Memento
+
+Gear Named + Exotics F83:K83 and D84 specifies three core slots:
+1.5–15% Weapon Damage, 16,594–170,000 Armor, and fixed +1 Utility.
+Memento has no minor attributes and one gear mod socket. Kill Confirmed
+records trophy drops on enemy kills, pickup bonuses scaled by equipped
+cores for ten seconds, and the 300-second trophy stack bonuses capped
+at 30. Stack refresh, pickup ownership and roll distributions remain
+unspecified. The generated object's Magritte descriptions expose all
+three attributes as cores after snapshot reload.
