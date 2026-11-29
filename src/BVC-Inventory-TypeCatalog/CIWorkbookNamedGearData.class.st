@@ -126,7 +126,8 @@ CIWorkbookNamedGearData class >> registerAdditionalIn: catalog [
 	self registerRidgewaysPrideIn: catalog.
 	self registerBloodyKnucklesIn: catalog.
 	self registerBTSUDataglovesIn: catalog.
-	self registerExodusGlovesIn: catalog
+	self registerExodusGlovesIn: catalog.
+	self registerOverdogsIn: catalog
 ]
 
 { #category : 'registration' }
@@ -1236,6 +1237,39 @@ CIWorkbookNamedGearData class >> registerNinjaBikeMessengerBackpackIn: catalog [
 				#requiresEquippedSetItem -> true.
 				#setRequirementContribution -> 1.
 				#supportsMultipleSetsSimultaneously -> true} asDictionary
+		in: catalog
+]
+
+{ #category : 'registration' }
+CIWorkbookNamedGearData class >> registerOverdogsIn: catalog [
+	| attributes |
+	attributes := catalog attributeCatalogue.
+	self
+		registerFixedTalentGear: (catalog namedGearReferenceAt: 'Overdogs')
+		minors: {CIGearAttributeSlot
+					id: 'minor1'
+					role: #minor
+					choices: {attributes definitionAt: 'gear.minor.criticalHitChance'}
+					fixed: nil
+					minimum: 0.012
+					maximum: 0.06.
+				CIGearAttributeSlot
+					id: 'minor2'
+					role: #minor
+					choices: {attributes definitionAt: 'gear.minor.criticalHitDamage'}
+					fixed: nil
+					minimum: 0.06
+					maximum: 0.12}
+		sockets: #()
+		talentId: 'weakestLink'
+		parameters: {#weaponDamageAmplification -> 0.30.
+				#targetSelection -> #lowestRankAmongEnemiesInCombat.
+				#tiersFromLowestToHighest -> #(3 2 1).
+				#tier1EnemyRoles
+					-> #(hunter rogue leader tank shield heavyWeapons rpg medic controller warhound marauder).
+				#tier2EnemyRoles
+					-> #(support engineer bodyguard immobilizer bomber miniTank droneOperator).
+				#tier3Fallback -> #otherEnemyOrGadgetProxy} asDictionary
 		in: catalog
 ]
 

@@ -667,3 +667,13 @@ zero gear mod sockets. Smoke Screen drops a Smoke Bomb at the wearer’s
 feet on armor break, concealing them from enemies for three seconds.
 The cooldown is 40 seconds. Concealment interactions and roll
 distributions remain unspecified.
+
+## Overdogs
+
+Gear Named + Exotics F105:K105 and D106 specifies a 1.5–15% Weapon
+Damage core, 1.2–6% Critical Hit Chance, 6–12% Critical Hit Damage,
+and zero gear mod sockets. Weakest Link records 30% Weapon Damage
+amplification against the lowest-ranked enemies currently in combat.
+The catalog records both enumerated role groups and the tier-3
+fallback for other enemies or Gadget proxies, with tier 3 lowest.
+Combat membership timing and roll distributions remain unspecified.
