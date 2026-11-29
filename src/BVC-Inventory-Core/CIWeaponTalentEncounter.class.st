@@ -203,7 +203,7 @@ CIWeaponTalentEncounter >> damageBonusesAt: seconds [
 	(mechanic = #rifleman
 		and: [ weaponDamageUntil notNil and: [ seconds < weaponDamageUntil ] ])
 		ifTrue: [ weaponBonus := riflemanStacks * (parameters at: #weaponDamagePerStack) ].
-	((#(softSpot pummel) includes: mechanic)
+	((#(softSpot pummel closeAndPersonal) includes: mechanic)
 		and: [ weaponDamageUntil notNil and: [ seconds < weaponDamageUntil ] ])
 		ifTrue: [ weaponBonus := parameters at: #weaponDamageBonus ].
 	skillBonus := 0.
@@ -429,6 +429,12 @@ CIWeaponTalentEncounter >> recordEnemyKillFrom: itemId critical: critical at: se
 { #category : 'combat' }
 CIWeaponTalentEncounter >> recordEnemyKillFrom: itemId distanceMetres: distance at: seconds [
 	self recordEnemyKillFrom: itemId at: seconds.
+	(mechanic = #closeAndPersonal
+		and: [ itemId = weaponIdentifier
+				and: [ distance between: 0 and: (parameters at: #rangeMetres) ] ])
+		ifTrue: [ (weaponDamageUntil isNil or: [ seconds >= weaponDamageUntil ])
+				ifTrue: [ weaponDamageUntil := seconds + (parameters at: #durationSeconds) ].
+			^ self ].
 	(mechanic = #precisionStrike
 		and: [ itemId = weaponIdentifier and: [ distance > (parameters at: #rangeMetres) ] ])
 		ifFalse: [ ^ self ].

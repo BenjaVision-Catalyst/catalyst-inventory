@@ -2257,6 +2257,65 @@ CIThatGameLaunchInventoryTest >> testClassifiedUpgradesFollowEquippedSlots [
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testCloseAndPersonalCombatEventsForBothVariants [
+	| catalog store specs |
+	catalog := CIGameItemTypes buildCatalog.
+	store := CIInventoryReadStore new.
+	specs := #(#('weapon.assaultRifle.AUGA3CQC' 'closeAndPersonal' 0.30) #('weapon.assaultRifle.named.SavageWolverine' 'weapon.assaultRifle.named.SavageWolverine.talent' 0.38)).
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| id pool roll item |
+			id := spec first.
+			pool := catalog talentPoolFor: id.
+			roll := ((pool indexOf: spec second) - 0.5) / pool size.
+			item := store
+					grantItem: id
+					type: id
+					values: {'weaponDamage' -> 0.10} asDictionary
+					from: catalog
+					forOwner: id
+					using: [ roll ].
+			self assert: item talentIdentifier equals: spec second.
+			item equippedSlotIdentifier: 'RangedWeapon'.
+			service replaceReadRows: {item} forOwner: id ].
+	service stop.
+	service := nil.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| encounter id bonus |
+			id := spec first.
+			encounter := service weaponTalentEncounterFor: id forVerifiedUser: id.
+			bonus := [ :seconds | (encounter damageBonusesAt: seconds) at: #weaponDamage ].
+			encounter
+				recordEnemyHitFrom: id
+				distanceMetres: 3
+				at: 0.
+			encounter
+				recordEnemyKillFrom: 'other'
+				distanceMetres: 3
+				at: 1.
+			encounter
+				recordEnemyKillFrom: id
+				distanceMetres: 7.01
+				at: 2.
+			self assert: (bonus value: 2) equals: 0.
+			encounter
+				recordEnemyKillFrom: id
+				distanceMetres: 7
+				at: 3.
+			self assert: (bonus value: 3) closeTo: spec third.
+			self assert: (bonus value: 12.99) closeTo: spec third.
+			self assert: (bonus value: 13) equals: 0.
+			encounter
+				recordEnemyKillFrom: id
+				distanceMetres: 2
+				at: 14.
+			self assert: (bonus value: 14) closeTo: spec third ]
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testCollectorGeneratesAndReloads [
 	| catalog type layout talent path store item |
 	catalog := CIGameItemTypes buildCatalog.

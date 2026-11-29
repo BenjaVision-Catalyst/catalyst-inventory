@@ -1802,3 +1802,14 @@ consumes all unexpired stacks. Each stack expires ten seconds after
 the body hit. The workbook leaves refresh at cap and interactions
 with reloads or swaps unspecified. GT preserves each original
 expiry and tests both variants after inventory reload.
+
+## Close & Personal and Perfectly Close & Personal
+
+Weapon Talents D7 supplies Close & Personal. Weapons Named +
+Exotics E13 confirms Perfectly Close & Personal on Savage Wolverine.
+An enemy kill with the talent weapon at or within seven metres grants
+30% Weapon Damage for standard or 38% for Perfect. The bonus lasts
+ten seconds. GT uses the kill event's distance and keeps the original
+expiry while active. The workbook leaves stacking and refresh
+unspecified. Combat tests cover both variants after inventory reload,
+including attribution, the range boundary, expiry and reactivation.
