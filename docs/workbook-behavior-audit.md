@@ -1823,3 +1823,13 @@ by 30% standard or 35% Perfect. Four standard kills or three Perfect
 kills with the weapon arm one Blind application on its next enemy hit.
 The hit supplies the target's current Blind state. Blind duration
 and damage ordering on the hit that applies it remain unspecified.
+
+## Ignited and Perfectly Ignited
+
+Weapon Talents D11 supplies Ignited. Weapons Named + Exotics E14
+confirms Perfectly Ignited on Pyromaniac. Hits against burning
+targets amplify Weapon Damage by 25% standard or 30% Perfect. Four
+standard kills or three Perfect kills with the weapon arm one Burn
+application on its next enemy hit. The hit supplies the target's
+current Burn state. Burn duration and triggering-hit damage ordering
+remain unspecified.

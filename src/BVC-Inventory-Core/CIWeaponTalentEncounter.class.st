@@ -721,6 +721,14 @@ CIWeaponTalentEncounter >> weaponDamageMultiplierOnHitFrom: itemId targetBlinded
 ]
 
 { #category : 'combat' }
+CIWeaponTalentEncounter >> weaponDamageMultiplierOnHitFrom: itemId targetBurning: burning at: seconds [
+	self advanceTo: seconds.
+	(mechanic = #ignited and: [ itemId = weaponIdentifier and: [ burning ] ])
+		ifFalse: [ ^ 1 ].
+	^ 1 + (parameters at: #burningTargetDamageAmplification)
+]
+
+{ #category : 'combat' }
 CIWeaponTalentEncounter >> weaponDamageMultiplierOnHitFrom: itemId targetConfused: confused at: seconds [
 	self advanceTo: seconds.
 	(mechanic = #headScratcher and: [ itemId = weaponIdentifier and: [ confused ] ])
