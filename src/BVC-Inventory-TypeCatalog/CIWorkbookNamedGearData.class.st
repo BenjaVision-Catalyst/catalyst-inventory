@@ -125,7 +125,8 @@ CIWorkbookNamedGearData class >> registerAdditionalIn: catalog [
 	self registerTardigradeArmorSystemIn: catalog.
 	self registerRidgewaysPrideIn: catalog.
 	self registerBloodyKnucklesIn: catalog.
-	self registerBTSUDataglovesIn: catalog
+	self registerBTSUDataglovesIn: catalog.
+	self registerExodusGlovesIn: catalog
 ]
 
 { #category : 'registration' }
@@ -367,6 +368,37 @@ CIWorkbookNamedGearData class >> registerEventKneepadsIn: catalog [
 				#otherEnemyCount -> 1.
 				#withoutOtherEnemy -> #normalDamage.
 				#excludesArmorPlates -> true} asDictionary
+		in: catalog
+]
+
+{ #category : 'registration' }
+CIWorkbookNamedGearData class >> registerExodusGlovesIn: catalog [
+	| attributes |
+	attributes := catalog attributeCatalogue.
+	self
+		registerFixedTalentGear: (catalog namedGearReferenceAt: 'Exodus Gloves')
+		minors: {CIGearAttributeSlot
+					id: 'minor1'
+					role: #minor
+					choices: {attributes definitionAt: 'gear.minor.criticalHitChance'}
+					fixed: nil
+					minimum: 0.012
+					maximum: 0.06.
+				CIGearAttributeSlot
+					id: 'minor2'
+					role: #minor
+					choices: {attributes definitionAt: 'gear.minor.criticalHitDamage'}
+					fixed: nil
+					minimum: 0.06
+					maximum: 0.12}
+		sockets: #()
+		talentId: 'smokeScreen'
+		parameters: {#trigger -> #wearerArmorBreak.
+				#effect -> #smokeBomb.
+				#placement -> #wearerFeet.
+				#concealsFrom -> #enemies.
+				#concealmentDurationSeconds -> 3.
+				#cooldownSeconds -> 40} asDictionary
 		in: catalog
 ]
 

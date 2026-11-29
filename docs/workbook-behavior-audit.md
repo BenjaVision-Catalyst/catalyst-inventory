@@ -658,3 +658,12 @@ gear mod sockets. The fixed Transference Overclock talent links
 to the existing Hive detonation rule through Magritte. The rule
 retains the documented Hive haste, cooldown reset, Overcharge,
 and ally transfer restriction. Roll distributions remain unspecified.
+
+## Exodus Gloves
+
+Gear Named + Exotics F103:K103 and D104 specifies 1.5–15% Weapon
+Damage, 1.2–6% Critical Hit Chance, 6–12% Critical Hit Damage, and
+zero gear mod sockets. Smoke Screen drops a Smoke Bomb at the wearer’s
+feet on armor break, concealing them from enemies for three seconds.
+The cooldown is 40 seconds. Concealment interactions and roll
+distributions remain unspecified.
