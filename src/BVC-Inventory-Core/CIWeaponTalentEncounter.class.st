@@ -17,7 +17,8 @@ Class {
 		'stabilizeShots',
 		'stabilizeResetAt',
 		'strainedFiringStartedAt',
-		'precisionStrikeStacks'
+		'precisionStrikeStacks',
+		'streamlineBlocked'
 	],
 	#category : 'BVC-Inventory-Core',
 	#package : 'BVC-Inventory-Core'
@@ -228,6 +229,13 @@ CIWeaponTalentEncounter >> recordEnemyKillFrom: itemId distanceMetres: distance 
 ]
 
 { #category : 'combat' }
+CIWeaponTalentEncounter >> recordGadgetAvailabilityWithAnyDeployed: deployed anyCoolingDown: coolingDown at: seconds [
+	self advanceTo: seconds.
+	mechanic = #streamline
+		ifTrue: [ streamlineBlocked := deployed or: [ coolingDown ] ]
+]
+
+{ #category : 'combat' }
 CIWeaponTalentEncounter >> recordGadgetUseOrDamageAt: seconds [
 	self advanceTo: seconds.
 	mechanic = #inSync
@@ -340,6 +348,19 @@ CIWeaponTalentEncounter >> stabilizeBonusesAt: seconds [
 	bonus := (stabilizeShots ifNil: [ 0 ]) * (parameters at: #bonusPerShot).
 	^ {#accuracy -> bonus.
 		#stability -> bonus} asDictionary
+]
+
+{ #category : 'combat' }
+CIWeaponTalentEncounter >> streamlineWeaponDamageBonusAt: seconds mode: mode [
+	self advanceTo: seconds.
+	mechanic = #streamline ifFalse: [ ^ 0 ].
+	streamlineBlocked ifNil: [ ^ nil ].
+	streamlineBlocked ifTrue: [ ^ 0 ].
+	^ parameters
+		at: (mode = #pve
+				ifTrue: [ #pveWeaponDamage ]
+				ifFalse: [ mode = #pvp ifFalse: [ self error: 'Invalid combat mode' ].
+					#pvpWeaponDamage ])
 ]
 
 { #category : 'initialization' }

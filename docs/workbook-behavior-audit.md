@@ -1549,3 +1549,17 @@ profile retain that profile.
 For subsequent weapon talents, register and test both documented
 variants together under the same combat rule. Keep values or triggers
 that lack documentation unspecified.
+
+## Streamline and Perfect Streamline
+
+Weapon Talents D24 documents the deployment and cooldown gate and
+gives standard and Perfect bonuses of 42% and 47% Weapon Damage.
+The green PvP values are 32% and 37%, per the color key in G6.
+Weapons Named + Exotics E19 and E46 corroborate the Perfect PvE
+value for Lud and Purist. The rule takes an aggregate gadget state
+event. Either a deployment or a cooldown blocks the bonus, and the
+rule leaves availability unknown until the first event. The workbook
+does not specify separate exclusions for individual gadget types.
+
+Tests exercise both game modes and both variants after inventory
+reload, including each blocking condition and their overlap.

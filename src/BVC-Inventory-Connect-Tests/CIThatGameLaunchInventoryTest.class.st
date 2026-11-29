@@ -9451,6 +9451,74 @@ CIThatGameLaunchInventoryTest >> testStandardWorkbookWeaponTalentCombatEvents [
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testStreamlineGadgetAvailabilityEventsForBothVariants [
+	| catalog store specs |
+	catalog := CIGameItemTypes buildCatalog.
+	store := CIInventoryReadStore new.
+	specs := #(#('weapon.assaultRifle.AUGA3CQC' 'streamline' 0.42 0.32) #('weapon.assaultRifle.named.Lud' 'weapon.assaultRifle.named.Lud.talent' 0.47 0.37) #('weapon.smg.named.Purist' 'weapon.smg.named.Purist.talent' 0.47 0.37)).
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| id pool roll item |
+			id := spec first.
+			pool := catalog talentPoolFor: id.
+			roll := ((pool indexOf: spec second) - 0.5) / pool size.
+			item := store
+					grantItem: id
+					type: id
+					values: {'weaponDamage' -> 0.10} asDictionary
+					from: catalog
+					forOwner: id
+					using: [ roll ].
+			self assert: item talentIdentifier equals: spec second.
+			item equippedSlotIdentifier: 'RangedWeapon'.
+			service replaceReadRows: {item} forOwner: id ].
+	service stop.
+	service := nil.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| encounter check |
+			encounter := service
+					weaponTalentEncounterFor: spec first
+					forVerifiedUser: spec first.
+			self assert: (encounter streamlineWeaponDamageBonusAt: 0 mode: #pve) isNil.
+			check := [ :deployed :coolingDown :seconds | 
+				| blocked |
+				encounter
+					recordGadgetAvailabilityWithAnyDeployed: deployed
+					anyCoolingDown: coolingDown
+					at: seconds.
+				blocked := deployed or: [ coolingDown ].
+				self
+					assert: (encounter streamlineWeaponDamageBonusAt: seconds mode: #pve)
+					closeTo: (blocked ifTrue: [ 0 ] ifFalse: [ spec third ]).
+				self
+					assert: (encounter streamlineWeaponDamageBonusAt: seconds mode: #pvp)
+					closeTo: (blocked ifTrue: [ 0 ] ifFalse: [ spec fourth ]) ].
+			check
+				value: false
+				value: false
+				value: 1.
+			check
+				value: true
+				value: false
+				value: 2.
+			check
+				value: true
+				value: true
+				value: 3.
+			check
+				value: false
+				value: true
+				value: 4.
+			check
+				value: false
+				value: false
+				value: 5 ]
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testStrikerShieldResolvesActiveRegenerationFromWorkbookTiers [
 	| catalog striker track stats |
 	catalog := CIGameItemTypes buildCatalog.
