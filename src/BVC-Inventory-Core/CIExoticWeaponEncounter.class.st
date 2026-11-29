@@ -29,7 +29,9 @@ Class {
 		'perturbBonusUntil',
 		'coverShooterExpiresAt',
 		'plagueStacksByTarget',
-		'backfireStackExpiries'
+		'backfireStackExpiries',
+		'breatheFreeStacksPerSecond',
+		'breatheFreeSpeedBonusUntil'
 	],
 	#category : 'BVC-Inventory-Core',
 	#package : 'BVC-Inventory-Core'
@@ -95,7 +97,14 @@ CIExoticWeaponEncounter >> advanceTo: seconds [
 	(seconds isNumber
 		and: [ seconds >= 0 and: [ lastTime isNil or: [ seconds >= lastTime ] ] ])
 		ifFalse: [ self error: 'Exotic encounter time must advance monotonically' ].
+	breatheFreeStacksPerSecond
+		ifNotNil: [ magazineCapacity
+				ifNotNil: [ hitStacks := hitStacks + ((seconds - lastTime) * breatheFreeStacksPerSecond)
+							min: magazineCapacity ] ].
 	lastTime := seconds.
+	(breatheFreeSpeedBonusUntil notNil
+		and: [ seconds >= breatheFreeSpeedBonusUntil ])
+		ifTrue: [ breatheFreeSpeedBonusUntil := nil ].
 	(coverShooterExpiresAt notNil and: [ seconds >= coverShooterExpiresAt ])
 		ifTrue: [ self clearCoverShooter ].
 	bigGameHunterNextDecayAt
@@ -207,6 +216,61 @@ CIExoticWeaponEncounter >> bluescreenApplicationsOnKillOf: targetId nearbyByMark
 { #category : 'accessing' }
 CIExoticWeaponEncounter >> bluescreenMarkOn: targetId [
 	^ markedTargets at: targetId ifAbsent: [ nil ]
+]
+
+{ #category : 'combat' }
+CIExoticWeaponEncounter >> breatheFreeMovementSpeedBonusAt: seconds [
+	self advanceTo: seconds.
+	^ breatheFreeSpeedBonusUntil
+		ifNil: [ 0 ]
+		ifNotNil: [ parameters at: #movementSpeedBonus ]
+]
+
+{ #category : 'combat' }
+CIExoticWeaponEncounter >> breatheFreeShotFrom: itemId at: seconds [
+	self advanceTo: seconds.
+	(mechanic = #breatheFree
+		and: [ itemId = weaponIdentifier and: [ hitStacks >= 1 ] ]) ifFalse: [ ^ 1 ].
+	hitStacks := hitStacks - 1.
+	^ parameters at: #shotDamageMultiplier
+]
+
+{ #category : 'accessing' }
+CIExoticWeaponEncounter >> breatheFreeSpeedBonusUntil [
+	^ breatheFreeSpeedBonusUntil
+]
+
+{ #category : 'descriptions' }
+CIExoticWeaponEncounter >> breatheFreeSpeedBonusUntilDescription [
+	<magritteDescription>
+	^ MANumberDescription new
+		accessor: #breatheFreeSpeedBonusUntil;
+		label: 'Movement speed bonus expiry (seconds)';
+		priority: 20;
+		beReadOnly;
+		yourself
+]
+
+{ #category : 'combat' }
+CIExoticWeaponEncounter >> breatheFreeStacksAt: seconds [
+	self advanceTo: seconds.
+	^ mechanic = #breatheFree ifTrue: [ hitStacks floor ] ifFalse: [ 0 ]
+]
+
+{ #category : 'accessing' }
+CIExoticWeaponEncounter >> breatheFreeStacksPerSecond [
+	^ breatheFreeStacksPerSecond
+]
+
+{ #category : 'descriptions' }
+CIExoticWeaponEncounter >> breatheFreeStacksPerSecondDescription [
+	<magritteDescription>
+	^ MANumberDescription new
+		accessor: #breatheFreeStacksPerSecond;
+		label: 'Stack gain per second';
+		priority: 10;
+		beReadOnly;
+		yourself
 ]
 
 { #category : 'combat' }
@@ -397,7 +461,7 @@ CIExoticWeaponEncounter >> expireBluescreenMarkOn: targetId [
 { #category : 'initialization' }
 CIExoticWeaponEncounter >> initializeWeapon: itemId talent: talent magazineCapacity: capacity [
 	| rule |
-	rule := #(#(paymentInKind 'weapon.smg.exotic.Backfire.talent' 'Weapons Named + Exotics!E128') #(plagueOfTheOutcasts 'weapon.lmg.exotic.Pestilence.talent' 'Weapons Named + Exotics!E126') #(pakhan 'weapon.lmg.exotic.Pakhan.talent' 'Weapons Named + Exotics!E124') #(ardent 'weapon.lmg.exotic.IronLung.talent' 'Weapons Named + Exotics!E122') #(coverShooter 'weapon.lmg.exotic.BigAlejandro.talent' 'Weapons Named + Exotics!E118') #(bulletHell 'weapon.lmg.exotic.BulletKing.talent' 'Weapons Named + Exotics!E116') #(perturb 'weapon.assaultRifle.exotic.Agitator.talent' 'Weapons Named + Exotics!E114') #(unnerve 'weapon.assaultRifle.exotic.Strega.talent' 'Weapons Named + Exotics!E110') #(bigGameHunter 'weapon.assaultRifle.exotic.TheBighorn.talent' 'Weapons Named + Exotics!E108') #(actumEst 'weapon.assaultRifle.exotic.StElmosEngine.talent' 'Weapons Named + Exotics!E106') #(eagleStrike 'weapon.assaultRifle.exotic.EagleBearer.talent' 'Weapons Named + Exotics!E104') #(caduceus 'weapon.assaultRifle.exotic.CaduceusPTS.talent' 'Weapons Named + Exotics!E102') #(adaptiveInstincts 'weapon.assaultRifle.exotic.Chameleon.talent' 'Weapons Named + Exotics!E100') #(chatterbox 'incessantChatter' 'Weapons Named + Exotics!E130') #(capacitor 'capacitance' 'Weapons Named + Exotics!E112') #(liberty 'libertyOrDeath' 'Weapons Named + Exotics!E173') #(doctorHome 'doctorHome' 'Weapons Named + Exotics!E156') #(nemesis 'electromagneticAccelerator' 'Weapons Named + Exotics!E167') #(scorpio 'septicShock' 'Weapons Named + Exotics!E148') #(bluescreen 'disruptorRounds' 'Weapons Named + Exotics!E120'))
+	rule := #(#(breatheFree 'weapon.smg.exotic.LadyDeath.talent' 'Weapons Named + Exotics!E132') #(paymentInKind 'weapon.smg.exotic.Backfire.talent' 'Weapons Named + Exotics!E128') #(plagueOfTheOutcasts 'weapon.lmg.exotic.Pestilence.talent' 'Weapons Named + Exotics!E126') #(pakhan 'weapon.lmg.exotic.Pakhan.talent' 'Weapons Named + Exotics!E124') #(ardent 'weapon.lmg.exotic.IronLung.talent' 'Weapons Named + Exotics!E122') #(coverShooter 'weapon.lmg.exotic.BigAlejandro.talent' 'Weapons Named + Exotics!E118') #(bulletHell 'weapon.lmg.exotic.BulletKing.talent' 'Weapons Named + Exotics!E116') #(perturb 'weapon.assaultRifle.exotic.Agitator.talent' 'Weapons Named + Exotics!E114') #(unnerve 'weapon.assaultRifle.exotic.Strega.talent' 'Weapons Named + Exotics!E110') #(bigGameHunter 'weapon.assaultRifle.exotic.TheBighorn.talent' 'Weapons Named + Exotics!E108') #(actumEst 'weapon.assaultRifle.exotic.StElmosEngine.talent' 'Weapons Named + Exotics!E106') #(eagleStrike 'weapon.assaultRifle.exotic.EagleBearer.talent' 'Weapons Named + Exotics!E104') #(caduceus 'weapon.assaultRifle.exotic.CaduceusPTS.talent' 'Weapons Named + Exotics!E102') #(adaptiveInstincts 'weapon.assaultRifle.exotic.Chameleon.talent' 'Weapons Named + Exotics!E100') #(chatterbox 'incessantChatter' 'Weapons Named + Exotics!E130') #(capacitor 'capacitance' 'Weapons Named + Exotics!E112') #(liberty 'libertyOrDeath' 'Weapons Named + Exotics!E173') #(doctorHome 'doctorHome' 'Weapons Named + Exotics!E156') #(nemesis 'electromagneticAccelerator' 'Weapons Named + Exotics!E167') #(scorpio 'septicShock' 'Weapons Named + Exotics!E148') #(bluescreen 'disruptorRounds' 'Weapons Named + Exotics!E120'))
 			detect: [ :spec | spec second = talent id ]
 			ifNone: [ self error: 'Unsupported exotic weapon talent' ].
 	weaponIdentifier := itemId copy.
@@ -624,6 +688,29 @@ CIExoticWeaponEncounter >> recordBluescreenHitFrom: itemId on: targetId [
 		ifFalse: [ ^ false ].
 	markedTargets at: targetId copy put: (CIBluescreenMark target: targetId).
 	hitStacks := hitStacks + 1 min: (parameters at: #maxStacks).
+	^ true
+]
+
+{ #category : 'combat' }
+CIExoticWeaponEncounter >> recordBreatheFreeKillFrom: itemId at: seconds [
+	self advanceTo: seconds.
+	(mechanic = #breatheFree and: [ itemId = weaponIdentifier ])
+		ifTrue: [ breatheFreeSpeedBonusUntil := seconds
+					+ (parameters at: #movementSpeedDurationSeconds) ]
+]
+
+{ #category : 'combat' }
+CIExoticWeaponEncounter >> recordBreatheFreeMovementFrom: itemId mode: mode at: seconds [
+	"Set the movement state for the interval after this event."
+
+	self advanceTo: seconds.
+	(mechanic = #breatheFree and: [ itemId = weaponIdentifier ])
+		ifFalse: [ ^ false ].
+	breatheFreeStacksPerSecond := mode
+			caseOf: {[ #stationary ] -> [ 0 ].
+					[ #moving ] -> [ parameters at: #movingStacksPerSecond ].
+					[ #sprinting ] -> [ parameters at: #sprintingStacksPerSecond ]}
+			otherwise: [ self error: 'Unknown movement mode for Breathe Free' ].
 	^ true
 ]
 

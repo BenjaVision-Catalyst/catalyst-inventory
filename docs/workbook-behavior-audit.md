@@ -2116,3 +2116,11 @@ The current workbook export agrees with the retained snapshot at `Weapons Named 
 `CIThatGameLaunchInventoryTest>>testChatterboxReloadAndRefillUseEffectiveMagazine` now generates and equips the weapon, restarts the service, and drives the existing encounter. It verifies weapon eligibility, the range boundary and five-stack cap, refills at multiple remaining-round values, the magazine-end reset and recalculation on a new reload. No gameplay rule change was needed.
 
 Lady Death's Breathe Free at `E132` follows in workbook order.
+
+### Lady Death — Breathe Free
+
+The current workbook export agrees with the retained snapshot at `Weapons Named + Exotics!E132:F132`, `J132` and `Weapons!E117`. The existing `weapon.smg.exotic.LadyDeath` catalog entry pins Breathe Free. While moving it gains four stacks per second, or eight while sprinting, up to the effective magazine size. The fitted item has a 32-round magazine. Each round fired spends one available stack and applies a 1.75 damage multiplier. A kill with Lady Death gives +20% Movement Speed for 10 seconds.
+
+GT accrues progress between observed movement-state events and exposes whole, spendable stacks. A shot spends its stack on firing regardless of whether it hits. Each qualifying kill refreshes the single speed bonus. The workbook leaves subsecond accrual and refresh details, reload or swap behavior, and composition with other modifiers unspecified.
+
+`CIThatGameLaunchInventoryTest>>testLadyDeathCombatEventsAfterReload` generates, equips and reloads the existing weapon, then verifies stationary, walking and sprinting intervals, stack eligibility and the magazine cap, shot consumption, and kill eligibility, refresh and exact expiry. Ouroboros's Rule Them All at `E134` follows in workbook order.

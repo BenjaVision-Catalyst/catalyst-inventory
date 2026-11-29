@@ -6935,6 +6935,83 @@ CIThatGameLaunchInventoryTest >> testJupiterCombatSpreadUsesRangeAndDocumentedRe
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testLadyDeathCombatEventsAfterReload [
+	| catalog type store id item encounter |
+	catalog := CIGameItemTypes buildCatalog.
+	type := catalog typeAt: 'weapon.smg.exotic.LadyDeath'.
+	store := CIInventoryReadStore new.
+	id := 'generated-lady-death'.
+	self startInventory.
+	item := store
+			grantItem: id
+			type: type id
+			values: {'weaponDamage' -> 0.10} asDictionary
+			from: catalog
+			forOwner: id
+			using: [ 0.5 ].
+	self assert: item talentIdentifier equals: type id , '.talent'.
+	self assert: type baseMagazineCapacity equals: 32.
+	service replaceReadRows: {item} forOwner: id.
+	service
+		equipWeapon: id
+		inSlot: type slotIdentifier
+		forVerifiedUser: id.
+	service stop.
+	service := nil.
+	self startInventory.
+	encounter := service exoticWeaponEncounterFor: id forVerifiedUser: id.
+	self assert: encounter evidence equals: 'Weapons Named + Exotics!E132'.
+	self
+		deny: (encounter
+				recordBreatheFreeMovementFrom: 'other'
+				mode: #sprinting
+				at: 0).
+	self assert: (encounter breatheFreeStacksAt: 1) equals: 0.
+	self
+		assert: (encounter
+				recordBreatheFreeMovementFrom: id
+				mode: #moving
+				at: 1).
+	self
+		assert: (encounter breatheFreeStacksPerSecondDescription read: encounter)
+		equals: 4.
+	self assert: (encounter breatheFreeShotFrom: id at: 9 / 8) equals: 1.
+	self assert: (encounter breatheFreeStacksAt: 5 / 4) equals: 1.
+	self assert: (encounter breatheFreeStacksAt: 2) equals: 4.
+	self
+		assert: (encounter
+				recordBreatheFreeMovementFrom: id
+				mode: #sprinting
+				at: 2).
+	self assert: (encounter breatheFreeStacksAt: 3) equals: 12.
+	self assert: (encounter breatheFreeStacksAt: 43 / 8) equals: 31.
+	self assert: (encounter breatheFreeStacksAt: 11 / 2) equals: 32.
+	self
+		assert: (encounter
+				recordBreatheFreeMovementFrom: id
+				mode: #stationary
+				at: 6).
+	self assert: (encounter breatheFreeShotFrom: 'other' at: 7) equals: 1.
+	self assert: (encounter breatheFreeStacksAt: 7) equals: 32.
+	32
+		timesRepeat: [ self assert: (encounter breatheFreeShotFrom: id at: 7) equals: 7 / 4 ].
+	self assert: (encounter breatheFreeShotFrom: id at: 8) equals: 1.
+	encounter recordBreatheFreeKillFrom: 'other' at: 8.
+	self assert: (encounter breatheFreeMovementSpeedBonusAt: 8) equals: 0.
+	encounter recordBreatheFreeKillFrom: id at: 9.
+	self assert: (encounter breatheFreeMovementSpeedBonusAt: 9) equals: 1 / 5.
+	encounter recordBreatheFreeKillFrom: id at: 15.
+	self
+		assert: (encounter breatheFreeSpeedBonusUntilDescription read: encounter)
+		equals: 25.
+	self assert: (encounter breatheFreeMovementSpeedBonusAt: 24.99) equals: 1 / 5.
+	self assert: (encounter breatheFreeMovementSpeedBonusAt: 25) equals: 0.
+	encounter := service exoticWeaponEncounterFor: id forVerifiedUser: id.
+	self assert: (encounter breatheFreeStacksAt: 0) equals: 0.
+	self assert: (encounter breatheFreeMovementSpeedBonusAt: 0) equals: 0
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testLaunchInventoryAndTalentsSurviveRestart [
 	| owner catalog before after |
 	owner := 'launch-inventory-owner'.
