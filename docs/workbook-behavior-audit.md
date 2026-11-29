@@ -1280,3 +1280,11 @@ thresholds. Five regular non-holster pieces use that core. Fox’s
 Prayer links to the brand from Gear Named + Exotics row 61. PvE and
 PvP both grant 12% Rifle Damage at one piece, 30% Accuracy at two
 and 30% Weapon Handling at three.
+
+## Petrov Defense Group
+
+Brandsets C32:M32 supplies the Weapon Damage core and three brand
+thresholds. Five regular non-holster pieces use that core. Vedmedytsya
+Vest and Contractor’s Gloves link to the brand from Gear Named +
+Exotics rows 33 and 51. PvE and PvP both grant 12% LMG Damage at one
+piece, 15% Weapon Handling at two and 50% Ammo Capacity at three.
