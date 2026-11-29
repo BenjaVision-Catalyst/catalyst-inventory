@@ -5982,6 +5982,66 @@ CIThatGameLaunchInventoryTest >> testPathfinderUsesSocketTalentAndFalloffObjects
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testPerfectKillerCombatEventsForBothImportedWeapons [
+	| catalog store ids |
+	catalog := CIGameItemTypes buildCatalog.
+	store := CIInventoryReadStore new.
+	ids := #('weapon.assaultRifle.named.Caretaker' 'weapon.smg.named.DarkWinter').
+	self startInventory.
+	ids
+		do: [ :id | 
+			| row |
+			row := store
+					grantItem: id
+					type: id
+					values: {'weaponDamage' -> 0.10} asDictionary
+					from: catalog
+					forOwner: id
+					using: [ self error: 'Expected a fixed talent' ].
+			row equippedSlotIdentifier: 'RangedWeapon'.
+			service replaceReadRows: {row} forOwner: id ].
+	service stop.
+	service := nil.
+	self startInventory.
+	ids
+		do: [ :id | 
+			| encounter |
+			encounter := service weaponTalentEncounterFor: id forVerifiedUser: id.
+			encounter
+				recordEnemyHitFrom: id
+				critical: true
+				at: 0.
+			encounter
+				recordEnemyKillFrom: 'other'
+				critical: true
+				at: 1.
+			encounter recordEnemyKillFrom: id at: 2.
+			self
+				assert: ((encounter damageBonusesAt: 2) at: #criticalHitDamage)
+				equals: 0.
+			encounter
+				recordEnemyKillFrom: id
+				critical: true
+				at: 3.
+			self
+				assert: ((encounter damageBonusesAt: 3) at: #criticalHitDamage)
+				equals: 0.90.
+			self
+				assert: ((encounter damageBonusesAt: 12.99) at: #criticalHitDamage)
+				equals: 0.90.
+			self
+				assert: ((encounter damageBonusesAt: 13) at: #criticalHitDamage)
+				equals: 0.
+			encounter
+				recordEnemyKillFrom: id
+				critical: true
+				at: 14.
+			self
+				assert: ((encounter damageBonusesAt: 14) at: #criticalHitDamage)
+				equals: 0.90 ]
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testPetrovThresholdsAndNamedLinks [
 	| catalog family runner store evaluator rows |
 	catalog := CIGameItemTypes buildCatalog.

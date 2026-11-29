@@ -1389,3 +1389,17 @@ The GT combat test generates and equips the weapons, restarts the
 inventory service, and exercises the distance, kill, hit and gadget-use
 paths. It also verifies that a previously saved matching fixed talent
 without combat parameters resolves through the catalog.
+
+## Perfect Killer
+
+Weapons Named + Exotics E2 and E51 document the same Perfect Killer rule
+for Caretaker and Dark Winter. A critical killing hit from the equipped
+weapon grants 90% Critical Hit Damage for ten seconds. The bonus is zero
+at the expiry boundary. A critical hit without a kill, a noncritical kill
+and a kill from a different weapon do not activate it. After expiry,
+another qualifying kill starts a new window. The workbook gives no
+stacking or refresh rule, so additional kills during the active window
+leave that window unchanged.
+
+The combat test generates both weapons, equips each in its owner's
+loadout, restarts the inventory service and exercises the shared rule.

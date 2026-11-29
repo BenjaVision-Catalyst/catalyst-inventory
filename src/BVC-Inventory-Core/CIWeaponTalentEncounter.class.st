@@ -11,7 +11,8 @@ Class {
 		'weaponDamageUntil',
 		'lastTime',
 		'sadistKills',
-		'unwaveringSwapState'
+		'unwaveringSwapState',
+		'criticalHitDamageUntil'
 	],
 	#category : 'BVC-Inventory-Core',
 	#package : 'BVC-Inventory-Core'
@@ -69,6 +70,13 @@ CIWeaponTalentEncounter >> consumeStatusOnEnemyHitFrom: itemId at: seconds [
 CIWeaponTalentEncounter >> damageBonusesAt: seconds [
 	| weaponBonus skillBonus scale |
 	self advanceTo: seconds.
+	mechanic = #killer
+		ifTrue: [ ^ {#weaponDamage -> 0.
+				#skillDamage -> 0.
+				#criticalHitDamage
+					-> ((criticalHitDamageUntil notNil and: [ seconds < criticalHitDamageUntil ])
+							ifTrue: [ parameters at: #criticalHitDamage ]
+							ifFalse: [ 0 ])} asDictionary ].
 	weaponBonus := 0.
 	skillBonus := 0.
 	mechanic = #inSync
@@ -134,8 +142,20 @@ CIWeaponTalentEncounter >> recordEnemyHitFrom: itemId critical: critical headsho
 
 { #category : 'combat' }
 CIWeaponTalentEncounter >> recordEnemyKillFrom: itemId at: seconds [
+	^ self
+		recordEnemyKillFrom: itemId
+		critical: false
+		at: seconds
+]
+
+{ #category : 'combat' }
+CIWeaponTalentEncounter >> recordEnemyKillFrom: itemId critical: critical at: seconds [
 	self advanceTo: seconds.
 	itemId = weaponIdentifier ifFalse: [ ^ self ].
+	(mechanic = #killer
+		and: [ critical
+				and: [ criticalHitDamageUntil isNil or: [ seconds >= criticalHitDamageUntil ] ] ])
+		ifTrue: [ criticalHitDamageUntil := seconds + (parameters at: #durationSeconds) ].
 	mechanic = #sadist
 		ifTrue: [ sadistKills := sadistKills + 1 min: (parameters at: #killThreshold) ].
 	unwaveringSwapState
