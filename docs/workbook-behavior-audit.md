@@ -638,3 +638,14 @@ within 15 m and records the armor repair rate per second for
 one through five bleeding enemies within 15 m, respectively
 3%, 6%, 12%, 24%, and 48%. Bleed duration, repair above five
 enemies, and roll distributions remain unspecified.
+
+## Bloody Knuckles
+
+Gear Named + Exotics F99:K99 and D100 gives a 1.5–15% Weapon Damage
+core, 1.2–6% Critical Hit Chance, 6–12% Critical Hit Damage, and
+zero gear mod sockets. Over the Top grants Seeing Red on the
+documented grenade or melee trigger, with +25% total weapon
+damage and +100% melee damage for 20 seconds. A 60-second
+cooldown starts when the buff expires and may be ended early by
+the documented grenade or melee triggers. Same-event reactivation
+and roll distributions remain unspecified.

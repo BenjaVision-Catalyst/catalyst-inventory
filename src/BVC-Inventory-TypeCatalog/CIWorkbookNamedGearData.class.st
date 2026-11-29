@@ -123,7 +123,8 @@ CIWorkbookNamedGearData class >> registerAdditionalIn: catalog [
 	self registerProvocatorIn: catalog.
 	self registerBeaconIn: catalog.
 	self registerTardigradeArmorSystemIn: catalog.
-	self registerRidgewaysPrideIn: catalog
+	self registerRidgewaysPrideIn: catalog.
+	self registerBloodyKnucklesIn: catalog
 ]
 
 { #category : 'registration' }
@@ -191,6 +192,40 @@ CIWorkbookNamedGearData class >> registerBirdieQuickFixPackIn: catalog [
 				#hiveEfficiencyBonus -> rule hiveEfficiencyBonus} asDictionary
 		in: catalog.
 	(catalog talentAt: 'combatMedic') gadgetTalentRule: rule
+]
+
+{ #category : 'registration' }
+CIWorkbookNamedGearData class >> registerBloodyKnucklesIn: catalog [
+	| attributes |
+	attributes := catalog attributeCatalogue.
+	self
+		registerFixedTalentGear: (catalog namedGearReferenceAt: 'Bloody Knuckles')
+		minors: {CIGearAttributeSlot
+					id: 'minor1'
+					role: #minor
+					choices: {attributes definitionAt: 'gear.minor.criticalHitChance'}
+					fixed: nil
+					minimum: 0.012
+					maximum: 0.06.
+				CIGearAttributeSlot
+					id: 'minor2'
+					role: #minor
+					choices: {attributes definitionAt: 'gear.minor.criticalHitDamage'}
+					fixed: nil
+					minimum: 0.06
+					maximum: 0.12}
+		sockets: #()
+		talentId: 'overTheTop'
+		parameters: {#activationTriggers -> #(grenadeDamageToEnemy meleeHitOnEnemy).
+				#buff -> #seeingRed.
+				#totalWeaponDamage -> 0.25.
+				#meleeDamage -> 1.0.
+				#durationSeconds -> 20.
+				#cooldownSeconds -> 60.
+				#cooldownStartsOn -> #buffExpired.
+				#cooldownEndTriggers -> #(meleeDamageToEnemy grenadeEffectHitOnEnemy)}
+				asDictionary
+		in: catalog
 ]
 
 { #category : 'registration' }
