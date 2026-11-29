@@ -1813,3 +1813,13 @@ ten seconds. GT uses the kill event's distance and keeps the original
 expiry while active. The workbook leaves stacking and refresh
 unspecified. Combat tests cover both variants after inventory reload,
 including attribution, the range boundary, expiry and reactivation.
+
+## Eyeless and Perfect Eyeless
+
+Weapon Talents D10 supplies Eyeless. Weapons Named + Exotics E79
+confirms Perfect Eyeless on The Darkness. Both share the weapon
+encounter rule. Hits against blinded targets amplify Weapon Damage
+by 30% standard or 35% Perfect. Four standard kills or three Perfect
+kills with the weapon arm one Blind application on its next enemy hit.
+The hit supplies the target's current Blind state. Blind duration
+and damage ordering on the hit that applies it remain unspecified.

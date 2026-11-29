@@ -3442,6 +3442,70 @@ CIThatGameLaunchInventoryTest >> testExpertiseProgressionRequiresProficiencyAndR
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testEyelessCombatEventsForBothVariants [
+	| catalog store specs |
+	catalog := CIGameItemTypes buildCatalog.
+	store := CIInventoryReadStore new.
+	specs := #(#('weapon.assaultRifle.AUGA3CQC' 'eyeless' 4 1.30) #('weapon.marksmanRifle.named.TheDarkness' 'weapon.marksmanRifle.named.TheDarkness.talent' 3 1.35)).
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| id pool roll item |
+			id := spec first.
+			pool := catalog talentPoolFor: id.
+			roll := ((pool indexOf: spec second) - 0.5) / pool size.
+			item := store
+					grantItem: id
+					type: id
+					values: {'weaponDamage' -> 0.10} asDictionary
+					from: catalog
+					forOwner: id
+					using: [ roll ].
+			self assert: item talentIdentifier equals: spec second.
+			item equippedSlotIdentifier: 'RangedWeapon'.
+			service replaceReadRows: {item} forOwner: id ].
+	service stop.
+	service := nil.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| encounter id |
+			id := spec first.
+			encounter := service weaponTalentEncounterFor: id forVerifiedUser: id.
+			self
+				assert: (encounter
+						weaponDamageMultiplierOnHitFrom: id
+						targetBlinded: false
+						at: 0)
+				equals: 1.
+			self
+				assert: (encounter
+						weaponDamageMultiplierOnHitFrom: 'other'
+						targetBlinded: true
+						at: 1)
+				equals: 1.
+			self
+				assert: (encounter
+						weaponDamageMultiplierOnHitFrom: id
+						targetBlinded: true
+						at: 2)
+				closeTo: spec fourth.
+			spec third - 1 timesRepeat: [ encounter recordEnemyKillFrom: id at: 3 ].
+			encounter recordEnemyKillFrom: 'other' at: 4.
+			self assert: (encounter consumeStatusOnEnemyHitFrom: id at: 4) isNil.
+			encounter recordEnemyKillFrom: id at: 5.
+			self assert: (encounter consumeStatusOnEnemyHitFrom: 'other' at: 6) isNil.
+			self assert: (encounter consumeStatusOnEnemyHitFrom: id at: 6) equals: #blind.
+			self assert: (encounter consumeStatusOnEnemyHitFrom: id at: 7) isNil.
+			self
+				assert: (encounter
+						weaponDamageMultiplierOnHitFrom: id
+						targetBlinded: false
+						at: 8)
+				equals: 1 ]
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testFeedbackLoopTargetsOtherGadgetAndAppliesSlotBonusesIndependently [
 	| catalog rule normal upgraded |
 	catalog := CIGameItemTypes buildCatalog.

@@ -713,6 +713,14 @@ CIWeaponTalentEncounter >> weaponDamageMultiplierOnHitFrom: itemId targetAimingA
 ]
 
 { #category : 'combat' }
+CIWeaponTalentEncounter >> weaponDamageMultiplierOnHitFrom: itemId targetBlinded: blinded at: seconds [
+	self advanceTo: seconds.
+	(mechanic = #eyeless and: [ itemId = weaponIdentifier and: [ blinded ] ])
+		ifFalse: [ ^ 1 ].
+	^ 1 + (parameters at: #blindedTargetDamageAmplification)
+]
+
+{ #category : 'combat' }
 CIWeaponTalentEncounter >> weaponDamageMultiplierOnHitFrom: itemId targetConfused: confused at: seconds [
 	self advanceTo: seconds.
 	(mechanic = #headScratcher and: [ itemId = weaponIdentifier and: [ confused ] ])
