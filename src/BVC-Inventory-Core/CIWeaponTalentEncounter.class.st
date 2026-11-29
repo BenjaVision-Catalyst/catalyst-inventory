@@ -612,6 +612,9 @@ CIWeaponTalentEncounter >> recordWeaponShotFrom: itemId magazineCapacity: capaci
 	(mechanic = #allegro and: [ itemId = weaponIdentifier and: [ remaining > 0 ] ])
 		ifTrue: [ ^ {#rateOfFire -> (parameters at: #rateOfFireBonus ifAbsent: [ nil ])}
 				asDictionary ].
+	(mechanic = #accurate and: [ itemId = weaponIdentifier and: [ remaining > 0 ] ])
+		ifTrue: [ ^ {#accuracy -> (parameters at: #accuracyBonus ifAbsent: [ nil ])}
+				asDictionary ].
 	(mechanic = #nearSighted
 		and: [ itemId = weaponIdentifier and: [ remaining > 0 ] ])
 		ifTrue: [ ^ {#stability -> (parameters at: #stabilityBonus).

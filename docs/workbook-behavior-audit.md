@@ -1888,3 +1888,12 @@ with the shared mechanic and an unspecified magnitude, outside the
 production roll pools. A shot from the talent weapon returns the
 passive Rate of Fire modifier, with an unspecified result for the
 standard magnitude. Tests exercise both paths after inventory reload.
+
+## Accurate and Perfectly Accurate
+
+Weapons Named + Exotics E22 documents 80% Accuracy for Perfectly
+Accurate on The Railsplitter. Standard Accurate has no documented
+magnitude or roll eligibility in the workbook. Both variants use
+the same passive shot rule. Standard returns an unspecified
+modifier and stays outside production roll pools. Tests verify
+both paths after inventory reload.
