@@ -1873,6 +1873,72 @@ CIThatGameLaunchInventoryTest >> testBreadbasketCombatEventsForBothVariants [
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testCaduceusPTSCombatEvents [
+	| catalog store specs |
+	catalog := CIGameItemTypes buildCatalog.
+	store := CIInventoryReadStore new.
+	specs := #(#('weapon.assaultRifle.exotic.CaduceusPTS' 'weapon.assaultRifle.exotic.CaduceusPTS.talent')).
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| id pool roll item |
+			id := spec first.
+			pool := catalog talentPoolFor: id.
+			roll := ((pool indexOf: spec second) - 0.5) / pool size.
+			item := store
+					grantItem: id
+					type: id
+					values: {'weaponDamage' -> 0.10} asDictionary
+					from: catalog
+					forOwner: id
+					using: [ roll ].
+			self assert: item talentIdentifier equals: spec second.
+			item equippedSlotIdentifier: (catalog typeAt: id) slotIdentifier.
+			service replaceReadRows: {item} forOwner: id ].
+	service stop.
+	service := nil.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| encounter id effect |
+			id := spec first.
+			encounter := service exoticWeaponEncounterFor: id forVerifiedUser: id.
+			self
+				assert: (encounter
+						caduceusRepairOnHitFrom: 'other'
+						critical: true
+						damageDealt: 1000
+						at: 0) isNil.
+			self
+				assert: (encounter
+						caduceusRepairOnHitFrom: id
+						critical: false
+						damageDealt: 1000
+						at: 1) isNil.
+			self
+				assert: (encounter
+						caduceusRepairOnHitFrom: id
+						critical: true
+						damageDealt: 0
+						at: 2) isNil.
+			effect := encounter
+					caduceusRepairOnHitFrom: id
+					critical: true
+					damageDealt: 1000
+					at: 3.
+			self assert: (effect at: #repairAmount) closeTo: 15.
+			self assert: (effect at: #appliesToWearer).
+			self assert: (effect at: #appliesToAllies).
+			self
+				assert: ((encounter
+						caduceusRepairOnHitFrom: id
+						critical: true
+						damageDealt: 500
+						at: 3) at: #repairAmount)
+				closeTo: 7.5 ]
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testCalculatedVariantsReportCooldownReductionOnlyOnKillsFromCover [
 	| catalog reference standard perfect |
 	catalog := CIGameItemTypes buildCatalog.

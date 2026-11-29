@@ -89,6 +89,18 @@ CIExoticWeaponEncounter >> bluescreenApplicationsOnKillOf: targetId nearbyByMark
 	^ result
 ]
 
+{ #category : 'combat' }
+CIExoticWeaponEncounter >> caduceusRepairOnHitFrom: itemId critical: critical damageDealt: damage at: seconds [
+	self advanceTo: seconds.
+	(mechanic = #caduceus
+		and: [ itemId = weaponIdentifier
+				and: [ critical and: [ damage isNumber and: [ damage > 0 ] ] ] ])
+		ifFalse: [ ^ nil ].
+	^ {#repairAmount -> (damage * (parameters at: #repairFractionOfDamageDealt)).
+		#appliesToWearer -> true.
+		#appliesToAllies -> true} asDictionary
+]
+
 { #category : 'accessing' }
 CIExoticWeaponEncounter >> capacitorSkillDamageBonusAt: seconds [
 	self advanceTo: seconds.
@@ -188,7 +200,7 @@ CIExoticWeaponEncounter >> expireBluescreenMarkOn: targetId [
 { #category : 'initialization' }
 CIExoticWeaponEncounter >> initializeWeapon: itemId talent: talent magazineCapacity: capacity [
 	| rule |
-	rule := #(#(adaptiveInstincts 'weapon.assaultRifle.exotic.Chameleon.talent' 'Weapons Named + Exotics!E100') #(chatterbox 'incessantChatter' 'Weapons Named + Exotics!E130') #(capacitor 'capacitance' 'Weapons Named + Exotics!E112') #(liberty 'libertyOrDeath' 'Weapons Named + Exotics!E173') #(doctorHome 'doctorHome' 'Weapons Named + Exotics!E156') #(nemesis 'electromagneticAccelerator' 'Weapons Named + Exotics!E167') #(scorpio 'septicShock' 'Weapons Named + Exotics!E148') #(bluescreen 'disruptorRounds' 'Weapons Named + Exotics!E120'))
+	rule := #(#(caduceus 'weapon.assaultRifle.exotic.CaduceusPTS.talent' 'Weapons Named + Exotics!E102') #(adaptiveInstincts 'weapon.assaultRifle.exotic.Chameleon.talent' 'Weapons Named + Exotics!E100') #(chatterbox 'incessantChatter' 'Weapons Named + Exotics!E130') #(capacitor 'capacitance' 'Weapons Named + Exotics!E112') #(liberty 'libertyOrDeath' 'Weapons Named + Exotics!E173') #(doctorHome 'doctorHome' 'Weapons Named + Exotics!E156') #(nemesis 'electromagneticAccelerator' 'Weapons Named + Exotics!E167') #(scorpio 'septicShock' 'Weapons Named + Exotics!E148') #(bluescreen 'disruptorRounds' 'Weapons Named + Exotics!E120'))
 			detect: [ :spec | spec second = talent id ]
 			ifNone: [ self error: 'Unsupported exotic weapon talent' ].
 	weaponIdentifier := itemId copy.

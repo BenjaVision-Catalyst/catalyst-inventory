@@ -1984,3 +1984,12 @@ workbook does not specify how to handle hits in a zone with an
 active bonus or whether an expired window can be restored. GT
 keeps the active window without counting those hits and refreshes
 only bonuses that are still active.
+
+## Caduceus on Caduceus (PTS)
+
+Weapons Named + Exotics E102 documents repair for the wearer and
+allies equal to 1.5% of the damage dealt by a critical hit. GT uses
+actual dealt damage supplied by the hit event. Noncritical hits,
+hits from other weapons and zero-damage hits emit no repair.
+The workbook leaves the repair pool, ally range and other
+recipient restrictions unspecified.
