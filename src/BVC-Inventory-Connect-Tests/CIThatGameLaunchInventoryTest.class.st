@@ -2756,7 +2756,7 @@ CIThatGameLaunchInventoryTest >> testNamedGearReferencesPreserveSplitRowsAndExpo
 	self assert: (rows count: [ :each | each kind = #exotic ]) equals: 32.
 	self
 		assert: (rows count: [ :each | each itemDefinitionIdentifier notNil ])
-		equals: 80.
+		equals: 81.
 	reference := catalog namedGearReferenceAt: 'Vile'.
 	self assert: (reference fieldAt: #talent) equals: 'Toxic Delivery'.
 	self
@@ -3656,6 +3656,41 @@ CIThatGameLaunchInventoryTest >> testSavedSpecializationOnlyExposesItsSelectedEq
 				rowsForVerifiedUser: owner
 				offset: 0
 				limit: 32)
+]
+
+{ #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testSawyersKneepadsGeneratesAndReloads [
+	| catalog type layout talent path store item |
+	catalog := CIGameItemTypes buildCatalog.
+	type := catalog typeAt: 'gear.workbook.sawyersKneepads'.
+	layout := type generationLayout.
+	talent := (type magritteDescription children
+			detect: [ :description | description label = 'Fixed talent' ]) read: type.
+	self assert: talent identicalTo: (catalog talentAt: 'standYourGround').
+	self assert: (talent parameters at: #maximumStacks) equals: 10.
+	self
+		assert: (talent parameters at: #stackClearDelayAfterMovingSeconds)
+		equals: 10.
+	self assert: (layout slots collect: #role) equals: #(core minor minor).
+	self assert: (layout slots collect: #minimum) equals: #(16594 0.01 8405).
+	self assert: (layout slots collect: #maximum) equals: #(170000 0.10 18935).
+	self assert: layout hasModSocketLayout.
+	self assertEmpty: layout modSockets.
+	path := (directory / 'sawyersKneepads.ston') fullName.
+	store := CIInventorySnapshotStore at: path.
+	store
+		grantItem: 'sawyersKneepads'
+		type: type id
+		values: {'core' -> 50000.
+				'minor1' -> 0.01.
+				'minor2' -> 18935} asDictionary
+		from: catalog
+		forOwner: 'sawyersKneepads-owner'.
+	item := ((CIInventorySnapshotStore at: path)
+			allRowsForOwner: 'sawyersKneepads-owner') first.
+	self assert: item talentIdentifier equals: talent id.
+	self assert: (item rolledAttributes collect: #value) equals: #(0.01 18935).
+	self assertEmpty: item modSlots
 ]
 
 { #category : 'tests' }

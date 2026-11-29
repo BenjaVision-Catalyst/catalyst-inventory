@@ -128,7 +128,8 @@ CIWorkbookNamedGearData class >> registerAdditionalIn: catalog [
 	self registerBTSUDataglovesIn: catalog.
 	self registerExodusGlovesIn: catalog.
 	self registerOverdogsIn: catalog.
-	self registerRuggedGauntletsIn: catalog
+	self registerRuggedGauntletsIn: catalog.
+	self registerSawyersKneepadsIn: catalog
 ]
 
 { #category : 'registration' }
@@ -1427,6 +1428,38 @@ CIWorkbookNamedGearData class >> registerRuggedGauntletsIn: catalog [
 		talentId: 'ironGrip'
 		parameters: {#hipFireRecoilPenaltyReduction -> 0.50.
 				#blindFireFromCoverRecoilPenaltyReduction -> 0.50} asDictionary
+		in: catalog
+]
+
+{ #category : 'registration' }
+CIWorkbookNamedGearData class >> registerSawyersKneepadsIn: catalog [
+	| attributes |
+	attributes := catalog attributeCatalogue.
+	self
+		registerFixedTalentGear: (catalog namedGearReferenceAt: 'Sawyer''s Kneepads')
+		minors: {CIGearAttributeSlot
+					id: 'minor1'
+					role: #minor
+					choices: {attributes definitionAt: 'gear.minor.explosiveResistance'}
+					fixed: nil
+					minimum: 0.01
+					maximum: 0.10.
+				CIGearAttributeSlot
+					id: 'minor2'
+					role: #minor
+					choices: {attributes definitionAt: 'gear.minor.health'}
+					fixed: nil
+					minimum: 8405
+					maximum: 18935}
+		sockets: #()
+		talentId: 'standYourGround'
+		parameters: {#preventsExplosionStagger -> true.
+				#ignoresMorozovaMortars -> false.
+				#stackCondition -> #stationary.
+				#stackIntervalSeconds -> 1.
+				#totalWeaponDamagePerStack -> 0.03.
+				#maximumStacks -> 10.
+				#stackClearDelayAfterMovingSeconds -> 10} asDictionary
 		in: catalog
 ]
 

@@ -685,3 +685,13 @@ Damage, 1.2–6% Critical Hit Chance, 6–12% Critical Hit Damage, and
 zero gear mod sockets. Iron Grip reduces the recoil penalty by 50%
 for hip-fire and 50% for blind-fire from cover. Modifier composition
 and roll distributions remain unspecified.
+
+## Sawyer’s Kneepads
+
+Gear Named + Exotics F121:K121 and D122 gives 16,594–170,000 Armor,
+1–10% Explosive Resistance, 8,405–18,935 Health, and zero gear mod
+sockets. Stand Your Ground prevents explosion stagger, with the
+workbook note preserving the Morozova mortar exception. It gains
+3% total weapon damage each stationary second up to ten stacks
+and clears stacks ten seconds after movement starts. Timer
+interactions and roll distributions remain unspecified.
