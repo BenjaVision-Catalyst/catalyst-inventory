@@ -124,7 +124,38 @@ CIWorkbookNamedGearData class >> registerAdditionalIn: catalog [
 	self registerBeaconIn: catalog.
 	self registerTardigradeArmorSystemIn: catalog.
 	self registerRidgewaysPrideIn: catalog.
-	self registerBloodyKnucklesIn: catalog
+	self registerBloodyKnucklesIn: catalog.
+	self registerBTSUDataglovesIn: catalog
+]
+
+{ #category : 'registration' }
+CIWorkbookNamedGearData class >> registerBTSUDataglovesIn: catalog [
+	| reference attributes rule |
+	reference := catalog namedGearReferenceAt: 'BTSU Datagloves'.
+	attributes := catalog attributeCatalogue.
+	rule := reference gadgetTalentRule.
+	self
+		registerFixedTalentGear: reference
+		minors: {CIGearAttributeSlot
+					id: 'minor1'
+					role: #minor
+					choices: {attributes definitionAt: 'gear.minor.skillHaste'}
+					fixed: nil
+					minimum: 0.06
+					maximum: 0.12.
+				CIGearAttributeSlot
+					id: 'minor2'
+					role: #minor
+					choices: {attributes definitionAt: 'gear.minor.repairSkills'}
+					fixed: nil
+					minimum: 0.078
+					maximum: 0.20}
+		sockets: #()
+		talentId: 'transferenceOverclock'
+		parameters: {#hiveHastePerUtility -> (rule hiveHasteAtGadgetTier: 1)}
+				asDictionary
+		in: catalog.
+	(catalog talentAt: 'transferenceOverclock') gadgetTalentRule: rule
 ]
 
 { #category : 'registration' }

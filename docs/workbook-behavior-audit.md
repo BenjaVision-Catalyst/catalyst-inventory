@@ -649,3 +649,12 @@ damage and +100% melee damage for 20 seconds. A 60-second
 cooldown starts when the buff expires and may be ended early by
 the documented grenade or melee triggers. Same-event reactivation
 and roll distributions remain unspecified.
+
+## BTSU Datagloves
+
+Gear Named + Exotics F101:K101 and D102 gives fixed +1 Utility,
+6–12% Gadget Cooldown Reduction, 7.8–20% Gadget Repair, and zero
+gear mod sockets. The fixed Transference Overclock talent links
+to the existing Hive detonation rule through Magritte. The rule
+retains the documented Hive haste, cooldown reset, Overcharge,
+and ally transfer restriction. Roll distributions remain unspecified.

@@ -395,6 +395,52 @@ CIThatGameLaunchInventoryTest >> testAttributeCataloguePreservesScopeMissingValu
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testBTSUDataglovesGeneratesAndReloads [
+	| catalog type layout talent rule path store item |
+	catalog := CIGameItemTypes buildCatalog.
+	type := catalog typeAt: 'gear.workbook.btsuDatagloves'.
+	layout := type generationLayout.
+	talent := (type magritteDescription children
+			detect: [ :description | description label = 'Fixed talent' ]) read: type.
+	rule := (talent magritteDescription children
+			detect: [ :description | description label = 'Gadget talent rule' ])
+			read: talent.
+	self
+		assert: rule
+		identicalTo: (catalog namedGearReferenceAt: 'BTSU Datagloves') gadgetTalentRule.
+	self
+		assert: (talent parameters at: #hiveHastePerUtility)
+		equals: (rule hiveHasteAtGadgetTier: 1).
+	self assert: layout slots first fixedValue equals: 1.
+	self
+		assert: layout slots second eligibleAttributeIds asArray
+		equals: #('gear.minor.skillHaste').
+	self assert: layout slots second minimum equals: 0.06.
+	self assert: layout slots second maximum equals: 0.12.
+	self
+		assert: layout slots third eligibleAttributeIds asArray
+		equals: #('gear.minor.repairSkills').
+	self assert: layout slots third minimum equals: 0.078.
+	self assert: layout slots third maximum equals: 0.20.
+	self assert: layout hasModSocketLayout.
+	self assertEmpty: layout modSockets.
+	path := (directory / 'btsu-datagloves.ston') fullName.
+	store := CIInventorySnapshotStore at: path.
+	store
+		grantItem: 'btsu'
+		type: type id
+		values: {'minor1' -> 0.06.
+				'minor2' -> 0.20} asDictionary
+		from: catalog
+		forOwner: 'btsu-owner'.
+	item := ((CIInventorySnapshotStore at: path) allRowsForOwner: 'btsu-owner')
+			first.
+	self assert: item talentIdentifier equals: talent id.
+	self assert: (item rolledAttributes collect: #value) equals: #(0.06 0.20).
+	self assertEmpty: item modSlots
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testBackupBoomstickGeneratesAsShotgunInSidearmSlot [
 	| catalog weapon item |
 	catalog := CIGameItemTypes buildCatalog.
@@ -2677,7 +2723,7 @@ CIThatGameLaunchInventoryTest >> testNamedGearReferencesPreserveSplitRowsAndExpo
 	self assert: (rows count: [ :each | each kind = #exotic ]) equals: 32.
 	self
 		assert: (rows count: [ :each | each itemDefinitionIdentifier notNil ])
-		equals: 76.
+		equals: 77.
 	reference := catalog namedGearReferenceAt: 'Vile'.
 	self assert: (reference fieldAt: #talent) equals: 'Toxic Delivery'.
 	self

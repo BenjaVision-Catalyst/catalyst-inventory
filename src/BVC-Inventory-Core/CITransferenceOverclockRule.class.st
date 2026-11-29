@@ -25,6 +25,17 @@ CITransferenceOverclockRule >> evidence [
 	^ 'Gear Named + Exotics!F101:G101'
 ]
 
+{ #category : 'descriptions' }
+CITransferenceOverclockRule >> evidenceDescription [
+	<magritteDescription>
+	^ MAMemoDescription new
+		accessor: #evidence;
+		label: 'Evidence';
+		priority: 10;
+		beReadOnly;
+		yourself
+]
+
 { #category : 'evaluating' }
 CITransferenceOverclockRule >> hiveHasteAtGadgetTier: tier [
 	tier = #overcharge ifTrue: [ ^ nil ].
