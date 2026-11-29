@@ -6367,6 +6367,51 @@ CIThatGameLaunchInventoryTest >> testPerfectlyMeasuredShotEventsForBothImportedW
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testPerfectlyStrainedFiringEventsForBothImportedWeapons [
+	| catalog store ids |
+	catalog := CIGameItemTypes buildCatalog.
+	store := CIInventoryReadStore new.
+	ids := #('weapon.lmg.named.TheHeadlinegrabber' 'weapon.smg.named.ColdRelations').
+	self startInventory.
+	ids
+		do: [ :id | 
+			| row |
+			row := store
+					grantItem: id
+					type: id
+					values: {'weaponDamage' -> 0.10} asDictionary
+					from: catalog
+					forOwner: id
+					using: [ self error: 'Expected a fixed talent' ].
+			row equippedSlotIdentifier: 'RangedWeapon'.
+			service replaceReadRows: {row} forOwner: id ].
+	service stop.
+	service := nil.
+	self startInventory.
+	ids
+		do: [ :id | 
+			| encounter bonus |
+			encounter := service weaponTalentEncounterFor: id forVerifiedUser: id.
+			bonus := [ :seconds | (encounter damageBonusesAt: seconds) at: #criticalHitDamage ].
+			encounter recordWeaponStartedShootingFrom: 'other' at: 0.
+			self assert: (bonus value: 1) equals: 0.
+			encounter recordWeaponStartedShootingFrom: id at: 2.
+			self assert: (bonus value: 2.49) equals: 0.
+			self assert: (bonus value: 2.50) closeTo: 0.10.
+			encounter recordWeaponStartedShootingFrom: id at: 2.75.
+			encounter recordWeaponStoppedShootingFrom: 'other' at: 3.
+			self assert: (bonus value: 3) closeTo: 0.20.
+			self assert: (bonus value: 5.99) closeTo: 0.70.
+			self assert: (bonus value: 6) closeTo: 0.80.
+			self assert: (bonus value: 8) closeTo: 0.80.
+			encounter recordWeaponStoppedShootingFrom: id at: 9.
+			self assert: (bonus value: 9) equals: 0.
+			encounter recordWeaponStartedShootingFrom: id at: 10.
+			self assert: (bonus value: 10.49) equals: 0.
+			self assert: (bonus value: 10.50) closeTo: 0.10 ]
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testPetrovThresholdsAndNamedLinks [
 	| catalog family runner store evaluator rows |
 	catalog := CIGameItemTypes buildCatalog.

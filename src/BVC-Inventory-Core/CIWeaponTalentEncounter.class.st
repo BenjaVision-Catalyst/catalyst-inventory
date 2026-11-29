@@ -15,7 +15,8 @@ Class {
 		'criticalHitDamageUntil',
 		'frenzyBonus',
 		'stabilizeShots',
-		'stabilizeResetAt'
+		'stabilizeResetAt',
+		'strainedFiringStartedAt'
 	],
 	#category : 'BVC-Inventory-Core',
 	#package : 'BVC-Inventory-Core'
@@ -77,6 +78,17 @@ CIWeaponTalentEncounter >> consumeStatusOnEnemyHitFrom: itemId at: seconds [
 CIWeaponTalentEncounter >> damageBonusesAt: seconds [
 	| weaponBonus skillBonus scale |
 	self advanceTo: seconds.
+	mechanic = #strained
+		ifTrue: [ | stacks |
+			stacks := strainedFiringStartedAt
+					ifNil: [ 0 ]
+					ifNotNil: [ :started | 
+						(seconds - started) // (parameters at: #secondsPerStack)
+							min: (parameters at: #maxStacks) ].
+			^ {#weaponDamage -> 0.
+				#skillDamage -> 0.
+				#criticalHitDamage -> (stacks * (parameters at: #criticalHitDamagePerStack))}
+				asDictionary ].
 	mechanic = #frenzy
 		ifTrue: [ weaponBonus := (weaponDamageUntil notNil and: [ seconds < weaponDamageUntil ])
 					ifTrue: [ frenzyBonus ]
@@ -240,8 +252,19 @@ CIWeaponTalentEncounter >> recordWeaponShotFrom: itemId magazineCapacity: capaci
 ]
 
 { #category : 'combat' }
+CIWeaponTalentEncounter >> recordWeaponStartedShootingFrom: itemId at: seconds [
+	self advanceTo: seconds.
+	(mechanic = #strained
+		and: [ itemId = weaponIdentifier and: [ strainedFiringStartedAt isNil ] ])
+		ifTrue: [ strainedFiringStartedAt := seconds ]
+]
+
+{ #category : 'combat' }
 CIWeaponTalentEncounter >> recordWeaponStoppedShootingFrom: itemId at: seconds [
 	self advanceTo: seconds.
+	(mechanic = #strained and: [ itemId = weaponIdentifier ])
+		ifTrue: [ strainedFiringStartedAt := nil.
+			^ self ].
 	(mechanic = #stabilize
 		and: [ itemId = weaponIdentifier
 				and: [ stabilizeResetAt isNil and: [ (stabilizeShots ifNil: [ 0 ]) > 0 ] ] ])

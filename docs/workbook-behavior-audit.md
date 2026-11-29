@@ -1471,3 +1471,14 @@ so that shot returns an unspecified result.
 
 The combat test generates and equips both weapons, restarts inventory,
 and exercises the boundary, empty magazine, and other-weapon events.
+
+## Perfectly Strained
+
+Weapons Named + Exotics E27 and E48 supply the shared rule for The
+Headline-grabber and Cold Relations. While firing, each complete
+half-second grants 10% Critical Hit Damage, up to eight stacks.
+The encounter measures uninterrupted firing between explicit start
+and stop events. An explicit stop clears the firing interval. The
+workbook gives no grace period or separate rules for reloads, swaps,
+and other interruptions. The combat test covers both reloaded
+weapons, exact stack boundaries, the cap, and rebuilding after a stop.
