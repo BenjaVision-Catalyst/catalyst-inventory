@@ -1643,6 +1643,124 @@ CIThatGameLaunchInventoryTest >> testElectriqueAndNegotiatorsDilemmaThresholdsAn
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testEmpressAndOngoingDirectiveThresholdsAndUpgrades [
+	| catalog runner loadout activate empress ongoingDirective |
+	catalog := CIGameItemTypes buildCatalog.
+	runner := CIGearCatalogRunner new.
+	empress := 'brand.workbook.empressinternational'.
+	ongoingDirective := 'ongoingDirective'.
+	loadout := [ :family :slots | 
+		slots
+			collect: [ :slot | 
+				| type row |
+				type := catalog activeDefinitions
+						detect: [ :definition | 
+							(definition isKindOf: CIWorkbookFamilyGearType)
+								and: [ definition gearFamilyIdentifier = family
+										and: [ definition gearSlotIdentifier = slot ] ] ].
+				row := CIInventoryReadStore new
+						grantItem: type id
+						type: type id
+						values: (runner
+								generationValuesFor: type generationLayout
+								layoutBoundary: #maximum)
+						from: catalog
+						forOwner: 'families'
+						using: [ 0 ].
+				row equippedSlotIdentifier: slot.
+				row ] ].
+	activate := [ :family :slots :mode | 
+		(CILoadoutFamilyEvaluator new
+			evaluateRows: (loadout value: family value: slots)
+			catalogue: catalog
+			mode: mode) detect: [ :activation | activation family id = family ] ].
+	#('Battery Pack' 'Caesar''s Guard')
+		do: [ :name | 
+			| type |
+			type := catalog
+					typeAt: (catalog namedGearReferenceAt: name) itemDefinitionIdentifier.
+			self assert: type gearFamily identicalTo: (catalog gearFamilyAt: empress) ].
+	#(0 1 2 3)
+		do: [ :count | 
+			#(pve pvp)
+				do: [ :mode | 
+					| activation |
+					activation := activate
+							value: empress
+							value: (#('Mask' 'Gloves' 'KneePads') first: count)
+							value: mode.
+					self
+						assert: (activation activeTiers collect: #pieceCount) asArray
+						equals: (1 to: count) asArray.
+					self
+						assert: (activation modifiers collect: #magnitude) asArray
+						equals: ((mode = #pve
+								ifTrue: [ mode = #pvp ifTrue: [ #(0.10 0.13 0.08) ] ifFalse: [ #(0.10 0.13 0.08) ] ]
+								ifFalse: [ mode = #pvp ifTrue: [ #(0.10 0.13 0.08) ] ifFalse: [ #(0.10 0.13 0.08) ] ])
+								first: count) ] ].
+	#(1 2 3)
+		do: [ :count | 
+			| activation state |
+			activation := activate
+					value: ongoingDirective
+					value: (#('Mask' 'Chest' 'Backpack') first: count)
+					value: #pve.
+			self
+				assert: (activation activeTiers collect: #pieceCount) asArray
+				equals: (2 to: count) asArray.
+			state := CIOngoingDirectiveEncounterState forActivation: activation.
+			self
+				deny: (state
+						recordShotOn: 'target'
+						statusAffected: true
+						at: 0) ].
+	#(#('Mask' 'Gloves' 'KneePads' 'Chest') #('Mask' 'Gloves' 'KneePads' 'Backpack') #('Mask' 'Gloves' 'Chest' 'Backpack'))
+		withIndexDo: [ :slots :index | 
+			| activation state ammo bleed |
+			activation := activate
+					value: ongoingDirective
+					value: slots
+					value: #pve.
+			self
+				assert: (activation activeTiers collect: #pieceCount) asArray
+				equals: #(2 3 4).
+			self
+				assert: (activation modifiers collect: #magnitude) asArray
+				equals: #(0.15 0.30).
+			state := CIOngoingDirectiveEncounterState forActivation: activation.
+			self
+				deny: (state
+						recordShotOn: 'unaffected'
+						statusAffected: false
+						at: 0).
+			self
+				assert: (state
+						recordShotOn: 'fresh'
+						statusAffected: true
+						at: 0).
+			self
+				assert: (state
+						recordShotOn: 'expiring'
+						statusAffected: true
+						at: 0).
+			ammo := state hollowPointAmmoOnMarkedKillOf: 'fresh' at: 9.99.
+			self
+				assert: ammo
+				equals: {#wearerMagazineFraction -> 1.
+						#partyMagazineFraction -> 0.50.
+						#wearerDamageMultiplier -> (#(1.60 1.40 1.60) at: index).
+						#partyDamageMultiplier -> 1.40.
+						#onHitStatus -> #bleed} asDictionary.
+			self assertEmpty: (state hollowPointAmmoOnMarkedKillOf: 'fresh' at: 9.99).
+			self assertEmpty: (state hollowPointAmmoOnMarkedKillOf: 'expiring' at: 10).
+			bleed := state wearerBleedModifiers.
+			self
+				assert: (bleed at: #durationMultiplier)
+				equals: (#(1 1.50 1.50) at: index).
+			self assert: (bleed at: #damageMultiplier) equals: (#(1 2 2) at: index) ]
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testEnergizeVariantsRespectCooldownAndPreserveUnknownOverchargeDuration [
 	| catalog reference standard perfect tierBonus overcharge |
 	catalog := CIGameItemTypes buildCatalog.
@@ -2388,7 +2506,7 @@ CIThatGameLaunchInventoryTest >> testGearFamilyThresholdsAndModeValues [
 	self
 		assert: (catalog gearFamilies
 				count: [ :family | (family id beginsWith: 'brand.workbook.') not ])
-		equals: 15.
+		equals: 16.
 	rows := self
 			gearRowsForFamily: 'rookStandard'
 			slots: #('Mask' 'Gloves')
@@ -3101,7 +3219,7 @@ CIThatGameLaunchInventoryTest >> testLaunchInventoryAndTalentsSurviveRestart [
 	self
 		assert: (catalog activeDefinitions
 				count: [ :definition | definition isKindOf: CIGearType ])
-		equals: 185.
+		equals: 195.
 	self startInventory.
 	self
 		assert: (service provisionLaunchInventoryForVerifiedUser: owner)
@@ -4430,9 +4548,9 @@ CIThatGameLaunchInventoryTest >> testRegularFamilyGearGeneratesAndReloads [
 	catalog := CIGameItemTypes buildCatalog.
 	types := catalog activeDefinitions
 			select: [ :type | type isKindOf: CIWorkbookFamilyGearType ].
-	self assert: types size equals: 100.
+	self assert: types size equals: 110.
 	path := (directory / 'regular-family-gear.ston') fullName.
-	store := CIInventorySnapshotStore at: path.
+	store := CIInventoryReadStore new.
 	runner := CIGearCatalogRunner new.
 	expected := Dictionary new.
 	types
@@ -4461,8 +4579,11 @@ CIThatGameLaunchInventoryTest >> testRegularFamilyGearGeneratesAndReloads [
 							using: [ (index - 0.5) / ids size ].
 					self assert: item talentIdentifier equals: id.
 					expected at: item itemIdentifier put: (runner inventorySignatureFor: item) ] ].
+	(CIInventorySnapshotStore at: path)
+		replaceRows: (store allRowsForOwner: 'families')
+		forOwner: 'families'.
 	restored := (CIInventorySnapshotStore at: path) allRowsForOwner: 'families'.
-	self assert: restored size equals: 200.
+	self assert: restored size equals: 220.
 	restored
 		do: [ :row | 
 			self

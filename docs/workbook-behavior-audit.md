@@ -940,3 +940,22 @@ three to five and Critical Measures raises transferred damage to 112%.
 Both upgrades were verified independently and together. The encounter
 leaves mark eviction and refresh unresolved and exposes marking and
 damage transfer as separate events so the caller can specify ordering.
+
+## Empress International and Ongoing Directive
+
+Brandsets C16:M16 and Gearsets B35:I35, A36 supply these families.
+Each has five regular non-holster pieces. Battery Pack and Caesar’s
+Guard reference Empress International by family. The three Empress
+bonuses are 10% Gadget Health, 13% Gadget Damage, and 8% Gadget
+Efficiency in PvE and PvP.
+
+Ongoing Directive grants 15% Status Effects and 30% Reload Speed
+at two and three pieces. At four, shooting a status-affected enemy
+marks it for ten seconds. A marked kill awards Hollow-Point Ammo
+equal to one active magazine for the wearer and half a magazine
+for each party member. Parabellum Rounds raises only the wearer’s
+weapon damage amplification from 40% to 60%. Trauma Specialist
+increases the wearer’s Bleed duration by 50% and doubles Bleed
+damage. Both upgrades were checked independently and together.
+Mark refresh, ammunition rounding and undocumented roll
+distributions remain unspecified.
