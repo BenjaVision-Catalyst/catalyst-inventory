@@ -1385,6 +1385,23 @@ CIWorkbookFamilyData class >> registerPetrovGearIn: catalog [
 ]
 
 { #category : 'registration' }
+CIWorkbookFamilyData class >> registerProvidenceGearIn: catalog [
+	| providence |
+	providence := catalog
+			gearFamilyAt: (self brandIdentifierFor: 'Providence Defense').
+	#('The Gift' 'The Sacrifice')
+		do: [ :name | 
+			(catalog typeAt: (catalog namedGearReferenceAt: name) itemDefinitionIdentifier)
+				gearFamily: providence ].
+	self
+		registerRegularPiecesFor: providence
+		classified: false
+		core: 'gear.core.weaponDamage'
+		evidence: 'Brandsets!D33, Gear Named + Exotics!H15:J15,H34:J34, Attribute Info!A66'
+		in: catalog
+]
+
+{ #category : 'registration' }
 CIWorkbookFamilyData class >> registerRegularPiecesFor: family classified: classified core: coreBySlot evidence: evidence in: catalog [
 	^ self
 		registerRegularPiecesFor: family
