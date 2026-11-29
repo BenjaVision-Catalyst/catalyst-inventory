@@ -1162,6 +1162,22 @@ CIWorkbookFamilyData class >> registerIn: catalog [
 ]
 
 { #category : 'registration' }
+CIWorkbookFamilyData class >> registerLegatusGearIn: catalog [
+	| legatus |
+	legatus := catalog gearFamilyAt: (self brandIdentifierFor: 'Legatus S.p.A').
+	#('Visionario' 'Vigil')
+		do: [ :name | 
+			(catalog typeAt: (catalog namedGearReferenceAt: name) itemDefinitionIdentifier)
+				gearFamily: legatus ].
+	self
+		registerRegularPiecesFor: legatus
+		classified: false
+		core: 'gear.core.weaponDamage'
+		evidence: 'Brandsets!D30, Gear Named + Exotics!H5:J5,H17:J17, Attribute Info!A66'
+		in: catalog
+]
+
+{ #category : 'registration' }
 CIWorkbookFamilyData class >> registerLengmoAndFutureInitiativeGearIn: catalog [
 	| lengmo future base chest backpack |
 	lengmo := catalog gearFamilyAt: (self brandIdentifierFor: 'Lengmo').

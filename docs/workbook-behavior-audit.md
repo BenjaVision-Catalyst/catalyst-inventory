@@ -1264,3 +1264,11 @@ modifier. The backpack has separate Weapon Damage, Armor and
 Utility slots. Each other piece accepts one of those core choices.
 The generation caller supplies the core roll. The workbook does
 not specify choice weights.
+
+## Legatus S.p.A.
+
+Brandsets C30:M30 supplies Legatus's Weapon Damage core and all three
+brand thresholds. Five regular non-holster pieces use that core.
+Visionario and Vigil link to the brand from Gear Named + Exotics rows
+5 and 17. The PvE bonuses are 15% Magazine Size, 24% SMG Damage and
+105% Optimal Range. The corresponding PvP bonuses are 10%, 12% and 75%.
