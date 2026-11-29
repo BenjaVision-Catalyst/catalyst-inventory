@@ -5,6 +5,125 @@ Class {
 	#package : 'BVC-Inventory-TypeCatalog'
 }
 
+{ #category : 'registration' }
+CIWorkbookWeaponData class >> configureImportedNamedWeapon: weapon statistics: stats detail: detail in: catalog [
+	| row talent attachments |
+	row := self importedFixedTalentLabels
+			detect: [ :spec | detail id = ('Weapons Named + Exotics!' , spec first) ]
+			ifNone: [ nil ].
+	talent := row
+			ifNotNil: [ catalog
+					registerTalent: (CIItemTalent
+							id: weapon id , '.talent'
+							name: row second
+							eligibility: #weapon
+							parameters: Dictionary new
+							comment: (detail fieldAt: #talentOrAttribute)) ].
+	attachments := detail kind = #exotic
+			ifTrue: [ self documentedFactoryAttachmentsFor: weapon detail: detail ]
+			ifFalse: [ self documentedFixedMountsFor: weapon statistics: stats ].
+	attachments
+		do: [ :attachment | attachment registerIn: catalog modCatalogue forWeapon: weapon id ].
+	talent ifNil: [ ^ self ].
+	catalog talentPool: {talent id} for: weapon id.
+	detail kind = #exotic
+		ifTrue: [ weapon
+				exoticGenerationPolicy: (CIExoticWeaponGenerationPolicy
+						talent: talent
+						classRule: weapon classGenerationRule
+						minorRule: weapon minorAttributeRule
+						factoryAttachments: attachments) ]
+		ifFalse: [ weapon
+				weaponGenerationPolicy: (CIWeaponGenerationPolicy
+						damage: (CIWeaponDamageRollRule
+								minimum: weapon weaponDamageField min
+								maximum: weapon weaponDamageField max)
+						talents: {talent}
+						sockets: (attachments collect: #socket)) ]
+]
+
+{ #category : 'registration' }
+CIWorkbookWeaponData class >> documentedFactoryAttachmentsFor: weapon detail: detail [
+	| entries mounts notation |
+	notation := detail fieldAt: #exoticMods.
+	notation ifNil: [ ^ #() ].
+	mounts := #(#('optics' optics) #('magazine' magazine) #('muzzle' muzzle) #('underbarrel' underbarrel)).
+	entries := OrderedCollection new.
+	(notation splitOn: $/)
+		do: [ :entry | 
+			| separator label mount effect |
+			separator := entry indexOf: $:.
+			separator > 0
+				ifTrue: [ label := (entry first: separator - 1) trimBoth asLowercase
+							removeSuffix: ' slot'.
+					mount := mounts detect: [ :spec | spec first = label ] ifNone: [ nil ].
+					mount
+						ifNotNil: [ effect := self
+									documentedFactoryEffectFrom: (entry allButFirst: separator) trimBoth.
+							entries
+								add: (CIWeaponFactoryAttachment
+										socket: (CIWeaponSocket
+												id: mount first
+												mountKind: mount second
+												factoryMod: weapon id , '.factory.' , mount first)
+										effects: (effect ifNil: [ #() ] ifNotNil: [ {effect} ])
+										evidence: (detail evidenceForField: #exoticMods)) ] ] ].
+	^ entries asArray
+]
+
+{ #category : 'registration' }
+CIWorkbookWeaponData class >> documentedFactoryEffectFrom: text [
+	| stream numberText magnitude effectLabel stat unit |
+	stream := (text removePrefix: '+') readStream.
+	numberText := String
+			streamContents: [ :output | 
+				[ stream atEnd not and: [ stream peek isDigit or: [ stream peek = $. ] ] ]
+					whileTrue: [ output nextPut: stream next ] ].
+	numberText isEmpty ifTrue: [ ^ nil ].
+	magnitude := numberText asNumber.
+	unit := stream peek = $%
+			ifTrue: [ stream next.
+				magnitude := magnitude / 100.0.
+				#percent ]
+			ifFalse: [ #flat ].
+	effectLabel := stream upToEnd trimBoth asLowercase.
+	stat := (#(#('rounds' magazineCapacity) #('rrounds' magazineCapacity) #('critical hit chance' criticalHitChance) #('critical hit damage' criticalHitDamage) #('critical damage' criticalHitDamage) #('accuracy' accuracy) #('weapon accuracy' accuracy) #('stability' stability) #('weapon stability' stability) #('headshot damage' headshotDamage) #('headshot damaeg' headshotDamage) #('weapon handling' weaponHandling) #('rate of fire' rateOfFire) #('reload speed' reloadSpeed) #('swap speed' swapSpeed) #('weapon damage' weaponDamage) #('wapon damage' weaponDamage) #('optimal range' optimalRange) #('melee damage' meleeDamage))
+			detect: [ :entry | entry first = effectLabel ]
+			ifNone: [ ^ nil ]) second.
+	^ CIWeaponAttachmentEffect
+		stat: stat
+		unit: unit
+		magnitude: magnitude
+]
+
+{ #category : 'registration' }
+CIWorkbookWeaponData class >> documentedFixedMountsFor: weapon statistics: stats [
+	stats ifNil: [ ^ #() ].
+	^ stats mountLayout fixedMounts
+		collect: [ :mount | 
+			CIWeaponFactoryAttachment
+				socket: (CIWeaponSocket
+						id: mount slotKind asString
+						mountKind: mount slotKind
+						factoryMod: weapon id , '.factory.' , mount slotKind asString)
+				effects: (mount effects
+						collect: [ :effect | 
+							CIWeaponAttachmentEffect
+								stat: effect first
+								unit: effect second
+								magnitude: effect third ])
+				evidence: (mount inheritedEvidence
+						ifNil: [ mount evidence ]
+						ifNotNil: [ :carryForward | mount evidence , ', ' , carryForward ]) ]
+]
+
+{ #category : 'workbook data' }
+CIWorkbookWeaponData class >> importedFixedTalentLabels [
+	"Only explicit talent labels. Stat-only and unnamed unique attributes are retained on the source reference."
+
+	^ #(#('C2' 'Perfect Killer') #('C3' 'Perfect Ranger') #('C5' 'Perfectly Overflowing') #('C6' 'Perfect Precision Strike') #('C7' 'Perfect Allegro') #('C9' 'Perfect Pressure Point') #('C10' 'Perfect Frenzy') #('C11' 'Perfect Stabilize') #('C12' 'Perfect On Empty') #('C13' 'Perfectly Close & Personal') #('C14' 'Perfectly Ignited') #('C15' 'Perfectly Near Sighted') #('C16' 'Future Perfection') #('C18' 'Blossom Harvest') #('C19' 'Perfect Streamline') #('C20' 'Perfect Flatline') #('C22' 'Perfectly Accurate') #('C23' 'Perfect Flatline') #('C24' 'Perfectly Steady Handed') #('C25' 'Perfectly Unhinged') #('C27' 'Perfectly Strained') #('C28' 'Swift') #('C29' 'Perfectly Measured') #('C30' 'Perfect Frenzy') #('C31' 'Perfect Thunder Strike') #('C33' 'Perfect Sadist') #('C34' 'Perfectly Optimized') #('C35' 'Perfect Precision Strike') #('C36' 'Perfect Pressure Point') #('C37' 'Perfect Overwhelm') #('C38' 'Perfectly Vindictive') #('C39' 'Perfect Back and Forth') #('C40' 'Perfect Thunder Strike') #('C41' 'Perfect Stabilize') #('C43' 'Perfect Outsider') #('C44' 'Perfectly Measured') #('C46' 'Perfect Streamline') #('C47' 'Hidden Rock') #('C48' 'Perfectly Strained') #('C50' 'Perfect Immobilize') #('C51' 'Perfect Killer') #('C53' 'Perfect Sledgehammer') #('C54' 'Perfect Pumped Up') #('C55' 'Perfect Distance') #('C56' 'Perfect Jazz Hands') #('C57' 'Perfect Immobilize') #('C58' 'Perfect Pummel') #('C61' 'Perfect Brazen') #('C62' 'Perfect Pummel') #('C63' 'Perfect Brazen') #('C65' 'Perfect Boomerang') #('C66' 'Perfect Back and Forth') #('C67' 'Refreshing') #('C68' 'Perfect Lucky Shot') #('C69' 'Perfect Sledgehammer') #('C70' 'Perfect Spike') #('C71' 'Perfect Perpetuation') #('C72' 'Perfectly In Sync') #('C73' 'Perfect Rifleman') #('C74' 'Perfect Soft Spot') #('C75' 'Perfectly Behind You') #('C78' 'Perfect Ranger') #('C79' 'Perfect Eyeless') #('C80' 'Perfect Reformation') #('C81' 'Perfect First Blood') #('C82' 'Perfectly Naked') #('C84' 'Perfectly Determined') #('C85' 'Future Perfection') #('C86' 'Perfect Soft Spot') #('C87' 'Perfectly Behind You') #('C88' 'Perfect Finisher') #('C89' 'Perfectly Determined') #('C92' 'Perfect Breadbasket') #('C93' 'Sport Mode') #('C96' 'Perfect Salvage') #('C101' 'Adaptive Instincts') #('C102' 'Caduceus') #('C105' 'Eagle Strike') #('C107' 'Actum Est') #('C109' 'Big Game Hunter') #('C111' 'Unnerve') #('C114' 'Perturb') #('C117' 'Bullet Hell') #('C118' 'Cover Shooter') #('C123' 'Ardent') #('C124' 'Pakhan') #('C127' 'Plague of the Outcasts') #('C129' 'Payment in kind') #('C133' 'Breathe Free') #('C135' 'Rule them all') #('C136' 'Gangland Hit') #('C138' 'Symbiosis') #('C141' 'Sandman') #('C143' 'Sandman') #('C145' 'Capitulate') #('C151' 'Binary Trigger') #('C153' 'Binary Trigger') #('C155' 'Agonizing Bite') #('C158' 'Transfusion') #('C160' 'Geri and Freki') #('C161' 'Ortiz Assault Interface') #('C164' 'The Trap') #('C166' 'Full Stop') #('C169' 'High Priority Target') #('C172' 'In Plain Sight') #('C175' 'Faster than Reloading') #('C177' 'Busy Little Bee') #('C180' 'Regicide') #('C181' 'Restrained') #('C183' 'Mosquito Song'))
+]
+
 { #category : 'workbook data' }
 CIWorkbookWeaponData class >> namedPart1 [
 	^ #(#('C2' 'Caretaker' assaultRifle named nil #(#(weaponClassLabel 'Assault Rifle' 'A2') #(variant 'G36 Enhanced' 'B2') #(name 'Caretaker' 'C2') #(talentOrAttribute 'Perfect Killer / Killing an enemy with a critical hit grants 90% critical hit damage for 10 seconds.' 'E2') #(acquisition 'Special Event Reward' 'I2') #(flavour '"We care for our flock here."' 'J2'))) #('C3' 'The Archivist' assaultRifle named nil #(#(weaponClassLabel 'Assault Rifle' 'A2') #(variant 'ACR-E' 'B3') #(name 'The Archivist' 'C3') #(talentOrAttribute 'Perfect Ranger / Amplifies weapon damage by 2% for every 3 meters you are away from the target.' 'E3') #(acquisition 'Library of Congress classified mission completion reward' 'I3') #(flavour '"A lot of folks love a book, but I get more from a magazine" — Sergeant Sawyer' 'J3'))) #('C4' 'First Sight' assaultRifle named nil #(#(weaponClassLabel 'Assault Rifle' 'A2') #(variant 'AK-M' 'B4') #(name 'First Sight' 'C4') #(columnD '---' 'D4') #(talentOrAttribute '+30% HSD, +50% reload speed debuff' 'E4') #(acquisition 'Special Event Reward' 'I4') #(flavour '"Always go for the head, not the heels"' 'J4'))) #('C5' 'Manic' assaultRifle named nil #(#(weaponClassLabel 'Assault Rifle' 'A2') #(variant 'Black Market AK-M' 'B5') #(name 'Manic' 'C5') #(talentOrAttribute 'Perfectly Overflowing / Every 2 reloads from empty increases your base magazine capacity by 100%.' 'E5') #(acquisition 'DZ' 'I5') #(flavour '"Just one more time, Dragov. Call me a manic pixie dream girl just one... more... time..."  / - Vivian Conley' 'J5'))) #('C6' 'The Drill' assaultRifle named nil #(#(weaponClassLabel 'Assault Rifle' 'A2') #(variant 'Carbine 7' 'B6') #(name 'The Drill' 'C6') #(talentOrAttribute 'Perfect Precision Strike / Killing enemies farther than 20m builds up stacks. Max stack is 2. / Hitting an enemy within 20m will use all stacks to provide +35% Amplified Damage to enemies within 20m for 5s.' 'E6') #(acquisition 'LZ' 'I6') #(flavour '"That''s the job. Sometimes it''s clean, sometimes it''s messy, ugly, even. But we do what has to be done. And pave the way to safety." / - Agent Brenda Wells' 'J6'))) #('C7' 'Invisible Hand' assaultRifle named nil #(#(weaponClassLabel 'Assault Rifle' 'A2') #(variant 'AUG' 'B7') #(name 'Invisible Hand' 'C7') #(talentOrAttribute 'Perfect Allegro / +15% Rate of fire.' 'E7') #(acquisition 'LZ' 'I7') #(flavour '"Do I look like a charity to you? Market forces at work - you want what I''ve got, so let''s make a deal." - Cassie Mendoza, the best girl' 'J7'))) #('C8' 'Shield Splinterer' assaultRifle named 'weapon.workbook.shieldSplinterer' #(#(weaponClassLabel 'Assault Rifle' 'A2') #(variant 'F2000' 'B8') #(name 'Shield Splinterer' 'C8') #(talentOrAttribute 'Perfect Optimist / Weapon damage is increased by 4.5% for every 10% ammo missing from the magazine.' 'E8') #(acquisition 'Ivory Cache / then Cassie Mendoza' 'I8') #(flavour 'Inscription reads: "The direct approach is best"' 'J8'))) #('C9' 'Goalie' assaultRifle named nil #(#(weaponClassLabel 'Assault Rifle' 'A2') #(variant 'FAL' 'B9') #(name 'Goalie' 'C9') #(talentOrAttribute 'Perfect Pressure Point / Amplifies weapon damage by 20% to enemies under status effects.' 'E9') #(acquisition 'LZ' 'I9') #(flavour '"Two to the body, one to the head"' 'J9'))) #('C10' 'Huntsman' assaultRifle named nil #(#(weaponClassLabel 'Assault Rifle' 'A2') #(variant 'FAMAS' 'B10') #(name 'Huntsman' 'C10') #(talentOrAttribute 'Perfect Frenzy: / For every 8 bullets in the magazine capacity, gain 3% rate of fire and 3% weapon damage for 9 seconds when reloading from empty.' 'E10') #(acquisition 'Ash Cache / then Cassie Mendoza' 'I10') #(flavour 'The Hunter becomes the hunted' 'J10'))) #('C11' 'Born Great' assaultRifle named nil #(#(weaponClassLabel 'Assault Rifle' 'A2') #(variant 'Military G36' 'B11') #(name 'Born Great' 'C11') #(talentOrAttribute 'Perfect Stabilize / 1% Weapon Accuracy and +1% Weapon Stability per bullet shot, up to 75%. / Stopping shooting will start a timer of 6 seconds, after which the bonuses reset' 'E11') #(acquisition 'LZ' 'I11') #(flavour 'The future is now, old gun.' 'J11'))) #('C12' 'Burn Out' assaultRifle named nil #(#(weaponClassLabel 'Assault Rifle' 'A2') #(variant 'FAMAS' 'B12') #(name 'Burn Out' 'C12') #(talentOrAttribute 'Perfect On Empty / Reloading from empty grants 80% weapon handling for 10 seconds.' 'E12') #(acquisition 'LZ' 'I12') #(flavour '"You want me to pick up another shift? Well guess what? Fuck this shit. I''m out"  / - Krazinski, before "The Incident"' 'J12'))) #('C13' 'Savage Wolverine' assaultRifle named nil #(#(weaponClassLabel 'Assault Rifle' 'A2') #(variant 'Honey Badger' 'B13') #(name 'Savage Wolverine' 'C13') #(talentOrAttribute 'Perfectly Close & Personal / Killing a target within 7 meters grants 38% weapon damage for 10 seconds.' 'E13') #(acquisition 'Firewall Field Research / (crafting blueprint)' 'I13') #(flavour '"Cornering a vicious animal is certain to anger the beast. My suggestion? Don''t do that."  / - Zookeeper at the Manning National Zoo' 'J13'))) #('C14' 'Pyromaniac' assaultRifle named nil #(#(weaponClassLabel 'Assault Rifle' 'A2') #(variant 'M4' 'B14') #(name 'Pyromaniac' 'C14') #(talentOrAttribute 'Perfectly Ignited / Deal 30% weapon damage to burning enemies. After 3 kills, applies burning to the next enemy you hit.' 'E14') #(acquisition 'LZ' 'I14') #(flavour 'Sometimes the world doesn''t burn fast enough.' 'J14'))) #('C15' 'Glory Daze' assaultRifle named nil #(#(weaponClassLabel 'Assault Rifle' 'A2') #(variant 'P416' 'B15') #(name 'Glory Daze' 'C15') #(talentOrAttribute 'Perfectly Near Sighted / Receive 100% stability at the cost of 35% optimal range.' 'E15') #(acquisition 'LZ' 'I15') #(flavour '"Nothing lasts forever"  / - The Balancer' 'J15'))) #('C16' 'Mechanical Animal' assaultRifle named nil #(#(weaponClassLabel 'Assault Rifle' 'A2') #(variant 'SIG 556' 'B16') #(name 'Mechanical Animal' 'C16') #(talentOrAttribute 'Future Perfection  / Weapon kills grant +1 skill tier for 19s. Stacks up to 4 times. / Weapon kills at skill tier 6 grant overcharge for 15s. / Overcharge Cooldown: 90s' 'E16') #(acquisition 'LZ' 'I16') #(flavour '"The perfect soldier. A blending of man and machine, and fully automatic."  /  / -Unknown Black tusk executive during a conference call with investors.' 'J16'))) #('C17' 'Test Subject' assaultRifle named 'weapon.workbook.testSubject' #(#(weaponClassLabel 'Assault Rifle' 'A2') #(variant 'PDR' 'B17') #(name 'Test Subject' 'C17') #(talentOrAttribute 'Perfectly In Sync / Hitting an enemy grants +20% skill damage for 5s. / Using a skill or damaging an enemy with a skill grants +20% weapon damage for 5s. / Damage increases are doubled while both buffs are active at the same time.' 'E17') #(acquisition 'LZ' 'I17') #(flavour '-' 'J17'))) #('C18' 'First Bloom' assaultRifle named nil #(#(weaponClassLabel 'Assault Rifle' 'A2') #(variant 'PDR' 'B18') #(name 'First Bloom' 'C18') #(talentOrAttribute 'Blossom Harvest / Amplifies weapon damage by 3.3% for each 10% combined Armor and Health the enemy has remaining.' 'E18') #(acquisition 'Special Event Reward' 'I18'))) #('C19' 'Lud' assaultRifle named nil #(#(weaponClassLabel 'Assault Rifle' 'A2') #(variant 'SOCOM MK16' 'B19') #(name 'Lud' 'C19') #(talentOrAttribute 'Perfect Streamline / Increase Weapon Damage by 47% when no Skills are on cooldown.' 'E19') #(acquisition 'LZ' 'I19') #(flavour '"I''ve got all the skills I need right here."' 'J19'))) #('C20' 'Kingbreaker' assaultRifle named nil #(#(weaponClassLabel 'Assault Rifle' 'A2') #(variant 'TKB-408' 'B20') #(name 'Kingbreaker' 'C20') #(talentOrAttribute 'Perfect Flatline / Amplifies weapon damage by 20% to pulsed enemies. After 3 kills, applies pulse to the next enemy you hit.' 'E20') #(acquisition 'LZ only' 'I20') #(flavour '"The limits of tyrants are prescribed by the endurance of those whom they oppress"  / - Frederick Douglas' 'J20'))) #('C21' 'Lexington' assaultRifle named nil #(#(weaponClassLabel 'Assault Rifle' 'A2') #(variant 'Police M4' 'B21') #(name 'Lexington' 'C21') #(columnD '---' 'D21') #(talentOrAttribute '+1,782 Base Damage' 'E21') #(acquisition 'Special Event Reward' 'I21') #(flavour '"Negative, Ramos" - Faye Lau' 'J21'))))
@@ -397,6 +516,12 @@ CIWorkbookWeaponData class >> registerWeaponStatistics: stats detail: detail kin
 				configureTalentPoolFor: identifier
 				profile: weaponClass
 				in: catalog ]
+		ifFalse: [ detail
+				ifNotNil: [ self
+						configureImportedNamedWeapon: weapon
+						statistics: stats
+						detail: detail
+						in: catalog ] ]
 ]
 
 { #category : 'registration' }

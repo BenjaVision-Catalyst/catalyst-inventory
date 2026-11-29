@@ -1357,3 +1357,20 @@ fixed runtime talent, factory attachment, or socket compatibility from
 source text. Missing or nonnumeric stat values stay unspecified.
 The generation sweep creates and snapshot-reloads one item per linked
 definition and compares the definition, talent, rolled stats and sockets.
+
+## Imported fixed weapon talents and mounts
+
+The named and exotic source rows explicitly identify 110 fixed talents
+for the newly imported weapon definitions. Each is retained as a
+source-specific talent, using the documented label and description.
+Generation pins it without using the random sampler. This step does not
+interpret the talent descriptions as combat rules.
+
+Exotic attachment rows register locked slots for explicitly named
+mounts, with typed effects for documented numeric bonuses. A mount with
+a name but no numerical effect stays locked with no numeric effect.
+The named weapons Quiet Roar, Dare and Cricket use documented
+carry-forward fixed mounts from the statistics sheet. Slot counts and
+missing-slot markers alone do not identify replaceable interfaces, so
+they do not generate compatible attachment lists. Previously registered
+weapon policies remain authoritative for their existing definitions.

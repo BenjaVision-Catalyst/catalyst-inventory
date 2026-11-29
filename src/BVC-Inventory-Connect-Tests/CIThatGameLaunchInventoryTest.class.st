@@ -4217,6 +4217,75 @@ CIThatGameLaunchInventoryTest >> testImminenceAndCoreStrengthThresholdsAndUpgrad
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testImportedFixedWeaponTalentsAndAttachmentsSurviveReload [
+	| catalog store snapshot path owner weaponIds search loaded evaluator eagle mag fixedSlots expected |
+	catalog := CIGameItemTypes buildCatalog.
+	store := CIInventoryReadStore new.
+	owner := 'imported-fixed-weapons'.
+	weaponIds := OrderedCollection new.
+	expected := Dictionary new.
+	CIWorkbookWeaponData importedFixedTalentLabels
+		do: [ :spec | 
+			| reference type row slots |
+			reference := catalog
+					weaponReferenceAt: 'Weapons Named + Exotics!' , spec first.
+			type := catalog typeAt: reference itemDefinitionIdentifier.
+			row := store
+					grantItem: type id
+					type: type id
+					values: {'weaponDamage' -> 0.10} asDictionary
+					from: catalog
+					forOwner: owner
+					using: [ self error: 'Fixed talent must not consume a random sample' ].
+			self assert: row rolledWeaponTalent displayName equals: spec second.
+			self assert: row talentIdentifier equals: type id , '.talent'.
+			slots := catalog modCatalogue socketsFor: type id.
+			self assert: row modSlots size equals: slots size.
+			slots
+				do: [ :socket | 
+					| installed |
+					installed := row modSlots
+							detect: [ :slot | slot slotIdentifier = socket id ].
+					self assert: installed isLocked.
+					self
+						assert: installed equippedModIdentifier
+						equals: socket fixedModIdentifier.
+					self
+						assertEmpty: (catalog modCatalogue compatibleModsFor: type id socket: socket id) ].
+			expected
+				at: type id
+				put: {spec second.
+						(slots collect: #fixedModIdentifier) sorted}.
+			weaponIds add: type id ].
+	path := (directory / 'imported-fixed-weapons.ston') fullName.
+	snapshot := CIInventorySnapshotStore at: path.
+	snapshot replaceRows: (store allRowsForOwner: owner) forOwner: owner.
+	loaded := (CIInventorySnapshotStore at: path) allRowsForOwner: owner.
+	self assert: loaded size equals: weaponIds size.
+	loaded
+		do: [ :row | 
+			self
+				assert: {row rolledWeaponTalent displayName.
+						(row modSlots collect: #equippedModIdentifier) sorted}
+				equals: (expected at: row definitionIdentifier).
+			self assert: (row modSlots allSatisfy: #isLocked) ].
+	search := [ :id | loaded detect: [ :row | row definitionIdentifier = id ] ].
+	eagle := search value: 'weapon.assaultRifle.exotic.EagleBearer'.
+	evaluator := CIEquipmentModEvaluator new
+			evaluateEquipment: {eagle}
+			owned: #()
+			catalogue: catalog modCatalogue.
+	mag := evaluator
+			magazineCapacityFor: eagle
+			base: (catalog typeAt: eagle definitionIdentifier) baseMagazineCapacity.
+	self assert: mag equals: 60.
+	fixedSlots := (search value: 'weapon.lmg.named.QuietRoar') modSlots.
+	self assert: (fixedSlots collect: #slotIdentifier) asArray equals: #('muzzle').
+	self assertEmpty: (search value: 'weapon.assaultRifle.named.BurnOut') modSlots.
+	self assertEmpty: (search value: 'weapon.smg.exotic.UnderbossPTS') modSlots
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testInSyncEffectsOverlapAndExpireIndependently [
 	| owner catalog weapon encounter |
 	self startInventory.
