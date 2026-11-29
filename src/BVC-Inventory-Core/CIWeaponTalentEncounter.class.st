@@ -220,6 +220,26 @@ CIWeaponTalentEncounter >> recordWeaponShotFrom: itemId at: seconds [
 ]
 
 { #category : 'combat' }
+CIWeaponTalentEncounter >> recordWeaponShotFrom: itemId magazineCapacity: capacity roundsBeforeShot: remaining at: seconds [
+	| doubledRemaining boundary |
+	self recordWeaponShotFrom: itemId at: seconds.
+	(mechanic = #measured and: [ itemId = weaponIdentifier ]) ifFalse: [ ^ nil ].
+	(capacity isInteger
+		and: [ capacity > 0
+				and: [ remaining isInteger and: [ remaining between: 0 and: capacity ] ] ])
+		ifFalse: [ self error: 'Invalid magazine state' ].
+	remaining = 0 ifTrue: [ ^ nil ].
+	doubledRemaining := remaining * 2.
+	boundary := capacity + 1.
+	doubledRemaining = boundary ifTrue: [ ^ nil ].
+	doubledRemaining > boundary
+		ifTrue: [ ^ {#rateOfFire -> (parameters at: #firstHalfRateOfFire).
+				#weaponDamage -> (parameters at: #firstHalfWeaponDamage)} asDictionary ].
+	^ {#rateOfFire -> (parameters at: #secondHalfRateOfFire).
+		#weaponDamage -> (parameters at: #secondHalfWeaponDamage)} asDictionary
+]
+
+{ #category : 'combat' }
 CIWeaponTalentEncounter >> recordWeaponStoppedShootingFrom: itemId at: seconds [
 	self advanceTo: seconds.
 	(mechanic = #stabilize

@@ -1458,3 +1458,16 @@ keeps the original deadline once armed.
 The combat test uses generated and reloaded weapons and verifies
 shot attribution, the cap, the exact reset boundary, and rebuilding
 after reset.
+
+## Perfectly Measured
+
+Weapons Named + Exotics E29 and E44 document the shared rule for Gear
+Shift and The Apartment. The first magazine half grants 25% Rate of
+Fire and reduces Weapon Damage by 30%. The second half reduces Rate
+of Fire by 18% and grants 38% Weapon Damage. The shot event uses
+magazine capacity and the number of rounds before firing. The workbook
+does not assign the middle round of an odd-capacity magazine to a half,
+so that shot returns an unspecified result.
+
+The combat test generates and equips both weapons, restarts inventory,
+and exercises the boundary, empty magazine, and other-weapon events.

@@ -6277,6 +6277,96 @@ CIThatGameLaunchInventoryTest >> testPerfectStabilizeShotEventsForBothImportedWe
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testPerfectlyMeasuredShotEventsForBothImportedWeapons [
+	| catalog store ids |
+	catalog := CIGameItemTypes buildCatalog.
+	store := CIInventoryReadStore new.
+	ids := #('weapon.lmg.named.GearShift' 'weapon.smg.named.TheApartment').
+	self startInventory.
+	ids
+		do: [ :id | 
+			| row |
+			row := store
+					grantItem: id
+					type: id
+					values: {'weaponDamage' -> 0.10} asDictionary
+					from: catalog
+					forOwner: id
+					using: [ self error: 'Expected a fixed talent' ].
+			row equippedSlotIdentifier: 'RangedWeapon'.
+			service replaceReadRows: {row} forOwner: id ].
+	service stop.
+	service := nil.
+	self startInventory.
+	ids
+		do: [ :id | 
+			| encounter shot |
+			encounter := service weaponTalentEncounterFor: id forVerifiedUser: id.
+			shot := [ :capacity :remaining :seconds | 
+				encounter
+					recordWeaponShotFrom: id
+					magazineCapacity: capacity
+					roundsBeforeShot: remaining
+					at: seconds ].
+			self
+				assert: (encounter
+						recordWeaponShotFrom: 'other'
+						magazineCapacity: 30
+						roundsBeforeShot: 30
+						at: 0) isNil.
+			self
+				assert: (shot
+						value: 30
+						value: 30
+						value: 1)
+				equals: {#rateOfFire -> 0.25.
+						#weaponDamage -> -0.30} asDictionary.
+			self
+				assert: (shot
+						value: 30
+						value: 16
+						value: 2)
+				equals: {#rateOfFire -> 0.25.
+						#weaponDamage -> -0.30} asDictionary.
+			self
+				assert: (shot
+						value: 30
+						value: 15
+						value: 3)
+				equals: {#rateOfFire -> -0.18.
+						#weaponDamage -> 0.38} asDictionary.
+			self
+				assert: (shot
+						value: 30
+						value: 1
+						value: 4)
+				equals: {#rateOfFire -> -0.18.
+						#weaponDamage -> 0.38} asDictionary.
+			self
+				assert: (shot
+						value: 30
+						value: 0
+						value: 5) isNil.
+			self
+				assert: ((shot
+						value: 31
+						value: 17
+						value: 6) at: #weaponDamage)
+				equals: -0.30.
+			self
+				assert: (shot
+						value: 31
+						value: 16
+						value: 7) isNil.
+			self
+				assert: ((shot
+						value: 31
+						value: 15
+						value: 8) at: #weaponDamage)
+				equals: 0.38 ]
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testPetrovThresholdsAndNamedLinks [
 	| catalog family runner store evaluator rows |
 	catalog := CIGameItemTypes buildCatalog.
