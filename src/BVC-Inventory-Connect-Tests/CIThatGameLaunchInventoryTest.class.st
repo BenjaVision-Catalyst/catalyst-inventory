@@ -825,6 +825,100 @@ CIThatGameLaunchInventoryTest >> testCatalogMagritteComposesStandardRelationDesc
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testCatalogRunnerGeneratesAndReloadsAllWorkbookGear [
+	| catalog path store owner report |
+	catalog := CIGameItemTypes buildCatalog.
+	path := (directory / 'catalog-sweep.ston') fullName.
+	store := CIInventorySnapshotStore at: path.
+	owner := 'catalog-sweep'.
+	report := CIGearCatalogRunner new
+			generationReportFor: catalog
+			grant: [ :instance :type :values | 
+				store
+					grantItem: instance
+					type: type
+					values: values
+					from: catalog
+					forOwner: owner
+					using: [ 0 ] ]
+			reload: [ (CIInventorySnapshotStore at: path) allRowsForOwner: owner ].
+	self assert: report size equals: 85.
+	self
+		assert: (report reject: [ :row | (row at: #status) = #passed ]) asArray
+		equals: #()
+]
+
+{ #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testCatalogRunnerReplaysMementoAndNinjaBike [
+	| catalog store runner rifle pack bike jupiter lotus families equipped before during trace |
+	catalog := CIGameItemTypes buildCatalog.
+	store := CIInventoryReadStore new.
+	runner := CIGearCatalogRunner new.
+	rifle := store
+			grantItem: 'rifle'
+			type: 'weapon.ranged.pathfinder'
+			values: {'weaponDamage' -> 0.05} asDictionary
+			from: catalog
+			forOwner: 'combat-runner'
+			using: [ 0 ].
+	pack := store
+			grantItem: 'memento'
+			type: 'gear.workbook.memento'
+			values: {'core' -> 0.10.
+					'armorCore' -> 50000} asDictionary
+			from: catalog
+			forOwner: 'combat-runner'.
+	trace := runner
+			mementoReplayFor: rifle
+			and: pack
+			talent: (catalog talentAt: 'killConfirmed')
+			events: #(#(0 trophyPickup) #(0 hit) #(1 enemyKill) #(1 hit) #(2 trophyPickup) #(2 hit) #(12 hit) #(302 hit) #(303 enemyKill) #(304 trophyPickup) #(304 unequip) #(304 hit)).
+	equipped := #('gear.launch.jupiterTechnologies.mask' 'gear.launch.redLotusAssault.chest' 'gear.workbook.ninjaBikeMessengerBackpack')
+			collect: [ :id | 
+				| values definition |
+				definition := catalog typeAt: id.
+				values := id = 'gear.launch.redLotusAssault.chest'
+						ifTrue: [ {'weaponDamage' -> 0.10} asDictionary ]
+						ifFalse: [ Dictionary new ].
+				id = 'gear.workbook.ninjaBikeMessengerBackpack'
+					ifTrue: [ values
+							at: 'core' put: 0.10;
+							at: 'armorCore' put: 50000 ].
+				(store
+					grantItem: id
+					type: id
+					values: values
+					from: catalog
+					forOwner: 'combat-runner'
+					using: [ 0 ]) -> definition ].
+	families := catalog gearFamilies
+			select: [ :family | #('jupiterTechnologies' 'redLotusAssault') includes: family id ].
+	before := runner
+			activeSetTiersFor: equipped allButLast
+			families: families
+			resourceful: (catalog talentAt: 'resourceful').
+	during := runner
+			activeSetTiersFor: equipped
+			families: families
+			resourceful: (catalog talentAt: 'resourceful').
+	self
+		assert: (trace
+				collect: [ :row | 
+					{row second roundTo: 0.01.
+						row third} ])
+		equals: #(#(28.75 0) #(28.75 0) #(30.25 2) #(29.0 1) #(28.75 0) #(26.25 0)).
+	families
+		do: [ :family | 
+			self assertEmpty: (before at: family id).
+			self assert: (during at: family id) equals: #(2).
+			self
+				assertEmpty: ((runner
+						activeSetTiersFor: equipped allButLast
+						families: families
+						resourceful: (catalog talentAt: 'resourceful')) at: family id) ]
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testChatterboxReloadAndRefillUseEffectiveMagazine [
 	| catalog owner row encounter distances |
 	self startInventory.
