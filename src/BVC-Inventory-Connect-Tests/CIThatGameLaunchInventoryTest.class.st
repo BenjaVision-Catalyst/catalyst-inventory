@@ -2712,7 +2712,7 @@ CIThatGameLaunchInventoryTest >> testGearFamilyThresholdsAndModeValues [
 	self
 		assert: (catalog gearFamilies
 				count: [ :family | (family id beginsWith: 'brand.workbook.') not ])
-		equals: 23.
+		equals: 24.
 	rows := self
 			gearRowsForFamily: 'rookStandard'
 			slots: #('Mask' 'Gloves')
@@ -3532,7 +3532,7 @@ CIThatGameLaunchInventoryTest >> testLaunchInventoryAndTalentsSurviveRestart [
 	self
 		assert: (catalog activeDefinitions
 				count: [ :definition | definition isKindOf: CIGearType ])
-		equals: 265.
+		equals: 275.
 	self startInventory.
 	self
 		assert: (service provisionLaunchInventoryForVerifiedUser: owner)
@@ -4962,7 +4962,7 @@ CIThatGameLaunchInventoryTest >> testRegularFamilyGearGeneratesAndReloads [
 	catalog := CIGameItemTypes buildCatalog.
 	types := catalog activeDefinitions
 			select: [ :type | type isKindOf: CIWorkbookFamilyGearType ].
-	self assert: types size equals: 180.
+	self assert: types size equals: 190.
 	path := (directory / 'regular-family-gear.ston') fullName.
 	store := CIInventoryReadStore new.
 	runner := CIGearCatalogRunner new.
@@ -4997,7 +4997,7 @@ CIThatGameLaunchInventoryTest >> testRegularFamilyGearGeneratesAndReloads [
 		replaceRows: (store allRowsForOwner: 'families')
 		forOwner: 'families'.
 	restored := (CIInventorySnapshotStore at: path) allRowsForOwner: 'families'.
-	self assert: restored size equals: 360.
+	self assert: restored size equals: 380.
 	restored
 		do: [ :row | 
 			self
@@ -7565,6 +7565,117 @@ CIThatGameLaunchInventoryTest >> testTransferenceOverclockUsesRecipientLockout [
 				detonatorGadgetTier: 6
 				secondsSinceLastTransfer: 120)
 		equals: effects
+]
+
+{ #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testUnitAlloysAndTruePatriotThresholdsAndUpgrades [
+	| catalog runner loadout activate unitAlloys truePatriot variant |
+	catalog := CIGameItemTypes buildCatalog.
+	runner := CIGearCatalogRunner new.
+	unitAlloys := 'brand.workbook.unitalloys'.
+	truePatriot := 'truePatriot'.
+	loadout := [ :family :slots | 
+		slots
+			collect: [ :slot | 
+				| type row |
+				type := catalog activeDefinitions
+						detect: [ :definition | 
+							(definition isKindOf: CIWorkbookFamilyGearType)
+								and: [ definition gearFamilyIdentifier = family
+										and: [ definition gearSlotIdentifier = slot ] ] ].
+				row := CIInventoryReadStore new
+						grantItem: type id
+						type: type id
+						values: (runner
+								generationValuesFor: type generationLayout
+								layoutBoundary: #maximum)
+						from: catalog
+						forOwner: 'families'
+						using: [ 0 ].
+				row equippedSlotIdentifier: slot.
+				row ] ].
+	activate := [ :family :slots :mode | 
+		(CILoadoutFamilyEvaluator new
+			evaluateRows: (loadout value: family value: slots)
+			catalogue: catalog
+			mode: mode) detect: [ :activation | activation family id = family ] ].
+	#(0 1 2 3)
+		do: [ :count | 
+			#(pve pvp)
+				do: [ :mode | 
+					| activation |
+					activation := activate
+							value: unitAlloys
+							value: (#('Mask' 'Gloves' 'KneePads') first: count)
+							value: mode.
+					self
+						assert: (activation activeTiers collect: #pieceCount) asArray
+						equals: (1 to: count) asArray.
+					self
+						assert: (activation modifiers collect: #magnitude) asArray
+						equals: ((mode = #pve
+								ifTrue: [ mode = #pvp ifTrue: [ #(0.05 0.24 0.50) ] ifFalse: [ #(0.05 0.24 0.50) ] ]
+								ifFalse: [ mode = #pvp ifTrue: [ #(0.05 0.24 0.50) ] ifFalse: [ #(0.05 0.24 0.50) ] ])
+								first: count) ] ].
+	variant := catalog
+			typeAt: (catalog namedGearReferenceAt: 'Equalizer') itemDefinitionIdentifier.
+	self assert: variant gearFamily identicalTo: (catalog gearFamilyAt: unitAlloys).
+	#(1 2 3)
+		do: [ :count | 
+			| activation |
+			activation := activate
+					value: truePatriot
+					value: (#('Mask' 'Chest' 'Backpack') first: count)
+					value: #pve.
+			self
+				assert: (activation activeTiers collect: #pieceCount) asArray
+				equals: (2 to: count) asArray.
+			self assert: (activation truePatriotFlagAtSecondsSinceRedPhase: 0) isNil.
+			self
+				assertEmpty: (activation fullFlagEffectsOnDeathWithFlags: #(red white blue)) ].
+	#(#('Mask' 'Gloves' 'KneePads' 'Chest') #('Mask' 'Gloves' 'KneePads' 'Backpack') #('Mask' 'Gloves' 'Chest' 'Backpack'))
+		withIndexDo: [ :slots :index | 
+			| activation interval effects |
+			activation := activate
+					value: truePatriot
+					value: slots
+					value: #pve.
+			self
+				assert: (activation activeTiers collect: #pieceCount) asArray
+				equals: #(2 3 4).
+			self
+				assert: (activation modifiers collect: #magnitude) asArray
+				equals: #(0.15 0.30).
+			interval := #(1 2 1) at: index.
+			self
+				assert: (activation truePatriotFlagAtSecondsSinceRedPhase: interval - 0.01)
+				equals: #red.
+			self
+				assert: (activation truePatriotFlagAtSecondsSinceRedPhase: interval)
+				equals: #white.
+			self
+				assert: (activation truePatriotFlagAtSecondsSinceRedPhase: interval * 2)
+				equals: #blue.
+			self
+				assert: (activation truePatriotFlagAtSecondsSinceRedPhase: interval * 3)
+				equals: #red.
+			effects := activation
+					truePatriotEffectsForFlags: #(red white blue)
+					secondsSinceLastWhiteRepair: 1.
+			self
+				assert: effects
+				equals: {#damageTakenAmplification -> (#(0.15 0.30 0.30) at: index).
+						#wearerAndAllyArmorRepair -> (#(0.02 0.05 0.05) at: index).
+						#damageDealtReduction -> (#(0.10 0.20 0.20) at: index)} asDictionary.
+			self
+				assertEmpty: (activation
+						truePatriotEffectsForFlags: #(white)
+						secondsSinceLastWhiteRepair: 0.99).
+			self assertEmpty: (activation fullFlagEffectsOnDeathWithFlags: #(red white)).
+			self
+				assert: (activation fullFlagEffectsOnDeathWithFlags: #(red white blue))
+				equals: {#explosionRadiusMetres -> 5.
+						#reducedOnNamedDeath -> true} asDictionary ]
 ]
 
 { #category : 'tests' }

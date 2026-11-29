@@ -190,6 +190,19 @@ CIGearFamilyActivation >> feedbackLoopEffectsOn: event secondsSinceLastActivatio
 ]
 
 { #category : 'combat' }
+CIGearFamilyActivation >> fullFlagEffectsOnDeathWithFlags: flags [
+	| parameters |
+	parameters := self effectiveSetParameters.
+	(parameters notNil and: [ parameters includesKey: #fullFlagRadiusMetres ])
+		ifFalse: [ ^ Dictionary new ].
+	(#(red white blue) allSatisfy: [ :flag | flags includes: flag ])
+		ifFalse: [ ^ Dictionary new ].
+	^ {#explosionRadiusMetres -> (parameters at: #fullFlagRadiusMetres).
+		#reducedOnNamedDeath -> (parameters at: #fullFlagWeakerAgainstNamedDeaths)}
+		asDictionary
+]
+
+{ #category : 'combat' }
 CIGearFamilyActivation >> groundControlDamageBonusesAtFullArmor: atFullArmor [
 	| parameters fraction |
 	atFullArmor ifFalse: [ ^ Dictionary new ].
@@ -408,4 +421,37 @@ CIGearFamilyActivation >> signatureMovesEffectsOnSignatureAmmoDepleted [
 			-> (parameters at: #totalWeaponDamageOnSignatureAmmoDepleted).
 		#durationSeconds -> (parameters at: #signatureAmmoDepletedBonusSeconds)}
 		asDictionary
+]
+
+{ #category : 'combat' }
+CIGearFamilyActivation >> truePatriotEffectsForFlags: flags secondsSinceLastWhiteRepair: elapsed [
+	| parameters effects interval |
+	parameters := self effectiveSetParameters.
+	effects := Dictionary new.
+	(parameters notNil and: [ parameters includesKey: #flagRotationSeconds ])
+		ifFalse: [ ^ effects ].
+	(flags includes: #red)
+		ifTrue: [ effects
+				at: #damageTakenAmplification
+				put: (parameters at: #flagRedDamageTakenAmplification) ].
+	(flags includes: #blue)
+		ifTrue: [ effects
+				at: #damageDealtReduction
+				put: (parameters at: #flagBlueDamageDealtReduction) ].
+	interval := parameters at: #flagWhiteRepairIntervalSeconds.
+	((flags includes: #white) and: [ elapsed isNil or: [ elapsed >= interval ] ])
+		ifTrue: [ effects
+				at: #wearerAndAllyArmorRepair
+				put: (parameters at: #flagWhiteArmorRepair) ].
+	^ effects
+]
+
+{ #category : 'combat' }
+CIGearFamilyActivation >> truePatriotFlagAtSecondsSinceRedPhase: elapsed [
+	| parameters interval |
+	parameters := self effectiveSetParameters.
+	(parameters notNil and: [ parameters includesKey: #flagRotationSeconds ])
+		ifFalse: [ ^ nil ].
+	interval := parameters at: #flagRotationSeconds.
+	^ #(red white blue) at: elapsed // interval \\ 3 + 1
 ]

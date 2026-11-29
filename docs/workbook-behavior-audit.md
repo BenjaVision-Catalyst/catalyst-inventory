@@ -1087,3 +1087,22 @@ ammo and emits 50% total weapon damage for 15 seconds on full
 signature ammo depletion. Both upgrades were checked separately and
 together. Base ammo quantity, timer restart details, and undocumented
 roll distributions remain unspecified.
+
+## Unit Alloys and True Patriot
+
+Brandsets C24:M24 and Gearsets B53:I53, A54 supply these families.
+Each has five regular non-holster pieces. Unit Alloys pieces have
+Weapon Damage cores. Equalizer links to the brand. The brand grants
+5% Rate of Fire, 24% Assault Rifle Damage and 50% Magazine Size in
+PvE and PvP at one, two and three pieces respectively.
+
+True Patriot pieces have Armor cores. Two pieces grant 15% Weapon
+Handling and three grant 30% Magazine Size. Four activate Red, White
+and Blue. Waving the Flag reduces the phase interval from two seconds
+to one. Patriotic Boost raises Damage Taken from 15% to 30%, armor
+repair from 2% to 5%, and Damage Dealt reduction from 10% to 20%.
+White repair is gated at one second. Full Flag requires all three
+flags at death and records a five-metre radius and reduced damage on
+Named deaths. Cells E53 and H53 disagree on the explosion damage basis.
+That basis, the Named reduction amount, flag lifetime and undocumented
+roll distributions remain unspecified.
