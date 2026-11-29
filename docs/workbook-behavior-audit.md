@@ -599,3 +599,11 @@ per extra enemy caught in the blast. Regeneration occurs every
 30 seconds when inventory holds fewer than two grenades.
 Timer reset details, damage modifier composition, and roll
 distributions remain unspecified.
+
+## Provocator
+
+Gear Named + Exotics F91:K91 and D92 specifies 16,594–170,000
+Armor, 1,689–4,925 Armor Regeneration, 5–10% Hazard Protection,
+and one gear mod socket. Challenger records 25% damage resistance
+against enemies within 20 m. Distance sampling, stacking with
+other resistances, and roll distributions remain unspecified.

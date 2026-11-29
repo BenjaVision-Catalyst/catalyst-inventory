@@ -119,7 +119,8 @@ CIWorkbookNamedGearData class >> registerAdditionalIn: catalog [
 	self registerMementoIn: catalog.
 	self registerNinjaBikeMessengerBackpackIn: catalog.
 	self registerHarrierPrideIn: catalog.
-	self registerCollectorIn: catalog
+	self registerCollectorIn: catalog.
+	self registerProvocatorIn: catalog
 ]
 
 { #category : 'registration' }
@@ -1098,6 +1099,34 @@ CIWorkbookNamedGearData class >> registerNinjaBikeMessengerBackpackIn: catalog [
 				#requiresEquippedSetItem -> true.
 				#setRequirementContribution -> 1.
 				#supportsMultipleSetsSimultaneously -> true} asDictionary
+		in: catalog
+]
+
+{ #category : 'registration' }
+CIWorkbookNamedGearData class >> registerProvocatorIn: catalog [
+	| attributes |
+	attributes := catalog attributeCatalogue.
+	self
+		registerFixedTalentGear: (catalog namedGearReferenceAt: 'Provocator')
+		minors: {CIGearAttributeSlot
+					id: 'minor1'
+					role: #minor
+					choices: {attributes definitionAt: 'gear.minor.armorRegeneration'}
+					fixed: nil
+					minimum: 1689
+					maximum: 4925.
+				CIGearAttributeSlot
+					id: 'minor2'
+					role: #minor
+					choices: {attributes definitionAt: 'gear.minor.hazardProtection'}
+					fixed: nil
+					minimum: 0.05
+					maximum: 0.10}
+		sockets: {CIItemSocket id: 'gearMod1' interface: #gearMod}
+		talentId: 'challenger'
+		parameters: {#damageSource -> #enemy.
+				#enemyRadiusMetres -> 20.
+				#damageResistance -> 0.25} asDictionary
 		in: catalog
 ]
 
