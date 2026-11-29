@@ -1158,3 +1158,20 @@ The combined trigger emits both profiles multiplied by 1.5 for 15
 seconds. Kill sequence qualification and talent activity are inputs.
 The workbook leaves sequence timing, stack reset, refresh behavior
 and the combination of overlapping AR and LMG bonuses unspecified.
+
+## Brazos de Arcabuz and Aces & Eights
+
+Brandsets C5:M5 and Gearsets B2:I2, A3 supply these families.
+Each has five regular non-holster pieces. Brazos has Armor cores and
+links to Hermano. Its thresholds grant 10% Gadget Cooldown, one
+Utility tier and 50% Magazine Size in both PvE and PvP.
+
+Aces & Eights has Weapon Damage cores. Two pieces grant 30% each
+to Rifle and Marksman Rifle Damage. Three grant 30% each to
+Headshot Damage and Weapon Handling. Four unlock Dead Man's Hand.
+Eligible hits flip one card and headshots flip an additional card.
+A hand is ready at five cards. Four of a Kind, Full House and Aces
+and Eights amplify four, three and two shots respectively at 75%.
+No Limit raises amplification to 100%. Ace in the Sleeve adds one
+amplified shot. The card source and handling of extra cards across
+hands are unspecified. The rule accepts the revealed hand as input.

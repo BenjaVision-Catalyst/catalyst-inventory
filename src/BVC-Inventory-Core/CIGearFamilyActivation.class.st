@@ -145,6 +145,43 @@ CIGearFamilyActivation >> damageRepairEffectsForDamageTo: recipient [
 		#shield -> effect} asDictionary
 ]
 
+{ #category : 'combat' }
+CIGearFamilyActivation >> deadMansHandBonusesForRevealedHand: hand [
+	| parameters shotKey |
+	parameters := self effectiveSetParameters.
+	(parameters notNil and: [ parameters includesKey: #deadMansHandCardsToReveal ])
+		ifFalse: [ ^ Dictionary new ].
+	shotKey := {#fourOfAKind -> #deadMansHandFourOfAKindShots.
+			#fullHouse -> #deadMansHandFullHouseShots.
+			#acesAndEights -> #deadMansHandAcesAndEightsShots} asDictionary
+			at: hand
+			ifAbsent: [ ^ Dictionary new ].
+	^ {#damageAmplification -> (parameters at: #deadMansHandAmplification).
+		#amplifiedShots
+			-> ((parameters at: shotKey) + (parameters at: #deadMansHandExtraShots))}
+		asDictionary
+]
+
+{ #category : 'combat' }
+CIGearFamilyActivation >> deadMansHandCardProgressFrom: cards onHitWith: weaponClass headshot: headshot [
+	| parameters flipped |
+	parameters := self effectiveSetParameters.
+	(parameters notNil and: [ parameters includesKey: #deadMansHandCardsToReveal ])
+		ifFalse: [ ^ Dictionary new ].
+	flipped := 0.
+	((parameters at: #deadMansHandWeaponClasses) includes: weaponClass)
+		ifTrue: [ flipped := (parameters at: #deadMansHandCardsPerHit)
+					+ (headshot
+							ifTrue: [ parameters at: #deadMansHandExtraCardsOnHeadshot ]
+							ifFalse: [ 0 ]) ].
+	^ {#cardsFlipped -> flipped.
+		#handReady
+			-> (flipped > 0
+					and: [ cards < (parameters at: #deadMansHandCardsToReveal)
+							and: [ cards + flipped >= (parameters at: #deadMansHandCardsToReveal) ] ])}
+		asDictionary
+]
+
 { #category : 'accessing' }
 CIGearFamilyActivation >> effectiveSetParameters [
 	| base parameters |
