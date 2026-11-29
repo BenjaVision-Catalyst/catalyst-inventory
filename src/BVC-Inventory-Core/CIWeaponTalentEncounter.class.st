@@ -36,7 +36,8 @@ Class {
 		'vindictiveUntil',
 		'vindictiveAllies',
 		'steadyHandedStacks',
-		'gadgetRepairUntil'
+		'gadgetRepairUntil',
+		'hiddenRockReadyAt'
 	],
 	#category : 'BVC-Inventory-Core',
 	#package : 'BVC-Inventory-Core'
@@ -380,6 +381,12 @@ CIWeaponTalentEncounter >> recordEnemyHitFrom: itemId critical: critical at: sec
 { #category : 'combat' }
 CIWeaponTalentEncounter >> recordEnemyHitFrom: itemId critical: critical headshot: headshot at: seconds [
 	self advanceTo: seconds.
+	mechanic = #hiddenRock
+		ifTrue: [ (itemId = weaponIdentifier
+				and: [ headshot and: [ hiddenRockReadyAt isNil or: [ seconds >= hiddenRockReadyAt ] ] ])
+				ifFalse: [ ^ nil ].
+			hiddenRockReadyAt := seconds + (parameters at: #cooldownSeconds).
+			^ parameters at: #status ].
 	itemId = weaponIdentifier ifFalse: [ ^ self ].
 	(mechanic = #reformation
 		and: [ headshot and: [ gadgetRepairUntil isNil or: [ seconds >= gadgetRepairUntil ] ] ])

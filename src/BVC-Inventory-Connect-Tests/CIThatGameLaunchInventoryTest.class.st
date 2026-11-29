@@ -5073,6 +5073,77 @@ CIThatGameLaunchInventoryTest >> testHeadScratcherCombatEventsForBothVariants [
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testHiddenRockCombatEvents [
+	| catalog store specs |
+	catalog := CIGameItemTypes buildCatalog.
+	store := CIInventoryReadStore new.
+	specs := #(#('weapon.smg.named.TheSleigher' 'weapon.smg.named.TheSleigher.talent')).
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| id pool roll item |
+			id := spec first.
+			pool := catalog talentPoolFor: id.
+			roll := ((pool indexOf: spec second) - 0.5) / pool size.
+			item := store
+					grantItem: id
+					type: id
+					values: {'weaponDamage' -> 0.10} asDictionary
+					from: catalog
+					forOwner: id
+					using: [ roll ].
+			self assert: item talentIdentifier equals: spec second.
+			item equippedSlotIdentifier: 'RangedWeapon'.
+			service replaceReadRows: {item} forOwner: id ].
+	service stop.
+	service := nil.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| encounter id |
+			id := spec first.
+			encounter := service weaponTalentEncounterFor: id forVerifiedUser: id.
+			self
+				assert: (encounter
+						recordEnemyHitFrom: id
+						critical: true
+						headshot: false
+						at: 0) isNil.
+			self
+				assert: (encounter
+						recordEnemyHitFrom: 'other'
+						critical: false
+						headshot: true
+						at: 1) isNil.
+			self
+				assert: (encounter
+						recordEnemyHitFrom: id
+						critical: false
+						headshot: true
+						at: 2)
+				equals: #confuse.
+			self
+				assert: (encounter
+						recordEnemyHitFrom: id
+						critical: false
+						headshot: true
+						at: 21.99) isNil.
+			self
+				assert: (encounter
+						recordEnemyHitFrom: id
+						critical: true
+						headshot: true
+						at: 22)
+				equals: #confuse.
+			self
+				assert: (encounter
+						recordEnemyHitFrom: id
+						critical: true
+						headshot: true
+						at: 23) isNil ]
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testHuddleUsesSetThresholdAndIndependentCooldownModifiers [
 	| catalog reference rule |
 	catalog := CIGameItemTypes buildCatalog.

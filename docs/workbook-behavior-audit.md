@@ -1933,3 +1933,12 @@ event to identify The Stinger as the active weapon. Tests use the
 equipped weapon after inventory reload and verify trigger, magnitude,
 expiry, and reactivation. Stacking and refresh are unspecified. GT
 keeps the original expiry while the bonus is active.
+
+## Hidden Rock on The Sleigher
+
+Weapons Named + Exotics E47 documents Confuse on headshot with a
+20-second cooldown for Hidden Rock. A headshot attributed to The
+Sleigher emits Confuse and starts the cooldown. Body hits and
+hits from other weapons do not trigger it. The workbook leaves
+Confuse duration and status stacking unspecified. Combat tests
+verify attribution and the cooldown boundary after inventory reload.
