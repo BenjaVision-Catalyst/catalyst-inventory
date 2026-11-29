@@ -1824,6 +1824,23 @@ CIWorkbookFamilyData class >> registerUzinaAndHeartbreakerGearIn: catalog [
 ]
 
 { #category : 'registration' }
+CIWorkbookFamilyData class >> registerWalkerHarrisGearIn: catalog [
+	| walkerHarris |
+	walkerHarris := catalog
+			gearFamilyAt: (self brandIdentifierFor: 'Walker, Harris & Co.').
+	#('Matador' 'Chainkiller')
+		do: [ :name | 
+			(catalog typeAt: (catalog namedGearReferenceAt: name) itemDefinitionIdentifier)
+				gearFamily: walkerHarris ].
+	self
+		registerRegularPiecesFor: walkerHarris
+		classified: false
+		core: 'gear.core.weaponDamage'
+		evidence: 'Brandsets!D37, Gear Named + Exotics!H14:J14,H31:J31, Attribute Info!A66'
+		in: catalog
+]
+
+{ #category : 'registration' }
 CIWorkbookFamilyData class >> registerWyvernAndSystemCorruptionGearIn: catalog [
 	| wyvern corruption base chest backpack cores |
 	wyvern := catalog gearFamilyAt: (self brandIdentifierFor: 'Wyvern Wear').

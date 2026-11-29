@@ -1321,3 +1321,11 @@ links to the brand from Gear Named + Exotics row 44. Spot-On
 (row 58) is a holster. PvE bonuses are 5% Weapon Handling, 24%
 Marksman Rifle Damage and 45% Gadget Duration. The corresponding
 PvP bonuses are 10%, 12% and 30%.
+
+## Walker, Harris & Co.
+
+Brandsets C37:M37 supplies the Weapon Damage core and three brand
+thresholds. Five regular non-holster pieces use that core. Matador
+and Chainkiller link to the brand from Gear Named + Exotics rows
+14 and 31. PvE and PvP both grant 6% Weapon Damage at one piece,
+5% Damage to Armor at two and 10% Damage to Health at three.
