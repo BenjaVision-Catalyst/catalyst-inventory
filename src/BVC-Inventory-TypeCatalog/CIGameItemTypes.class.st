@@ -56,6 +56,7 @@ CIGameItemTypes class >> buildCatalog [
 	CIWorkbookFamilyData registerDouglasAndBreakingPointGearIn: catalog.
 	CIWorkbookFamilyData registerFenrisAndCavalierGearIn: catalog.
 	CIWorkbookFamilyData registerGrupoAndConcentratedCompanyGearIn: catalog.
+	CIWorkbookFamilyData registerImminenceAndCoreStrengthGearIn: catalog.
 	CIWorkbookFamilyData registerShinyMonkeyAndRiggerGearIn: catalog.
 	CIWorkbookFamilyData registerEdelweissAndStrikersBattlegearGearIn: catalog.
 	CIWorkbookSpecializationData registerIn: catalog.

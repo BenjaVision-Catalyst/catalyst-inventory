@@ -1246,3 +1246,21 @@ from four to eight. One for All raises Weapon Damage to 6% per
 stack. Stack decay has a documented 10-second interval. The
 amount lost per tick, timer reset rules and mark refresh policy
 remain unspecified.
+
+## Imminence Armaments and Core Strength
+
+Brandsets C29:M29 and Gearsets B12:I12, B13, A14:B14 supply these
+families. Each has five regular non-holster pieces. Imminence
+pieces have Weapon Damage cores, and Cap'n and Cloak link to the
+brand. Its thresholds grant 6% Weapon Damage, 48% Pistol Damage in
+PvE or 22% in PvP, and 30% Gadget Health.
+
+Core Strength grants 10% Weapon Handling at two pieces and 5%
+each to Weapon Damage, Total Armor and Gadget Efficiency at three.
+Four unlock Core Exercise. Its reference values are inputs, with
+Utility converted to 15% Gadget Efficiency per tier. Inner Core
+raises the transfer from 40% to 75%. Outer Core adds no transfer
+modifier. The backpack has separate Weapon Damage, Armor and
+Utility slots. Each other piece accepts one of those core choices.
+The generation caller supplies the core roll. The workbook does
+not specify choice weights.

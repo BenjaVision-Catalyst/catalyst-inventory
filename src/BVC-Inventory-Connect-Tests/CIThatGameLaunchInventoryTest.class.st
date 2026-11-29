@@ -2058,6 +2058,43 @@ CIThatGameLaunchInventoryTest >> testCombatMedicResolvesReviveProtectionAndOverc
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testCoreStrengthCoreChoicesSurviveReload [
+	| catalog store type slot runner values snapshot |
+	catalog := CIGameItemTypes buildCatalog.
+	store := CIInventoryReadStore new.
+	type := catalog typeAt: 'gear.classified.CoreStrength.mask.CoreStrengthMask'.
+	slot := type generationLayout slots first.
+	runner := CIGearCatalogRunner new.
+	values := runner
+			generationValuesFor: type generationLayout
+			layoutBoundary: #maximum.
+	self
+		assert: slot eligibleAttributeIds asArray
+		equals: #('gear.core.armor' 'gear.core.skillTier' 'gear.core.weaponDamage').
+	slot eligibleAttributes
+		do: [ :definition | 
+			values
+				at: slot id
+				put: (CIGearAttributeRoll
+						attribute: definition id
+						value: (slot maximumFor: definition)).
+			store
+				grantItem: definition id
+				type: type id
+				values: values
+				from: catalog
+				forOwner: 'core-choices' ].
+	snapshot := (directory / 'core-strength-choices.ston') fullName.
+	(CIInventorySnapshotStore at: snapshot)
+		replaceRows: (store allRowsForOwner: 'core-choices')
+		forOwner: 'core-choices'.
+	self
+		assert: (((CIInventorySnapshotStore at: snapshot) allRowsForOwner: 'core-choices')
+				collect: [ :row | row primaryAttribute attributeIdentifier ]) sorted asArray
+		equals: #('armor' 'skillTier' 'weaponDamage')
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testDoctorHomeMarksExpireAndNemesisKeepsItsDocumentedBounds [
 	| catalog doctor nemesis pickup |
 	catalog := CIGameItemTypes buildCatalog.
@@ -3409,7 +3446,7 @@ CIThatGameLaunchInventoryTest >> testGearFamilyThresholdsAndModeValues [
 	self
 		assert: (catalog gearFamilies
 				count: [ :family | (family id beginsWith: 'brand.workbook.') not ])
-		equals: 32.
+		equals: 33.
 	rows := self
 			gearRowsForFamily: 'rookStandard'
 			slots: #('Mask' 'Gloves')
@@ -4074,6 +4111,112 @@ CIThatGameLaunchInventoryTest >> testHuddleUsesSetThresholdAndIndependentCooldow
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testImminenceAndCoreStrengthThresholdsAndUpgrades [
+	| catalog runner loadout activate imminence coreStrength |
+	catalog := CIGameItemTypes buildCatalog.
+	runner := CIGearCatalogRunner new.
+	imminence := CIWorkbookFamilyData brandIdentifierFor: 'Imminence Armaments'.
+	coreStrength := 'coreStrength'.
+	loadout := [ :family :slots | 
+		slots
+			collect: [ :slot | 
+				| type row |
+				type := catalog activeDefinitions
+						detect: [ :definition | 
+							(definition isKindOf: CIWorkbookFamilyGearType)
+								and: [ definition gearFamilyIdentifier = family
+										and: [ definition gearSlotIdentifier = slot ] ] ].
+				row := CIInventoryReadStore new
+						grantItem: type id
+						type: type id
+						values: (runner
+								generationValuesFor: type generationLayout
+								layoutBoundary: #maximum)
+						from: catalog
+						forOwner: 'families'
+						using: [ 0 ].
+				row equippedSlotIdentifier: slot.
+				row ] ].
+	activate := [ :family :slots :mode | 
+		(CILoadoutFamilyEvaluator new
+			evaluateRows: (loadout value: family value: slots)
+			catalogue: catalog
+			mode: mode) detect: [ :activation | activation family id = family ] ].
+	#(pve pvp)
+		do: [ :mode | 
+			(0 to: 3)
+				do: [ :count | 
+					| activation expected |
+					activation := activate
+							value: imminence
+							value: (#('Mask' 'Gloves' 'KneePads') first: count)
+							value: mode.
+					expected := mode = #pve
+							ifTrue: [ #(0.06 0.48 0.30) ]
+							ifFalse: [ #(0.06 0.22 0.30) ].
+					self
+						assert: (activation activeTiers collect: #pieceCount) asArray
+						equals: (1 to: count) asArray.
+					self
+						assert: (activation modifiers collect: #magnitude) asArray
+						equals: (expected first: count) ] ].
+	#('Cap''n' 'Cloak')
+		do: [ :name | 
+			| variant |
+			variant := catalog
+					typeAt: (catalog namedGearReferenceAt: name) itemDefinitionIdentifier.
+			self
+				assert: variant gearFamily
+				identicalTo: (catalog gearFamilyAt: imminence) ].
+	(1 to: 3)
+		do: [ :count | 
+			| activation |
+			activation := activate
+					value: coreStrength
+					value: (#('Mask' 'Chest' 'Backpack') first: count)
+					value: #pve.
+			self
+				assert: (activation activeTiers collect: #pieceCount) asArray
+				equals: (2 to: count) asArray.
+			self
+				assertEmpty: (activation
+						coreExerciseOtherBonusesFor: #weaponDamage
+						referenceCoreBonuses: Dictionary new) ].
+	#(#('Mask' 'Gloves' 'KneePads' 'Chest') #('Mask' 'Gloves' 'KneePads' 'Backpack') #('Mask' 'Gloves' 'Chest' 'Backpack'))
+		withIndexDo: [ :slots :index | 
+			| activation bonuses rows |
+			activation := activate
+					value: coreStrength
+					value: slots
+					value: #pve.
+			self
+				assert: (activation activeTiers collect: #pieceCount) asArray
+				equals: #(2 3 4).
+			self
+				assert: (activation modifiers collect: #magnitude) asArray
+				equals: #(0.10 0.05 0.05 0.05).
+			bonuses := activation
+					coreExerciseOtherBonusesFor: #weaponDamage
+					referenceCoreBonuses: {#weaponDamage -> 0.15.
+							#armor -> 170000.
+							#utility -> 1} asDictionary.
+			self deny: (bonuses includesKey: #weaponDamage).
+			self assert: (bonuses at: #armor) equals: (#(127500 68000 127500) at: index).
+			self
+				assert: ((bonuses at: #skillEfficiency) - (#(0.1125 0.06 0.1125) at: index)) abs
+						< 0.00001.
+			rows := loadout value: coreStrength value: slots.
+			(slots includes: 'Backpack')
+				ifTrue: [ | pack |
+					pack := rows detect: [ :row | row equippedSlotIdentifier = 'Backpack' ].
+					self
+						assert: ({pack primaryAttribute} , pack rolledAttributes collect: #attributeIdentifier)
+								asArray
+						equals: #('weaponDamage' 'armor' 'skillTier') asArray
+								, {pack rolledAttributes last attributeIdentifier} ] ]
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testInSyncEffectsOverlapAndExpireIndependently [
 	| owner catalog weapon encounter |
 	self startInventory.
@@ -4339,7 +4482,7 @@ CIThatGameLaunchInventoryTest >> testLaunchInventoryAndTalentsSurviveRestart [
 	self
 		assert: (catalog activeDefinitions
 				count: [ :definition | definition isKindOf: CIGearType ])
-		equals: 355.
+		equals: 365.
 	self startInventory.
 	self
 		assert: (service provisionLaunchInventoryForVerifiedUser: owner)
@@ -5769,7 +5912,7 @@ CIThatGameLaunchInventoryTest >> testRegularFamilyGearGeneratesAndReloads [
 	catalog := CIGameItemTypes buildCatalog.
 	types := catalog activeDefinitions
 			select: [ :type | type isKindOf: CIWorkbookFamilyGearType ].
-	self assert: types size equals: 270.
+	self assert: types size equals: 280.
 	path := (directory / 'regular-family-gear.ston') fullName.
 	store := CIInventoryReadStore new.
 	runner := CIGearCatalogRunner new.
@@ -5804,7 +5947,7 @@ CIThatGameLaunchInventoryTest >> testRegularFamilyGearGeneratesAndReloads [
 		replaceRows: (store allRowsForOwner: 'families')
 		forOwner: 'families'.
 	restored := (CIInventorySnapshotStore at: path) allRowsForOwner: 'families'.
-	self assert: restored size equals: 540.
+	self assert: restored size equals: 560.
 	restored
 		do: [ :row | 
 			self
@@ -9335,7 +9478,7 @@ CIThatGameLaunchInventoryTest >> testWorkbookFamiliesRetainModeColumnsMultiCoreA
 	self
 		assert: (core referencesFor: #coreOrSlotRule)
 		equals: #('Gearsets!B12' 'Gearsets!B13' 'Gearsets!B14').
-	self assert: core runtimeFamilyIdentifier isNil.
+	self assert: core runtimeFamilyIdentifier equals: 'coreStrength'.
 	eclipse := catalog gearFamilyReferenceAt: 'Eclipse Protocol'.
 	self assert: eclipse runtimeFamilyIdentifier equals: 'eclipseProtocol'.
 	self assert: (eclipse referencesFor: #vestTalent) equals: #('Gearsets!F15').

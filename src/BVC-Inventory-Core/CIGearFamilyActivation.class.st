@@ -195,6 +195,26 @@ CIGearFamilyActivation >> combustionEffectsForStatus: status roll: roll [
 ]
 
 { #category : 'combat' }
+CIGearFamilyActivation >> coreExerciseOtherBonusesFor: core referenceCoreBonuses: coreBonuses [
+	| parameters fraction result |
+	parameters := self effectiveSetParameters.
+	(parameters notNil
+		and: [ parameters includesKey: #coreExerciseTransferFraction ])
+		ifFalse: [ ^ Dictionary new ].
+	fraction := parameters at: #coreExerciseTransferFraction.
+	result := Dictionary new.
+	coreBonuses
+		keysAndValuesDo: [ :otherCore :amount | 
+			otherCore = core
+				ifFalse: [ otherCore = #utility
+						ifTrue: [ result
+								at: #skillEfficiency
+								put: amount * (parameters at: #coreExerciseEfficiencyPerUtilityTier) * fraction ]
+						ifFalse: [ result at: otherCore put: amount * fraction ] ] ].
+	^ result
+]
+
+{ #category : 'combat' }
 CIGearFamilyActivation >> damageRepairEffectsForDamageTo: recipient [
 	| parameters effect |
 	(#(wearer shield) includes: recipient) ifFalse: [ ^ Dictionary new ].
