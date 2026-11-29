@@ -60,9 +60,40 @@ CIGearFamily >> setTalent: aTalent slotUpgrades: upgradesBySlot [
 	slotUpgrades := upgradesBySlot copy
 ]
 
+{ #category : 'descriptions' }
+CIGearFamily >> setTalentDescription [
+	<magritteDescription>
+	^ MAToOneRelationDescription new
+		accessor: #setTalent;
+		label: 'Set talent';
+		classes: {CIItemTalent};
+		reference: (MAStringDescription new
+				accessor: #displayName;
+				yourself) asContainer;
+		priority: 30;
+		beReadOnly;
+		yourself
+]
+
 { #category : 'accessing' }
 CIGearFamily >> tiers [
 	^ tiers copy
+]
+
+{ #category : 'descriptions' }
+CIGearFamily >> tiersDescription [
+	<magritteDescription>
+	^ MAToManyRelationDescription new
+		accessor: #tiers;
+		label: 'Set thresholds';
+		classes: {CIGearFamilyTier};
+		beOrdered;
+		reference: (MANumberDescription new
+				accessor: #pieceCount;
+				yourself) asContainer;
+		priority: 20;
+		beReadOnly;
+		yourself
 ]
 
 { #category : 'accessing' }

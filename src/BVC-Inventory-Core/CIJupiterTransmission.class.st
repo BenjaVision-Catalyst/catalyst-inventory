@@ -45,8 +45,8 @@ CIJupiterTransmission >> spreadOnKillOf: defeatedIdentifier statuses: applicatio
 
 { #category : 'combat' }
 CIJupiterTransmission >> updateFromActivation: activation [
-	activation family id = 'jupiterTechnologies'
-		ifFalse: [ self error: 'Expected a Jupiter activation' ].
+	(#('jupiterTechnologies' 'eclipseProtocol') includes: activation family id)
+		ifFalse: [ self error: 'Expected an Indirect Transmission activation' ].
 	parameters := activation effectiveSetParameters.
 	^ self
 ]

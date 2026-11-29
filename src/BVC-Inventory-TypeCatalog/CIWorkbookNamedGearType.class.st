@@ -4,7 +4,8 @@ Class {
 	#instVars : [
 		'layout',
 		'sourceInformation',
-		'fixedTalent'
+		'fixedTalent',
+		'gearFamily'
 	],
 	#category : 'BVC-Inventory-TypeCatalog',
 	#package : 'BVC-Inventory-TypeCatalog'
@@ -56,7 +57,33 @@ CIWorkbookNamedGearType >> fixedTalentDescription [
 ]
 
 { #category : 'accessing' }
+CIWorkbookNamedGearType >> gearFamily [
+	^ gearFamily
+]
+
+{ #category : 'initialization' }
+CIWorkbookNamedGearType >> gearFamily: family [
+	gearFamily := family
+]
+
+{ #category : 'descriptions' }
+CIWorkbookNamedGearType >> gearFamilyDescription [
+	<magritteDescription>
+	^ MAToOneRelationDescription new
+		accessor: #gearFamily;
+		label: 'Gear family';
+		classes: {CIGearFamily};
+		reference: (MAStringDescription new
+				accessor: #manufacturer;
+				yourself) asContainer;
+		priority: 104;
+		beReadOnly;
+		yourself
+]
+
+{ #category : 'accessing' }
 CIWorkbookNamedGearType >> gearFamilyIdentifier [
+	gearFamily ifNotNil: [ ^ gearFamily id ].
 	^ sourceInformation
 		at: #brand
 		ifPresent: [ :brand | CIWorkbookFamilyData brandIdentifierFor: brand ]
@@ -96,6 +123,9 @@ CIWorkbookNamedGearType >> initializeLayout: itemLayout information: information
 
 { #category : 'spawning' }
 CIWorkbookNamedGearType >> inventoryFamilyMetadata [
+	gearFamily
+		ifNotNil: [ ^ {#brandIdentifier -> gearFamily id.
+				#brandName -> gearFamily manufacturer} asDictionary ].
 	^ sourceInformation
 		at: #brand
 		ifPresent: [ :brand | {#brandName -> brand} asDictionary ]

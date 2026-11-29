@@ -2040,7 +2040,7 @@ CIThatGameLaunchInventoryTest >> testGearFamilyThresholdsAndModeValues [
 	self
 		assert: (catalog gearFamilies
 				count: [ :family | (family id beginsWith: 'brand.workbook.') not ])
-		equals: 5.
+		equals: 6.
 	rows := self
 			gearRowsForFamily: 'rookStandard'
 			slots: #('Mask' 'Gloves')
@@ -2552,7 +2552,7 @@ CIThatGameLaunchInventoryTest >> testLaunchInventoryAndTalentsSurviveRestart [
 	self
 		assert: (catalog activeDefinitions
 				count: [ :definition | definition isKindOf: CIGearType ])
-		equals: 85.
+		equals: 95.
 	self startInventory.
 	self
 		assert: (service provisionLaunchInventoryForVerifiedUser: owner)
@@ -3672,6 +3672,163 @@ CIThatGameLaunchInventoryTest >> testRedLotusCombatStacksDecayAndRefreshWithLoad
 		mode: #pve.
 	self assert: encounter recordWeaponHit equals: 0.
 	self assert: encounter redLotusDamageMultiplier equals: 1
+]
+
+{ #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testRegularFamilyGearGeneratesAndReloads [
+	| catalog types runner store path expected restored |
+	catalog := CIGameItemTypes buildCatalog.
+	types := catalog activeDefinitions
+			select: [ :type | type isKindOf: CIWorkbookFamilyGearType ].
+	self assert: types size equals: 10.
+	path := (directory / 'regular-family-gear.ston') fullName.
+	store := CIInventorySnapshotStore at: path.
+	runner := CIGearCatalogRunner new.
+	expected := Dictionary new.
+	types
+		do: [ :type | 
+			| ids values family |
+			family := (type magritteDescription children
+					detect: [ :description | description label = 'Gear family' ]) read: type.
+			self
+				assert: family
+				identicalTo: (catalog gearFamilyAt: type gearFamilyIdentifier).
+			ids := type eligibleTalents
+					ifEmpty: [ {nil} ]
+					ifNotEmpty: [ :talents | talents collect: #id ].
+			values := runner
+					generationValuesFor: type generationLayout
+					layoutBoundary: #maximum.
+			ids
+				withIndexDo: [ :id :index | 
+					| item |
+					item := store
+							grantItem: type id , '.' , index asString
+							type: type id
+							values: values
+							from: catalog
+							forOwner: 'families'
+							using: [ (index - 0.5) / ids size ].
+					self assert: item talentIdentifier equals: id.
+					expected at: item itemIdentifier put: (runner inventorySignatureFor: item) ] ].
+	restored := (CIInventorySnapshotStore at: path) allRowsForOwner: 'families'.
+	self assert: restored size equals: 20.
+	restored
+		do: [ :row | 
+			self
+				assert: (runner inventorySignatureFor: row)
+				equals: (expected at: row itemIdentifier).
+			self
+				assert: (catalog typeAt: row definitionIdentifier) gearFamily manufacturer
+				equals: row brandName ]
+]
+
+{ #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testRegularFamilyThresholdsAndEclipseUpgrades [
+	| catalog types runner make evaluate gila eclipse mask gloves knees chest backpack base |
+	catalog := CIGameItemTypes buildCatalog.
+	types := catalog activeDefinitions
+			select: [ :type | type isKindOf: CIWorkbookFamilyGearType ].
+	runner := CIGearCatalogRunner new.
+	make := [ :family :slot | 
+		| type row |
+		type := types
+				detect: [ :candidate | 
+					candidate gearFamilyIdentifier = family
+						and: [ candidate gearSlotIdentifier = slot ] ].
+		row := CIInventoryReadStore new
+				grantItem: type id
+				type: type id
+				values: (runner
+						generationValuesFor: type generationLayout
+						layoutBoundary: #maximum)
+				from: catalog
+				forOwner: 'sets'
+				using: [ 0 ].
+		row equippedSlotIdentifier: slot.
+		row ].
+	evaluate := [ :family :rows :mode | 
+		(CILoadoutFamilyEvaluator new
+			evaluateRows: rows
+			catalogue: catalog
+			mode: mode) detect: [ :activation | activation family id = family ] ].
+	gila := 'brand.workbook.gilaguard'.
+	eclipse := 'eclipseProtocol'.
+	#('Nightwatcher' 'Chill Out' 'Pointman')
+		do: [ :name | 
+			| variant |
+			variant := catalog
+					typeAt: (catalog namedGearReferenceAt: name) itemDefinitionIdentifier.
+			self assert: variant gearFamily identicalTo: (catalog gearFamilyAt: gila) ].
+	#(0 1 2 3)
+		do: [ :size | 
+			| rows activation |
+			rows := (#('Mask' 'Gloves' 'KneePads') first: size)
+					collect: [ :slot | make value: gila value: slot ].
+			activation := evaluate
+					value: gila
+					value: rows
+					value: #pve.
+			self
+				assert: (activation activeTiers collect: #pieceCount) asArray
+				equals: (1 to: size) asArray.
+			size = 2
+				ifTrue: [ self assert: activation modifiers last magnitude equals: 0.20.
+					self
+						assert: (evaluate
+								value: gila
+								value: rows
+								value: #pvp) modifiers last magnitude
+						equals: 0.15 ] ].
+	mask := make value: eclipse value: 'Mask'.
+	gloves := make value: eclipse value: 'Gloves'.
+	knees := make value: eclipse value: 'KneePads'.
+	chest := make value: eclipse value: 'Chest'.
+	backpack := make value: eclipse value: 'Backpack'.
+	base := {mask.
+			gloves.
+			knees}.
+	#(1 2 3)
+		do: [ :size | 
+			| activation |
+			activation := evaluate
+					value: eclipse
+					value: (base first: size)
+					value: #pve.
+			self
+				assert: (activation activeTiers collect: #pieceCount) asArray
+				equals: (2 to: size) asArray.
+			self assertEmpty: activation activeTalents ].
+	{base copyWith: chest.
+		base copyWith: backpack.
+		{mask.
+			gloves.
+			chest.
+			backpack}}
+		withIndexDo: [ :rows :index | 
+			| activation effect spread |
+			activation := evaluate
+					value: eclipse
+					value: rows
+					value: #pve.
+			self
+				assert: (activation activeTiers collect: #pieceCount) asArray
+				equals: #(2 3 4).
+			effect := CIJupiterTransmission forActivation: activation.
+			spread := effect
+					spreadOnKillOf: 'source'
+					statuses: {CICombatStatusApplication
+								status: #burn
+								target: 'source'
+								durationSeconds: 8}
+					targetsAtDistances: {'near' -> 8.
+							'far' -> 12} asDictionary.
+			self assert: spread size equals: (#(2 1 2) at: index).
+			self assert: spread first durationSeconds equals: (#(6 4 6) at: index).
+			self
+				assert: (effect damageMultiplierForStatusAffected: true)
+				equals: (#(1 1.30 1.30) at: index).
+			self assert: (effect damageMultiplierForStatusAffected: false) equals: 1 ]
 ]
 
 { #category : 'tests' }
@@ -6553,7 +6710,7 @@ CIThatGameLaunchInventoryTest >> testWorkbookFamiliesRetainModeColumnsMultiCoreA
 		equals: #('Gearsets!B12' 'Gearsets!B13' 'Gearsets!B14').
 	self assert: core runtimeFamilyIdentifier isNil.
 	eclipse := catalog gearFamilyReferenceAt: 'Eclipse Protocol'.
-	self assert: eclipse runtimeFamilyIdentifier equals: 'jupiterTechnologies'.
+	self assert: eclipse runtimeFamilyIdentifier equals: 'eclipseProtocol'.
 	self assert: (eclipse referencesFor: #vestTalent) equals: #('Gearsets!F15').
 	gila := catalog gearFamilyReferenceAt: 'Gila Guard'.
 	self assert: (gila valuesFor: #pveTwoPiece) equals: #('20% Hazard Protection').

@@ -768,3 +768,24 @@ brand pieces can use `gear.<Brand>.<slot>.<ItemName>`, and
 classified pieces can use `gear.classified.<Set>.<slot>.<ItemName>`.
 The local test snapshot keeps its existing instance IDs and talents
 with five canonical gear definition references.
+
+## Gila Guard and Eclipse Protocol regular gear
+
+Brandsets C6:M6, Gearsets B15:I15 and A16, and Attribute Info A66
+anchor the two regular lineups. Each has five non-holster slots and
+typed core, minor and socket layouts. Regular item labels are generated
+from family and slot. Gila uses two basic minor slots, and Eclipse uses
+one for the classified layout. The family rows do not enumerate model
+names or per-piece roll distributions. Gila chest and backpack pools
+contain the standard slot talents already implemented and checked in GT.
+Other possible standard talents and roll weights are unspecified.
+Nightwatcher, Chill Out and Pointman reference Gila Guard by object.
+The workbook establishes family membership without identifying a specific
+generic model as the base of each named variant.
+
+Eclipse Protocol has its own family identity. It reuses the existing
+Indirect Transmission execution behavior and points its chest and backpack
+pieces to the set upgrades. Verified generation and reload for all ten
+pieces and all registered Gila talent options, Gila thresholds and PvP
+Hazard Protection, Eclipse thresholds, and both upgrades independently
+and together.
