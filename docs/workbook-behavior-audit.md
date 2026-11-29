@@ -567,3 +567,13 @@ cores for ten seconds, and the 300-second trophy stack bonuses capped
 at 30. Stack refresh, pickup ownership and roll distributions remain
 unspecified. The generated object's Magritte descriptions expose all
 three attributes as cores after snapshot reload.
+
+## NinjaBike Messenger Backpack
+
+Gear Named + Exotics F85:K85 and D86 specifies three cores:
+1.5–15% Weapon Damage, 16,594–170,000 Armor, and fixed +1 Utility.
+The backpack has no minors and one gear mod socket. Resourceful
+contributes one piece toward the requirement of equipped brand or
+gear sets and can contribute to multiple sets simultaneously.
+Set evaluation order and undocumented roll distributions remain
+unspecified.

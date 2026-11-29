@@ -2543,7 +2543,7 @@ CIThatGameLaunchInventoryTest >> testNamedGearReferencesPreserveSplitRowsAndExpo
 	self assert: (rows count: [ :each | each kind = #exotic ]) equals: 32.
 	self
 		assert: (rows count: [ :each | each itemDefinitionIdentifier notNil ])
-		equals: 68.
+		equals: 69.
 	reference := catalog namedGearReferenceAt: 'Vile'.
 	self assert: (reference fieldAt: #talent) equals: 'Toxic Delivery'.
 	self
@@ -2593,6 +2593,43 @@ CIThatGameLaunchInventoryTest >> testNamedGearReferencesPreserveSplitRowsAndExpo
 	self assert: gloves gearSlotIdentifier equals: 'Gloves'.
 	self assert: gloves rolledAttributes first value equals: 0.16.
 	self assertEmpty: gloves modSlots
+]
+
+{ #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testNinjaBikeMessengerBackpackPreservesThreeCoreAttributesAfterReload [
+	| catalog type talent path store item cores |
+	catalog := CIGameItemTypes buildCatalog.
+	type := catalog typeAt: 'gear.workbook.ninjaBikeMessengerBackpack'.
+	self
+		assert: (type generationLayout slots collect: #role)
+		equals: #(core core core).
+	talent := (type magritteDescription children
+			detect: [ :description | description label = 'Fixed talent' ]) read: type.
+	self assert: talent identicalTo: (catalog talentAt: 'resourceful').
+	self
+		assert: (talent parameters at: #eligibleSetKinds)
+		equals: #(gearSet brandSet).
+	self assert: (talent parameters at: #supportsMultipleSetsSimultaneously).
+	path := (directory / 'ninjabike.ston') fullName.
+	store := CIInventorySnapshotStore at: path.
+	store
+		grantItem: 'ninjabike'
+		type: type id
+		values: {'core' -> 0.10.
+				'armorCore' -> 50000} asDictionary
+		from: catalog
+		forOwner: 'ninjabike-owner'.
+	item := ((CIInventorySnapshotStore at: path) allRowsForOwner: 'ninjabike-owner')
+			first.
+	cores := (item magritteDescription children
+			detect: [ :description | description label = 'Core attributes' ]) read: item.
+	self assert: (cores collect: #value) equals: #(0.10 50000 1).
+	self
+		assertEmpty: ((item magritteDescription children
+				detect: [ :description | description label = 'Rolled minor attributes' ])
+				read: item).
+	self assert: item talentIdentifier equals: talent id.
+	self assert: item modSlots size equals: 1
 ]
 
 { #category : 'tests' }
