@@ -537,6 +537,11 @@ CIWeaponTalentEncounter >> recordPummelKillFrom: itemId at: seconds [
 { #category : 'combat' }
 CIWeaponTalentEncounter >> recordReloadFrom: itemId magazineCapacity: capacity roundsBeforeReload: remaining at: seconds [
 	self advanceTo: seconds.
+	mechanic = #jazzHands
+		ifTrue: [ (itemId = weaponIdentifier
+				and: [ remaining >= 0 and: [ remaining < capacity ] ]) ifFalse: [ ^ nil ].
+			^ {#reloadSpeed -> (parameters at: #reloadSpeedBonus ifAbsent: [ nil ])}
+				asDictionary ].
 	mechanic = #pumpedUp
 		ifTrue: [ itemId = weaponIdentifier
 				ifTrue: [ self addTimedWeaponDamageStackAt: seconds ].

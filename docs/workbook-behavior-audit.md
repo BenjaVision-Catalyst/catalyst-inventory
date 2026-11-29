@@ -1915,3 +1915,12 @@ documented magnitude or roll eligibility in the workbook. Both
 use the same passive shot rule. Standard returns an unspecified
 modifier and stays outside production roll pools. Tests verify
 both paths after inventory reload.
+
+## Jazz Hands and Perfect Jazz Hands
+
+Weapons Named + Exotics E56 documents a 50% Reload Speed bonus for
+Perfect Jazz Hands on Cuélebre. Standard Jazz Hands has no documented
+magnitude or roll eligibility. Both use the same reload event rule.
+Tests verify empty and partial reloads for both variants after inventory
+reload. The workbook supplies no formula for converting Reload Speed
+bonuses to reload times.

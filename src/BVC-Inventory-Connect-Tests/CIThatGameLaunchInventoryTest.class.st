@@ -5754,6 +5754,66 @@ CIThatGameLaunchInventoryTest >> testInvestorUsesAnyCoreAndThreeRestrictedMinorS
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testJazzHandsCombatEventsForBothVariants [
+	| catalog store specs |
+	catalog := CIGameItemTypes buildCatalog.
+	store := CIInventoryReadStore new.
+	specs := #(#('weapon.assaultRifle.AUGA3CQC' 'jazzHands' nil) #('weapon.shotgun.named.Cuélebre' 'weapon.shotgun.named.Cuélebre.talent' 0.50)).
+	self deny: ((catalog talentPoolFor: specs first first) includes: 'jazzHands').
+	catalog talentPool: #('jazzHands') for: specs first first.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| id pool roll item |
+			id := spec first.
+			pool := catalog talentPoolFor: id.
+			roll := ((pool indexOf: spec second) - 0.5) / pool size.
+			item := store
+					grantItem: id
+					type: id
+					values: {'weaponDamage' -> 0.10} asDictionary
+					from: catalog
+					forOwner: id
+					using: [ roll ].
+			self assert: item talentIdentifier equals: spec second.
+			item equippedSlotIdentifier: (catalog typeAt: id) slotIdentifier.
+			service replaceReadRows: {item} forOwner: id ].
+	service stop.
+	service := nil.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| encounter id modifiers |
+			id := spec first.
+			encounter := service weaponTalentEncounterFor: id forVerifiedUser: id.
+			self
+				assert: (encounter
+						recordReloadFrom: 'other'
+						magazineCapacity: 30
+						roundsBeforeReload: 0
+						at: 0) isNil.
+			modifiers := encounter
+					recordReloadFrom: id
+					magazineCapacity: 30
+					roundsBeforeReload: 0
+					at: 1.
+			self assert: (modifiers at: #reloadSpeed) equals: spec third.
+			self
+				assert: (encounter
+						recordReloadFrom: id
+						magazineCapacity: 30
+						roundsBeforeReload: 1
+						at: 10)
+				equals: modifiers.
+			self
+				assert: (encounter
+						recordReloadFrom: id
+						magazineCapacity: 30
+						roundsBeforeReload: 30
+						at: 11) isNil ]
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testJupiterCombatSpreadUsesRangeAndDocumentedRefresh [
 	| owner catalog rows encounter statuses targets result |
 	self startInventory.

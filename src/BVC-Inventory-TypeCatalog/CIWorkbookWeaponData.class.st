@@ -367,6 +367,10 @@ CIWorkbookWeaponData class >> importedCombatParametersFor: row evidence: source 
 		ifTrue: [ ^ {#weaponMechanic -> #distance.
 				#optimalRangeBonus -> 1.0.
 				#evidence -> source} asDictionary ].
+	row = 'C56'
+		ifTrue: [ ^ {#weaponMechanic -> #jazzHands.
+				#reloadSpeedBonus -> 0.50.
+				#evidence -> source} asDictionary ].
 	spec := #(#('C3' ranger #(#(distanceStepMetres 3) #(damageAmplificationPerStep 0.02))) #('C33' sadist #(#(damageAgainstBleeding 0.35) #(killThreshold 3) #(status bleed))) #('C70' spike #(#(gadgetDamage 0.25) #(durationSeconds 15))) #('C72' inSync #(#(skillDamageOnWeaponHit 0.20) #(weaponDamageOnSkillUseOrHit 0.20) #(durationSeconds 5) #(dualBuffMultiplier 2))) #('C78' ranger #(#(distanceStepMetres 3) #(damageAmplificationPerStep 0.02))))
 			detect: [ :entry | entry first = row ]
 			ifNone: [ ^ Dictionary new ].
@@ -749,7 +753,15 @@ CIWorkbookWeaponData class >> registerStandardCombatTalentsIn: catalog [
 				eligibility: #weapon
 				parameters: {#weaponMechanic -> #distance.
 						#evidence -> 'Weapons Named + Exotics!E55 (Perfect only)'} asDictionary
-				comment: 'Standard Optimal Range bonus and weapon eligibility are unspecified in the workbook.')
+				comment: 'Standard Optimal Range bonus and weapon eligibility are unspecified in the workbook.').
+	catalog
+		registerTalent: (CIItemTalent
+				id: 'jazzHands'
+				name: 'Jazz Hands'
+				eligibility: #weapon
+				parameters: {#weaponMechanic -> #jazzHands.
+						#evidence -> 'Weapons Named + Exotics!E56 (Perfect only)'} asDictionary
+				comment: 'Standard Reload Speed bonus and weapon eligibility are unspecified in the workbook.')
 ]
 
 { #category : 'registration' }
