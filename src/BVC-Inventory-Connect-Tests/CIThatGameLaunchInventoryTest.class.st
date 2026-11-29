@@ -1091,6 +1091,112 @@ CIThatGameLaunchInventoryTest >> testBTSUDataglovesGeneratesAndReloads [
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testBackfireCombatEventsAfterReload [
+	| catalog type store id owner item encounter damage bonus bleed |
+	catalog := CIGameItemTypes buildCatalog.
+	type := catalog typeAt: 'weapon.smg.exotic.Backfire'.
+	store := CIInventoryReadStore new.
+	id := 'generated-backfire'.
+	owner := 'backfire-owner'.
+	self startInventory.
+	item := store
+			grantItem: id
+			type: type id
+			values: {'weaponDamage' -> 0.10} asDictionary
+			from: catalog
+			forOwner: owner
+			using: [ 0.5 ].
+	self assert: item talentIdentifier equals: type id , '.talent'.
+	service replaceReadRows: {item} forOwner: owner.
+	service
+		equipWeapon: id
+		inSlot: type slotIdentifier
+		forVerifiedUser: owner.
+	service stop.
+	service := nil.
+	self startInventory.
+	encounter := service exoticWeaponEncounterFor: id forVerifiedUser: owner.
+	self assert: encounter evidence equals: 'Weapons Named + Exotics!E128'.
+	damage := [ :time | 
+		encounter
+			recordBackfireDamageFrom: id
+			toEnemy: 'enemy'
+			amount: 100
+			at: time ].
+	bonus := [ :time | encounter backfireCriticalHitDamageBonusFrom: id at: time ].
+	self
+		assert: (encounter
+				reloadBackfireFrom: id
+				owner: owner
+				viaParkour: false
+				at: 0) isNil.
+	self
+		deny: (encounter
+				recordBackfireDamageFrom: 'other'
+				toEnemy: 'enemy'
+				amount: 100
+				at: 0).
+	self
+		deny: (encounter
+				recordBackfireDamageFrom: id
+				toEnemy: nil
+				amount: 100
+				at: 0).
+	self
+		deny: (encounter
+				recordBackfireDamageFrom: id
+				toEnemy: 'enemy'
+				amount: 0
+				at: 0).
+	self assert: (bonus value: 0) equals: 0.
+	self assert: (damage value: 0).
+	self assert: (bonus value: 0) equals: 2 / 100.
+	bleed := encounter
+			reloadBackfireFrom: id
+			owner: owner
+			viaParkour: false
+			at: 0.
+	self assert: bleed armorDamageFraction equals: 5 / 1000.
+	98 timesRepeat: [ damage value: 1 ].
+	self assert: (bonus value: 1) equals: 198 / 100.
+	damage value: 2.
+	damage value: 3.
+	self assert: (bonus value: 3) equals: 2.
+	self
+		assert: (encounter backfireCriticalHitDamageBonusFrom: 'other' at: 3)
+		equals: 0.
+	self
+		assert: (encounter
+				reloadBackfireFrom: 'other'
+				owner: owner
+				viaParkour: false
+				at: 3) isNil.
+	self
+		assert: (encounter
+				reloadBackfireFrom: id
+				owner: owner
+				viaParkour: true
+				at: 3) isNil.
+	bleed := encounter
+			reloadBackfireFrom: id
+			owner: owner
+			viaParkour: false
+			at: 3.
+	self assert: bleed statusIdentifier equals: #bleed.
+	self assert: bleed targetIdentifier equals: owner.
+	self assert: bleed durationSeconds equals: 10.
+	self assert: (bleed armorDamageFractionDescription read: bleed) equals: 1 / 2.
+	self assert: (bonus value: 9.99) equals: 2.
+	self assert: (bonus value: 10) equals: 198 / 100.
+	self assert: (bonus value: 11) equals: 2 / 100.
+	self assert: (bonus value: 12) equals: 0.
+	self assert: bleed armorDamageFraction equals: 1 / 2.
+	damage value: 13.
+	encounter := service exoticWeaponEncounterFor: id forVerifiedUser: owner.
+	self assert: (bonus value: 0) equals: 0
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testBackupBoomstickGeneratesAsShotgunInSidearmSlot [
 	| catalog weapon item |
 	catalog := CIGameItemTypes buildCatalog.

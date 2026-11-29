@@ -2100,3 +2100,11 @@ GT records each accepted hit's supplied Weapon Damage and independent expiry. Th
 `CIThatGameLaunchInventoryTest>>testPestilenceCombatEventsAfterReload` verifies the existing weapon through generation, equip and service reload. The combat trace covers source eligibility, damage and expiry, independent targets, the 50-stack cap, death transfer at and beyond 25 metres, an occupied recipient, missing recipients and a fresh encounter.
 
 Backfire’s Payment in Kind at `E128` follows in workbook order.
+
+### Backfire — Payment in Kind
+
+The current workbook export agrees with the retained snapshot at `Weapons Named + Exotics!E128:F128`, `J128` and `Weapons!E155:F155`. The existing `weapon.smg.exotic.Backfire` catalog entry already pins Payment in Kind. E128 gives +2% Critical Hit Damage for 10 seconds per stack earned by dealing damage to an enemy, up to 100 stacks. On reload it specifies a 10-second self-bleed with 0.5% armor damage per stack. J128 explicitly exempts reloads caused by NinjaBike Messenger Kneepads. That resolves the general reload wording for Parkour! events.
+
+GT tracks expiry per stack, preserves existing stacks at cap, and reads the current count on reload without spending it. A normal Backfire reload snapshots the damage fraction for the self-bleed. At zero stacks there is no application. The event caller identifies a Parkour! reload, which suppresses the bleed. This migration does not implement the kneepads' Parkour! activation. E128 and J128 leave shared refresh, cap replacement, swap behavior, bleed tick cadence, the detailed armor basis, resistance and overlapping bleeds unspecified.
+
+`CIThatGameLaunchInventoryTest>>testBackfireCombatEventsAfterReload` generates, equips and reloads Backfire through the service, then verifies damage and reload eligibility, independent expiry, the 100-stack cap, self-bleed magnitude and duration, the Parkour! exception, and a fresh encounter. The Chatterbox's Incessant Chatter at `E130` follows in workbook order and already has encounter code to compare with the workbook.

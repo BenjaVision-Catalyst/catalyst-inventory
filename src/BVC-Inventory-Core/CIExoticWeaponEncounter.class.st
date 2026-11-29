@@ -28,7 +28,8 @@ Class {
 		'perturbHolsteredAt',
 		'perturbBonusUntil',
 		'coverShooterExpiresAt',
-		'plagueStacksByTarget'
+		'plagueStacksByTarget',
+		'backfireStackExpiries'
 	],
 	#category : 'BVC-Inventory-Core',
 	#package : 'BVC-Inventory-Core'
@@ -145,6 +146,22 @@ CIExoticWeaponEncounter >> ardentShotFrom: itemId enemyHit: targetId at: seconds
 	hitStacks := hitStacks + 1 min: capacity.
 	(wasFull and: [ targetId notNil ]) ifFalse: [ ^ nil ].
 	^ CICombatStatusApplication status: #burn target: targetId
+]
+
+{ #category : 'combat' }
+CIExoticWeaponEncounter >> backfireCriticalHitDamageBonusFrom: itemId at: seconds [
+	| count |
+	count := self backfireStackCountAt: seconds.
+	(mechanic = #paymentInKind and: [ itemId = weaponIdentifier ]) ifFalse: [ ^ 0 ].
+	^ count * (parameters at: #criticalHitDamagePerStack)
+]
+
+{ #category : 'combat' }
+CIExoticWeaponEncounter >> backfireStackCountAt: seconds [
+	self advanceTo: seconds.
+	mechanic = #paymentInKind ifFalse: [ ^ 0 ].
+	backfireStackExpiries removeAllSuchThat: [ :expiry | expiry <= seconds ].
+	^ backfireStackExpiries size
 ]
 
 { #category : 'combat' }
@@ -380,7 +397,7 @@ CIExoticWeaponEncounter >> expireBluescreenMarkOn: targetId [
 { #category : 'initialization' }
 CIExoticWeaponEncounter >> initializeWeapon: itemId talent: talent magazineCapacity: capacity [
 	| rule |
-	rule := #(#(plagueOfTheOutcasts 'weapon.lmg.exotic.Pestilence.talent' 'Weapons Named + Exotics!E126') #(pakhan 'weapon.lmg.exotic.Pakhan.talent' 'Weapons Named + Exotics!E124') #(ardent 'weapon.lmg.exotic.IronLung.talent' 'Weapons Named + Exotics!E122') #(coverShooter 'weapon.lmg.exotic.BigAlejandro.talent' 'Weapons Named + Exotics!E118') #(bulletHell 'weapon.lmg.exotic.BulletKing.talent' 'Weapons Named + Exotics!E116') #(perturb 'weapon.assaultRifle.exotic.Agitator.talent' 'Weapons Named + Exotics!E114') #(unnerve 'weapon.assaultRifle.exotic.Strega.talent' 'Weapons Named + Exotics!E110') #(bigGameHunter 'weapon.assaultRifle.exotic.TheBighorn.talent' 'Weapons Named + Exotics!E108') #(actumEst 'weapon.assaultRifle.exotic.StElmosEngine.talent' 'Weapons Named + Exotics!E106') #(eagleStrike 'weapon.assaultRifle.exotic.EagleBearer.talent' 'Weapons Named + Exotics!E104') #(caduceus 'weapon.assaultRifle.exotic.CaduceusPTS.talent' 'Weapons Named + Exotics!E102') #(adaptiveInstincts 'weapon.assaultRifle.exotic.Chameleon.talent' 'Weapons Named + Exotics!E100') #(chatterbox 'incessantChatter' 'Weapons Named + Exotics!E130') #(capacitor 'capacitance' 'Weapons Named + Exotics!E112') #(liberty 'libertyOrDeath' 'Weapons Named + Exotics!E173') #(doctorHome 'doctorHome' 'Weapons Named + Exotics!E156') #(nemesis 'electromagneticAccelerator' 'Weapons Named + Exotics!E167') #(scorpio 'septicShock' 'Weapons Named + Exotics!E148') #(bluescreen 'disruptorRounds' 'Weapons Named + Exotics!E120'))
+	rule := #(#(paymentInKind 'weapon.smg.exotic.Backfire.talent' 'Weapons Named + Exotics!E128') #(plagueOfTheOutcasts 'weapon.lmg.exotic.Pestilence.talent' 'Weapons Named + Exotics!E126') #(pakhan 'weapon.lmg.exotic.Pakhan.talent' 'Weapons Named + Exotics!E124') #(ardent 'weapon.lmg.exotic.IronLung.talent' 'Weapons Named + Exotics!E122') #(coverShooter 'weapon.lmg.exotic.BigAlejandro.talent' 'Weapons Named + Exotics!E118') #(bulletHell 'weapon.lmg.exotic.BulletKing.talent' 'Weapons Named + Exotics!E116') #(perturb 'weapon.assaultRifle.exotic.Agitator.talent' 'Weapons Named + Exotics!E114') #(unnerve 'weapon.assaultRifle.exotic.Strega.talent' 'Weapons Named + Exotics!E110') #(bigGameHunter 'weapon.assaultRifle.exotic.TheBighorn.talent' 'Weapons Named + Exotics!E108') #(actumEst 'weapon.assaultRifle.exotic.StElmosEngine.talent' 'Weapons Named + Exotics!E106') #(eagleStrike 'weapon.assaultRifle.exotic.EagleBearer.talent' 'Weapons Named + Exotics!E104') #(caduceus 'weapon.assaultRifle.exotic.CaduceusPTS.talent' 'Weapons Named + Exotics!E102') #(adaptiveInstincts 'weapon.assaultRifle.exotic.Chameleon.talent' 'Weapons Named + Exotics!E100') #(chatterbox 'incessantChatter' 'Weapons Named + Exotics!E130') #(capacitor 'capacitance' 'Weapons Named + Exotics!E112') #(liberty 'libertyOrDeath' 'Weapons Named + Exotics!E173') #(doctorHome 'doctorHome' 'Weapons Named + Exotics!E156') #(nemesis 'electromagneticAccelerator' 'Weapons Named + Exotics!E167') #(scorpio 'septicShock' 'Weapons Named + Exotics!E148') #(bluescreen 'disruptorRounds' 'Weapons Named + Exotics!E120'))
 			detect: [ :spec | spec second = talent id ]
 			ifNone: [ self error: 'Unsupported exotic weapon talent' ].
 	weaponIdentifier := itemId copy.
@@ -404,6 +421,8 @@ CIExoticWeaponEncounter >> initializeWeapon: itemId talent: talent magazineCapac
 	mechanic = #unnerve ifTrue: [ unnerveMarksByTarget := Dictionary new ].
 	mechanic = #plagueOfTheOutcasts
 		ifTrue: [ plagueStacksByTarget := Dictionary new ].
+	mechanic = #paymentInKind
+		ifTrue: [ backfireStackExpiries := OrderedCollection new ].
 	^ self
 ]
 
@@ -556,6 +575,21 @@ CIExoticWeaponEncounter >> recordArdentSwapFrom: previous to: next at: seconds [
 	(mechanic = #ardent
 		and: [ previous = weaponIdentifier and: [ previous ~= next ] ])
 		ifTrue: [ hitStacks := 0 ]
+]
+
+{ #category : 'combat' }
+CIExoticWeaponEncounter >> recordBackfireDamageFrom: itemId toEnemy: targetId amount: damage at: seconds [
+	| count |
+	count := self backfireStackCountAt: seconds.
+	(mechanic = #paymentInKind
+		and: [ itemId = weaponIdentifier and: [ targetId notNil ] ])
+		ifFalse: [ ^ false ].
+	(damage isNumber and: [ damage >= 0 ])
+		ifFalse: [ self error: 'Invalid enemy damage' ].
+	damage = 0 ifTrue: [ ^ false ].
+	count < (parameters at: #maxStacks)
+		ifTrue: [ backfireStackExpiries add: seconds + (parameters at: #stackDurationSeconds) ].
+	^ true
 ]
 
 { #category : 'combat' }
@@ -846,6 +880,18 @@ CIExoticWeaponEncounter >> refreshAdaptiveInstinctsOutOfCombatAt: seconds [
 		do: [ :zone | 
 			seconds < (adaptiveExpiryByZone at: zone)
 				ifTrue: [ adaptiveExpiryByZone at: zone put: seconds + (parameters at: #durationSeconds) ] ]
+]
+
+{ #category : 'combat' }
+CIExoticWeaponEncounter >> reloadBackfireFrom: itemId owner: ownerId viaParkour: parkourReload at: seconds [
+	| count |
+	count := self backfireStackCountAt: seconds.
+	(itemId = weaponIdentifier and: [ count > 0 and: [ parkourReload not ] ])
+		ifFalse: [ ^ nil ].
+	^ CIBackfireBleedApplication
+		owner: ownerId
+		durationSeconds: (parameters at: #bleedDurationSeconds)
+		armorDamageFraction: count * (parameters at: #armorDamageFractionPerStack)
 ]
 
 { #category : 'private' }
