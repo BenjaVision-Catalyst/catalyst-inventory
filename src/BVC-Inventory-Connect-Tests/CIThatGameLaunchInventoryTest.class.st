@@ -4286,6 +4286,104 @@ CIThatGameLaunchInventoryTest >> testImportedFixedWeaponTalentsAndAttachmentsSur
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testImportedWeaponTalentsReuseCombatEventsAfterRestart [
+	| owner catalog store make rows ranger harmony surge carnage legacyType legacyTalent legacyPolicy legacy |
+	owner := 'imported-combat'.
+	catalog := CIGameItemTypes buildCatalog.
+	store := CIInventoryReadStore new.
+	make := [ :reference | 
+		| type row |
+		type := catalog typeAt: reference itemDefinitionIdentifier.
+		row := store
+				grantItem: reference id
+				type: type id
+				values: {'weaponDamage' -> 0.10} asDictionary
+				from: catalog
+				forOwner: owner
+				using: [ self error: 'Expected fixed talent' ].
+		row equippedSlotIdentifier: 'RangedWeapon'.
+		row ].
+	rows := #('C3' 'C33' 'C70' 'C72' 'C78')
+			collect: [ :id | make value: (catalog weaponReferenceAt: 'Weapons Named + Exotics!' , id) ].
+	legacyType := catalog typeAt: rows first definitionIdentifier.
+	legacyTalent := CIItemTalent
+			id: rows first talentIdentifier
+			name: 'Perfect Ranger'
+			eligibility: #weapon
+			parameters: Dictionary new.
+	legacyPolicy := CIWeaponGenerationPolicy
+			damage: (CIWeaponDamageRollRule minimum: 0.0 maximum: 0.15)
+			talents: {legacyTalent}
+			sockets: #().
+	legacy := legacyType
+			inventoryItem: 'legacy-archivist'
+			values: {'weaponDamage' -> 0.10} asDictionary
+			talentIdentifier: legacyTalent id.
+	legacy
+		pinNamedWeaponGeneration: (legacyPolicy generateWithDamageRoll: 0.10 using: [ 0 ])
+		policy: legacyPolicy.
+	legacy equippedSlotIdentifier: 'RangedWeapon'.
+	self startInventory.
+	service replaceReadRows: rows , {legacy} forOwner: owner.
+	service stop.
+	service := nil.
+	self startInventory.
+	{rows first itemIdentifier.
+		rows fifth itemIdentifier.
+		legacy itemIdentifier}
+		do: [ :id | 
+			ranger := service weaponTalentEncounterFor: id forVerifiedUser: owner.
+			self assert: (ranger weaponDamageMultiplierAtDistance: 2.99) equals: 1.
+			self assert: (ranger weaponDamageMultiplierAtDistance: 6) closeTo: 1.04 ].
+	carnage := service
+			weaponTalentEncounterFor: rows second itemIdentifier
+			forVerifiedUser: owner.
+	self assert: (carnage weaponDamageBonusAgainstBleeding: true) equals: 0.35.
+	self assert: (carnage weaponDamageBonusAgainstBleeding: false) equals: 0.
+	carnage recordEnemyKillFrom: rows second itemIdentifier at: 0.
+	carnage recordEnemyKillFrom: 'other' at: 1.
+	carnage recordEnemyKillFrom: rows second itemIdentifier at: 2.
+	self
+		assert: (carnage consumeStatusOnEnemyHitFrom: rows second itemIdentifier at: 2) isNil.
+	carnage recordEnemyKillFrom: rows second itemIdentifier at: 3.
+	self assert: (carnage consumeStatusOnEnemyHitFrom: 'other' at: 4) isNil.
+	self
+		assert: (carnage consumeStatusOnEnemyHitFrom: rows second itemIdentifier at: 4)
+		equals: #bleed.
+	self
+		assert: (carnage consumeStatusOnEnemyHitFrom: rows second itemIdentifier at: 5) isNil.
+	surge := service
+			weaponTalentEncounterFor: rows third itemIdentifier
+			forVerifiedUser: owner.
+	surge
+		recordEnemyHitFrom: 'other'
+		critical: false
+		headshot: true
+		at: 0.
+	self assert: ((surge damageBonusesAt: 1) at: #skillDamage) equals: 0.
+	surge
+		recordEnemyHitFrom: rows third itemIdentifier
+		critical: false
+		headshot: true
+		at: 2.
+	self assert: ((surge damageBonusesAt: 16.99) at: #skillDamage) equals: 0.25.
+	self assert: ((surge damageBonusesAt: 17) at: #skillDamage) equals: 0.
+	harmony := service
+			weaponTalentEncounterFor: rows fourth itemIdentifier
+			forVerifiedUser: owner.
+	harmony
+		recordEnemyHitFrom: rows fourth itemIdentifier
+		critical: false
+		at: 0.
+	self assert: ((harmony damageBonusesAt: 0) at: #skillDamage) equals: 0.20.
+	harmony recordGadgetUseOrDamageAt: 1.
+	self assert: ((harmony damageBonusesAt: 1) at: #weaponDamage) equals: 0.40.
+	self assert: ((harmony damageBonusesAt: 1) at: #skillDamage) equals: 0.40.
+	self assert: ((harmony damageBonusesAt: 5) at: #weaponDamage) equals: 0.20.
+	self assert: ((harmony damageBonusesAt: 6) at: #weaponDamage) equals: 0
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testInSyncEffectsOverlapAndExpireIndependently [
 	| owner catalog weapon encounter |
 	self startInventory.

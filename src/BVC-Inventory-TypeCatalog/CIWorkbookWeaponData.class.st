@@ -17,7 +17,9 @@ CIWorkbookWeaponData class >> configureImportedNamedWeapon: weapon statistics: s
 							id: weapon id , '.talent'
 							name: row second
 							eligibility: #weapon
-							parameters: Dictionary new
+							parameters: (self
+									importedCombatParametersFor: row first
+									evidence: (detail evidenceForField: #talentOrAttribute))
 							comment: (detail fieldAt: #talentOrAttribute)) ].
 	attachments := detail kind = #exotic
 			ifTrue: [ self documentedFactoryAttachmentsFor: weapon detail: detail ]
@@ -115,6 +117,19 @@ CIWorkbookWeaponData class >> documentedFixedMountsFor: weapon statistics: stats
 				evidence: (mount inheritedEvidence
 						ifNil: [ mount evidence ]
 						ifNotNil: [ :carryForward | mount evidence , ', ' , carryForward ]) ]
+]
+
+{ #category : 'registration' }
+CIWorkbookWeaponData class >> importedCombatParametersFor: row evidence: source [
+	| spec params |
+	spec := #(#('C3' ranger #(#(distanceStepMetres 3) #(damageAmplificationPerStep 0.02))) #('C33' sadist #(#(damageAgainstBleeding 0.35) #(killThreshold 3) #(status bleed))) #('C70' spike #(#(gadgetDamage 0.25) #(durationSeconds 15))) #('C72' inSync #(#(skillDamageOnWeaponHit 0.20) #(weaponDamageOnSkillUseOrHit 0.20) #(durationSeconds 5) #(dualBuffMultiplier 2))) #('C78' ranger #(#(distanceStepMetres 3) #(damageAmplificationPerStep 0.02))))
+			detect: [ :entry | entry first = row ]
+			ifNone: [ ^ Dictionary new ].
+	params := {#weaponMechanic -> spec second.
+			#evidence -> source} asDictionary.
+	spec third
+		do: [ :parameter | params at: parameter first put: parameter second ].
+	^ params
 ]
 
 { #category : 'workbook data' }

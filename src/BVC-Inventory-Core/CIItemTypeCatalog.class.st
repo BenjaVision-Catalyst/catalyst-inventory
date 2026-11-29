@@ -430,7 +430,13 @@ CIItemTypeCatalog >> talentForEquipment: item ifAbsent: absent [
 	id := item talentIdentifier ifNil: [ ^ absent value ].
 	((item isKindOf: CIInventoryWeaponToolSummary)
 		and: [ item namedWeaponGenerationPolicy notNil ])
-		ifTrue: [ ^ item rolledWeaponTalent ifNil: absent ].
+		ifTrue: [ | pinned current |
+			pinned := item rolledWeaponTalent ifNil: [ ^ absent value ].
+			(pinned parameters includesKey: #weaponMechanic) ifTrue: [ ^ pinned ].
+			current := self talentAt: id ifAbsent: [ ^ pinned ].
+			^ (current parameters includesKey: #weaponMechanic)
+				ifTrue: [ current ]
+				ifFalse: [ pinned ] ].
 	definition := (item respondsTo: #weaponDefinitionRevision)
 			ifTrue: [ item weaponDefinitionRevision ].
 	^ definition

@@ -1374,3 +1374,18 @@ carry-forward fixed mounts from the statistics sheet. Slot counts and
 missing-slot markers alone do not identify replaceable interfaces, so
 they do not generate compatible attachment lists. Previously registered
 weapon policies remain authoritative for their existing definitions.
+
+## Shared combat rules for newly imported weapon talents
+
+Five imported definitions now use four existing weapon encounter rules.
+The Archivist and Ekim's Long Stick use Perfect Ranger's 2% amplifier per
+complete 3 metres. Carnage uses Perfect Sadist's 35% weapon damage against
+bleeding targets and grants one bleed hit after three kills. Surge uses
+Perfect Spike's 25% gadget damage for 15 seconds after a headshot.
+Harmony uses Perfectly In Sync's 20% weapon and gadget damage buffs,
+each lasting five seconds and doubling while both are active.
+
+The GT combat test generates and equips the weapons, restarts the
+inventory service, and exercises the distance, kill, hit and gadget-use
+paths. It also verifies that a previously saved matching fixed talent
+without combat parameters resolves through the catalog.
