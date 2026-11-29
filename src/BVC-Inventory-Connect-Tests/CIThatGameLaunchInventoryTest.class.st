@@ -6487,7 +6487,7 @@ CIThatGameLaunchInventoryTest >> testPerfectSledgehammerCombatEventsForBothImpor
 			self assert: (mark at: #target) equals: 'enemy-b'.
 			self assert: (mark at: #damageToArmorTakenMultiplier) closeTo: 1.40.
 			self assert: (mark at: #movementSpeedMultiplier) closeTo: 0.90.
-			self deny: (mark includesKey: #durationSeconds) ]
+			self assert: (mark at: #durationSeconds) equals: 10 ]
 ]
 
 { #category : 'tests' }
@@ -6596,7 +6596,12 @@ CIThatGameLaunchInventoryTest >> testPerfectThunderStrikeCombatEventsForBothImpo
 						weaponDamageMultiplierOnHitFrom: id
 						targetShocked: true
 						at: 4)
-				closeTo: 1.35 ]
+				closeTo: 1.35.
+			2 timesRepeat: [ encounter recordEnemyKillFrom: id at: 5 ].
+			self assert: (encounter consumeStatusOnEnemyHitFrom: id at: 6) isNil.
+			encounter recordEnemyKillFrom: id at: 7.
+			self assert: (encounter consumeStatusOnEnemyHitFrom: id at: 8) equals: #shock.
+			self assert: (encounter consumeStatusOnEnemyHitFrom: id at: 9) isNil ]
 ]
 
 { #category : 'tests' }
@@ -9260,6 +9265,189 @@ CIThatGameLaunchInventoryTest >> testStandardWeaponClassGenerationUsesOnlyDocume
 				value: 'healthDamage'
 				value: 0.21 ]
 		raise: Error
+]
+
+{ #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testStandardWorkbookWeaponTalentCombatEvents [
+	| catalog store encounter checks |
+	catalog := CIGameItemTypes buildCatalog.
+	store := CIInventoryReadStore new.
+	self startInventory.
+	CIWorkbookWeaponData standardCombatTalentRows
+		do: [ :spec | 
+			| talentId typeId pool roll item |
+			talentId := spec first.
+			typeId := talentId = 'frenzy'
+					ifTrue: [ 'weapon.lmg.StonerLAMG' ]
+					ifFalse: [ 'weapon.assaultRifle.AUGA3CQC' ].
+			pool := catalog talentPoolFor: typeId.
+			roll := ((pool indexOf: talentId) - 0.5) / pool size.
+			item := store
+					grantItem: talentId
+					type: typeId
+					values: {'weaponDamage' -> 0.10} asDictionary
+					from: catalog
+					forOwner: talentId
+					using: [ roll ].
+			self assert: item talentIdentifier equals: talentId.
+			item equippedSlotIdentifier: 'RangedWeapon'.
+			service replaceReadRows: {item} forOwner: talentId ].
+	self
+		deny: ((catalog talentPoolFor: 'weapon.assaultRifle.AUGA3CQC') includes: 'frenzy').
+	service stop.
+	service := nil.
+	self startInventory.
+	encounter := [ :talentId | service weaponTalentEncounterFor: talentId forVerifiedUser: talentId ].
+	checks := {'killer'
+				-> [ :e | 
+					e
+						recordEnemyKillFrom: 'killer'
+						critical: true
+						at: 0.
+					self
+						assert: ((e damageBonusesAt: 9.99) at: #criticalHitDamage)
+						closeTo: 0.70.
+					self assert: ((e damageBonusesAt: 10) at: #criticalHitDamage) equals: 0 ].
+			'strained'
+				-> [ :e | 
+					e recordWeaponStartedShootingFrom: 'strained' at: 0.
+					self assert: ((e damageBonusesAt: 4) at: #criticalHitDamage) closeTo: 0.50.
+					e recordWeaponStoppedShootingFrom: 'strained' at: 5.
+					self assert: ((e damageBonusesAt: 5) at: #criticalHitDamage) equals: 0 ].
+			'sadist'
+				-> [ :e | self assert: (e weaponDamageBonusAgainstBleeding: true) closeTo: 0.30 ].
+			'spike'
+				-> [ :e | 
+					e
+						recordEnemyHitFrom: 'spike'
+						critical: false
+						headshot: true
+						at: 0.
+					self assert: ((e damageBonusesAt: 14.99) at: #skillDamage) closeTo: 0.20.
+					self assert: ((e damageBonusesAt: 15) at: #skillDamage) equals: 0 ].
+			'flatline'
+				-> [ :e | 
+					self
+						assert: (e
+								weaponDamageMultiplierOnHitFrom: 'flatline'
+								targetPulsed: true
+								at: 0)
+						closeTo: 1.15 ].
+			'sledgehammer'
+				-> [ :e | 
+					| mark |
+					mark := e
+							recordGrenadeDamage: 10
+							toEnemy: 'enemy'
+							from: 'sledgehammer'
+							at: 0.
+					self assert: (mark at: #damageToArmorTakenMultiplier) closeTo: 1.15.
+					self assert: (mark at: #movementSpeedMultiplier) closeTo: 0.80.
+					self assert: (mark at: #durationSeconds) equals: 10 ].
+			'thunderStrike'
+				-> [ :e | 
+					self
+						assert: (e
+								weaponDamageMultiplierOnHitFrom: 'thunderStrike'
+								targetShocked: true
+								at: 0)
+						closeTo: 1.30 ].
+			'pressurePoint'
+				-> [ :e | 
+					self
+						assert: (e
+								weaponDamageMultiplierOnHitFrom: 'pressurePoint'
+								targetStatusAffected: true
+								at: 0)
+						closeTo: 1.15.
+					self
+						assert: (e
+								weaponDamageMultiplierOnHitFrom: 'pressurePoint'
+								targetStatusAffected: false
+								at: 1)
+						equals: 1 ].
+			'precisionStrike'
+				-> [ :e | 
+					4
+						timesRepeat: [ e
+								recordEnemyKillFrom: 'precisionStrike'
+								distanceMetres: 21
+								at: 0 ].
+					self
+						assert: (e
+								recordEnemyHitFrom: 'precisionStrike'
+								distanceMetres: 20
+								at: 1)
+						equals: 3.
+					self
+						assert: (e precisionStrikeDamageMultiplierAgainstEnemyAtMetres: 20 at: 2)
+						closeTo: 1.20.
+					self
+						assert: (e precisionStrikeDamageMultiplierAgainstEnemyAtMetres: 20 at: 6)
+						equals: 1 ].
+			'backAndForth'
+				-> [ :e | 
+					| buffs |
+					buffs := e
+							recordWeaponSwapFrom: 'other'
+							to: 'backAndForth'
+							at: 0.
+					self assert: (buffs at: #rateOfFire) closeTo: 0.10.
+					self assert: (buffs at: #weaponDamage) closeTo: 0.09.
+					buffs := e
+							recordWeaponSwapFrom: 'backAndForth'
+							to: 'other'
+							at: 1.
+					self assert: (buffs at: #rateOfFire) closeTo: 0.05.
+					self assert: (buffs at: #weaponDamage) closeTo: 0.045.
+					self assert: ((e damageBonusesAt: 11) at: #weaponDamage) equals: 0 ].
+			'measured'
+				-> [ :e | 
+					self
+						assert: (e
+								recordWeaponShotFrom: 'measured'
+								magazineCapacity: 30
+								roundsBeforeShot: 16
+								at: 0)
+						equals: {#rateOfFire -> 0.25.
+								#weaponDamage -> -0.25} asDictionary.
+					self
+						assert: (e
+								recordWeaponShotFrom: 'measured'
+								magazineCapacity: 30
+								roundsBeforeShot: 15
+								at: 1)
+						equals: {#rateOfFire -> -0.18.
+								#totalWeaponDamage -> 0.30} asDictionary ].
+			'stabilize'
+				-> [ :e | 
+					61 timesRepeat: [ e recordWeaponShotFrom: 'stabilize' at: 0 ].
+					e recordWeaponStoppedShootingFrom: 'stabilize' at: 1.
+					self assert: ((e stabilizeBonusesAt: 4.99) at: #accuracy) closeTo: 0.60.
+					self assert: ((e stabilizeBonusesAt: 5) at: #stability) equals: 0 ].
+			'frenzy'
+				-> [ :e | 
+					e
+						recordReloadFrom: 'frenzy'
+						magazineCapacity: 28
+						roundsBeforeReload: 0
+						at: 0.
+					self assert: ((e damageBonusesAt: 8.99) at: #rateOfFire) closeTo: 0.06.
+					self assert: ((e damageBonusesAt: 9) at: #weaponDamage) equals: 0 ]}.
+	checks do: [ :check | check value value: (encounter value: check key) ].
+	{'sadist' -> #bleed.
+		'flatline' -> #pulse.
+		'thunderStrike' -> #shock}
+		do: [ :spec | 
+			| e |
+			e := encounter value: spec key.
+			3 timesRepeat: [ e recordEnemyKillFrom: spec key at: 0 ].
+			self assert: (e consumeStatusOnEnemyHitFrom: spec key at: 1) isNil.
+			e recordEnemyKillFrom: spec key at: 2.
+			self
+				assert: (e consumeStatusOnEnemyHitFrom: spec key at: 3)
+				equals: spec value.
+			self assert: (e consumeStatusOnEnemyHitFrom: spec key at: 4) isNil ]
 ]
 
 { #category : 'tests' }

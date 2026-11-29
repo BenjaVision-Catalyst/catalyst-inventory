@@ -236,15 +236,20 @@ CIWeaponTalentEncounter >> recordGadgetUseOrDamageAt: seconds [
 
 { #category : 'combat' }
 CIWeaponTalentEncounter >> recordGrenadeDamage: damage toEnemy: target from: itemId at: seconds [
+	| mark |
 	self advanceTo: seconds.
 	(mechanic = #sledgehammer
 		and: [ itemId = weaponIdentifier and: [ target notNil and: [ damage > 0 ] ] ])
 		ifFalse: [ ^ nil ].
-	^ {#target -> target.
-		#damageToArmorTakenMultiplier
-			-> (1 + (parameters at: #damageToArmorTakenIncrease)).
-		#movementSpeedMultiplier -> (1 - (parameters at: #movementSpeedReduction))}
-		asDictionary
+	mark := {#target -> target.
+			#damageToArmorTakenMultiplier
+				-> (1 + (parameters at: #damageToArmorTakenIncrease)).
+			#movementSpeedMultiplier -> (1 - (parameters at: #movementSpeedReduction))}
+			asDictionary.
+	parameters
+		at: #durationSeconds
+		ifPresent: [ :secondsToExpire | mark at: #durationSeconds put: secondsToExpire ].
+	^ mark
 ]
 
 { #category : 'combat' }
@@ -286,7 +291,8 @@ CIWeaponTalentEncounter >> recordWeaponShotFrom: itemId magazineCapacity: capaci
 		ifTrue: [ ^ {#rateOfFire -> (parameters at: #firstHalfRateOfFire).
 				#weaponDamage -> (parameters at: #firstHalfWeaponDamage)} asDictionary ].
 	^ {#rateOfFire -> (parameters at: #secondHalfRateOfFire).
-		#weaponDamage -> (parameters at: #secondHalfWeaponDamage)} asDictionary
+		(parameters at: #secondHalfDamageStat ifAbsent: [ #weaponDamage ])
+			-> (parameters at: #secondHalfWeaponDamage)} asDictionary
 ]
 
 { #category : 'combat' }

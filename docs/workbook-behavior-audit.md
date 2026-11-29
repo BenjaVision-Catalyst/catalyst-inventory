@@ -1527,3 +1527,25 @@ the source because the workbook gives no precedence rule. Selection
 applies one bonus and never combines the two. The combat test covers
 both weapons after restart, replacement, exact expiry and shared use
 in a two-weapon loadout.
+
+## Standard variants for implemented weapon combat rules
+
+The Weapon Talents sheet supplies standard parameters for Killer,
+Strained, Sadist, Spike, Flatline, Sledgehammer, Thunder Strike,
+Pressure Point, Precision Strike, Back and Forth, Measured,
+Stabilize and Frenzy. GT registers these thirteen talents and
+offers them on imported base weapons according to the workbook's
+class sections. Existing curated launch pools and fixed item talent
+IDs are preserved. Ranger and In Sync already support both variants.
+
+The standard and Perfect variants use the same encounter event methods.
+The standard Measured bottom-half modifier is Total Weapon Damage as
+recorded by the general talent sheet. For Perfect Sledgehammer the
+named rows supply the armor and movement modifiers. The general talent
+sheet supplies the ten-second duration and Perfect Thunder Strike's
+three-kill Shock trigger. Older snapshots that already pin a combat
+profile retain that profile.
+
+For subsequent weapon talents, register and test both documented
+variants together under the same combat rule. Keep values or triggers
+that lack documentation unspecified.

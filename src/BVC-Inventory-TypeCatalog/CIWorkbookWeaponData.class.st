@@ -131,7 +131,8 @@ CIWorkbookWeaponData class >> importedCombatParametersFor: row evidence: source 
 		ifTrue: [ ^ {#weaponMechanic -> #sledgehammer.
 				#damageToArmorTakenIncrease -> 0.40.
 				#movementSpeedReduction -> 0.10.
-				#evidence -> source} asDictionary ].
+				#durationSeconds -> 10.
+				#evidence -> (source , '; Weapon Talents!D20')} asDictionary ].
 	(#('C20' 'C23') includes: row)
 		ifTrue: [ ^ {#weaponMechanic -> #flatline.
 				#pulsedTargetDamageAmplification -> 0.20.
@@ -177,7 +178,9 @@ CIWorkbookWeaponData class >> importedCombatParametersFor: row evidence: source 
 	(#('C31' 'C40') includes: row)
 		ifTrue: [ ^ {#weaponMechanic -> #thunderStrike.
 				#shockedTargetDamageBonus -> 0.35.
-				#evidence -> source} asDictionary ].
+				#killThreshold -> 3.
+				#status -> #shock.
+				#evidence -> (source , '; Weapon Talents!D21')} asDictionary ].
 	(#('C39' 'C66') includes: row)
 		ifTrue: [ ^ {#weaponMechanic -> #backAndForth.
 				#swapToRateOfFire -> 0.13.
@@ -503,6 +506,26 @@ CIWorkbookWeaponData class >> registerSheriffIn: catalog [
 ]
 
 { #category : 'registration' }
+CIWorkbookWeaponData class >> registerStandardCombatTalentsIn: catalog [
+	self standardCombatTalentRows
+		do: [ :row | 
+			| source reference parameters |
+			source := 'Weapon Talents!D' , row second allButFirst.
+			reference := catalog
+					talentReferenceAt: 'Weapon Talents!B' , row second allButFirst.
+			parameters := {#weaponMechanic -> row first asSymbol.
+					#evidence -> source} asDictionary.
+			row fourth do: [ :pair | parameters at: pair first put: pair second ].
+			catalog
+				registerTalent: (CIItemTalent
+						id: row first
+						name: reference name trimBoth
+						eligibility: #weapon
+						parameters: parameters
+						comment: (reference fieldAt: #description)) ]
+]
+
+{ #category : 'registration' }
 CIWorkbookWeaponData class >> registerSupportedNamedWeaponSourcesIn: catalog [
 	#(#('namedWeapons.lightZone' 'LZ' zone #('C17' 'C45')) #('namedWeapons.darkZone' 'DZ' zone #('C26')) #('namedWeapons.shieldSplinterer' 'Ivory Cache / then Cassie Mendoza' acquisitionRoute #('C8')))
 		do: [ :spec | 
@@ -594,7 +617,13 @@ CIWorkbookWeaponData class >> registerWeaponStatistics: stats detail: detail kin
 		ifTrue: [ CIGameItemTypes
 				configureTalentPoolFor: identifier
 				profile: weaponClass
-				in: catalog ]
+				in: catalog.
+			catalog
+				talentPool: (catalog talentPoolFor: identifier)
+						, ((self standardCombatTalentRows
+								select: [ :row | row third isEmpty or: [ row third includes: weaponClass ] ])
+								collect: #first)
+				for: identifier ]
 		ifFalse: [ detail
 				ifNotNil: [ self
 						configureImportedNamedWeapon: weapon
@@ -632,6 +661,11 @@ CIWorkbookWeaponData class >> registerWhiteDeathIn: catalog [
 						collect: [ :id | catalog talentAt: id ])
 				sockets: #()
 				fixedAttributes: {headshot})
+]
+
+{ #category : 'workbook data' }
+CIWorkbookWeaponData class >> standardCombatTalentRows [
+	^ #(#('killer' 'C3' #() #(#(criticalHitDamage 0.70) #(durationSeconds 10))) #('strained' 'C6' #() #(#(criticalHitDamagePerStack 0.10) #(secondsPerStack 0.5) #(maxStacks 5))) #('sadist' 'C9' #() #(#(damageAgainstBleeding 0.30) #(killThreshold 4) #(status bleed))) #('spike' 'C15' #() #(#(gadgetDamage 0.20) #(durationSeconds 15))) #('flatline' 'C19' #() #(#(pulsedTargetDamageAmplification 0.15) #(killThreshold 4) #(status pulse))) #('sledgehammer' 'C20' #() #(#(damageToArmorTakenIncrease 0.15) #(movementSpeedReduction 0.20) #(durationSeconds 10))) #('thunderStrike' 'C21' #() #(#(shockedTargetDamageBonus 0.30) #(killThreshold 4) #(status shock))) #('pressurePoint' 'C23' #() #(#(statusTargetDamageAmplification 0.15))) #('precisionStrike' 'C34' #(rifle assaultRifle marksmanRifle lmg) #(#(rangeMetres 20) #(maxStacks 3) #(damageAmplification 0.20) #(durationSeconds 5))) #('backAndForth' 'C35' #(rifle assaultRifle marksmanRifle smg lmg shotgun) #(#(swapToRateOfFire 0.10) #(swapToWeaponDamage 0.09) #(swapFromRateOfFire 0.05) #(swapFromWeaponDamage 0.045) #(durationSeconds 10))) #('measured' 'C39' #(assaultRifle smg lmg) #(#(firstHalfRateOfFire 0.25) #(firstHalfWeaponDamage -0.25) #(secondHalfRateOfFire -0.18) #(secondHalfWeaponDamage 0.30) #(secondHalfDamageStat totalWeaponDamage))) #('stabilize' 'C41' #(assaultRifle smg lmg) #(#(bonusPerShot 0.01) #(maxStacks 60) #(resetDelaySeconds 4))) #('frenzy' 'C60' #(lmg) #(#(roundsPerStep 10) #(bonusPerStep 0.03) #(durationSeconds 9))))
 ]
 
 { #category : 'workbook data' }
