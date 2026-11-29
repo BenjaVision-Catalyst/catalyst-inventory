@@ -33,6 +33,35 @@ CIGearFamilyActivation >> activeTiers [
 ]
 
 { #category : 'combat' }
+CIGearFamilyActivation >> apexPredatorEffectsOnKillWithWeapon: weaponKill targetDebuffed: debuffed [
+	| parameters |
+	(weaponKill and: [ debuffed ]) ifFalse: [ ^ Dictionary new ].
+	parameters := self effectiveSetParameters.
+	(parameters notNil and: [ parameters includesKey: #apexDisorientRadiusMetres ])
+		ifFalse: [ ^ Dictionary new ].
+	^ {#disorientRadiusMetres -> (parameters at: #apexDisorientRadiusMetres).
+		#weaponDamageStack -> (parameters at: #apexKillStackAmplification).
+		#maximumStacks -> (parameters at: #apexKillStackCap).
+		#stackDurationSeconds -> (parameters at: #apexKillStackDurationSeconds)}
+		asDictionary
+]
+
+{ #category : 'combat' }
+CIGearFamilyActivation >> apexPredatorWeaponDamageMultiplierAt: distance activeStacks: stacks [
+	| parameters near stackFactor |
+	parameters := self effectiveSetParameters.
+	(parameters notNil and: [ parameters includesKey: #apexDebuffRadiusMetres ])
+		ifFalse: [ ^ 1 ].
+	near := (distance >= 0
+			and: [ distance <= (parameters at: #apexDebuffRadiusMetres) ])
+			ifTrue: [ 1 + (parameters at: #apexDebuffWeaponAmplification) ]
+			ifFalse: [ 1 ].
+	stackFactor := 1 + (parameters at: #apexKillStackAmplification)
+			raisedTo: ((stacks max: 0) min: (parameters at: #apexKillStackCap)).
+	^ near * stackFactor
+]
+
+{ #category : 'combat' }
 CIGearFamilyActivation >> combustionEffectsForStatus: status roll: roll [
 	| parameters chance |
 	parameters := self effectiveSetParameters.

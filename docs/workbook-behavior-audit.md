@@ -886,3 +886,20 @@ rewards in sequence. Stand Tall raises the bonus armor cap from
 Checks cover both upgrades independently and together. Interactions
 with other weapon classes, bonus consumption and roll distributions
 remain outside the scenario.
+
+## Alps Summit Armaments and Hunter’s Fury
+
+Brandsets C13:M13 and Gearsets B29:I29, A30 supply these families.
+Each has five regular non-holster pieces, with Utility (Alps) and
+Weapon Damage (Hunter’s Fury) cores. Percussive Maintenance and
+Motherly Love reference Alps by family. Alps grants 18% Gadget Repair,
+30% Gadget Duration, and 30% Gadget Cooldown Reduction in PvE and PvP.
+
+Hunter’s Fury grants 15% Shotgun and SMG Damage at two pieces, then
+20% Armor on Kill and 50% Health on Kill at three. Apex Predator
+amplifies damage within 15 m and produces a disorient and a damage
+stack on a weapon kill of a debuffed target. The damage stack multiplier
+is 1.05 raised to the active stack count, capped at five stacks.
+Endless Hunger raises the stack duration from 10 to 30 seconds, and
+Overwhelming Force raises the disorient radius from 5 to 10 m.
+Stack refresh and disorient duration remain unspecified.
