@@ -31,7 +31,9 @@ Class {
 		'plagueStacksByTarget',
 		'backfireStackExpiries',
 		'breatheFreeStacksPerSecond',
-		'breatheFreeSpeedBonusUntil'
+		'breatheFreeSpeedBonusUntil',
+		'ouroborosPendingStatus',
+		'ouroborosMagazineStatus'
 	],
 	#category : 'BVC-Inventory-Core',
 	#package : 'BVC-Inventory-Core'
@@ -461,7 +463,7 @@ CIExoticWeaponEncounter >> expireBluescreenMarkOn: targetId [
 { #category : 'initialization' }
 CIExoticWeaponEncounter >> initializeWeapon: itemId talent: talent magazineCapacity: capacity [
 	| rule |
-	rule := #(#(breatheFree 'weapon.smg.exotic.LadyDeath.talent' 'Weapons Named + Exotics!E132') #(paymentInKind 'weapon.smg.exotic.Backfire.talent' 'Weapons Named + Exotics!E128') #(plagueOfTheOutcasts 'weapon.lmg.exotic.Pestilence.talent' 'Weapons Named + Exotics!E126') #(pakhan 'weapon.lmg.exotic.Pakhan.talent' 'Weapons Named + Exotics!E124') #(ardent 'weapon.lmg.exotic.IronLung.talent' 'Weapons Named + Exotics!E122') #(coverShooter 'weapon.lmg.exotic.BigAlejandro.talent' 'Weapons Named + Exotics!E118') #(bulletHell 'weapon.lmg.exotic.BulletKing.talent' 'Weapons Named + Exotics!E116') #(perturb 'weapon.assaultRifle.exotic.Agitator.talent' 'Weapons Named + Exotics!E114') #(unnerve 'weapon.assaultRifle.exotic.Strega.talent' 'Weapons Named + Exotics!E110') #(bigGameHunter 'weapon.assaultRifle.exotic.TheBighorn.talent' 'Weapons Named + Exotics!E108') #(actumEst 'weapon.assaultRifle.exotic.StElmosEngine.talent' 'Weapons Named + Exotics!E106') #(eagleStrike 'weapon.assaultRifle.exotic.EagleBearer.talent' 'Weapons Named + Exotics!E104') #(caduceus 'weapon.assaultRifle.exotic.CaduceusPTS.talent' 'Weapons Named + Exotics!E102') #(adaptiveInstincts 'weapon.assaultRifle.exotic.Chameleon.talent' 'Weapons Named + Exotics!E100') #(chatterbox 'incessantChatter' 'Weapons Named + Exotics!E130') #(capacitor 'capacitance' 'Weapons Named + Exotics!E112') #(liberty 'libertyOrDeath' 'Weapons Named + Exotics!E173') #(doctorHome 'doctorHome' 'Weapons Named + Exotics!E156') #(nemesis 'electromagneticAccelerator' 'Weapons Named + Exotics!E167') #(scorpio 'septicShock' 'Weapons Named + Exotics!E148') #(bluescreen 'disruptorRounds' 'Weapons Named + Exotics!E120'))
+	rule := #(#(ruleThemAll 'weapon.smg.exotic.Ouroboros.talent' 'Weapons Named + Exotics!E134') #(breatheFree 'weapon.smg.exotic.LadyDeath.talent' 'Weapons Named + Exotics!E132') #(paymentInKind 'weapon.smg.exotic.Backfire.talent' 'Weapons Named + Exotics!E128') #(plagueOfTheOutcasts 'weapon.lmg.exotic.Pestilence.talent' 'Weapons Named + Exotics!E126') #(pakhan 'weapon.lmg.exotic.Pakhan.talent' 'Weapons Named + Exotics!E124') #(ardent 'weapon.lmg.exotic.IronLung.talent' 'Weapons Named + Exotics!E122') #(coverShooter 'weapon.lmg.exotic.BigAlejandro.talent' 'Weapons Named + Exotics!E118') #(bulletHell 'weapon.lmg.exotic.BulletKing.talent' 'Weapons Named + Exotics!E116') #(perturb 'weapon.assaultRifle.exotic.Agitator.talent' 'Weapons Named + Exotics!E114') #(unnerve 'weapon.assaultRifle.exotic.Strega.talent' 'Weapons Named + Exotics!E110') #(bigGameHunter 'weapon.assaultRifle.exotic.TheBighorn.talent' 'Weapons Named + Exotics!E108') #(actumEst 'weapon.assaultRifle.exotic.StElmosEngine.talent' 'Weapons Named + Exotics!E106') #(eagleStrike 'weapon.assaultRifle.exotic.EagleBearer.talent' 'Weapons Named + Exotics!E104') #(caduceus 'weapon.assaultRifle.exotic.CaduceusPTS.talent' 'Weapons Named + Exotics!E102') #(adaptiveInstincts 'weapon.assaultRifle.exotic.Chameleon.talent' 'Weapons Named + Exotics!E100') #(chatterbox 'incessantChatter' 'Weapons Named + Exotics!E130') #(capacitor 'capacitance' 'Weapons Named + Exotics!E112') #(liberty 'libertyOrDeath' 'Weapons Named + Exotics!E173') #(doctorHome 'doctorHome' 'Weapons Named + Exotics!E156') #(nemesis 'electromagneticAccelerator' 'Weapons Named + Exotics!E167') #(scorpio 'septicShock' 'Weapons Named + Exotics!E148') #(bluescreen 'disruptorRounds' 'Weapons Named + Exotics!E120'))
 			detect: [ :spec | spec second = talent id ]
 			ifNone: [ self error: 'Unsupported exotic weapon talent' ].
 	weaponIdentifier := itemId copy.
@@ -508,6 +510,24 @@ CIExoticWeaponEncounter >> loadActumEstMagazineFrom: itemId at: seconds [
 ]
 
 { #category : 'combat' }
+CIExoticWeaponEncounter >> loadOuroborosMagazineFrom: itemId inCombat: inCombat at: seconds [
+	| pending rounds |
+	self advanceTo: seconds.
+	(mechanic = #ruleThemAll and: [ itemId = weaponIdentifier ]) ifFalse: [ ^ nil ].
+	pending := ouroborosPendingStatus.
+	ouroborosPendingStatus := nil.
+	ouroborosMagazineStatus := nil.
+	hitStacks := 0.
+	(inCombat and: [ pending notNil and: [ magazineCapacity notNil ] ])
+		ifFalse: [ ^ 0 ].
+	rounds := magazineCapacity * (parameters at: #statusAmmoFraction).
+	rounds = rounds rounded ifFalse: [ ^ nil ].
+	ouroborosMagazineStatus := pending.
+	hitStacks := rounds rounded.
+	^ hitStacks
+]
+
+{ #category : 'combat' }
 CIExoticWeaponEncounter >> loadPakhanMagazineFrom: itemId at: seconds [
 	"Return capacity for this load and consume its pending kill stacks."
 
@@ -539,6 +559,67 @@ CIExoticWeaponEncounter >> nemesisChargeDamageBounds [
 	mechanic = #nemesis ifFalse: [ ^ nil ].
 	^ {parameters at: #minimumChargedDamage.
 		parameters at: #maximumChargedDamage}
+]
+
+{ #category : 'accessing' }
+CIExoticWeaponEncounter >> ouroborosChargedRounds [
+	^ mechanic = #ruleThemAll ifTrue: [ hitStacks ] ifFalse: [ 0 ]
+]
+
+{ #category : 'descriptions' }
+CIExoticWeaponEncounter >> ouroborosChargedRoundsDescription [
+	<magritteDescription>
+	^ MANumberDescription new
+		accessor: #ouroborosChargedRounds;
+		label: 'Charged rounds remaining';
+		priority: 30;
+		beReadOnly;
+		yourself
+]
+
+{ #category : 'accessing' }
+CIExoticWeaponEncounter >> ouroborosMagazineStatus [
+	^ ouroborosMagazineStatus copy
+]
+
+{ #category : 'descriptions' }
+CIExoticWeaponEncounter >> ouroborosMagazineStatusDescription [
+	<magritteDescription>
+	^ MAStringDescription new
+		accessor: #ouroborosMagazineStatus;
+		label: 'Loaded ammunition status';
+		priority: 20;
+		beReadOnly;
+		yourself
+]
+
+{ #category : 'accessing' }
+CIExoticWeaponEncounter >> ouroborosPendingStatus [
+	^ ouroborosPendingStatus copy
+]
+
+{ #category : 'descriptions' }
+CIExoticWeaponEncounter >> ouroborosPendingStatusDescription [
+	<magritteDescription>
+	^ MAStringDescription new
+		accessor: #ouroborosPendingStatus;
+		label: 'Status pending for next magazine';
+		priority: 10;
+		beReadOnly;
+		yourself
+]
+
+{ #category : 'combat' }
+CIExoticWeaponEncounter >> ouroborosShotFrom: itemId target: targetId inCombat: inCombat at: seconds [
+	| status |
+	self advanceTo: seconds.
+	(mechanic = #ruleThemAll
+		and: [ itemId = weaponIdentifier and: [ hitStacks > 0 ] ]) ifFalse: [ ^ nil ].
+	status := ouroborosMagazineStatus.
+	hitStacks := hitStacks - 1.
+	hitStacks = 0 ifTrue: [ ouroborosMagazineStatus := nil ].
+	(inCombat and: [ targetId notNil ]) ifFalse: [ ^ nil ].
+	^ CICombatStatusApplication status: status target: targetId
 ]
 
 { #category : 'accessing' }
@@ -813,6 +894,16 @@ CIExoticWeaponEncounter >> recordEnemyHitFrom: itemId at: seconds [
 CIExoticWeaponEncounter >> recordMagazineEndedFrom: itemId [
 	(mechanic = #chatterbox and: [ itemId = weaponIdentifier ])
 		ifTrue: [ reloadStacks := 0 ]
+]
+
+{ #category : 'combat' }
+CIExoticWeaponEncounter >> recordOuroborosOwnerStatus: statusId inCombat: inCombat at: seconds [
+	self advanceTo: seconds.
+	(mechanic = #ruleThemAll
+		and: [ inCombat and: [ statusId notNil and: [ ouroborosPendingStatus isNil ] ] ])
+		ifFalse: [ ^ false ].
+	ouroborosPendingStatus := statusId copy.
+	^ true
 ]
 
 { #category : 'combat' }

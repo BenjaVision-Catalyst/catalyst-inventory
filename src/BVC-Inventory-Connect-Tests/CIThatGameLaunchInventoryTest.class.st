@@ -8188,6 +8188,181 @@ CIThatGameLaunchInventoryTest >> testOptimizedCombatEventsForBothVariants [
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testOuroborosCombatEventsAfterReload [
+	| catalog type store id item encounter shot application |
+	catalog := CIGameItemTypes buildCatalog.
+	type := catalog typeAt: 'weapon.smg.exotic.Ouroboros'.
+	store := CIInventoryReadStore new.
+	id := 'generated-ouroboros'.
+	self startInventory.
+	item := store
+			grantItem: id
+			type: type id
+			values: {'weaponDamage' -> 0.10} asDictionary
+			from: catalog
+			forOwner: id
+			using: [ 0.5 ].
+	self assert: item talentIdentifier equals: type id , '.talent'.
+	self assert: type baseMagazineCapacity equals: 50.
+	service replaceReadRows: {item} forOwner: id.
+	service
+		equipWeapon: id
+		inSlot: type slotIdentifier
+		forVerifiedUser: id.
+	service stop.
+	service := nil.
+	self startInventory.
+	encounter := service exoticWeaponEncounterFor: id forVerifiedUser: id.
+	self assert: encounter evidence equals: 'Weapons Named + Exotics!E134'.
+	shot := [ :target :combat :time | 
+		encounter
+			ouroborosShotFrom: id
+			target: target
+			inCombat: combat
+			at: time ].
+	self
+		deny: (encounter
+				recordOuroborosOwnerStatus: #burn
+				inCombat: false
+				at: 0).
+	self
+		deny: (encounter
+				recordOuroborosOwnerStatus: nil
+				inCombat: true
+				at: 0).
+	self
+		assert: (encounter
+				loadOuroborosMagazineFrom: id
+				inCombat: true
+				at: 0)
+		equals: 0.
+	self
+		assert: (encounter
+				recordOuroborosOwnerStatus: #bleed
+				inCombat: true
+				at: 1).
+	self
+		deny: (encounter
+				recordOuroborosOwnerStatus: #burn
+				inCombat: true
+				at: 1).
+	self
+		assert: (encounter ouroborosPendingStatusDescription read: encounter)
+		equals: #bleed.
+	self
+		assert: (shot
+				value: 'enemy'
+				value: true
+				value: 1) isNil.
+	self
+		assert: (encounter
+				loadOuroborosMagazineFrom: 'other'
+				inCombat: true
+				at: 1) isNil.
+	self
+		assert: (encounter
+				loadOuroborosMagazineFrom: id
+				inCombat: true
+				at: 2)
+		equals: 25.
+	self assert: encounter ouroborosPendingStatus isNil.
+	self
+		assert: (encounter ouroborosMagazineStatusDescription read: encounter)
+		equals: #bleed.
+	self
+		assert: (encounter
+				ouroborosShotFrom: 'other'
+				target: 'enemy'
+				inCombat: true
+				at: 2) isNil.
+	self
+		assert: (encounter ouroborosChargedRoundsDescription read: encounter)
+		equals: 25.
+	self
+		assert: (shot
+				value: nil
+				value: true
+				value: 3) isNil.
+	self
+		assert: (shot
+				value: 'enemy'
+				value: false
+				value: 3) isNil.
+	self assert: encounter ouroborosChargedRounds equals: 23.
+	23
+		timesRepeat: [ application := shot
+					value: 'enemy'
+					value: true
+					value: 4.
+			self assert: application statusIdentifier equals: #bleed.
+			self assert: application targetIdentifier equals: 'enemy'.
+			self assert: application durationSeconds isNil ].
+	self
+		assert: (shot
+				value: 'enemy'
+				value: true
+				value: 4) isNil.
+	self assert: encounter ouroborosMagazineStatus isNil.
+	self
+		assert: (encounter
+				loadOuroborosMagazineFrom: id
+				inCombat: true
+				at: 5)
+		equals: 0.
+	self
+		assert: (encounter
+				recordOuroborosOwnerStatus: #burn
+				inCombat: true
+				at: 5).
+	self
+		assert: (encounter
+				loadOuroborosMagazineFrom: id
+				inCombat: false
+				at: 6)
+		equals: 0.
+	self
+		assert: (encounter
+				loadOuroborosMagazineFrom: id
+				inCombat: true
+				at: 7)
+		equals: 0.
+	self
+		assert: (encounter
+				recordOuroborosOwnerStatus: #burn
+				inCombat: true
+				at: 7).
+	self
+		assert: (encounter
+				loadOuroborosMagazineFrom: id
+				inCombat: true
+				at: 7)
+		equals: 25.
+	self
+		assert: (encounter
+				loadOuroborosMagazineFrom: id
+				inCombat: true
+				at: 8)
+		equals: 0.
+	self
+		assert: (shot
+				value: 'enemy'
+				value: true
+				value: 8) isNil.
+	self
+		assert: (encounter
+				recordOuroborosOwnerStatus: #burn
+				inCombat: true
+				at: 9).
+	encounter := service exoticWeaponEncounterFor: id forVerifiedUser: id.
+	self
+		assert: (encounter
+				loadOuroborosMagazineFrom: id
+				inCombat: true
+				at: 0)
+		equals: 0
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testOutsiderCombatEventsForBothVariants [
 	| catalog store specs |
 	catalog := CIGameItemTypes buildCatalog.

@@ -2124,3 +2124,11 @@ The current workbook export agrees with the retained snapshot at `Weapons Named 
 GT accrues progress between observed movement-state events and exposes whole, spendable stacks. A shot spends its stack on firing regardless of whether it hits. Each qualifying kill refreshes the single speed bonus. The workbook leaves subsecond accrual and refresh details, reload or swap behavior, and composition with other modifiers unspecified.
 
 `CIThatGameLaunchInventoryTest>>testLadyDeathCombatEventsAfterReload` generates, equips and reloads the existing weapon, then verifies stationary, walking and sprinting intervals, stack eligibility and the magazine cap, shot consumption, and kill eligibility, refresh and exact expiry. Ouroboros's Rule Them All at `E134` follows in workbook order.
+
+### Ouroboros — Rule Them All
+
+The current workbook export agrees with the retained snapshot at `Weapons Named + Exotics!E134:F134`, `J134` and `Weapons!E132`. The existing `weapon.smg.exotic.Ouroboros` catalog entry pins Rule Them All. In combat, a Status Effect applied to the owner charges half the next magazine with the same status. The fitted magazine holds 50 rounds, giving 25 charged rounds.
+
+GT captures the first eligible status until the next load and spends the charged rounds first. Each charged shot spends a round, including a miss. It emits the copied status on a target only during combat. A load replaces remaining charges and consumes the pending status. A load outside combat consumes the pending status without charging the magazine. The workbook leaves status priority, charged-round order, status duration and strength, odd-magazine rounding, and effects of combat transitions without a load or shot unspecified. GT leaves the copied duration unspecified and returns no calculated charge count for a fractional half-magazine.
+
+`CIThatGameLaunchInventoryTest>>testOuroborosCombatEventsAfterReload` generates, equips and reloads the existing weapon through the service. It checks status eligibility, the 25-round boundary, weapon and target eligibility, combat gates, load replacement and a fresh encounter.
