@@ -1,33 +1,36 @@
 # GT gear combat coverage
 
-The check covers 85 non-holster workbook pieces. A pass covers the scenario exercised. An executable rule awaiting a runner check may already have separate GT unit tests. A missing rule means there is no supported executable path in this audit. Unreal gameplay parity has a separate acceptance check.
+The sweep covers 85 non-holster workbook pieces. The runner executes shared GT checks by mechanic and reports coverage per item. Passes apply to the documented outcomes each check exercises. Unreal gameplay parity and undocumented behavior are outside these results.
 
-## Passed mechanic check
-
-- Perfectly Wicked — gear.workbook.anarchistsCookbook
-- Perfect Spark — gear.workbook.doorKickersKnock
-- Kill Confirmed — gear.workbook.memento
-- Resourceful — gear.workbook.ninjaBikeMessengerBackpack
-
-## Executable rule awaiting a runner check
+## Passed mechanic check (19)
 
 - One in the Hand… Two in the Bag — gear.workbook.acostasGoBag
+- Perfectly Wicked — gear.workbook.anarchistsCookbook
 - Perfect Energize — gear.workbook.axel
 - Transference Overclock — gear.workbook.btsuDatagloves
 - Perfectly Calculated — gear.workbook.batteryPack
 - Combat Medic — gear.workbook.birdiesQuickFixPack
 - Perfect Composure — gear.workbook.bulldog
 - Perfectly Skilled — gear.workbook.caesarsGuard
+- Perfect Spark — gear.workbook.doorKickersKnock
 - Perfect Obliterate — gear.workbook.equalizer
 - Perfect Overwatch — gear.workbook.ferociousCalm
 - Perfect Combined Arms — gear.workbook.forceMultiplier
 - Perfect Overclock — gear.workbook.hermano
+- Kill Confirmed — gear.workbook.memento
+- Resourceful — gear.workbook.ninjaBikeMessengerBackpack
 - Perfect Tech Support — gear.workbook.percussiveMaintenance
 - Perfectly Tamper Proof — gear.workbook.proxy
 - Perfect Creeping Death — gear.workbook.theCourier
 - Perfect Unbreakable — gear.workbook.zeroFs
 
-## Needs an executable rule
+## Failed mechanic check (0)
+
+
+## Executable rule awaiting a runner check (0)
+
+
+## Needs an executable rule (52)
 
 - Escape Plan — gear.workbook.acostaKneepads
 - Perfectly Unstoppable Force — gear.workbook.backbone
@@ -82,7 +85,7 @@ The check covers 85 non-holster workbook pieces. A pass covers the scenario exer
 - Perfect Versatile — gear.workbook.vigil
 - Toxic Delivery — gear.workbook.vile
 
-## No talent
+## No talent (14)
 
 - gear.workbook.chillOut
 - gear.workbook.cloak

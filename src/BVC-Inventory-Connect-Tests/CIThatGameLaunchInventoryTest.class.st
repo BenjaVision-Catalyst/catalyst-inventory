@@ -23,6 +23,39 @@ CIThatGameLaunchInventoryTest >> assertSignatureAmmo: grant personal: personal g
 	self assert: grant groupMemberPoints equals: group
 ]
 
+{ #category : 'tests' }
+CIThatGameLaunchInventoryTest >> catalogCombatCoverageReport [
+	| checks resultsBySelector |
+	checks := {#equippedEffects -> #(testCatalogRunnerReplaysMementoAndNinjaBike).
+			#grenadeRefund
+				-> #(testAcostaGoBagRefundsOnActivationAndGrantsTierOrOvercharge).
+			#armorKitUtility
+				-> #(testEnergizeVariantsRespectCooldownAndPreserveUnknownOverchargeDuration).
+			#revive -> #(testCombatMedicResolvesReviveProtectionAndOvercharge).
+			#hiveTransfer -> #(testTransferenceOverclockUsesRecipientLockout).
+			#cooldownReduction
+				-> #(testCalculatedVariantsReportCooldownReductionOnlyOnKillsFromCover testOverclockUsesWorkbookRangeAndReducesOnlyActiveCooldowns).
+			#cooldownReset
+				-> #(testSkilledGearTalentResetsActiveCooldownsAtDocumentedChances testSkilledGearTalentBanksOnlyOneResetForTheNextGadget).
+			#damageLifecycle
+				-> #(testGearTalentTimersAndThresholds testTechSupportUsesWorkbookDamageDurationsAndFixedNamedTalent).
+			#armorBreak -> #(testGearTalentTimersAndThresholds).
+			#deploymentArming -> #(testTamperProofArmsAndCoolsDownPerDeployment).
+			#statusSpread -> #(testEquippedCreepingDeathSpreadsWithCooldown)}
+			asDictionary.
+	resultsBySelector := Dictionary new.
+	^ CIGearCatalogRunner new
+		combatCoverageFor: CIGameItemTypes buildCatalog
+		checkingMechanic: [ :mechanic | 
+			| results |
+			results := (checks at: mechanic)
+					collect: [ :selector | 
+						resultsBySelector
+							at: selector
+							ifAbsentPut: [ (self class selector: selector) run ] ].
+			(results allSatisfy: #hasPassed) ifTrue: [ #passed ] ifFalse: [ #failed ] ]
+]
+
 { #category : 'helpers' }
 CIThatGameLaunchInventoryTest >> gearRowsForFamily: familyId slots: slots catalogue: catalog [
 	^ slots
@@ -809,17 +842,18 @@ CIThatGameLaunchInventoryTest >> testCapacitorGenerationUsesTypedFixedTalentAndF
 
 { #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testCatalogCombatCoverageReportsUnimplementedTalents [
-	| report passed |
-	report := CIGearCatalogRunner new
-			combatCoverageFor: CIGameItemTypes buildCatalog
-			verified: #().
+	| report counts |
+	report := self catalogCombatCoverageReport.
+	counts := Bag new.
+	report do: [ :row | counts add: row third ].
 	self assert: report size equals: 85.
-	self assertEmpty: (report select: [ :row | row third = #failed ]).
-	passed := (report select: [ :row | row third = #passed ]) collect: #second.
-	self assert: passed asSet equals: #('Perfect Spark' 'Perfectly Wicked') asSet.
+	self assert: (counts occurrencesOf: #passed) equals: 19.
+	self assert: (counts occurrencesOf: #needsExecutableRule) equals: 52.
+	self assert: (counts occurrencesOf: #noTalent) equals: 14.
+	self assert: (counts occurrencesOf: #failed) equals: 0.
 	self
 		assert: (report detect: [ :row | row second = 'Combat Medic' ]) third
-		equals: #executableNeedsCheck.
+		equals: #passed.
 	self
 		assert: (report detect: [ :row | row second = 'Challenger' ]) third
 		equals: #needsExecutableRule

@@ -33,7 +33,21 @@ CIGearCatalogRunner >> activeSetTiersFor: equipped families: families resourcefu
 ]
 
 { #category : 'verification' }
-CIGearCatalogRunner >> combatCoverageFor: catalog verified: verified [
+CIGearCatalogRunner >> combatCoverageFor: catalog checkingMechanic: check [
+	| results |
+	results := Dictionary new.
+	self mechanicTalentGroups
+		do: [ :group | 
+			| status |
+			status := check value: group first.
+			(#(passed failed executableNeedsCheck) includes: status)
+				ifFalse: [ self error: 'Invalid mechanic check result' ].
+			group allButFirst do: [ :id | results at: id put: status ] ].
+	^ self combatCoverageFor: catalog mechanicResults: results
+]
+
+{ #category : 'verification' }
+CIGearCatalogRunner >> combatCoverageFor: catalog mechanicResults: mechanicResults [
 	| rows |
 	rows := OrderedCollection new.
 	(catalog namedGearReferences
@@ -56,8 +70,8 @@ CIGearCatalogRunner >> combatCoverageFor: catalog verified: verified [
 							ifNotNil: [ [ (self verifyTimedDamage: talent against: timed)
 									ifTrue: [ #passed ]
 									ifFalse: [ #failed ] ] on: Error do: [ :error | #failed ] ]
-							ifNil: [ (verified includes: talentId)
-									ifTrue: [ #passed ]
+							ifNil: [ (mechanicResults includesKey: talentId)
+									ifTrue: [ mechanicResults at: talentId ]
 									ifFalse: [ (self hasExecutableRuleFor: talent reference: reference)
 											ifTrue: [ #executableNeedsCheck ]
 											ifFalse: [ #needsExecutableRule ] ] ].
@@ -177,6 +191,11 @@ CIGearCatalogRunner >> inventorySignatureFor: item [
 							slot fixedValue.
 							slot minimum.
 							slot maximum} ] ]}
+]
+
+{ #category : 'verification' }
+CIGearCatalogRunner >> mechanicTalentGroups [
+	^ #(#(equippedEffects 'killConfirmed' 'resourceful') #(grenadeRefund 'oneInTheHandTwoInTheBag') #(armorKitUtility 'perfectEnergize') #(revive 'combatMedic') #(hiveTransfer 'transferenceOverclock') #(cooldownReduction 'perfectlyCalculated' 'perfectOverclock') #(cooldownReset 'perfectlySkilled') #(damageLifecycle 'perfectComposure' 'perfectObliterate' 'perfectOverwatch' 'perfectCombinedArms' 'perfectTechSupport') #(armorBreak 'perfectUnbreakable') #(deploymentArming 'perfectlyTamperProof') #(statusSpread 'perfectCreepingDeath'))
 ]
 
 { #category : 'verification' }
