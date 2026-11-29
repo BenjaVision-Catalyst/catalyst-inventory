@@ -121,7 +121,8 @@ CIWorkbookNamedGearData class >> registerAdditionalIn: catalog [
 	self registerHarrierPrideIn: catalog.
 	self registerCollectorIn: catalog.
 	self registerProvocatorIn: catalog.
-	self registerBeaconIn: catalog
+	self registerBeaconIn: catalog.
+	self registerTardigradeArmorSystemIn: catalog
 ]
 
 { #category : 'registration' }
@@ -1232,6 +1233,39 @@ CIWorkbookNamedGearData class >> registerReference: reference minorSlots: minorS
 				registerSocket: (CIItemSocket id: socket interface: #gearMod)
 				forItem: identifier ].
 	talentId ifNotNil: [ catalog talentPool: {talentId} for: identifier ]
+]
+
+{ #category : 'registration' }
+CIWorkbookNamedGearData class >> registerTardigradeArmorSystemIn: catalog [
+	| attributes |
+	attributes := catalog attributeCatalogue.
+	self
+		registerFixedTalentGear: (catalog
+				namedGearReferenceAt: 'Tardigrade Armor System')
+		minors: {CIGearAttributeSlot
+					id: 'minor1'
+					role: #minor
+					choices: {attributes definitionAt: 'gear.minor.armorRegeneration'}
+					fixed: nil
+					minimum: 1689
+					maximum: 4925.
+				CIGearAttributeSlot
+					id: 'minor2'
+					role: #minor
+					choices: {attributes definitionAt: 'gear.minor.explosiveResistance'}
+					fixed: nil
+					minimum: 0.01
+					maximum: 0.10}
+		sockets: {CIItemSocket id: 'gearMod1' interface: #gearMod}
+		talentId: 'ablativeNanoPlating'
+		parameters: {#trigger -> #wearerOrAllyArmorBreak.
+				#recipient -> #agentWhoseArmorBroke.
+				#bonusArmorFractionOfWearerArmor -> 0.80.
+				#durationSeconds -> 10.
+				#cooldownPerAllySeconds -> 45.
+				#cooldownResetTrigger -> #specializationWeaponKill.
+				#cooldownResetRecipients -> #allAllies} asDictionary
+		in: catalog
 ]
 
 { #category : 'registration' }

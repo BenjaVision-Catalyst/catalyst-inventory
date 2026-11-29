@@ -618,3 +618,13 @@ and 2% Armor Regeneration for the wearer and allies; an owned
 Gadget grants the wearer 15%, 7.5%, and 1%, respectively. Only
 the higher group applies. Duration, sampling and roll distributions
 remain unspecified.
+
+## Tardigrade Armor System
+
+Gear Named + Exotics F95:K95 and D96 specifies 16,594–170,000
+Armor, 1,689–4,925 Armor Regeneration, 1–10% Explosive Resistance,
+and one gear mod socket. Ablative Nano-Plating gives the wearer
+or ally whose armor breaks 80% of the wearer’s Armor as bonus
+armor for ten seconds. The cooldown is 45 seconds per ally,
+and a specialization weapon kill clears it for all allies.
+Cooldown start timing, stacking, and roll distributions remain unspecified.

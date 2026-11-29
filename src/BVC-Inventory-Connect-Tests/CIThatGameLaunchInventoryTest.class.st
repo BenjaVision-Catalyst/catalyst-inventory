@@ -2644,7 +2644,7 @@ CIThatGameLaunchInventoryTest >> testNamedGearReferencesPreserveSplitRowsAndExpo
 	self assert: (rows count: [ :each | each kind = #exotic ]) equals: 32.
 	self
 		assert: (rows count: [ :each | each itemDefinitionIdentifier notNil ])
-		equals: 73.
+		equals: 74.
 	reference := catalog namedGearReferenceAt: 'Vile'.
 	self assert: (reference fieldAt: #talent) equals: 'Toxic Delivery'.
 	self
@@ -5224,6 +5224,40 @@ CIThatGameLaunchInventoryTest >> testTamperProofArmsAndCoolsDownPerDeployment [
 						value: #hive
 						value: readyAt + 20
 						value: radius) isNil ]
+]
+
+{ #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testTardigradeArmorSystemGeneratesAndReloads [
+	| catalog type layout talent path store item |
+	catalog := CIGameItemTypes buildCatalog.
+	type := catalog typeAt: 'gear.workbook.tardigradeArmorSystem'.
+	layout := type generationLayout.
+	talent := (type magritteDescription children
+			detect: [ :description | description label = 'Fixed talent' ]) read: type.
+	self assert: talent identicalTo: (catalog talentAt: 'ablativeNanoPlating').
+	self assert: (talent parameters at: #cooldownPerAllySeconds) equals: 45.
+	self
+		assert: (talent parameters at: #bonusArmorFractionOfWearerArmor)
+		equals: 0.80.
+	self assert: (layout slots collect: #role) equals: #(core minor minor).
+	self assert: (layout slots collect: #minimum) equals: #(16594 1689 0.01).
+	self assert: (layout slots collect: #maximum) equals: #(170000 4925 0.10).
+	self assert: (layout modSockets collect: #id) equals: #('gearMod1').
+	path := (directory / 'tardigradeArmorSystem.ston') fullName.
+	store := CIInventorySnapshotStore at: path.
+	store
+		grantItem: 'tardigradeArmorSystem'
+		type: type id
+		values: {'core' -> 50000.
+				'minor1' -> 1689.
+				'minor2' -> 0.10} asDictionary
+		from: catalog
+		forOwner: 'tardigradeArmorSystem-owner'.
+	item := ((CIInventorySnapshotStore at: path)
+			allRowsForOwner: 'tardigradeArmorSystem-owner') first.
+	self assert: item talentIdentifier equals: talent id.
+	self assert: (item rolledAttributes collect: #value) equals: #(1689 0.10).
+	self assert: item modSlots size equals: 1
 ]
 
 { #category : 'tests' }
