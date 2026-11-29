@@ -108,6 +108,35 @@ CIExoticWeaponEncounter >> advanceTo: seconds [
 	appliedDecayTicks := elapsedTicks
 ]
 
+{ #category : 'accessing' }
+CIExoticWeaponEncounter >> ardentHeat [
+	^ mechanic = #ardent ifTrue: [ hitStacks ] ifFalse: [ 0 ]
+]
+
+{ #category : 'descriptions' }
+CIExoticWeaponEncounter >> ardentHeatDescription [
+	<magritteDescription>
+	^ MANumberDescription new
+		accessor: #ardentHeat;
+		label: 'Ardent heat';
+		beReadOnly;
+		yourself
+]
+
+{ #category : 'combat' }
+CIExoticWeaponEncounter >> ardentShotFrom: itemId enemyHit: targetId at: seconds [
+	"Evaluate the shot at its starting heat, then add the heat from firing."
+
+	| capacity wasFull |
+	self advanceTo: seconds.
+	(mechanic = #ardent and: [ itemId = weaponIdentifier ]) ifFalse: [ ^ nil ].
+	capacity := parameters at: #heatCapacity.
+	wasFull := hitStacks = capacity.
+	hitStacks := hitStacks + 1 min: capacity.
+	(wasFull and: [ targetId notNil ]) ifFalse: [ ^ nil ].
+	^ CICombatStatusApplication status: #burn target: targetId
+]
+
 { #category : 'combat' }
 CIExoticWeaponEncounter >> bigGameHunterBonusesAt: seconds [
 	self advanceTo: seconds.
@@ -341,7 +370,7 @@ CIExoticWeaponEncounter >> expireBluescreenMarkOn: targetId [
 { #category : 'initialization' }
 CIExoticWeaponEncounter >> initializeWeapon: itemId talent: talent magazineCapacity: capacity [
 	| rule |
-	rule := #(#(coverShooter 'weapon.lmg.exotic.BigAlejandro.talent' 'Weapons Named + Exotics!E118') #(bulletHell 'weapon.lmg.exotic.BulletKing.talent' 'Weapons Named + Exotics!E116') #(perturb 'weapon.assaultRifle.exotic.Agitator.talent' 'Weapons Named + Exotics!E114') #(unnerve 'weapon.assaultRifle.exotic.Strega.talent' 'Weapons Named + Exotics!E110') #(bigGameHunter 'weapon.assaultRifle.exotic.TheBighorn.talent' 'Weapons Named + Exotics!E108') #(actumEst 'weapon.assaultRifle.exotic.StElmosEngine.talent' 'Weapons Named + Exotics!E106') #(eagleStrike 'weapon.assaultRifle.exotic.EagleBearer.talent' 'Weapons Named + Exotics!E104') #(caduceus 'weapon.assaultRifle.exotic.CaduceusPTS.talent' 'Weapons Named + Exotics!E102') #(adaptiveInstincts 'weapon.assaultRifle.exotic.Chameleon.talent' 'Weapons Named + Exotics!E100') #(chatterbox 'incessantChatter' 'Weapons Named + Exotics!E130') #(capacitor 'capacitance' 'Weapons Named + Exotics!E112') #(liberty 'libertyOrDeath' 'Weapons Named + Exotics!E173') #(doctorHome 'doctorHome' 'Weapons Named + Exotics!E156') #(nemesis 'electromagneticAccelerator' 'Weapons Named + Exotics!E167') #(scorpio 'septicShock' 'Weapons Named + Exotics!E148') #(bluescreen 'disruptorRounds' 'Weapons Named + Exotics!E120'))
+	rule := #(#(ardent 'weapon.lmg.exotic.IronLung.talent' 'Weapons Named + Exotics!E122') #(coverShooter 'weapon.lmg.exotic.BigAlejandro.talent' 'Weapons Named + Exotics!E118') #(bulletHell 'weapon.lmg.exotic.BulletKing.talent' 'Weapons Named + Exotics!E116') #(perturb 'weapon.assaultRifle.exotic.Agitator.talent' 'Weapons Named + Exotics!E114') #(unnerve 'weapon.assaultRifle.exotic.Strega.talent' 'Weapons Named + Exotics!E110') #(bigGameHunter 'weapon.assaultRifle.exotic.TheBighorn.talent' 'Weapons Named + Exotics!E108') #(actumEst 'weapon.assaultRifle.exotic.StElmosEngine.talent' 'Weapons Named + Exotics!E106') #(eagleStrike 'weapon.assaultRifle.exotic.EagleBearer.talent' 'Weapons Named + Exotics!E104') #(caduceus 'weapon.assaultRifle.exotic.CaduceusPTS.talent' 'Weapons Named + Exotics!E102') #(adaptiveInstincts 'weapon.assaultRifle.exotic.Chameleon.talent' 'Weapons Named + Exotics!E100') #(chatterbox 'incessantChatter' 'Weapons Named + Exotics!E130') #(capacitor 'capacitance' 'Weapons Named + Exotics!E112') #(liberty 'libertyOrDeath' 'Weapons Named + Exotics!E173') #(doctorHome 'doctorHome' 'Weapons Named + Exotics!E156') #(nemesis 'electromagneticAccelerator' 'Weapons Named + Exotics!E167') #(scorpio 'septicShock' 'Weapons Named + Exotics!E148') #(bluescreen 'disruptorRounds' 'Weapons Named + Exotics!E120'))
 			detect: [ :spec | spec second = talent id ]
 			ifNone: [ self error: 'Unsupported exotic weapon talent' ].
 	weaponIdentifier := itemId copy.
@@ -443,6 +472,32 @@ CIExoticWeaponEncounter >> recordAdaptiveInstinctsHitFrom: itemId zone: zone at:
 	adaptiveHitsByZone removeKey: zone ifAbsent: [  ].
 	adaptiveExpiryByZone at: zone put: seconds + (parameters at: #durationSeconds).
 	^ true
+]
+
+{ #category : 'combat' }
+CIExoticWeaponEncounter >> recordArdentIdleHeatLoss: amount at: seconds [
+	"The event caller supplies observed cooling during idle time."
+
+	self advanceTo: seconds.
+	mechanic = #ardent ifFalse: [ ^ self ].
+	(amount isNumber and: [ amount >= 0 ])
+		ifFalse: [ self error: 'Invalid observed heat loss' ].
+	hitStacks := hitStacks - amount max: 0
+]
+
+{ #category : 'combat' }
+CIExoticWeaponEncounter >> recordArdentReloadFrom: itemId at: seconds [
+	self advanceTo: seconds.
+	(mechanic = #ardent and: [ itemId = weaponIdentifier ])
+		ifTrue: [ hitStacks := 0 ]
+]
+
+{ #category : 'combat' }
+CIExoticWeaponEncounter >> recordArdentSwapFrom: previous to: next at: seconds [
+	self advanceTo: seconds.
+	(mechanic = #ardent
+		and: [ previous = weaponIdentifier and: [ previous ~= next ] ])
+		ifTrue: [ hitStacks := 0 ]
 ]
 
 { #category : 'combat' }

@@ -833,6 +833,80 @@ CIThatGameLaunchInventoryTest >> testAlpsAndHuntersFuryThresholdsAndUpgrades [
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testArdentCombatEventsAfterReload [
+	| catalog type store id item encounter application shot |
+	catalog := CIGameItemTypes buildCatalog.
+	type := catalog typeAt: 'weapon.lmg.exotic.IronLung'.
+	store := CIInventoryReadStore new.
+	id := 'generated-iron-lung'.
+	self startInventory.
+	item := store
+			grantItem: id
+			type: type id
+			values: {'weaponDamage' -> 0.10} asDictionary
+			from: catalog
+			forOwner: id
+			using: [ 0.5 ].
+	self assert: item talentIdentifier equals: type id , '.talent'.
+	self assert: type baseMagazineCapacity equals: 50.
+	service replaceReadRows: {item} forOwner: id.
+	service
+		equipWeapon: id
+		inSlot: type slotIdentifier
+		forVerifiedUser: id.
+	service stop.
+	service := nil.
+	self startInventory.
+	encounter := service exoticWeaponEncounterFor: id forVerifiedUser: id.
+	self assert: encounter evidence equals: 'Weapons Named + Exotics!E122'.
+	shot := [ :target :time | 
+		encounter
+			ardentShotFrom: id
+			enemyHit: target
+			at: time ].
+	self
+		assert: (encounter
+				ardentShotFrom: 'other'
+				enemyHit: 'enemy'
+				at: 0) isNil.
+	self assert: encounter ardentHeat equals: 0.
+	24 timesRepeat: [ self assert: (shot value: nil value: 1) isNil ].
+	self assert: encounter ardentHeat equals: 24.
+	self assert: (shot value: 'enemy' value: 2) isNil.
+	self assert: (encounter ardentHeatDescription read: encounter) equals: 25.
+	self assert: (shot value: nil value: 3) isNil.
+	application := shot value: 'enemy' value: 4.
+	self assert: application statusIdentifier equals: #burn.
+	self assert: application targetIdentifier equals: 'enemy'.
+	self assert: application durationSeconds isNil.
+	self assert: encounter ardentHeat equals: 25.
+	encounter recordArdentIdleHeatLoss: 2 at: 5.
+	self assert: encounter ardentHeat equals: 23.
+	2 timesRepeat: [ self assert: (shot value: 'enemy' value: 6) isNil ].
+	self assert: (shot value: 'enemy' value: 7) notNil.
+	encounter recordArdentReloadFrom: 'other' at: 8.
+	encounter
+		recordArdentSwapFrom: id
+		to: id
+		at: 8.
+	self assert: encounter ardentHeat equals: 25.
+	encounter recordArdentReloadFrom: id at: 9.
+	self assert: encounter ardentHeat equals: 0.
+	self assert: (shot value: 'enemy' value: 10) isNil.
+	encounter
+		recordArdentSwapFrom: id
+		to: 'other'
+		at: 11.
+	self assert: encounter ardentHeat equals: 0.
+	shot value: nil value: 12.
+	encounter recordArdentIdleHeatLoss: 3 at: 13.
+	self assert: encounter ardentHeat equals: 0.
+	shot value: nil value: 14.
+	encounter := service exoticWeaponEncounterFor: id forVerifiedUser: id.
+	self assert: encounter ardentHeat equals: 0
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testArmorKitOwnerEffectsPreserveWorkbookValuesAndMissingValues [
 	| catalog cases |
 	catalog := CIGameItemTypes buildCatalog.

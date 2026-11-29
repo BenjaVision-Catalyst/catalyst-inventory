@@ -2074,3 +2074,11 @@ The current workbook export agrees with the retained snapshot at `Weapons Named 
 A repeat hit now replaces that target's encounter mark. An expiry observation for a particular mark removes it only if it is still current, so a delayed expiry cannot remove its refresh. An explicit target-level removal still clears the current mark. The workbook gives five seconds for the discharged statuses and leaves the mark lifetime unspecified. GT accepts observed expiry without scheduling one. The existing discharge policy consumes stacks and keeps surviving marks until removal. Detailed hostile selection is supplied by the event caller.
 
 `CIThatGameLaunchInventoryTest>>testBluescreenCombatEventsAfterReload` generates, equips and reloads the existing weapon, then checks source eligibility, mark refresh and observed expiry, stack boundaries and cap, shield and kill eligibility, range and status duration, discharge reset and a fresh encounter. Iron Lung's Ardent at `E122` follows in workbook order.
+
+### Iron Lung — Ardent
+
+The current workbook export matches the retained snapshot for `Weapons Named + Exotics!E122:F122`, the item name at `C123`, and `Weapons!E94:F94`. The existing `weapon.lmg.exotic.IronLung` catalog item already pins Ardent. Its standard magazine is 50 rounds, while the +35 factory magazine yields 85 fitted rounds. Using E122's 50% of standard magazine size, the heat capacity is 25 shot units.
+
+Iron Lung shots build one heat unit even if they miss. GT checks heat at the start of the shot, so the shot that fills the meter enables ignition on later shots. A full-heat hit on an enemy emits Burn with no specified duration. Heat remains capped, and an observed idle cooling event lowers heat toward zero. Reloading or swapping away clears heat. The workbook leaves cooling rate, idle onset, Burn duration, Burn damage and interactions unspecified. GT takes the observed amount from the event caller and does not schedule cooling from elapsed time alone.
+
+`CIThatGameLaunchInventoryTest>>testArdentCombatEventsAfterReload` generates, equips and reloads the existing item, then checks source eligibility, the 24/25-shot boundary, ignition and misses, observed cooling and reheating, reload and swap resets, and fresh encounter state. Pakhan's talent at `E124` follows in workbook order.
