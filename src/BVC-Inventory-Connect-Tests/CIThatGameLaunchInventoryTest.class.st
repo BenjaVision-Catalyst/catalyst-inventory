@@ -3409,7 +3409,7 @@ CIThatGameLaunchInventoryTest >> testGearFamilyThresholdsAndModeValues [
 	self
 		assert: (catalog gearFamilies
 				count: [ :family | (family id beginsWith: 'brand.workbook.') not ])
-		equals: 31.
+		equals: 32.
 	rows := self
 			gearRowsForFamily: 'rookStandard'
 			slots: #('Mask' 'Gloves')
@@ -3608,6 +3608,116 @@ CIThatGameLaunchInventoryTest >> testGolanAndEmberThresholdsAndUpgrades [
 			self
 				assert: ((activation combustionEffectsForStatus: #bleed roll: 0) at: #burnDamageDebuff)
 				equals: 0 ]
+]
+
+{ #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testGrupoAndConcentratedCompanyThresholdsAndUpgrades [
+	| catalog runner loadout activate grupo concentratedCompany |
+	catalog := CIGameItemTypes buildCatalog.
+	runner := CIGearCatalogRunner new.
+	grupo := CIWorkbookFamilyData brandIdentifierFor: 'Grupo Sombra S.A.'.
+	concentratedCompany := 'concentratedCompany'.
+	loadout := [ :family :slots | 
+		slots
+			collect: [ :slot | 
+				| type row |
+				type := catalog activeDefinitions
+						detect: [ :definition | 
+							(definition isKindOf: CIWorkbookFamilyGearType)
+								and: [ definition gearFamilyIdentifier = family
+										and: [ definition gearSlotIdentifier = slot ] ] ].
+				row := CIInventoryReadStore new
+						grantItem: type id
+						type: type id
+						values: (runner
+								generationValuesFor: type generationLayout
+								layoutBoundary: #maximum)
+						from: catalog
+						forOwner: 'families'
+						using: [ 0 ].
+				row equippedSlotIdentifier: slot.
+				row ] ].
+	activate := [ :family :slots :mode | 
+		(CILoadoutFamilyEvaluator new
+			evaluateRows: (loadout value: family value: slots)
+			catalogue: catalog
+			mode: mode) detect: [ :activation | activation family id = family ] ].
+	#(pve pvp)
+		do: [ :mode | 
+			(0 to: 3)
+				do: [ :count | 
+					| activation |
+					activation := activate
+							value: grupo
+							value: (#('Mask' 'Gloves' 'KneePads') first: count)
+							value: mode.
+					self
+						assert: (activation activeTiers collect: #pieceCount) asArray
+						equals: (1 to: count) asArray.
+					self
+						assert: (activation modifiers collect: #magnitude) asArray
+						equals: (#(0.13 0.20 0.39) first: count) ] ].
+	#('Festive Delivery' 'Door-Kicker’s Knock')
+		do: [ :name | 
+			| variant |
+			variant := catalog
+					typeAt: (catalog namedGearReferenceAt: name) itemDefinitionIdentifier.
+			self assert: variant gearFamily identicalTo: (catalog gearFamilyAt: grupo) ].
+	(1 to: 3)
+		do: [ :count | 
+			| activation |
+			activation := activate
+					value: concentratedCompany
+					value: (#('Mask' 'Chest' 'Backpack') first: count)
+					value: #pve.
+			self
+				assert: (activation activeTiers collect: #pieceCount) asArray
+				equals: (2 to: count) asArray.
+			self assertEmpty: (activation camaraderieNewMarkOnHitWithActiveMarkCount: 0) ].
+	#(#('Mask' 'Gloves' 'KneePads' 'Chest') #('Mask' 'Gloves' 'KneePads' 'Backpack') #('Mask' 'Gloves' 'Chest' 'Backpack'))
+		withIndexDo: [ :slots :index | 
+			| activation cap bonuses |
+			activation := activate
+					value: concentratedCompany
+					value: slots
+					value: #pve.
+			cap := #(8 4 8) at: index.
+			self
+				assert: (activation activeTiers collect: #pieceCount) asArray
+				equals: #(2 3 4).
+			self
+				assert: (activation modifiers collect: #magnitude) asArray
+				equals: #(0.10 0.30).
+			self
+				assert: ((activation camaraderieNewMarkOnHitWithActiveMarkCount: cap - 1)
+						at: #durationSeconds)
+				equals: 10.
+			self
+				assertEmpty: (activation camaraderieNewMarkOnHitWithActiveMarkCount: cap).
+			self
+				assert: (activation
+						camaraderieStacksFrom: 0
+						onEnemyDeathMarked: true
+						contributorCount: 3)
+				equals: 3.
+			self
+				assert: (activation
+						camaraderieStacksFrom: 34
+						onEnemyDeathMarked: true
+						contributorCount: 3)
+				equals: 35.
+			self
+				assert: (activation
+						camaraderieStacksFrom: 2
+						onEnemyDeathMarked: false
+						contributorCount: 3)
+				equals: 2.
+			bonuses := activation camaraderieBonusesAtStacks: 10.
+			self
+				assert: ((bonuses at: #additiveWeaponDamage) - (#(0.30 0.60 0.60) at: index)) abs
+						< 0.00001.
+			self assert: ((bonuses at: #criticalHitDamage) - 0.30) abs < 0.00001.
+			self assert: (bonuses at: #stackDecayIntervalSeconds) equals: 10 ]
 ]
 
 { #category : 'tests' }
@@ -4229,7 +4339,7 @@ CIThatGameLaunchInventoryTest >> testLaunchInventoryAndTalentsSurviveRestart [
 	self
 		assert: (catalog activeDefinitions
 				count: [ :definition | definition isKindOf: CIGearType ])
-		equals: 345.
+		equals: 355.
 	self startInventory.
 	self
 		assert: (service provisionLaunchInventoryForVerifiedUser: owner)
@@ -5659,7 +5769,7 @@ CIThatGameLaunchInventoryTest >> testRegularFamilyGearGeneratesAndReloads [
 	catalog := CIGameItemTypes buildCatalog.
 	types := catalog activeDefinitions
 			select: [ :type | type isKindOf: CIWorkbookFamilyGearType ].
-	self assert: types size equals: 260.
+	self assert: types size equals: 270.
 	path := (directory / 'regular-family-gear.ston') fullName.
 	store := CIInventoryReadStore new.
 	runner := CIGearCatalogRunner new.
@@ -5694,7 +5804,7 @@ CIThatGameLaunchInventoryTest >> testRegularFamilyGearGeneratesAndReloads [
 		replaceRows: (store allRowsForOwner: 'families')
 		forOwner: 'families'.
 	restored := (CIInventorySnapshotStore at: path) allRowsForOwner: 'families'.
-	self assert: restored size equals: 520.
+	self assert: restored size equals: 540.
 	restored
 		do: [ :row | 
 			self

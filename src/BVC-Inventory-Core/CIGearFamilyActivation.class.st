@@ -114,6 +114,42 @@ CIGearFamilyActivation >> apexPredatorWeaponDamageMultiplierAt: distance activeS
 ]
 
 { #category : 'combat' }
+CIGearFamilyActivation >> camaraderieBonusesAtStacks: stacks [
+	| parameters count |
+	parameters := self effectiveSetParameters.
+	(parameters notNil and: [ parameters includesKey: #camaraderieStackCap ])
+		ifFalse: [ ^ Dictionary new ].
+	count := (stacks max: 0) min: (parameters at: #camaraderieStackCap).
+	^ {#additiveWeaponDamage
+			-> (count * (parameters at: #camaraderieWeaponDamagePerStack)).
+		#criticalHitDamage
+			-> (count * (parameters at: #camaraderieCriticalHitDamagePerStack)).
+		#stackDecayIntervalSeconds
+			-> (parameters at: #camaraderieStackDecayIntervalSeconds)} asDictionary
+]
+
+{ #category : 'combat' }
+CIGearFamilyActivation >> camaraderieNewMarkOnHitWithActiveMarkCount: markCount [
+	| parameters |
+	parameters := self effectiveSetParameters.
+	(parameters notNil and: [ parameters includesKey: #camaraderieMarkCap ])
+		ifFalse: [ ^ Dictionary new ].
+	markCount >= (parameters at: #camaraderieMarkCap) ifTrue: [ ^ Dictionary new ].
+	^ {#durationSeconds -> (parameters at: #camaraderieMarkDurationSeconds)}
+		asDictionary
+]
+
+{ #category : 'combat' }
+CIGearFamilyActivation >> camaraderieStacksFrom: stacks onEnemyDeathMarked: marked contributorCount: contributors [
+	| parameters |
+	parameters := self effectiveSetParameters.
+	(parameters notNil and: [ parameters includesKey: #camaraderieStackCap ])
+		ifFalse: [ ^ 0 ].
+	marked ifFalse: [ ^ stacks ].
+	^ stacks + contributors min: (parameters at: #camaraderieStackCap)
+]
+
+{ #category : 'combat' }
 CIGearFamilyActivation >> cavalierChargedEffectsAtProtectionPoints: points hazardProtection: hazardProtection [
 	| parameters cap |
 	parameters := self effectiveSetParameters.

@@ -1228,3 +1228,21 @@ per second. Charged emits movement speed debuff immunity and a
 10-second ally share of that immunity, hazard protection and
 gadget damage reduction. The workbook leaves the Charged
 consumption trigger and charge retention on interruption unspecified.
+
+## Grupo Sombra S.A. and Concentrated Company
+
+Brandsets C28:M28 and Gearsets B10:I10, A11 supply these families.
+Each has five regular non-holster pieces with Weapon Damage cores.
+Festive Delivery and Door-Kicker’s Knock link to Grupo Sombra. The
+brand grants 13% Critical Hit Damage, 20% Explosive Damage and 39%
+Headshot Damage at one, two and three pieces in PvE and PvP.
+
+Concentrated Company grants 10% Weapon Damage at two pieces and
+30% Weapon Handling at three. Four enable Camaraderie. A new mark
+lasts 10 seconds. A marked enemy death awards one stack per
+contributing ally or gadget, up to 35. Each stack adds 3% Weapon
+Damage and 3% Critical Hit Damage. All for One raises the mark cap
+from four to eight. One for All raises Weapon Damage to 6% per
+stack. Stack decay has a documented 10-second interval. The
+amount lost per tick, timer reset rules and mark refresh policy
+remain unspecified.
