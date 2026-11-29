@@ -1227,6 +1227,135 @@ CIThatGameLaunchInventoryTest >> testChillOutUsesOneMinorAndTwoIndependentGearSo
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testChinaLightAndMeasuredAssemblyThresholdsAndUpgrades [
+	| catalog runner loadout activate chinaLight measuredAssembly |
+	catalog := CIGameItemTypes buildCatalog.
+	runner := CIGearCatalogRunner new.
+	chinaLight := 'brand.workbook.chinalightindustries'.
+	measuredAssembly := 'measuredAssembly'.
+	loadout := [ :family :slots | 
+		slots
+			collect: [ :slot | 
+				| type row |
+				type := catalog activeDefinitions
+						detect: [ :definition | 
+							(definition isKindOf: CIWorkbookFamilyGearType)
+								and: [ definition gearFamilyIdentifier = family
+										and: [ definition gearSlotIdentifier = slot ] ] ].
+				row := CIInventoryReadStore new
+						grantItem: type id
+						type: type id
+						values: (runner
+								generationValuesFor: type generationLayout
+								layoutBoundary: #maximum)
+						from: catalog
+						forOwner: 'families'
+						using: [ 0 ].
+				row equippedSlotIdentifier: slot.
+				row ] ].
+	activate := [ :family :slots :mode | 
+		(CILoadoutFamilyEvaluator new
+			evaluateRows: (loadout value: family value: slots)
+			catalogue: catalog
+			mode: mode) detect: [ :activation | activation family id = family ] ].
+	#('Strategic Alignment')
+		do: [ :name | 
+			| type |
+			type := catalog
+					typeAt: (catalog namedGearReferenceAt: name) itemDefinitionIdentifier.
+			self assert: type gearFamily identicalTo: (catalog gearFamilyAt: chinaLight) ].
+	#(0 1 2 3)
+		do: [ :count | 
+			#(pve pvp)
+				do: [ :mode | 
+					| activation |
+					activation := activate
+							value: chinaLight
+							value: (#('Mask' 'Gloves' 'KneePads') first: count)
+							value: mode.
+					self
+						assert: (activation activeTiers collect: #pieceCount) asArray
+						equals: (1 to: count) asArray.
+					self
+						assert: (activation modifiers collect: #magnitude) asArray
+						equals: ((mode = #pve
+								ifTrue: [ mode = #pvp ifTrue: [ #(0.15 0.08 0.20) ] ifFalse: [ #(0.15 0.20 0.30) ] ]
+								ifFalse: [ mode = #pvp ifTrue: [ #(0.15 0.08 0.20) ] ifFalse: [ #(0.15 0.20 0.30) ] ])
+								first: count) ] ].
+	#(1 2 3)
+		do: [ :count | 
+			| activation |
+			activation := activate
+					value: measuredAssembly
+					value: (#('Mask' 'Chest' 'Backpack') first: count)
+					value: #pve.
+			self
+				assert: (activation activeTiers collect: #pieceCount) asArray
+				equals: (2 to: count) asArray.
+			self assert: activation activeHuddleRule isNil.
+			self
+				assert: (activation
+						huddleOverchargeSecondsAtUtility: 6
+						secondsQualifying: 4
+						secondsSinceLastActivation: nil)
+				equals: 0 ].
+	#(#('Mask' 'Gloves' 'KneePads' 'Chest') #('Mask' 'Gloves' 'KneePads' 'Backpack') #('Mask' 'Gloves' 'Chest' 'Backpack'))
+		withIndexDo: [ :slots :index | 
+			| activation rule cooldown |
+			activation := activate
+					value: measuredAssembly
+					value: slots
+					value: #pve.
+			self
+				assert: (activation activeTiers collect: #pieceCount) asArray
+				equals: #(2 3 4).
+			self
+				assert: (activation modifiers collect: #magnitude) asArray
+				equals: #(0.15 0.60 0.40).
+			rule := activation activeHuddleRule.
+			self
+				assert: rule
+				identicalTo: (catalog gearFamilyReferenceAt: 'Measured Assembly') gadgetTalentRule.
+			self
+				assert: (rule
+						gadgetTierBonusForAlliesInRange: 2
+						equippedPieces: activation equippedCount)
+				equals: 2.
+			self
+				assert: (rule
+						interceptsTargetEnteringRange: #mortar
+						equippedPieces: activation equippedCount
+						cooldownReady: true).
+			self
+				deny: (rule
+						interceptsTargetEnteringRange: #allyGadget
+						equippedPieces: activation equippedCount
+						cooldownReady: true).
+			self
+				assert: activation huddleBaseInterceptionCooldownSeconds
+				equals: (#(10 1 1) at: index).
+			cooldown := #(25 40 25) at: index.
+			self
+				assert: (activation
+						huddleOverchargeSecondsAtUtility: 6
+						secondsQualifying: 4
+						secondsSinceLastActivation: cooldown - 0.01)
+				equals: 0.
+			self
+				assert: (activation
+						huddleOverchargeSecondsAtUtility: 6
+						secondsQualifying: 3.99
+						secondsSinceLastActivation: cooldown)
+				equals: 0.
+			self
+				assert: (activation
+						huddleOverchargeSecondsAtUtility: 6
+						secondsQualifying: 4
+						secondsSinceLastActivation: cooldown)
+				equals: 15 ]
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testClassifiedUpgradesFollowEquippedSlots [
 	| catalog evaluator rows chest backup red jupiter |
 	catalog := self catalogWithPrototypeGearFixtures.
@@ -2147,7 +2276,7 @@ CIThatGameLaunchInventoryTest >> testGearFamilyThresholdsAndModeValues [
 	self
 		assert: (catalog gearFamilies
 				count: [ :family | (family id beginsWith: 'brand.workbook.') not ])
-		equals: 13.
+		equals: 14.
 	rows := self
 			gearRowsForFamily: 'rookStandard'
 			slots: #('Mask' 'Gloves')
@@ -2860,7 +2989,7 @@ CIThatGameLaunchInventoryTest >> testLaunchInventoryAndTalentsSurviveRestart [
 	self
 		assert: (catalog activeDefinitions
 				count: [ :definition | definition isKindOf: CIGearType ])
-		equals: 165.
+		equals: 175.
 	self startInventory.
 	self
 		assert: (service provisionLaunchInventoryForVerifiedUser: owner)
@@ -4189,7 +4318,7 @@ CIThatGameLaunchInventoryTest >> testRegularFamilyGearGeneratesAndReloads [
 	catalog := CIGameItemTypes buildCatalog.
 	types := catalog activeDefinitions
 			select: [ :type | type isKindOf: CIWorkbookFamilyGearType ].
-	self assert: types size equals: 80.
+	self assert: types size equals: 90.
 	path := (directory / 'regular-family-gear.ston') fullName.
 	store := CIInventorySnapshotStore at: path.
 	runner := CIGearCatalogRunner new.
@@ -4221,7 +4350,7 @@ CIThatGameLaunchInventoryTest >> testRegularFamilyGearGeneratesAndReloads [
 					self assert: item talentIdentifier equals: id.
 					expected at: item itemIdentifier put: (runner inventorySignatureFor: item) ] ].
 	restored := (CIInventorySnapshotStore at: path) allRowsForOwner: 'families'.
-	self assert: restored size equals: 160.
+	self assert: restored size equals: 180.
 	restored
 		do: [ :row | 
 			self

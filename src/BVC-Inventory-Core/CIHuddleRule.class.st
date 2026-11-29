@@ -13,6 +13,17 @@ CIHuddleRule >> evidence [
 	^ 'Gearsets!E31:G31; Ubisoft Crossroads, Measured Assembly'
 ]
 
+{ #category : 'descriptions' }
+CIHuddleRule >> evidenceDescription [
+	<magritteDescription>
+	^ MAMemoDescription new
+		accessor: #evidence;
+		label: 'Evidence';
+		priority: 10;
+		beReadOnly;
+		yourself
+]
+
 { #category : 'evaluating' }
 CIHuddleRule >> gadgetTierBonusForAlliesInRange: allyCount equippedPieces: pieceCount [
 	^ (self isActiveWithEquippedPieces: pieceCount)

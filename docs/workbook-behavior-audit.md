@@ -903,3 +903,21 @@ is 1.05 raised to the active stack count, capped at five stacks.
 Endless Hunger raises the stack duration from 10 to 30 seconds, and
 Overwhelming Force raises the disorient radius from 5 to 10 m.
 Stack refresh and disorient duration remain unspecified.
+
+## China Light Industries and Measured Assembly
+
+Brandsets C14:M14 and Gearsets B31:I31, A32 supply these families.
+Each has five regular non-holster pieces with Utility cores.
+Strategic Alignment links to China Light Industries by family.
+China Light grants 15% Explosive Damage at one piece, 20% Status
+Effects at two (8% PvP), and 30% Gadget Cooldown Reduction at
+three (20% PvP).
+
+Measured Assembly grants 15% Gadget Cooldown Reduction at two
+pieces and 60% Gadget Repair and 40% Explosive Resistance at three.
+At four it uses the existing Huddle rule. Hivemind reduces the
+Overcharge cooldown from 40 to 25 seconds. Smart Cooperation
+reduces the base interception cooldown from 10 to 1 second.
+Both upgrades were checked independently and together on generated
+loadouts. The ally-dependent interception cooldown formula and
+undocumented roll distributions remain unspecified.

@@ -22,6 +22,16 @@ CIGearFamilyActivation class >> family: aFamily count: count mode: gameMode tier
 		talents: talents
 ]
 
+{ #category : 'combat' }
+CIGearFamilyActivation >> activeHuddleRule [
+	| talent |
+	talent := self family setTalent.
+	(talent notNil and: [ self activeTalents includes: talent ]) ifFalse: [ ^ nil ].
+	^ (talent gadgetTalentRule isKindOf: CIHuddleRule)
+		ifTrue: [ talent gadgetTalentRule ]
+		ifFalse: [ nil ]
+]
+
 { #category : 'accessing' }
 CIGearFamilyActivation >> activeTalents [
 	^ activeTalents copy
@@ -158,6 +168,27 @@ CIGearFamilyActivation >> groundControlRepairAfterAllyRepair: amount recipientDi
 		and: [ distance <= (parameters at: #proximityRepairRadiusMetres) ])
 		ifFalse: [ ^ 0 ].
 	^ amount * fraction
+]
+
+{ #category : 'combat' }
+CIGearFamilyActivation >> huddleBaseInterceptionCooldownSeconds [
+	^ self activeHuddleRule
+		ifNotNil: [ :rule | 
+			rule
+				interceptionCooldownSecondsWithSmartCooperation: (self activeTalents includes: (self family upgradeAtSlot: 'Backpack')) ]
+]
+
+{ #category : 'combat' }
+CIGearFamilyActivation >> huddleOverchargeSecondsAtUtility: utility secondsQualifying: qualifying secondsSinceLastActivation: elapsed [
+	^ self activeHuddleRule
+		ifNil: [ 0 ]
+		ifNotNil: [ :rule | 
+			rule
+				overchargeSecondsAtGadgetTier: utility
+				equippedPieces: self equippedCount
+				secondsQualifying: qualifying
+				secondsSinceLastActivation: elapsed
+				hivemind: (self activeTalents includes: (self family upgradeAtSlot: 'Chest')) ]
 ]
 
 { #category : 'initialization' }
