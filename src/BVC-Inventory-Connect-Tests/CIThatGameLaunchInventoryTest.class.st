@@ -6042,6 +6042,61 @@ CIThatGameLaunchInventoryTest >> testPerfectKillerCombatEventsForBothImportedWea
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testPerfectSledgehammerCombatEventsForBothImportedWeapons [
+	| catalog store ids |
+	catalog := CIGameItemTypes buildCatalog.
+	store := CIInventoryReadStore new.
+	ids := #('weapon.shotgun.named.Lefty' 'weapon.rifle.named.StageLeft').
+	self startInventory.
+	ids
+		do: [ :id | 
+			| row |
+			row := store
+					grantItem: id
+					type: id
+					values: {'weaponDamage' -> 0.10} asDictionary
+					from: catalog
+					forOwner: id
+					using: [ self error: 'Expected a fixed talent' ].
+			row equippedSlotIdentifier: 'RangedWeapon'.
+			service replaceReadRows: {row} forOwner: id ].
+	service stop.
+	service := nil.
+	self startInventory.
+	ids
+		do: [ :id | 
+			| encounter mark |
+			encounter := service weaponTalentEncounterFor: id forVerifiedUser: id.
+			self
+				assert: (encounter
+						recordGrenadeDamage: 0
+						toEnemy: 'enemy-a'
+						from: id
+						at: 0) isNil.
+			self
+				assert: (encounter
+						recordGrenadeDamage: 100
+						toEnemy: 'enemy-a'
+						from: 'other'
+						at: 1) isNil.
+			self
+				assert: (encounter
+						recordGrenadeDamage: 100
+						toEnemy: nil
+						from: id
+						at: 1) isNil.
+			mark := encounter
+					recordGrenadeDamage: 100
+					toEnemy: 'enemy-b'
+					from: id
+					at: 2.
+			self assert: (mark at: #target) equals: 'enemy-b'.
+			self assert: (mark at: #damageToArmorTakenMultiplier) closeTo: 1.40.
+			self assert: (mark at: #movementSpeedMultiplier) closeTo: 0.90.
+			self deny: (mark includesKey: #durationSeconds) ]
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testPetrovThresholdsAndNamedLinks [
 	| catalog family runner store evaluator rows |
 	catalog := CIGameItemTypes buildCatalog.

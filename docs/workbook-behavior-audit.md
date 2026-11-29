@@ -1403,3 +1403,17 @@ leave that window unchanged.
 
 The combat test generates both weapons, equips each in its owner's
 loadout, restarts the inventory service and exercises the shared rule.
+
+## Perfect Sledgehammer
+
+Weapons Named + Exotics E53 and E69 document the same rule for Lefty
+and Stage Left. A grenade damage event attributed to the equipped
+weapon emits a mark for the hit enemy. The mark carries a 1.4
+multiplier to damage taken by armor and a 0.9 movement speed
+multiplier. The event supplies the target and attribution. Duration,
+stacking, refresh and removal remain unspecified.
+
+The combat test generates and equips both weapons, restarts the
+inventory service, and checks mark targeting and magnitudes. It also
+checks that zero damage, a missing target and a different source
+weapon do not emit a mark.

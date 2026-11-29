@@ -170,6 +170,19 @@ CIWeaponTalentEncounter >> recordGadgetUseOrDamageAt: seconds [
 ]
 
 { #category : 'combat' }
+CIWeaponTalentEncounter >> recordGrenadeDamage: damage toEnemy: target from: itemId at: seconds [
+	self advanceTo: seconds.
+	(mechanic = #sledgehammer
+		and: [ itemId = weaponIdentifier and: [ target notNil and: [ damage > 0 ] ] ])
+		ifFalse: [ ^ nil ].
+	^ {#target -> target.
+		#damageToArmorTakenMultiplier
+			-> (1 + (parameters at: #damageToArmorTakenIncrease)).
+		#movementSpeedMultiplier -> (1 - (parameters at: #movementSpeedReduction))}
+		asDictionary
+]
+
+{ #category : 'combat' }
 CIWeaponTalentEncounter >> recordWeaponSwapFrom: previous to: next at: seconds [
 	self advanceTo: seconds.
 	unwaveringSwapState
