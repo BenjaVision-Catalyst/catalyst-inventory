@@ -8536,6 +8536,64 @@ CIThatGameLaunchInventoryTest >> testRedLotusCombatStacksDecayAndRefreshWithLoad
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testReformationCombatEventsForBothVariants [
+	| catalog store specs |
+	catalog := CIGameItemTypes buildCatalog.
+	store := CIInventoryReadStore new.
+	specs := #(#('weapon.marksmanRifle.ClassicM44Carbine' 'reformation' 0.60) #('weapon.marksmanRifle.named.DesignatedHitter' 'weapon.marksmanRifle.named.DesignatedHitter.talent' 0.80)).
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| id pool roll item |
+			id := spec first.
+			pool := catalog talentPoolFor: id.
+			roll := ((pool indexOf: spec second) - 0.5) / pool size.
+			item := store
+					grantItem: id
+					type: id
+					values: {'weaponDamage' -> 0.10} asDictionary
+					from: catalog
+					forOwner: id
+					using: [ roll ].
+			self assert: item talentIdentifier equals: spec second.
+			item equippedSlotIdentifier: 'RangedWeapon'.
+			service replaceReadRows: {item} forOwner: id ].
+	service stop.
+	service := nil.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| encounter id |
+			id := spec first.
+			encounter := service weaponTalentEncounterFor: id forVerifiedUser: id.
+			encounter
+				recordEnemyHitFrom: id
+				critical: true
+				headshot: false
+				at: 0.
+			encounter
+				recordEnemyHitFrom: 'other'
+				critical: false
+				headshot: true
+				at: 1.
+			self assert: (encounter gadgetRepairBonusAt: 1) equals: 0.
+			encounter
+				recordEnemyHitFrom: id
+				critical: false
+				headshot: true
+				at: 2.
+			self assert: (encounter gadgetRepairBonusAt: 2) closeTo: spec third.
+			self assert: (encounter gadgetRepairBonusAt: 16.99) closeTo: spec third.
+			self assert: (encounter gadgetRepairBonusAt: 17) equals: 0.
+			encounter
+				recordEnemyHitFrom: id
+				critical: false
+				headshot: true
+				at: 18.
+			self assert: (encounter gadgetRepairBonusAt: 18) closeTo: spec third ]
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testRegularFamilyGearGeneratesAndReloads [
 	| catalog types runner store path expected restored |
 	catalog := CIGameItemTypes buildCatalog.

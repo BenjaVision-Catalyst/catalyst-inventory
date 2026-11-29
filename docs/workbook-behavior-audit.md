@@ -1854,3 +1854,11 @@ At 100 standard stacks or 75 Perfect stacks, the hit consumes the
 stacks and emits a magazine refill. The workbook does not specify
 reserve ammunition handling, stack expiry, swap or reload resets,
 or whether the triggering hit benefits from the final stack.
+
+## Reformation and Perfect Reformation
+
+Weapon Talents D17 supplies Reformation. Weapons Named + Exotics
+E80 confirms Perfect Reformation on Designated Hitter. Headshots
+with the talent weapon grant 60% standard or 80% Perfect Gadget
+Repair for 15 seconds. The workbook leaves stacking and refresh
+unspecified. GT retains the original expiry while active.

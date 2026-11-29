@@ -35,7 +35,8 @@ Class {
 		'breadbasketExpiries',
 		'vindictiveUntil',
 		'vindictiveAllies',
-		'steadyHandedStacks'
+		'steadyHandedStacks',
+		'gadgetRepairUntil'
 	],
 	#category : 'BVC-Inventory-Core',
 	#package : 'BVC-Inventory-Core'
@@ -242,6 +243,15 @@ CIWeaponTalentEncounter >> finisherBonusesAt: seconds [
 ]
 
 { #category : 'combat' }
+CIWeaponTalentEncounter >> gadgetRepairBonusAt: seconds [
+	self advanceTo: seconds.
+	(mechanic = #reformation
+		and: [ gadgetRepairUntil notNil and: [ seconds < gadgetRepairUntil ] ])
+		ifFalse: [ ^ 0 ].
+	^ parameters at: #gadgetRepairBonus
+]
+
+{ #category : 'combat' }
 CIWeaponTalentEncounter >> headshotDamageBonusAt: seconds [
 	self advanceTo: seconds.
 	(mechanic = #naked
@@ -362,6 +372,9 @@ CIWeaponTalentEncounter >> recordEnemyHitFrom: itemId critical: critical at: sec
 CIWeaponTalentEncounter >> recordEnemyHitFrom: itemId critical: critical headshot: headshot at: seconds [
 	self advanceTo: seconds.
 	itemId = weaponIdentifier ifFalse: [ ^ self ].
+	(mechanic = #reformation
+		and: [ headshot and: [ gadgetRepairUntil isNil or: [ seconds >= gadgetRepairUntil ] ] ])
+		ifTrue: [ gadgetRepairUntil := seconds + (parameters at: #durationSeconds) ].
 	mechanic = #steadyHanded
 		ifTrue: [ steadyHandedStacks := (steadyHandedStacks ifNil: [ 0 ]) + 1.
 			steadyHandedStacks < (parameters at: #refillStacks) ifTrue: [ ^ nil ].
