@@ -11827,6 +11827,53 @@ CIThatGameLaunchInventoryTest >> testSwapChainGeneratesWithPerfectUnwaveringAndS
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testSwiftCoverToCoverCombatEvents [
+	| catalog store specs |
+	catalog := CIGameItemTypes buildCatalog.
+	store := CIInventoryReadStore new.
+	specs := #(#('weapon.lmg.named.TheStinger' 'weapon.lmg.named.TheStinger.talent')).
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| id pool roll item |
+			id := spec first.
+			pool := catalog talentPoolFor: id.
+			roll := ((pool indexOf: spec second) - 0.5) / pool size.
+			item := store
+					grantItem: id
+					type: id
+					values: {'weaponDamage' -> 0.10} asDictionary
+					from: catalog
+					forOwner: id
+					using: [ roll ].
+			self assert: item talentIdentifier equals: spec second.
+			item equippedSlotIdentifier: 'RangedWeapon'.
+			service replaceReadRows: {item} forOwner: id ].
+	service stop.
+	service := nil.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| encounter id bonus |
+			id := spec first.
+			encounter := service weaponTalentEncounterFor: id forVerifiedUser: id.
+			bonus := [ :seconds | (encounter damageBonusesAt: seconds) at: #weaponDamage ].
+			encounter
+				recordReloadFrom: id
+				magazineCapacity: 50
+				roundsBeforeReload: 0
+				at: 0.
+			encounter recordCoverToCoverMoveWithWeapon: 'other' at: 1.
+			self assert: (bonus value: 1) equals: 0.
+			encounter recordCoverToCoverMoveWithWeapon: id at: 2.
+			self assert: (bonus value: 2) closeTo: 0.20.
+			self assert: (bonus value: 21.99) closeTo: 0.20.
+			self assert: (bonus value: 22) equals: 0.
+			encounter recordCoverToCoverMoveWithWeapon: id at: 23.
+			self assert: (bonus value: 23) closeTo: 0.20 ]
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testTacticalAndTippingScalesThresholdsAndUpgrades [
 	| catalog runner loadout activate tactical tippingScales variant |
 	catalog := CIGameItemTypes buildCatalog.

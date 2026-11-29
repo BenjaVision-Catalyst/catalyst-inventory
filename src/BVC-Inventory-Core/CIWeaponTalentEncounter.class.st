@@ -207,7 +207,7 @@ CIWeaponTalentEncounter >> damageBonusesAt: seconds [
 	(mechanic = #rifleman
 		and: [ weaponDamageUntil notNil and: [ seconds < weaponDamageUntil ] ])
 		ifTrue: [ weaponBonus := riflemanStacks * (parameters at: #weaponDamagePerStack) ].
-	((#(softSpot pummel closeAndPersonal) includes: mechanic)
+	((#(softSpot pummel closeAndPersonal swift) includes: mechanic)
 		and: [ weaponDamageUntil notNil and: [ seconds < weaponDamageUntil ] ])
 		ifTrue: [ weaponBonus := parameters at: #weaponDamageBonus ].
 	skillBonus := 0.
@@ -347,6 +347,15 @@ CIWeaponTalentEncounter >> recordBreadbasketBodyHitFrom: itemId at: seconds [
 	breadbasketExpiries size < (parameters at: #maxStacks)
 		ifTrue: [ breadbasketExpiries := breadbasketExpiries
 					copyWith: seconds + (parameters at: #durationSeconds) ]
+]
+
+{ #category : 'combat' }
+CIWeaponTalentEncounter >> recordCoverToCoverMoveWithWeapon: itemId at: seconds [
+	self advanceTo: seconds.
+	(mechanic = #swift
+		and: [ itemId = weaponIdentifier
+				and: [ weaponDamageUntil isNil or: [ seconds >= weaponDamageUntil ] ] ])
+		ifTrue: [ weaponDamageUntil := seconds + (parameters at: #durationSeconds) ]
 ]
 
 { #category : 'combat' }

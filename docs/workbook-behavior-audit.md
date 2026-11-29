@@ -1924,3 +1924,12 @@ magnitude or roll eligibility. Both use the same reload event rule.
 Tests verify empty and partial reloads for both variants after inventory
 reload. The workbook supplies no formula for converting Reload Speed
 bonuses to reload times.
+
+## Swift on The Stinger
+
+Weapons Named + Exotics E28 documents a 20% Weapon Damage bonus for
+20 seconds on a cover-to-cover move. The encounter requires the
+event to identify The Stinger as the active weapon. Tests use the
+equipped weapon after inventory reload and verify trigger, magnitude,
+expiry, and reactivation. Stacking and refresh are unspecified. GT
+keeps the original expiry while the bonus is active.
