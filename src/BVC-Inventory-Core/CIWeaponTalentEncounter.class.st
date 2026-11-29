@@ -27,7 +27,8 @@ Class {
 		'headshotDamageUntil',
 		'firstBloodShotsRemaining',
 		'outsiderUntil',
-		'overwhelmExpiries'
+		'overwhelmExpiries',
+		'pummelKills'
 	],
 	#category : 'BVC-Inventory-Core',
 	#package : 'BVC-Inventory-Core'
@@ -158,7 +159,7 @@ CIWeaponTalentEncounter >> damageBonusesAt: seconds [
 	(mechanic = #rifleman
 		and: [ weaponDamageUntil notNil and: [ seconds < weaponDamageUntil ] ])
 		ifTrue: [ weaponBonus := riflemanStacks * (parameters at: #weaponDamagePerStack) ].
-	(mechanic = #softSpot
+	((#(softSpot pummel) includes: mechanic)
 		and: [ weaponDamageUntil notNil and: [ seconds < weaponDamageUntil ] ])
 		ifTrue: [ weaponBonus := parameters at: #weaponDamageBonus ].
 	skillBonus := 0.
@@ -332,6 +333,7 @@ CIWeaponTalentEncounter >> recordEnemyKillFrom: itemId at: seconds [
 { #category : 'combat' }
 CIWeaponTalentEncounter >> recordEnemyKillFrom: itemId critical: critical at: seconds [
 	self advanceTo: seconds.
+	mechanic = #pummel ifTrue: [ ^ self recordPummelKillFrom: itemId at: seconds ].
 	itemId = weaponIdentifier ifFalse: [ ^ self ].
 	(mechanic = #outsider
 		and: [ outsiderUntil isNil or: [ seconds >= outsiderUntil ] ])
@@ -417,6 +419,19 @@ CIWeaponTalentEncounter >> recordGrenadeDamage: damage toEnemy: target from: ite
 		at: #durationSeconds
 		ifPresent: [ :secondsToExpire | mark at: #durationSeconds put: secondsToExpire ].
 	^ mark
+]
+
+{ #category : 'private' }
+CIWeaponTalentEncounter >> recordPummelKillFrom: itemId at: seconds [
+	itemId = weaponIdentifier
+		ifFalse: [ pummelKills := 0.
+			^ nil ].
+	pummelKills := (pummelKills ifNil: [ 0 ]) + 1.
+	pummelKills < (parameters at: #consecutiveKillsRequired) ifTrue: [ ^ nil ].
+	pummelKills := 0.
+	(weaponDamageUntil isNil or: [ seconds >= weaponDamageUntil ])
+		ifTrue: [ weaponDamageUntil := seconds + (parameters at: #durationSeconds) ].
+	^ {#refillMagazine -> true} asDictionary
 ]
 
 { #category : 'combat' }

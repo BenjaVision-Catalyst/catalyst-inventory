@@ -7907,6 +7907,53 @@ CIThatGameLaunchInventoryTest >> testProxyGeneratesWithFixedPerfectlyTamperProof
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testPummelCombatEventsForBothVariants [
+	| catalog store specs |
+	catalog := CIGameItemTypes buildCatalog.
+	store := CIInventoryReadStore new.
+	specs := #(#('weapon.shotgun.DoubleBarrelShotgun' 'pummel' 3) #('weapon.shotgun.named.Tsunami' 'weapon.shotgun.named.Tsunami.talent' 2) #('weapon.shotgun.named.Enforcer' 'weapon.shotgun.named.Enforcer.talent' 2)).
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| id pool roll item |
+			id := spec first.
+			pool := catalog talentPoolFor: id.
+			roll := ((pool indexOf: spec second) - 0.5) / pool size.
+			item := store
+					grantItem: id
+					type: id
+					values: {'weaponDamage' -> 0.10} asDictionary
+					from: catalog
+					forOwner: id
+					using: [ roll ].
+			self assert: item talentIdentifier equals: spec second.
+			item equippedSlotIdentifier: (catalog typeAt: id) slotIdentifier.
+			service replaceReadRows: {item} forOwner: id ].
+	service stop.
+	service := nil.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| encounter id effect bonus |
+			id := spec first.
+			encounter := service weaponTalentEncounterFor: id forVerifiedUser: id.
+			bonus := [ :seconds | (encounter damageBonusesAt: seconds) at: #weaponDamage ].
+			self assert: (encounter recordEnemyKillFrom: id at: 0) isNil.
+			self assert: (encounter recordEnemyKillFrom: 'other' at: 1) isNil.
+			spec third - 1
+				timesRepeat: [ self assert: (encounter recordEnemyKillFrom: id at: 2) isNil ].
+			self assert: (bonus value: 2) equals: 0.
+			effect := encounter recordEnemyKillFrom: id at: 3.
+			self assert: (effect at: #refillMagazine).
+			self assert: (bonus value: 3) closeTo: 0.40.
+			self assert: (bonus value: 12.99) closeTo: 0.40.
+			self assert: (bonus value: 13) equals: 0.
+			spec third - 1
+				timesRepeat: [ self assert: (encounter recordEnemyKillFrom: id at: 14) isNil ].
+			self assert: ((encounter recordEnemyKillFrom: id at: 15) at: #refillMagazine) ]
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testPvPGearTalentProfilesPreserveConflictsAndUseDocumentedOverrides [
 	| catalog normal perfect conflicting missing owner row encounter cover |
 	catalog := self catalogWithPrototypeGearFixtures.
@@ -10350,7 +10397,7 @@ CIThatGameLaunchInventoryTest >> testStandardWorkbookWeaponTalentCombatEvents [
 		do: [ :spec | 
 			| talentId typeId pool roll item |
 			talentId := spec first.
-			typeId := #('weapon.assaultRifle.AUGA3CQC' 'weapon.lmg.StonerLAMG' 'weapon.rifle.ACRSS' 'weapon.marksmanRifle.ClassicM44Carbine' 'weapon.smg.ConvertedSMG9')
+			typeId := #('weapon.assaultRifle.AUGA3CQC' 'weapon.lmg.StonerLAMG' 'weapon.rifle.ACRSS' 'weapon.marksmanRifle.ClassicM44Carbine' 'weapon.smg.ConvertedSMG9' 'weapon.shotgun.DoubleBarrelShotgun')
 					detect: [ :candidate | (catalog talentPoolFor: candidate) includes: talentId ].
 			pool := catalog talentPoolFor: typeId.
 			roll := ((pool indexOf: talentId) - 0.5) / pool size.

@@ -1737,3 +1737,15 @@ GT tracks a twelve-second lifetime for each granted stack. The
 workbook gives no refresh or replacement rule at cap. GT preserves
 the existing expiration times. Tests cover both variants after reload,
 including event attribution, the cap and staggered expiry.
+
+## Pummel and Perfect Pummel
+
+Weapon Talents D67 supplies Pummel for shotguns. Weapons Named +
+Exotics E58 and E62 confirm Perfect Pummel on Tsunami and Enforcer.
+Three consecutive kills with the standard weapon or two with the
+Perfect weapon emit a magazine refill and grant 40% Weapon Damage
+for ten seconds. An intervening kill from another weapon breaks the
+streak. A completed streak starts a new count. The workbook leaves
+other streak breaks, reserve ammunition handling and bonus refresh
+unspecified. GT emits refill on each completed streak and keeps the
+original expiry while the damage bonus is active.
