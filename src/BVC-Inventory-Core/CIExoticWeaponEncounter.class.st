@@ -23,7 +23,8 @@ Class {
 		'tenacityKills',
 		'tenacitySettlements',
 		'bigGameHunterDecaying',
-		'bigGameHunterNextDecayAt'
+		'bigGameHunterNextDecayAt',
+		'unnerveMarksByTarget'
 	],
 	#category : 'BVC-Inventory-Core',
 	#package : 'BVC-Inventory-Core'
@@ -35,6 +36,15 @@ CIExoticWeaponEncounter class >> weapon: itemId talent: talent magazineCapacity:
 		initializeWeapon: itemId
 		talent: talent
 		magazineCapacity: capacity
+]
+
+{ #category : 'private' }
+CIExoticWeaponEncounter >> activeUnnerveMarksOn: enemy at: seconds [
+	seconds < (markExpiryByTarget at: enemy ifAbsent: [ 0 ])
+		ifTrue: [ ^ unnerveMarksByTarget at: enemy ].
+	markExpiryByTarget removeKey: enemy ifAbsent: [  ].
+	unnerveMarksByTarget removeKey: enemy ifAbsent: [  ].
+	^ 0
 ]
 
 { #category : 'accessing' }
@@ -251,7 +261,7 @@ CIExoticWeaponEncounter >> expireBluescreenMarkOn: targetId [
 { #category : 'initialization' }
 CIExoticWeaponEncounter >> initializeWeapon: itemId talent: talent magazineCapacity: capacity [
 	| rule |
-	rule := #(#(bigGameHunter 'weapon.assaultRifle.exotic.TheBighorn.talent' 'Weapons Named + Exotics!E108') #(actumEst 'weapon.assaultRifle.exotic.StElmosEngine.talent' 'Weapons Named + Exotics!E106') #(eagleStrike 'weapon.assaultRifle.exotic.EagleBearer.talent' 'Weapons Named + Exotics!E104') #(caduceus 'weapon.assaultRifle.exotic.CaduceusPTS.talent' 'Weapons Named + Exotics!E102') #(adaptiveInstincts 'weapon.assaultRifle.exotic.Chameleon.talent' 'Weapons Named + Exotics!E100') #(chatterbox 'incessantChatter' 'Weapons Named + Exotics!E130') #(capacitor 'capacitance' 'Weapons Named + Exotics!E112') #(liberty 'libertyOrDeath' 'Weapons Named + Exotics!E173') #(doctorHome 'doctorHome' 'Weapons Named + Exotics!E156') #(nemesis 'electromagneticAccelerator' 'Weapons Named + Exotics!E167') #(scorpio 'septicShock' 'Weapons Named + Exotics!E148') #(bluescreen 'disruptorRounds' 'Weapons Named + Exotics!E120'))
+	rule := #(#(unnerve 'weapon.assaultRifle.exotic.Strega.talent' 'Weapons Named + Exotics!E110') #(bigGameHunter 'weapon.assaultRifle.exotic.TheBighorn.talent' 'Weapons Named + Exotics!E108') #(actumEst 'weapon.assaultRifle.exotic.StElmosEngine.talent' 'Weapons Named + Exotics!E106') #(eagleStrike 'weapon.assaultRifle.exotic.EagleBearer.talent' 'Weapons Named + Exotics!E104') #(caduceus 'weapon.assaultRifle.exotic.CaduceusPTS.talent' 'Weapons Named + Exotics!E102') #(adaptiveInstincts 'weapon.assaultRifle.exotic.Chameleon.talent' 'Weapons Named + Exotics!E100') #(chatterbox 'incessantChatter' 'Weapons Named + Exotics!E130') #(capacitor 'capacitance' 'Weapons Named + Exotics!E112') #(liberty 'libertyOrDeath' 'Weapons Named + Exotics!E173') #(doctorHome 'doctorHome' 'Weapons Named + Exotics!E156') #(nemesis 'electromagneticAccelerator' 'Weapons Named + Exotics!E167') #(scorpio 'septicShock' 'Weapons Named + Exotics!E148') #(bluescreen 'disruptorRounds' 'Weapons Named + Exotics!E120'))
 			detect: [ :spec | spec second = talent id ]
 			ifNone: [ self error: 'Unsupported exotic weapon talent' ].
 	weaponIdentifier := itemId copy.
@@ -272,6 +282,7 @@ CIExoticWeaponEncounter >> initializeWeapon: itemId talent: talent magazineCapac
 			adaptiveExpiryByZone := Dictionary new ].
 	mechanic = #eagleStrike
 		ifTrue: [ tenacitySettlements := OrderedCollection new ].
+	mechanic = #unnerve ifTrue: [ unnerveMarksByTarget := Dictionary new ].
 	^ self
 ]
 
@@ -502,6 +513,24 @@ CIExoticWeaponEncounter >> recordScorpioHitFrom: itemId on: targetId venomStacks
 ]
 
 { #category : 'combat' }
+CIExoticWeaponEncounter >> recordUnnerveKillFrom: itemId defeated: defeated enemyDistances: distances at: seconds [
+	self advanceTo: seconds.
+	(mechanic = #unnerve and: [ itemId = weaponIdentifier ]) ifFalse: [ ^ self ].
+	distances
+		keysAndValuesDo: [ :enemy :distance | 
+			(enemy ~= defeated
+				and: [ distance isNumber
+						and: [ distance between: 0 and: (parameters at: #markRangeMetres) ] ])
+				ifTrue: [ | marks |
+					marks := self activeUnnerveMarksOn: enemy at: seconds.
+					marks < (parameters at: #maxMarks)
+						ifTrue: [ unnerveMarksByTarget at: enemy put: marks + 1.
+							markExpiryByTarget
+								at: enemy
+								put: seconds + (parameters at: #markDurationSeconds) ] ] ]
+]
+
+{ #category : 'combat' }
 CIExoticWeaponEncounter >> refreshAdaptiveInstinctsOutOfCombatAt: seconds [
 	self advanceTo: seconds.
 	mechanic = #adaptiveInstincts ifFalse: [ ^ self ].
@@ -535,4 +564,17 @@ CIExoticWeaponEncounter >> takeEagleStrikeSettlementsAt: seconds [
 	settlements := tenacitySettlements asArray.
 	tenacitySettlements removeAll.
 	^ settlements
+]
+
+{ #category : 'combat' }
+CIExoticWeaponEncounter >> unnerveHitFrom: itemId target: enemy at: seconds [
+	| marks |
+	self advanceTo: seconds.
+	(mechanic = #unnerve and: [ itemId = weaponIdentifier ])
+		ifFalse: [ ^ {#marks -> 0.
+				#weaponDamageMultiplier -> 1} asDictionary ].
+	marks := self activeUnnerveMarksOn: enemy at: seconds.
+	^ {#marks -> marks.
+		#weaponDamageMultiplier
+			-> (1 + (marks * (parameters at: #amplificationPerMark)))} asDictionary
 ]

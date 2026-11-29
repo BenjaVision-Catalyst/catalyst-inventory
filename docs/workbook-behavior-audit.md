@@ -2030,3 +2030,13 @@ The workbook gives no length for that delay. GT leaves the next
 tick time unresolved until an observed decay event reestablishes
 the documented cadence. The workbook supplies no separate unscoped
 modifier.
+
+## Unnerve on Strega
+
+Weapons Named + Exotics E110 documents a mark on each enemy within
+20 metres of an enemy killed with Strega. Marks cap at five per
+target. A new mark starts a ten-second expiry for all marks on
+that target. Strega hits amplify Weapon Damage by 15% per mark.
+The workbook leaves refresh at cap and interaction with other
+amplifiers unspecified. GT only changes the expiry when it adds
+a mark.

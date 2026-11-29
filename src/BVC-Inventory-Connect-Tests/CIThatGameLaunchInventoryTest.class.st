@@ -13191,6 +13191,114 @@ CIThatGameLaunchInventoryTest >> testUnitAlloysAndTruePatriotThresholdsAndUpgrad
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testUnnerveCombatEvents [
+	| catalog store specs |
+	catalog := CIGameItemTypes buildCatalog.
+	store := CIInventoryReadStore new.
+	specs := #(#('weapon.assaultRifle.exotic.Strega' 'weapon.assaultRifle.exotic.Strega.talent')).
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| id pool roll item |
+			id := spec first.
+			pool := catalog talentPoolFor: id.
+			roll := ((pool indexOf: spec second) - 0.5) / pool size.
+			item := store
+					grantItem: id
+					type: id
+					values: {'weaponDamage' -> 0.10} asDictionary
+					from: catalog
+					forOwner: id
+					using: [ roll ].
+			self assert: item talentIdentifier equals: spec second.
+			item equippedSlotIdentifier: (catalog typeAt: id) slotIdentifier.
+			service replaceReadRows: {item} forOwner: id ].
+	service stop.
+	service := nil.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| encounter id distances check |
+			id := spec first.
+			encounter := service exoticWeaponEncounterFor: id forVerifiedUser: id.
+			distances := {'fallen' -> 0.
+					'edge' -> 20.
+					'near' -> 5.
+					'far' -> 20.01} asDictionary.
+			check := [ :enemy :seconds :marks | 
+				| shot |
+				shot := encounter
+						unnerveHitFrom: id
+						target: enemy
+						at: seconds.
+				self assert: (shot at: #marks) equals: marks.
+				self assert: (shot at: #weaponDamageMultiplier) closeTo: 1 + (marks * 0.15) ].
+			encounter
+				recordUnnerveKillFrom: 'other'
+				defeated: 'fallen'
+				enemyDistances: distances
+				at: 0.
+			check
+				value: 'edge'
+				value: 0
+				value: 0.
+			encounter
+				recordUnnerveKillFrom: id
+				defeated: 'fallen'
+				enemyDistances: distances
+				at: 1.
+			check
+				value: 'edge'
+				value: 1
+				value: 1.
+			check
+				value: 'near'
+				value: 1
+				value: 1.
+			check
+				value: 'far'
+				value: 1
+				value: 0.
+			check
+				value: 'fallen'
+				value: 1
+				value: 0.
+			self
+				assert: ((encounter
+						unnerveHitFrom: 'other'
+						target: 'edge'
+						at: 1) at: #weaponDamageMultiplier)
+				equals: 1.
+			4
+				timesRepeat: [ encounter
+						recordUnnerveKillFrom: id
+						defeated: 'fallen'
+						enemyDistances: {'edge' -> 20} asDictionary
+						at: 2 ].
+			encounter
+				recordUnnerveKillFrom: id
+				defeated: 'fallen'
+				enemyDistances: {'edge' -> 20} asDictionary
+				at: 3.
+			check
+				value: 'edge'
+				value: 10.99
+				value: 5.
+			check
+				value: 'near'
+				value: 11
+				value: 0.
+			check
+				value: 'edge'
+				value: 11.99
+				value: 5.
+			check
+				value: 'edge'
+				value: 12
+				value: 0 ]
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testUnwaveringRefreshAndSwapLockoutApplyAcrossWeapons [
 	| catalog talent shared first second |
 	catalog := CIGameItemTypes buildCatalog.
