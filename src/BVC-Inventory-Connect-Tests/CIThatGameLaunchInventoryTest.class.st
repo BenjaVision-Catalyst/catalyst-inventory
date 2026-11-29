@@ -2644,7 +2644,7 @@ CIThatGameLaunchInventoryTest >> testNamedGearReferencesPreserveSplitRowsAndExpo
 	self assert: (rows count: [ :each | each kind = #exotic ]) equals: 32.
 	self
 		assert: (rows count: [ :each | each itemDefinitionIdentifier notNil ])
-		equals: 74.
+		equals: 75.
 	reference := catalog namedGearReferenceAt: 'Vile'.
 	self assert: (reference fieldAt: #talent) equals: 'Toxic Delivery'.
 	self
@@ -3210,6 +3210,40 @@ CIThatGameLaunchInventoryTest >> testRedLotusCombatStacksDecayAndRefreshWithLoad
 		mode: #pve.
 	self assert: encounter recordWeaponHit equals: 0.
 	self assert: encounter redLotusDamageMultiplier equals: 1
+]
+
+{ #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testRidgewaysPrideGeneratesAndReloads [
+	| catalog type layout talent path store item |
+	catalog := CIGameItemTypes buildCatalog.
+	type := catalog typeAt: 'gear.workbook.ridgewaysPride'.
+	layout := type generationLayout.
+	talent := (type magritteDescription children
+			detect: [ :description | description label = 'Fixed talent' ]) read: type.
+	self assert: talent identicalTo: (catalog talentAt: 'bleedingEdge').
+	self assert: (talent parameters at: #bleedRadiusMetres) equals: 15.
+	self
+		assert: ((talent parameters at: #repairArmorFractionPerSecondByBleedingEnemyCount) at: 5)
+		equals: 0.48.
+	self assert: (layout slots collect: #role) equals: #(core minor minor).
+	self assert: (layout slots collect: #minimum) equals: #(0.015 0.012 0.06).
+	self assert: (layout slots collect: #maximum) equals: #(0.15 0.06 0.12).
+	self assert: (layout modSockets collect: #id) equals: #('gearMod1').
+	path := (directory / 'ridgewaysPride.ston') fullName.
+	store := CIInventorySnapshotStore at: path.
+	store
+		grantItem: 'ridgewaysPride'
+		type: type id
+		values: {'core' -> 0.10.
+				'minor1' -> 0.012.
+				'minor2' -> 0.12} asDictionary
+		from: catalog
+		forOwner: 'ridgewaysPride-owner'.
+	item := ((CIInventorySnapshotStore at: path)
+			allRowsForOwner: 'ridgewaysPride-owner') first.
+	self assert: item talentIdentifier equals: talent id.
+	self assert: (item rolledAttributes collect: #value) equals: #(0.012 0.12).
+	self assert: item modSlots size equals: 1
 ]
 
 { #category : 'tests' }

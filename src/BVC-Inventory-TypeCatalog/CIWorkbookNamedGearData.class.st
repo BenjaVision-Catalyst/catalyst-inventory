@@ -122,7 +122,8 @@ CIWorkbookNamedGearData class >> registerAdditionalIn: catalog [
 	self registerCollectorIn: catalog.
 	self registerProvocatorIn: catalog.
 	self registerBeaconIn: catalog.
-	self registerTardigradeArmorSystemIn: catalog
+	self registerTardigradeArmorSystemIn: catalog.
+	self registerRidgewaysPrideIn: catalog
 ]
 
 { #category : 'registration' }
@@ -1233,6 +1234,40 @@ CIWorkbookNamedGearData class >> registerReference: reference minorSlots: minorS
 				registerSocket: (CIItemSocket id: socket interface: #gearMod)
 				forItem: identifier ].
 	talentId ifNotNil: [ catalog talentPool: {talentId} for: identifier ]
+]
+
+{ #category : 'registration' }
+CIWorkbookNamedGearData class >> registerRidgewaysPrideIn: catalog [
+	| attributes |
+	attributes := catalog attributeCatalogue.
+	self
+		registerFixedTalentGear: (catalog namedGearReferenceAt: 'Ridgeway''s Pride')
+		minors: {CIGearAttributeSlot
+					id: 'minor1'
+					role: #minor
+					choices: {attributes definitionAt: 'gear.minor.criticalHitChance'}
+					fixed: nil
+					minimum: 0.012
+					maximum: 0.06.
+				CIGearAttributeSlot
+					id: 'minor2'
+					role: #minor
+					choices: {attributes definitionAt: 'gear.minor.criticalHitDamage'}
+					fixed: nil
+					minimum: 0.06
+					maximum: 0.12}
+		sockets: {CIItemSocket id: 'gearMod1' interface: #gearMod}
+		talentId: 'bleedingEdge'
+		parameters: {#bleedTrigger -> #enemyShot.
+				#bleedRadiusMetres -> 15.
+				#repairRadiusMetres -> 15.
+				#repairArmorFractionPerSecondByBleedingEnemyCount
+					-> {1 -> 0.03.
+							2 -> 0.06.
+							3 -> 0.12.
+							4 -> 0.24.
+							5 -> 0.48} asDictionary} asDictionary
+		in: catalog
 ]
 
 { #category : 'registration' }

@@ -628,3 +628,13 @@ or ally whose armor breaks 80% of the wearer’s Armor as bonus
 armor for ten seconds. The cooldown is 45 seconds per ally,
 and a specialization weapon kill clears it for all allies.
 Cooldown start timing, stacking, and roll distributions remain unspecified.
+
+## Ridgeway’s Pride
+
+Gear Named + Exotics F97:K97 and D98 specifies 1.5–15% Weapon
+Damage, 1.2–6% Critical Hit Chance, 6–12% Critical Hit Damage,
+and one gear mod socket. Bleeding Edge applies Bleed on hits
+within 15 m and records the armor repair rate per second for
+one through five bleeding enemies within 15 m, respectively
+3%, 6%, 12%, 24%, and 48%. Bleed duration, repair above five
+enemies, and roll distributions remain unspecified.
