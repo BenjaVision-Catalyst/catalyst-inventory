@@ -619,6 +619,9 @@ CIWeaponTalentEncounter >> recordWeaponShotFrom: itemId magazineCapacity: capaci
 		and: [ itemId = weaponIdentifier and: [ remaining > 0 ] ])
 		ifTrue: [ ^ {#weaponHandling -> (parameters at: #weaponHandling ifAbsent: [ nil ])}
 				asDictionary ].
+	(mechanic = #distance and: [ itemId = weaponIdentifier and: [ remaining > 0 ] ])
+		ifTrue: [ ^ {#optimalRange -> (parameters at: #optimalRangeBonus ifAbsent: [ nil ])}
+				asDictionary ].
 	(mechanic = #nearSighted
 		and: [ itemId = weaponIdentifier and: [ remaining > 0 ] ])
 		ifTrue: [ ^ {#stability -> (parameters at: #stabilityBonus).

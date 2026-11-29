@@ -1906,3 +1906,12 @@ documented magnitude or roll eligibility in the workbook. Both
 variants use the same passive shot rule. Standard returns an
 unspecified modifier and stays outside production roll pools.
 Tests verify both paths after inventory reload.
+
+## Distance and Perfect Distance
+
+Weapons Named + Exotics E55 documents 100% Optimal Range for
+Perfect Distance on The Send-Off. Standard Distance has no
+documented magnitude or roll eligibility in the workbook. Both
+use the same passive shot rule. Standard returns an unspecified
+modifier and stays outside production roll pools. Tests verify
+both paths after inventory reload.
