@@ -117,7 +117,8 @@ CIWorkbookNamedGearData class >> registerAdditionalIn: catalog [
 	self registerAcostaGoBagIn: catalog.
 	self registerBirdieQuickFixPackIn: catalog.
 	self registerMementoIn: catalog.
-	self registerNinjaBikeMessengerBackpackIn: catalog
+	self registerNinjaBikeMessengerBackpackIn: catalog.
+	self registerHarrierPrideIn: catalog
 ]
 
 { #category : 'registration' }
@@ -948,6 +949,25 @@ CIWorkbookNamedGearData class >> registerFixedTalentGear: reference minors: mino
 							comment: (reference fieldAt: #description)) ].
 	type fixedTalent: talent.
 	catalog talentPool: {talent id} for: type id
+]
+
+{ #category : 'registration' }
+CIWorkbookNamedGearData class >> registerHarrierPrideIn: catalog [
+	self
+		registerFixedTalentGear: (catalog namedGearReferenceAt: 'Harrier Pride')
+		minors: (self additionalExoticBackpackCoresIn: catalog)
+		sockets: {CIItemSocket id: 'gearMod1' interface: #gearMod}
+		talentId: 'harrierPride'
+		parameters: {#redStackTriggers -> #(enemyKill enemyHit).
+				#enemyHitsForRedStack -> 3.
+				#hitsTakenForBlueStack -> 3.
+				#weaponDamagePerRedStack -> 0.005.
+				#damageResistancePerBlueStack -> 0.005.
+				#combinedStackThreshold -> 80.
+				#thresholdDamageResistancePerRedStack -> 0.005.
+				#thresholdWeaponDamagePerBlueStack -> 0.005.
+				#thresholdBonusEndsAt -> #nextStackThresholdReached} asDictionary
+		in: catalog
 ]
 
 { #category : 'registration' }

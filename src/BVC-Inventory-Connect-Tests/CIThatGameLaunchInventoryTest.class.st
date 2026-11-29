@@ -1741,6 +1741,43 @@ CIThatGameLaunchInventoryTest >> testGunnerEncounterUsesSelectedPerksAndDocument
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testHarrierPridePreservesThreeCoreAttributesAfterReload [
+	| catalog type talent path store item cores |
+	catalog := CIGameItemTypes buildCatalog.
+	type := catalog typeAt: 'gear.workbook.harrierPride'.
+	self
+		assert: (type generationLayout slots collect: #role)
+		equals: #(core core core).
+	talent := (type magritteDescription children
+			detect: [ :description | description label = 'Fixed talent' ]) read: type.
+	self assert: talent identicalTo: (catalog talentAt: 'harrierPride').
+	self assert: (talent parameters at: #combinedStackThreshold) equals: 80.
+	self
+		assert: (talent parameters at: #thresholdWeaponDamagePerBlueStack)
+		equals: 0.005.
+	path := (directory / 'harrier.ston') fullName.
+	store := CIInventorySnapshotStore at: path.
+	store
+		grantItem: 'harrier'
+		type: type id
+		values: {'core' -> 0.10.
+				'armorCore' -> 50000} asDictionary
+		from: catalog
+		forOwner: 'harrier-owner'.
+	item := ((CIInventorySnapshotStore at: path) allRowsForOwner: 'harrier-owner')
+			first.
+	cores := (item magritteDescription children
+			detect: [ :description | description label = 'Core attributes' ]) read: item.
+	self assert: (cores collect: #value) equals: #(0.10 50000 1).
+	self
+		assertEmpty: ((item magritteDescription children
+				detect: [ :description | description label = 'Rolled minor attributes' ])
+				read: item).
+	self assert: item talentIdentifier equals: talent id.
+	self assert: item modSlots size equals: 1
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testHuddleUsesSetThresholdAndIndependentCooldownModifiers [
 	| catalog reference rule |
 	catalog := CIGameItemTypes buildCatalog.
@@ -2543,7 +2580,7 @@ CIThatGameLaunchInventoryTest >> testNamedGearReferencesPreserveSplitRowsAndExpo
 	self assert: (rows count: [ :each | each kind = #exotic ]) equals: 32.
 	self
 		assert: (rows count: [ :each | each itemDefinitionIdentifier notNil ])
-		equals: 69.
+		equals: 70.
 	reference := catalog namedGearReferenceAt: 'Vile'.
 	self assert: (reference fieldAt: #talent) equals: 'Toxic Delivery'.
 	self

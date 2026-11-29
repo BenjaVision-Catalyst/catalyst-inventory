@@ -577,3 +577,14 @@ contributes one piece toward the requirement of equipped brand or
 gear sets and can contribute to multiple sets simultaneously.
 Set evaluation order and undocumented roll distributions remain
 unspecified.
+
+## Harrier Pride
+
+Gear Named + Exotics F87:K87 and D88 gives Harrier Pride 1.5–15%
+Weapon Damage, 16,594–170,000 Armor, and fixed +1 Utility, with
+no minors and one gear mod socket. Its fixed talent records Red
+stacks from kills and three-hit progress, Blue stacks from taking
+three hits, and their 0.5% per-stack damage and resistance bonuses.
+At a combined 80 stacks, the talent records the additional
+cross-color bonuses until the next threshold. Stack reset mechanics,
+hit-counter interactions, and roll distributions remain unspecified.
