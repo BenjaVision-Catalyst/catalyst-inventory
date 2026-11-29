@@ -607,3 +607,14 @@ Armor, 1,689–4,925 Armor Regeneration, 5–10% Hazard Protection,
 and one gear mod socket. Challenger records 25% damage resistance
 against enemies within 20 m. Distance sampling, stacking with
 other resistances, and roll distributions remain unspecified.
+
+## Beacon
+
+Gear Named + Exotics F93:K93 and D94 specifies 1.5–15% Weapon
+Damage, 1.2–6% Critical Hit Chance, 6–12% Critical Hit Damage,
+and one gear mod socket. Bond has two groups within 10 m:
+an ally triggers 30% Critical Hit Damage, 15% Gadget Efficiency,
+and 2% Armor Regeneration for the wearer and allies; an owned
+Gadget grants the wearer 15%, 7.5%, and 1%, respectively. Only
+the higher group applies. Duration, sampling and roll distributions
+remain unspecified.

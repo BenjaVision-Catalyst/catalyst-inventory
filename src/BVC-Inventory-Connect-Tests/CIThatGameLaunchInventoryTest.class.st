@@ -413,6 +413,38 @@ CIThatGameLaunchInventoryTest >> testBackupBoomstickGeneratesAsShotgunInSidearmS
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testBeaconGeneratesAndReloads [
+	| catalog type layout talent path store item |
+	catalog := CIGameItemTypes buildCatalog.
+	type := catalog typeAt: 'gear.workbook.beacon'.
+	layout := type generationLayout.
+	talent := (type magritteDescription children
+			detect: [ :description | description label = 'Fixed talent' ]) read: type.
+	self assert: talent identicalTo: (catalog talentAt: 'bond').
+	self assert: (talent parameters at: #allyRadiusMetres) equals: 10.
+	self assert: (talent parameters at: #buffGroupPolicy) equals: #highestOnly.
+	self assert: (layout slots collect: #role) equals: #(core minor minor).
+	self assert: (layout slots collect: #minimum) equals: #(0.015 0.012 0.06).
+	self assert: (layout slots collect: #maximum) equals: #(0.15 0.06 0.12).
+	self assert: (layout modSockets collect: #id) equals: #('gearMod1').
+	path := (directory / 'beacon.ston') fullName.
+	store := CIInventorySnapshotStore at: path.
+	store
+		grantItem: 'beacon'
+		type: type id
+		values: {'core' -> 0.10.
+				'minor1' -> 0.012.
+				'minor2' -> 0.12} asDictionary
+		from: catalog
+		forOwner: 'beacon-owner'.
+	item := ((CIInventorySnapshotStore at: path) allRowsForOwner: 'beacon-owner')
+			first.
+	self assert: item talentIdentifier equals: talent id.
+	self assert: (item rolledAttributes collect: #value) equals: #(0.012 0.12).
+	self assert: item modSlots size equals: 1
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testBirdieQuickFixPackGeneratesAndReloads [
 	| catalog type layout talent rule path store item |
 	catalog := CIGameItemTypes buildCatalog.
@@ -2612,7 +2644,7 @@ CIThatGameLaunchInventoryTest >> testNamedGearReferencesPreserveSplitRowsAndExpo
 	self assert: (rows count: [ :each | each kind = #exotic ]) equals: 32.
 	self
 		assert: (rows count: [ :each | each itemDefinitionIdentifier notNil ])
-		equals: 72.
+		equals: 73.
 	reference := catalog namedGearReferenceAt: 'Vile'.
 	self assert: (reference fieldAt: #talent) equals: 'Toxic Delivery'.
 	self

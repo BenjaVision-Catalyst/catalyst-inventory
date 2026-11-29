@@ -120,7 +120,44 @@ CIWorkbookNamedGearData class >> registerAdditionalIn: catalog [
 	self registerNinjaBikeMessengerBackpackIn: catalog.
 	self registerHarrierPrideIn: catalog.
 	self registerCollectorIn: catalog.
-	self registerProvocatorIn: catalog
+	self registerProvocatorIn: catalog.
+	self registerBeaconIn: catalog
+]
+
+{ #category : 'registration' }
+CIWorkbookNamedGearData class >> registerBeaconIn: catalog [
+	| attributes |
+	attributes := catalog attributeCatalogue.
+	self
+		registerFixedTalentGear: (catalog namedGearReferenceAt: 'Beacon')
+		minors: {CIGearAttributeSlot
+					id: 'minor1'
+					role: #minor
+					choices: {attributes definitionAt: 'gear.minor.criticalHitChance'}
+					fixed: nil
+					minimum: 0.012
+					maximum: 0.06.
+				CIGearAttributeSlot
+					id: 'minor2'
+					role: #minor
+					choices: {attributes definitionAt: 'gear.minor.criticalHitDamage'}
+					fixed: nil
+					minimum: 0.06
+					maximum: 0.12}
+		sockets: {CIItemSocket id: 'gearMod1' interface: #gearMod}
+		talentId: 'bond'
+		parameters: {#allyRadiusMetres -> 10.
+				#allyGroupRecipients -> #wearerAndAllies.
+				#allyGroupCriticalHitDamage -> 0.30.
+				#allyGroupGadgetEfficiency -> 0.15.
+				#allyGroupArmorRegeneration -> 0.02.
+				#ownedGadgetRadiusMetres -> 10.
+				#gadgetGroupRecipients -> #wearer.
+				#gadgetGroupCriticalHitDamage -> 0.15.
+				#gadgetGroupGadgetEfficiency -> 0.075.
+				#gadgetGroupArmorRegeneration -> 0.01.
+				#buffGroupPolicy -> #highestOnly} asDictionary
+		in: catalog
 ]
 
 { #category : 'registration' }
