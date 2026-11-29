@@ -1967,6 +1967,23 @@ CIWorkbookFamilyData class >> registerYaahlAndHotshotGearIn: catalog [
 ]
 
 { #category : 'registration' }
+CIWorkbookFamilyData class >> registerZwiadowkaGearIn: catalog [
+	| zwiadowka |
+	zwiadowka := catalog
+			gearFamilyAt: (self brandIdentifierFor: 'Zwiadowka Sp. z o.o.').
+	#('Bober' 'Eagles Grasp')
+		do: [ :name | 
+			(catalog typeAt: (catalog namedGearReferenceAt: name) itemDefinitionIdentifier)
+				gearFamily: zwiadowka ].
+	self
+		registerRegularPiecesFor: zwiadowka
+		classified: false
+		core: 'gear.core.weaponDamage'
+		evidence: 'Brandsets!D38, Gear Named + Exotics!H42:J42,H53:J53, Attribute Info!A66'
+		in: catalog
+]
+
+{ #category : 'registration' }
 CIWorkbookFamilyData class >> regularCoreSlot: identifier definition: coreDefinition [
 	| coreId |
 	coreId := coreDefinition id.

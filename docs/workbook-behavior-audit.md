@@ -1329,3 +1329,11 @@ thresholds. Five regular non-holster pieces use that core. Matador
 and Chainkiller link to the brand from Gear Named + Exotics rows
 14 and 31. PvE and PvP both grant 6% Weapon Damage at one piece,
 5% Damage to Armor at two and 10% Damage to Health at three.
+
+## Zwiadowka Sp. z o.o.
+
+Brandsets C38:M38 supplies the Weapon Damage core and three brand
+thresholds. Five regular non-holster pieces use that core. Bober and
+Eagles Grasp link to the brand from Gear Named + Exotics rows 42 and
+53. PvE and PvP both grant 15% Magazine Size at one piece, 24% Rifle
+Damage at two and 30% Weapon Handling at three.
