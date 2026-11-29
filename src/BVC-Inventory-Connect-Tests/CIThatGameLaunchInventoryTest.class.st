@@ -2040,7 +2040,7 @@ CIThatGameLaunchInventoryTest >> testGearFamilyThresholdsAndModeValues [
 	self
 		assert: (catalog gearFamilies
 				count: [ :family | (family id beginsWith: 'brand.workbook.') not ])
-		equals: 8.
+		equals: 9.
 	rows := self
 			gearRowsForFamily: 'rookStandard'
 			slots: #('Mask' 'Gloves')
@@ -2753,7 +2753,7 @@ CIThatGameLaunchInventoryTest >> testLaunchInventoryAndTalentsSurviveRestart [
 	self
 		assert: (catalog activeDefinitions
 				count: [ :definition | definition isKindOf: CIGearType ])
-		equals: 115.
+		equals: 125.
 	self startInventory.
 	self
 		assert: (service provisionLaunchInventoryForVerifiedUser: owner)
@@ -2782,6 +2782,106 @@ CIThatGameLaunchInventoryTest >> testLaunchInventoryAndTalentsSurviveRestart [
 	self assert: after equals: before.
 	self assert: (service provisionLaunchInventoryForVerifiedUser: owner) equals: 0.
 	self assertEmpty: (self rowsFor: 'another-owner')
+]
+
+{ #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testLengmoAndFutureInitiativeThresholdsAndUpgrades [
+	| catalog runner loadout activate lengmo future |
+	catalog := CIGameItemTypes buildCatalog.
+	runner := CIGearCatalogRunner new.
+	lengmo := 'brand.workbook.lengmo'.
+	future := 'futureInitiative'.
+	loadout := [ :family :slots | 
+		slots
+			collect: [ :slot | 
+				| type row |
+				type := catalog activeDefinitions
+						detect: [ :definition | 
+							(definition isKindOf: CIWorkbookFamilyGearType)
+								and: [ definition gearFamilyIdentifier = family
+										and: [ definition gearSlotIdentifier = slot ] ] ].
+				row := CIInventoryReadStore new
+						grantItem: type id
+						type: type id
+						values: (runner
+								generationValuesFor: type generationLayout
+								layoutBoundary: #maximum)
+						from: catalog
+						forOwner: 'families'
+						using: [ 0 ].
+				row equippedSlotIdentifier: slot.
+				row ] ].
+	activate := [ :family :slots :mode | 
+		(CILoadoutFamilyEvaluator new
+			evaluateRows: (loadout value: family value: slots)
+			catalogue: catalog
+			mode: mode) detect: [ :activation | activation family id = family ] ].
+	#('Backbone' 'Carpenter')
+		do: [ :name | 
+			| type |
+			type := catalog
+					typeAt: (catalog namedGearReferenceAt: name) itemDefinitionIdentifier.
+			self assert: type gearFamily identicalTo: (catalog gearFamilyAt: lengmo) ].
+	#(0 1 2 3)
+		do: [ :count | 
+			#(pve pvp)
+				do: [ :mode | 
+					| activation |
+					activation := activate
+							value: lengmo
+							value: (#('Mask' 'Gloves' 'KneePads') first: count)
+							value: mode.
+					self
+						assert: (activation activeTiers collect: #pieceCount) asArray
+						equals: (1 to: count) asArray.
+					self
+						assert: (activation modifiers collect: #magnitude) asArray
+						equals: ((mode = #pve ifTrue: [ #(0.15 0.24 0.30) ] ifFalse: [ #(0.15 0.12 0.30) ])
+								first: count) ] ].
+	#(1 2 3)
+		do: [ :count | 
+			| activation |
+			activation := activate
+					value: future
+					value: (#('Mask' 'Chest' 'Backpack') first: count)
+					value: #pve.
+			self
+				assert: (activation activeTiers collect: #pieceCount) asArray
+				equals: (2 to: count) asArray.
+			self assertEmpty: (activation groundControlDamageBonusesAtFullArmor: true).
+			self
+				assert: (activation groundControlRepairAfterAllyRepair: 100 recipientDistanceMetres: 5)
+				equals: 0 ].
+	#(#('Mask' 'Gloves' 'KneePads' 'Chest') #('Mask' 'Gloves' 'KneePads' 'Backpack') #('Mask' 'Gloves' 'Chest' 'Backpack'))
+		withIndexDo: [ :slots :index | 
+			| activation bonus |
+			activation := activate
+					value: future
+					value: slots
+					value: #pve.
+			self
+				assert: (activation activeTiers collect: #pieceCount) asArray
+				equals: #(2 3 4).
+			self
+				assert: (activation modifiers collect: #magnitude) asArray
+				equals: #(0.30 0.30 0.15).
+			bonus := #(0.25 0.15 0.25) at: index.
+			self
+				assert: (activation groundControlDamageBonusesAtFullArmor: true)
+				equals: {#totalWeaponDamage -> bonus.
+						#totalGadgetDamage -> bonus} asDictionary.
+			self assertEmpty: (activation groundControlDamageBonusesAtFullArmor: false).
+			self
+				assert: (activation groundControlRepairAfterAllyRepair: 100 recipientDistanceMetres: 0)
+				equals: (#(60 120 120) at: index).
+			self
+				assert: (activation groundControlRepairAfterAllyRepair: 100 recipientDistanceMetres: 5)
+				equals: (#(60 120 120) at: index).
+			self
+				assert: (activation
+						groundControlRepairAfterAllyRepair: 100
+						recipientDistanceMetres: 5.01)
+				equals: 0 ]
 ]
 
 { #category : 'tests' }
@@ -3881,7 +3981,7 @@ CIThatGameLaunchInventoryTest >> testRegularFamilyGearGeneratesAndReloads [
 	catalog := CIGameItemTypes buildCatalog.
 	types := catalog activeDefinitions
 			select: [ :type | type isKindOf: CIWorkbookFamilyGearType ].
-	self assert: types size equals: 30.
+	self assert: types size equals: 40.
 	path := (directory / 'regular-family-gear.ston') fullName.
 	store := CIInventorySnapshotStore at: path.
 	runner := CIGearCatalogRunner new.
@@ -3913,7 +4013,7 @@ CIThatGameLaunchInventoryTest >> testRegularFamilyGearGeneratesAndReloads [
 					self assert: item talentIdentifier equals: id.
 					expected at: item itemIdentifier put: (runner inventorySignatureFor: item) ] ].
 	restored := (CIInventorySnapshotStore at: path) allRowsForOwner: 'families'.
-	self assert: restored size equals: 60.
+	self assert: restored size equals: 80.
 	restored
 		do: [ :row | 
 			self

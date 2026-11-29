@@ -90,6 +90,29 @@ CIGearFamilyActivation >> family [
 	^ family
 ]
 
+{ #category : 'combat' }
+CIGearFamilyActivation >> groundControlDamageBonusesAtFullArmor: atFullArmor [
+	| parameters fraction |
+	atFullArmor ifFalse: [ ^ Dictionary new ].
+	parameters := self effectiveSetParameters.
+	parameters ifNil: [ ^ Dictionary new ].
+	fraction := parameters at: #fullArmorDamageBonus ifAbsent: [ ^ Dictionary new ].
+	^ {#totalWeaponDamage -> fraction.
+		#totalGadgetDamage -> fraction} asDictionary
+]
+
+{ #category : 'combat' }
+CIGearFamilyActivation >> groundControlRepairAfterAllyRepair: amount recipientDistanceMetres: distance [
+	| parameters fraction |
+	parameters := self effectiveSetParameters.
+	parameters ifNil: [ ^ 0 ].
+	fraction := parameters at: #proximityRepairFraction ifAbsent: [ ^ 0 ].
+	((distance isNumber and: [ distance >= 0 ])
+		and: [ distance <= (parameters at: #proximityRepairRadiusMetres) ])
+		ifFalse: [ ^ 0 ].
+	^ amount * fraction
+]
+
 { #category : 'initialization' }
 CIGearFamilyActivation >> initializeFamily: aFamily count: count mode: gameMode tiers: tiers talents: talents [
 	family := aFamily.

@@ -821,3 +821,20 @@ and shield when either takes damage at four pieces. Improved Materials
 reduces duration to five seconds and Process Refinery increases the
 repair fraction to 35%. Both upgrades combine. Tick cadence,
 overlapping repair behavior, and roll distributions remain unspecified.
+
+## Lengmo and Future Initiative
+
+Brandsets C9:M9 and Gearsets B21:I21, A22 supply the next families.
+Each has five regular non-holster pieces with Armor (Lengmo) or
+Utility (Future Initiative) cores. Backbone and Carpenter reference
+Lengmo by family. Lengmo grants 15% Reload Speed, 24% LMG Damage
+(12% in PvP), and 30% Weapon Handling at one, two, and three pieces.
+
+Future Initiative grants 30% Gadget Repair at two pieces, then
+30% Gadget Duration and 15% Gadget Cooldown Reduction at three.
+At four pieces, Ground Control gives 15% total weapon and Gadget
+damage at full Armor and 60% proximity repair within 5 m on an
+ally repair. Tactical Superiority raises the damage to 25% and
+Advanced Combat Tactics raises the repair to 120%. Both upgrades
+combine. Repair stacking, duplicate delivery to the original
+recipient, and roll distributions remain unspecified.
