@@ -14100,6 +14100,79 @@ CIThatGameLaunchInventoryTest >> testTransferenceOverclockUsesRecipientLockout [
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testUnderbossGanglandHitAfterReload [
+	| catalog type store agents encounters marks hit mark |
+	catalog := CIGameItemTypes buildCatalog.
+	type := catalog typeAt: 'weapon.smg.exotic.UnderbossPTS'.
+	store := CIInventoryReadStore new.
+	agents := #('one' 'two' 'three' 'four' 'five').
+	self startInventory.
+	agents
+		do: [ :agent | 
+			| item |
+			item := store
+					grantItem: agent
+					type: type id
+					values: {'weaponDamage' -> 0.10} asDictionary
+					from: catalog
+					forOwner: agent
+					using: [ 0.5 ].
+			self assert: item talentIdentifier equals: type id , '.talent'.
+			service replaceReadRows: {item} forOwner: agent.
+			service
+				equipWeapon: agent
+				inSlot: type slotIdentifier
+				forVerifiedUser: agent ].
+	service stop.
+	service := nil.
+	self startInventory.
+	encounters := (agents
+			collect: [ :agent | agent -> (service exoticWeaponEncounterFor: agent forVerifiedUser: agent) ])
+			asDictionary.
+	self
+		assert: (encounters at: 'one') evidence
+		equals: 'Weapons Named + Exotics!E136'.
+	marks := CIGanglandHitMarks new.
+	hit := [ :agent :enemy | 
+		(encounters at: agent)
+			ganglandHitFrom: agent
+			agent: agent
+			target: enemy
+			marks: marks
+			at: 0 ].
+	self
+		assert: ((encounters at: 'one')
+				ganglandHitFrom: 'other'
+				agent: 'one'
+				target: 'target'
+				marks: marks
+				at: 0)
+		equals: 1.
+	self assert: (hit value: 'one' value: nil) equals: 1.
+	self assertEmpty: marks marks.
+	self assert: (hit value: 'one' value: 'target') equals: 6 / 5.
+	self assert: (hit value: 'one' value: 'target') equals: 6 / 5.
+	mark := (marks marksDescription read: marks) first.
+	self assert: (mark agentIdentifierDescription read: mark) equals: 'one'.
+	self assert: (mark targetIdentifierDescription read: mark) equals: 'target'.
+	self assert: (hit value: 'two' value: 'target') equals: 5 / 4.
+	self assert: (hit value: 'three' value: 'target') equals: 13 / 10.
+	self assert: (hit value: 'four' value: 'target') equals: 27 / 20.
+	self assert: (hit value: 'five' value: 'second') equals: 6 / 5.
+	self assert: (hit value: 'five' value: 'target') equals: 7 / 5.
+	self assert: (marks marksOn: 'target') size equals: 4.
+	self assert: (marks marksOn: 'second') first agentIdentifier equals: 'five'.
+	self assert: (hit value: 'one' value: 'second') equals: 5 / 4.
+	self assert: (marks marksOn: 'target') size equals: 3.
+	self assert: (hit value: 'five' value: 'target') equals: 27 / 20.
+	self assert: (marks marksOn: 'target') size equals: 4.
+	self assert: (marks marksOn: 'second') first agentIdentifier equals: 'one'.
+	self assert: marks marks size equals: 5.
+	marks := CIGanglandHitMarks new.
+	self assert: (hit value: 'one' value: 'target') equals: 6 / 5
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testUnhingedCombatEventsForBothVariants [
 	| catalog store specs |
 	catalog := CIGameItemTypes buildCatalog.
