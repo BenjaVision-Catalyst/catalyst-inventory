@@ -5982,6 +5982,118 @@ CIThatGameLaunchInventoryTest >> testPathfinderUsesSocketTalentAndFalloffObjects
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testPerfectBackAndForthUsesOneBonusAcrossEquippedWeapons [
+	| catalog store ids rows check shared |
+	catalog := CIGameItemTypes buildCatalog.
+	store := CIInventoryReadStore new.
+	ids := #('weapon.smg.named.Interchange' 'weapon.rifle.named.Trader').
+	rows := ids
+			collect: [ :id | 
+				| row |
+				row := store
+						grantItem: id
+						type: id
+						values: {'weaponDamage' -> 0.10} asDictionary
+						from: catalog
+						forOwner: 'back-and-forth'
+						using: [ self error: 'Expected a fixed talent' ].
+				row equippedSlotIdentifier: 'RangedWeapon'.
+				row ].
+	self startInventory.
+	rows do: [ :row | service replaceReadRows: {row} forOwner: row itemIdentifier ].
+	service replaceReadRows: rows forOwner: 'back-and-forth'.
+	service stop.
+	service := nil.
+	self startInventory.
+	check := [ :bonuses :rate :damage | 
+		self assert: (bonuses at: #rateOfFire) closeTo: rate.
+		self assert: (bonuses at: #weaponDamage) closeTo: damage ].
+	ids
+		do: [ :id | 
+			| encounter |
+			encounter := service weaponTalentEncounterFor: id forVerifiedUser: id.
+			self
+				assert: (encounter
+						recordWeaponSwapFrom: 'other'
+						to: 'also-other'
+						at: 0) isNil.
+			check
+				value: (encounter damageBonusesAt: 0)
+				value: 0
+				value: 0.
+			check
+				value: (encounter
+						recordWeaponSwapFrom: 'other'
+						to: id
+						at: 1)
+				value: 0.13
+				value: 0.12.
+			check
+				value: (encounter
+						recordWeaponSwapFrom: id
+						to: 'other'
+						at: 4)
+				value: 0.05
+				value: 0.045.
+			check
+				value: (encounter damageBonusesAt: 13.99)
+				value: 0.05
+				value: 0.045.
+			check
+				value: (encounter damageBonusesAt: 14)
+				value: 0
+				value: 0.
+			check
+				value: (encounter
+						recordWeaponSwapFrom: 'other'
+						to: id
+						at: 15)
+				value: 0.13
+				value: 0.12.
+			check
+				value: (encounter damageBonusesAt: 25)
+				value: 0
+				value: 0 ].
+	shared := service
+			weaponTalentEncounterFor: ids first
+			forVerifiedUser: 'back-and-forth'.
+	self
+		assert: (shared
+				recordWeaponSwapFrom: ids first
+				to: ids second
+				at: 0)
+		equals: #selectionRequired.
+	check
+		value: (shared damageBonusesAt: 0)
+		value: 0
+		value: 0.
+	check
+		value: (shared
+				recordWeaponSwapFrom: ids first
+				to: ids second
+				applyingTalentFrom: ids first
+				at: 0)
+		value: 0.05
+		value: 0.045.
+	check
+		value: (shared
+				recordWeaponSwapFrom: ids second
+				to: ids first
+				applyingTalentFrom: ids first
+				at: 1)
+		value: 0.13
+		value: 0.12.
+	check
+		value: (shared damageBonusesAt: 10.99)
+		value: 0.13
+		value: 0.12.
+	check
+		value: (shared damageBonusesAt: 11)
+		value: 0
+		value: 0
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testPerfectFlatlineCombatEventsForBothImportedWeapons [
 	| catalog store ids |
 	catalog := CIGameItemTypes buildCatalog.

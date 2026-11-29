@@ -35,6 +35,23 @@ CIInventoryService >> applySavedSet: savedSet forOwner: identity outfit: isOutfi
 	^ reply
 ]
 
+{ #category : 'private' }
+CIInventoryService >> backAndForthSwapStateForRows: rows [
+	| state |
+	state := CIBackAndForthSwapState new.
+	rows
+		do: [ :row | 
+			((row isKindOf: CIInventoryWeaponToolSummary)
+				and: [ row equippedSlotIdentifier notNil ])
+				ifTrue: [ | talent parameters |
+					talent := itemTypeCatalog talentForEquipment: row ifAbsent: [ nil ].
+					talent
+						ifNotNil: [ parameters := talent parameters.
+							(parameters at: #weaponMechanic ifAbsent: [ nil ]) = #backAndForth
+								ifTrue: [ state registerWeapon: row itemIdentifier parameters: parameters ] ] ] ].
+	^ state
+]
+
 { #category : 'specializations' }
 CIInventoryService >> claimSpecializationGadgetForPerk: perkIdentifier forVerifiedUser: identity [
 	^ savedSetsLock
@@ -617,8 +634,9 @@ CIInventoryService >> updateClassifiedEncounter: encounter forVerifiedUser: iden
 { #category : 'reading' }
 CIInventoryService >> weaponTalentEncounterFor: weaponId forVerifiedUser: identity [
 	^ savedSetsLock
-		critical: [ | weapon talent |
-			weapon := (readStore allRowsForOwner: identity)
+		critical: [ | rows weapon talent |
+			rows := readStore allRowsForOwner: identity.
+			weapon := rows
 					detect: [ :row | row itemIdentifier = weaponId ]
 					ifNone: [ self error: 'Weapon is not owned' ].
 			((weapon isKindOf: CIInventoryWeaponToolSummary)
@@ -627,7 +645,9 @@ CIInventoryService >> weaponTalentEncounterFor: weaponId forVerifiedUser: identi
 			talent := itemTypeCatalog
 					talentForEquipment: weapon
 					ifAbsent: [ self error: 'The equipped weapon has no talent' ].
-			CIWeaponTalentEncounter weapon: weapon itemIdentifier talent: talent ]
+			(talent parameters at: #weaponMechanic ifAbsent: [ nil ]) = #backAndForth
+				ifTrue: [ self backAndForthSwapStateForRows: rows ]
+				ifFalse: [ CIWeaponTalentEncounter weapon: weapon itemIdentifier talent: talent ] ]
 ]
 
 { #category : 'private' }

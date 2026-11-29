@@ -1511,3 +1511,19 @@ to shocked targets. The hit event supplies the target's current Shock
 state. The workbook leaves damage stacking and Shock application
 behavior unspecified. The combat test covers both reloaded weapons,
 other-weapon hits, and hits before, during, and after Shock.
+
+## Perfect Back and Forth
+
+Weapons Named + Exotics E39 and E66 document the rule for Interchange
+and Trader. Swapping to a talent weapon grants 13% Rate of Fire and
+12% Weapon Damage for ten seconds. Swapping away grants 5% Rate of
+Fire and 4.5% Weapon Damage for ten seconds. A newly granted bonus
+replaces the previous window.
+
+The weapon encounter factory builds one Back and Forth state for the
+equipped loadout. Feed its swap events to that single encounter. A
+swap between two talent weapons requires the combat caller to select
+the source because the workbook gives no precedence rule. Selection
+applies one bonus and never combines the two. The combat test covers
+both weapons after restart, replacement, exact expiry and shared use
+in a two-weapon loadout.
