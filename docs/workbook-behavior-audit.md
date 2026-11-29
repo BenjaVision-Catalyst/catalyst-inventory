@@ -2148,3 +2148,11 @@ The current workbook export agrees with the retained snapshot at `Weapons Named 
 The encounter returns a drain fraction for an observed deployed interval and a repair amount for damage dealt by the owning Oxpecker with the Shield deployed. For example, 2.5 deployed seconds request 25% drain, and 200 damage requests 50 repair. The Shield health basis, update cadence, clamping, break and redeploy behavior, and interaction with other repair sources remain unspecified. The weapon encounter leaves Shield health settlement to the caller.
 
 `CIThatGameLaunchInventoryTest>>testOxpeckerSymbiosisAfterReload` generates, equips and reloads the existing item through the inventory service. It verifies fractional elapsed time, proportional repair, zero values, weapon and Shield eligibility, and invalid input. Lullaby and Sweet Dreams share Sandman in the following workbook entries.
+
+### Lullaby and Sweet Dreams — Sandman
+
+The current workbook export matches the retained snapshot. `Weapons Named + Exotics!E140` and `E142` give the same Sandman effect: melee attacks instantly defeat non-elite enemies, on a 15-second cooldown. Their existing catalog entries retain their respective talent IDs and source references and now resolve to one shared encounter rule.
+
+A qualifying melee hit triggers the effect and starts the cooldown. Elite enemies, misses and other weapons leave it available. The next qualifying hit can trigger at the exact 15-second boundary. GT stores the cooldown in the temporary weapon encounter. The workbook leaves cooldown sharing between variants, behavior across swaps or combat exit, and detailed enemy tier mapping unspecified. The event caller supplies the enemy's elite classification and applies the outcome.
+
+`CIThatGameLaunchInventoryTest>>testSandmanCombatEventsAfterReload` generates, equips and reloads both variants through the service, then checks source and target eligibility, cooldown boundaries and fresh encounters. Overlord's Capitulate at `E144` follows in workbook order.

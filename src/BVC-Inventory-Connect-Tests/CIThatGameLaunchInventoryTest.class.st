@@ -11430,6 +11430,111 @@ CIThatGameLaunchInventoryTest >> testSalvageCombatEventsForBothVariants [
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testSandmanCombatEventsAfterReload [
+	| catalog store variants |
+	catalog := CIGameItemTypes buildCatalog.
+	store := CIInventoryReadStore new.
+	variants := #(#('Lullaby' 'Weapons Named + Exotics!E140') #('SweetDreams' 'Weapons Named + Exotics!E142')).
+	self startInventory.
+	variants
+		do: [ :spec | 
+			| type id item |
+			id := spec first.
+			type := catalog typeAt: 'weapon.shotgun.exotic.' , id.
+			item := store
+					grantItem: id
+					type: type id
+					values: {'weaponDamage' -> 0.10} asDictionary
+					from: catalog
+					forOwner: id
+					using: [ 0.5 ].
+			self assert: item talentIdentifier equals: type id , '.talent'.
+			service replaceReadRows: {item} forOwner: id.
+			service
+				equipWeapon: id
+				inSlot: type slotIdentifier
+				forVerifiedUser: id ].
+	service stop.
+	service := nil.
+	self startInventory.
+	variants
+		do: [ :spec | 
+			| id encounter |
+			id := spec first.
+			encounter := service exoticWeaponEncounterFor: id forVerifiedUser: id.
+			self assert: encounter evidence equals: spec second.
+			self
+				deny: (encounter
+						sandmanMeleeFrom: 'other'
+						enemy: 'enemy'
+						elite: false
+						at: 0).
+			self
+				deny: (encounter
+						sandmanMeleeFrom: id
+						enemy: nil
+						elite: false
+						at: 0).
+			self
+				deny: (encounter
+						sandmanMeleeFrom: id
+						enemy: 'elite'
+						elite: true
+						at: 0).
+			self assert: encounter sandmanReadyAt isNil.
+			self
+				assert: (encounter
+						sandmanMeleeFrom: id
+						enemy: 'enemy'
+						elite: false
+						at: 1).
+			self assert: (encounter sandmanReadyAtDescription read: encounter) equals: 16.
+			self
+				deny: (encounter
+						sandmanMeleeFrom: id
+						enemy: 'second-enemy'
+						elite: false
+						at: 1).
+			self
+				deny: (encounter
+						sandmanMeleeFrom: id
+						enemy: 'second-enemy'
+						elite: false
+						at: 15.99).
+			self
+				deny: (encounter
+						sandmanMeleeFrom: id
+						enemy: 'elite'
+						elite: true
+						at: 16).
+			self
+				assert: (encounter
+						sandmanMeleeFrom: id
+						enemy: 'second-enemy'
+						elite: false
+						at: 16).
+			self
+				deny: (encounter
+						sandmanMeleeFrom: id
+						enemy: 'enemy'
+						elite: false
+						at: 30.99).
+			self
+				assert: (encounter
+						sandmanMeleeFrom: id
+						enemy: 'enemy'
+						elite: false
+						at: 31).
+			encounter := service exoticWeaponEncounterFor: id forVerifiedUser: id.
+			self
+				assert: (encounter
+						sandmanMeleeFrom: id
+						enemy: 'enemy'
+						elite: false
+						at: 0) ]
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testSavedSpecializationChangesGadgetTierAndSurvivesRestart [
 	| owner catalog gadget loadout stats graph |
 	self startInventory.
