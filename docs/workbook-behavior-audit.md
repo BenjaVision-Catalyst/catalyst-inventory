@@ -1032,3 +1032,20 @@ Uptime resets the canceled Gadget's cooldown, and natural
 expiration does not trigger the reset. Both upgrades were
 checked separately and together. Undocumented Gadget-specific
 cancel eligibility and roll distributions remain unspecified.
+
+## Edelweiss GPz and Striker’s Battlegear
+
+Brandsets C21:M21 and Gearsets B45:I45, A46 supply these families.
+Edelweiss has five regular Utility-core pieces. Momma Badger and
+Benefactor link to the family. The 1-, 2-, and 3-piece bonuses are
+18% Gadget Repair, 20% Gadget Cooldown Reduction, and 8% Gadget
+Efficiency in PvE and PvP.
+
+Striker’s Battlegear has five regular Weapon Damage-core pieces
+and its own family identity. The set grants 15% Weapon Handling
+and 15% Rate of Fire at two and three pieces. Its four-piece set
+reuses the stack rule previously exercised through Red Lotus.
+Press the Advantage raises the cap to 200 and adds three-stack
+decay above 100. Risk Management raises the per-stack amplifier
+from 0.65% to 0.9%. Both upgrades combine. The encounter takes
+explicit decay ticks. Undocumented roll distributions are unspecified.

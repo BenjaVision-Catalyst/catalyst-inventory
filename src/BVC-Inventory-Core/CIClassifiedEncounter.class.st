@@ -56,7 +56,12 @@ CIClassifiedEncounter >> updateFromActivations: activations [
 			detect: [ :activation | activation family id = 'redLotusAssault' ].
 	jupiterActivation := activations
 			detect: [ :activation | activation family id = 'jupiterTechnologies' ].
-	redLotus updateFromActivation: redActivation.
+	redLotus
+		updateFromActivation: (activations
+				detect: [ :activation | 
+					activation family id = 'strikersBattlegear'
+						and: [ activation effectiveSetParameters notNil ] ]
+				ifNone: [ redActivation ]).
 	jupiter
 		updateFromActivation: (activations
 				detect: [ :activation | 

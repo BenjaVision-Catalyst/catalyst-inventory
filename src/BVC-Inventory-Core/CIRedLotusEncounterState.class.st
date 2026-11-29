@@ -62,8 +62,8 @@ CIRedLotusEncounterState >> stacks [
 
 { #category : 'combat' }
 CIRedLotusEncounterState >> updateFromActivation: activation [
-	activation family id = 'redLotusAssault'
-		ifFalse: [ self error: 'Expected a Red Lotus activation' ].
+	(#('redLotusAssault' 'strikersBattlegear') includes: activation family id)
+		ifFalse: [ self error: 'Expected a Striker stack activation' ].
 	parameters := activation effectiveSetParameters.
 	stacks := stacks min: self maximumStacks.
 	^ self
