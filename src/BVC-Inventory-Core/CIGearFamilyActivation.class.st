@@ -181,6 +181,38 @@ CIGearFamilyActivation >> groundControlRepairAfterAllyRepair: amount recipientDi
 ]
 
 { #category : 'combat' }
+CIGearFamilyActivation >> hackstepDamageMultiplierForBonusArmorSteps: steps damageSource: source [
+	| parameters |
+	parameters := self effectiveSetParameters.
+	(parameters notNil
+		and: [ (parameters at: #hackstepDamageSources ifAbsent: [ #() ]) includes: source ])
+		ifFalse: [ ^ 1 ].
+	(steps isInteger and: [ steps >= 0 ])
+		ifFalse: [ self error: 'Expected a nonnegative count of bonus armor steps' ].
+	^ 1
+		+ (steps * (parameters at: #hackstepDamageAmplificationPerStep)
+				min: (parameters at: #hackstepMaximumDamageAmplification))
+]
+
+{ #category : 'combat' }
+CIGearFamilyActivation >> hackstepEffectsSecondsSinceLastUse: elapsed [
+	| parameters cooldown |
+	parameters := self effectiveSetParameters.
+	(parameters notNil and: [ parameters includesKey: #hackstepCooldownSeconds ])
+		ifFalse: [ ^ Dictionary new ].
+	cooldown := parameters at: #hackstepCooldownSeconds.
+	(elapsed notNil and: [ elapsed < cooldown ]) ifTrue: [ ^ Dictionary new ].
+	^ {#replacesArmorKit -> true.
+		#instant -> true.
+		#unlimitedUses -> true.
+		#cooldownSeconds -> cooldown.
+		#bonusArmorFraction -> (parameters at: #hackstepBonusArmor).
+		#bonusArmorSeconds -> (parameters at: #hackstepBonusArmorSeconds).
+		#nameplateHiddenSeconds -> (parameters at: #hackstepNameplateHiddenSeconds).
+		#armorRepairFraction -> (parameters at: #hackstepArmorRepair)} asDictionary
+]
+
+{ #category : 'combat' }
 CIGearFamilyActivation >> huddleBaseInterceptionCooldownSeconds [
 	^ self activeHuddleRule
 		ifNotNil: [ :rule | 

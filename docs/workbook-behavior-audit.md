@@ -1049,3 +1049,22 @@ Press the Advantage raises the cap to 200 and adds three-stack
 decay above 100. Risk Management raises the per-stack amplifier
 from 0.65% to 0.9%. Both upgrades combine. The encounter takes
 explicit decay ticks. Undocumented roll distributions are unspecified.
+
+## Wyvern Wear and System Corruption
+
+Brandsets C22:M22 and Gearsets B47:I47, A48:B48 supply these families.
+Wyvern has five regular Utility-core pieces. Impetus links to the family.
+Claws Out is the named holster and remains outside scope. Wyvern grants
+8% Gadget Damage, 20% Status Effects, and 45% Gadget Duration in PvE
+and PvP.
+
+System Corruption's core colors give Weapon Damage to masks and gloves
+and Armor to chests, backpacks and kneepads. At two pieces it grants
+15% Armor on Kill. At three it grants 40% Disrupt and Pulse Resistance.
+At four, Hackstep Protocol replaces armor kits with a reusable instant
+ability. Compiler Optimization reduces cooldown from 20 to 15 seconds.
+Multithreaded Execution raises bonus armor from 50% to 100%. Both
+upgrades combine. Damage is modeled as an amplifier for the documented
+sources in H47, using complete 5% bonus armor steps and a 20% cap.
+Partial-step treatment, armor stacking and roll distributions remain
+unspecified.

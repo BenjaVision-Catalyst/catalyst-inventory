@@ -2608,7 +2608,7 @@ CIThatGameLaunchInventoryTest >> testGearFamilyThresholdsAndModeValues [
 	self
 		assert: (catalog gearFamilies
 				count: [ :family | (family id beginsWith: 'brand.workbook.') not ])
-		equals: 21.
+		equals: 22.
 	rows := self
 			gearRowsForFamily: 'rookStandard'
 			slots: #('Mask' 'Gloves')
@@ -3428,7 +3428,7 @@ CIThatGameLaunchInventoryTest >> testLaunchInventoryAndTalentsSurviveRestart [
 	self
 		assert: (catalog activeDefinitions
 				count: [ :definition | definition isKindOf: CIGearType ])
-		equals: 245.
+		equals: 255.
 	self startInventory.
 	self
 		assert: (service provisionLaunchInventoryForVerifiedUser: owner)
@@ -4858,7 +4858,7 @@ CIThatGameLaunchInventoryTest >> testRegularFamilyGearGeneratesAndReloads [
 	catalog := CIGameItemTypes buildCatalog.
 	types := catalog activeDefinitions
 			select: [ :type | type isKindOf: CIWorkbookFamilyGearType ].
-	self assert: types size equals: 160.
+	self assert: types size equals: 170.
 	path := (directory / 'regular-family-gear.ston') fullName.
 	store := CIInventoryReadStore new.
 	runner := CIGearCatalogRunner new.
@@ -4893,7 +4893,7 @@ CIThatGameLaunchInventoryTest >> testRegularFamilyGearGeneratesAndReloads [
 		replaceRows: (store allRowsForOwner: 'families')
 		forOwner: 'families'.
 	restored := (CIInventorySnapshotStore at: path) allRowsForOwner: 'families'.
-	self assert: restored size equals: 320.
+	self assert: restored size equals: 340.
 	restored
 		do: [ :row | 
 			self
@@ -8519,6 +8519,113 @@ CIThatGameLaunchInventoryTest >> testWorkbookTalentReferencesPreserveScopesAndEx
 	reference := (catalog talentReferencesNamed: 'Perpetuation') first.
 	self assert: reference talentIdentifier isNil.
 	self assert: (catalog talentAt: 'perpetuation' ifAbsent: [ nil ]) isNil
+]
+
+{ #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testWyvernAndSystemCorruptionThresholdsAndUpgrades [
+	| catalog runner loadout activate wyvern systemCorruption variant |
+	catalog := CIGameItemTypes buildCatalog.
+	runner := CIGearCatalogRunner new.
+	wyvern := 'brand.workbook.wyvernwear'.
+	systemCorruption := 'systemCorruption'.
+	loadout := [ :family :slots | 
+		slots
+			collect: [ :slot | 
+				| type row |
+				type := catalog activeDefinitions
+						detect: [ :definition | 
+							(definition isKindOf: CIWorkbookFamilyGearType)
+								and: [ definition gearFamilyIdentifier = family
+										and: [ definition gearSlotIdentifier = slot ] ] ].
+				row := CIInventoryReadStore new
+						grantItem: type id
+						type: type id
+						values: (runner
+								generationValuesFor: type generationLayout
+								layoutBoundary: #maximum)
+						from: catalog
+						forOwner: 'families'
+						using: [ 0 ].
+				row equippedSlotIdentifier: slot.
+				row ] ].
+	activate := [ :family :slots :mode | 
+		(CILoadoutFamilyEvaluator new
+			evaluateRows: (loadout value: family value: slots)
+			catalogue: catalog
+			mode: mode) detect: [ :activation | activation family id = family ] ].
+	#(0 1 2 3)
+		do: [ :count | 
+			#(pve pvp)
+				do: [ :mode | 
+					| activation |
+					activation := activate
+							value: wyvern
+							value: (#('Mask' 'Gloves' 'KneePads') first: count)
+							value: mode.
+					self
+						assert: (activation activeTiers collect: #pieceCount) asArray
+						equals: (1 to: count) asArray.
+					self
+						assert: (activation modifiers collect: #magnitude) asArray
+						equals: ((mode = #pve
+								ifTrue: [ mode = #pvp ifTrue: [ #(0.08 0.20 0.45) ] ifFalse: [ #(0.08 0.20 0.45) ] ]
+								ifFalse: [ mode = #pvp ifTrue: [ #(0.08 0.20 0.45) ] ifFalse: [ #(0.08 0.20 0.45) ] ])
+								first: count) ] ].
+	variant := catalog
+			typeAt: (catalog namedGearReferenceAt: 'Impetus') itemDefinitionIdentifier.
+	self assert: variant gearFamily identicalTo: (catalog gearFamilyAt: wyvern).
+	#(#('Mask' 'weaponDamage') #('Chest' 'armor') #('Backpack' 'armor') #('Gloves' 'weaponDamage') #('KneePads' 'armor'))
+		do: [ :spec | 
+			self
+				assert: (loadout value: systemCorruption value: {spec first}) first primaryAttribute
+						attributeIdentifier
+				equals: spec second ].
+	#(1 2 3)
+		do: [ :count | 
+			| activation |
+			activation := activate
+					value: systemCorruption
+					value: (#('Mask' 'Chest' 'Backpack') first: count)
+					value: #pve.
+			self
+				assert: (activation activeTiers collect: #pieceCount) asArray
+				equals: (2 to: count) asArray.
+			self assertEmpty: (activation hackstepEffectsSecondsSinceLastUse: nil) ].
+	#(#('Mask' 'Gloves' 'KneePads' 'Chest') #('Mask' 'Gloves' 'KneePads' 'Backpack') #('Mask' 'Gloves' 'Chest' 'Backpack'))
+		withIndexDo: [ :slots :index | 
+			| activation cooldown effects |
+			activation := activate
+					value: systemCorruption
+					value: slots
+					value: #pve.
+			self
+				assert: (activation activeTiers collect: #pieceCount) asArray
+				equals: #(2 3 4).
+			self
+				assert: (activation modifiers collect: #magnitude) asArray
+				equals: #(0.15 0.40 0.40).
+			cooldown := #(15 20 15) at: index.
+			self
+				assertEmpty: (activation hackstepEffectsSecondsSinceLastUse: cooldown - 0.01).
+			effects := activation hackstepEffectsSecondsSinceLastUse: cooldown.
+			self
+				assert: effects
+				equals: {#replacesArmorKit -> true.
+						#instant -> true.
+						#unlimitedUses -> true.
+						#cooldownSeconds -> cooldown.
+						#bonusArmorFraction -> (#(0.50 1 1) at: index).
+						#bonusArmorSeconds -> 5.
+						#nameplateHiddenSeconds -> 5.
+						#armorRepairFraction -> 0.20} asDictionary.
+			#(weapon gadget melee grenade)
+				do: [ :source | 
+					self
+						assert: (activation hackstepDamageMultiplierForBonusArmorSteps: 4 damageSource: source)
+						closeTo: 1.08.
+					self
+						assert: (activation hackstepDamageMultiplierForBonusArmorSteps: 20 damageSource: source)
+						closeTo: 1.20 ] ]
 ]
 
 { #category : 'tests' }
