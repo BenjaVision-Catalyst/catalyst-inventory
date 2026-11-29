@@ -1662,3 +1662,12 @@ Glory Daze. Both reduce Optimal Range by 35%. Standard adds 80%
 Stability and Perfect adds 100%. The GT shot event returns these
 passive modifiers for the weapon that fired. The workbook leaves
 their interaction with other stat modifiers unspecified.
+
+## On Empty and Perfect On Empty
+
+Weapon Talents D38 and Weapons Named + Exotics E12 document
+On Empty and Perfect On Empty on Burn Out. A reload from empty
+grants 60% standard or 80% Perfect Weapon Handling for 10 seconds.
+GT tests both reloaded variants, reload attribution, exact expiry
+and reactivation. The workbook leaves stacking and refresh
+unspecified. GT keeps the original expiry while the bonus is active.

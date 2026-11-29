@@ -21,7 +21,8 @@ Class {
 		'streamlineBlocked',
 		'riflemanStacks',
 		'boomerangArmed',
-		'determinedArmed'
+		'determinedArmed',
+		'weaponHandlingUntil'
 	],
 	#category : 'BVC-Inventory-Core',
 	#package : 'BVC-Inventory-Core'
@@ -337,6 +338,10 @@ CIWeaponTalentEncounter >> recordGrenadeDamage: damage toEnemy: target from: ite
 { #category : 'combat' }
 CIWeaponTalentEncounter >> recordReloadFrom: itemId magazineCapacity: capacity roundsBeforeReload: remaining at: seconds [
 	self advanceTo: seconds.
+	(mechanic = #onEmpty and: [ itemId = weaponIdentifier and: [ remaining = 0 ] ])
+		ifTrue: [ (weaponHandlingUntil isNil or: [ seconds >= weaponHandlingUntil ])
+				ifTrue: [ weaponHandlingUntil := seconds + (parameters at: #durationSeconds) ].
+			^ self ].
 	(mechanic = #frenzy and: [ itemId = weaponIdentifier and: [ remaining = 0 ] ])
 		ifFalse: [ ^ self ].
 	(capacity isInteger and: [ capacity > 0 ])
@@ -539,6 +544,10 @@ CIWeaponTalentEncounter >> weaponDamageMultiplierOnHitFrom: itemId targetStatusA
 { #category : 'combat' }
 CIWeaponTalentEncounter >> weaponHandlingBonusAt: seconds [
 	self advanceTo: seconds.
+	mechanic = #onEmpty
+		ifTrue: [ ^ (weaponHandlingUntil notNil and: [ seconds < weaponHandlingUntil ])
+				ifTrue: [ parameters at: #weaponHandling ]
+				ifFalse: [ 0 ] ].
 	^ unwaveringSwapState
 		ifNil: [ 0 ]
 		ifNotNil: [ unwaveringSwapState handlingBonusFor: weaponIdentifier at: seconds ]

@@ -5997,6 +5997,64 @@ CIThatGameLaunchInventoryTest >> testNursesKneepadsGeneratesAndReloads [
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testOnEmptyCombatEventsForBothVariants [
+	| catalog store specs |
+	catalog := CIGameItemTypes buildCatalog.
+	store := CIInventoryReadStore new.
+	specs := #(#('weapon.assaultRifle.AUGA3CQC' 'onEmpty' 0.60) #('weapon.assaultRifle.named.BurnOut' 'weapon.assaultRifle.named.BurnOut.talent' 0.80)).
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| id pool roll item |
+			id := spec first.
+			pool := catalog talentPoolFor: id.
+			roll := ((pool indexOf: spec second) - 0.5) / pool size.
+			item := store
+					grantItem: id
+					type: id
+					values: {'weaponDamage' -> 0.10} asDictionary
+					from: catalog
+					forOwner: id
+					using: [ roll ].
+			self assert: item talentIdentifier equals: spec second.
+			item equippedSlotIdentifier: (catalog typeAt: id) slotIdentifier.
+			service replaceReadRows: {item} forOwner: id ].
+	service stop.
+	service := nil.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| encounter id |
+			id := spec first.
+			encounter := service weaponTalentEncounterFor: id forVerifiedUser: id.
+			encounter
+				recordReloadFrom: id
+				magazineCapacity: 30
+				roundsBeforeReload: 1
+				at: 0.
+			encounter
+				recordReloadFrom: 'other'
+				magazineCapacity: 30
+				roundsBeforeReload: 0
+				at: 1.
+			self assert: (encounter weaponHandlingBonusAt: 1) equals: 0.
+			encounter
+				recordReloadFrom: id
+				magazineCapacity: 30
+				roundsBeforeReload: 0
+				at: 2.
+			self assert: (encounter weaponHandlingBonusAt: 2) closeTo: spec third.
+			self assert: (encounter weaponHandlingBonusAt: 11.99) closeTo: spec third.
+			self assert: (encounter weaponHandlingBonusAt: 12) equals: 0.
+			encounter
+				recordReloadFrom: id
+				magazineCapacity: 30
+				roundsBeforeReload: 0
+				at: 13.
+			self assert: (encounter weaponHandlingBonusAt: 13) closeTo: spec third ]
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testOverclockUsesWorkbookRangeAndReducesOnlyActiveCooldowns [
 	| catalog reference named remaining values item |
 	catalog := CIGameItemTypes buildCatalog.
