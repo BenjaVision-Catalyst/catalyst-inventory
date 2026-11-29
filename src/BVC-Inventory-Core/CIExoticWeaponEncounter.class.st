@@ -34,7 +34,8 @@ Class {
 		'breatheFreeSpeedBonusUntil',
 		'ouroborosPendingStatus',
 		'ouroborosMagazineStatus',
-		'sandmanReadyAt'
+		'sandmanReadyAt',
+		'capitulatePelletsByTarget'
 	],
 	#category : 'BVC-Inventory-Core',
 	#package : 'BVC-Inventory-Core'
@@ -320,6 +321,18 @@ CIExoticWeaponEncounter >> capacitorWeaponDamageBonusAtSkillTier: tier [
 	^ tier * (parameters at: #weaponDamagePerSkillTier)
 ]
 
+{ #category : 'combat' }
+CIExoticWeaponEncounter >> capitulateMovementSpeedReductionOn: targetId at: seconds [
+	self advanceTo: seconds.
+	mechanic = #capitulate ifFalse: [ ^ 0 ].
+	seconds < (markExpiryByTarget at: targetId ifAbsent: [ 0 ])
+		ifTrue: [ ^ (capitulatePelletsByTarget at: targetId)
+				* (parameters at: #movementSpeedReductionPerPellet) ].
+	markExpiryByTarget removeKey: targetId ifAbsent: [  ].
+	capitulatePelletsByTarget removeKey: targetId ifAbsent: [  ].
+	^ 0
+]
+
 { #category : 'private' }
 CIExoticWeaponEncounter >> clearCoverShooter [
 	hitStacks := 0.
@@ -484,7 +497,7 @@ CIExoticWeaponEncounter >> ganglandHitFrom: itemId agent: agentId target: target
 { #category : 'initialization' }
 CIExoticWeaponEncounter >> initializeWeapon: itemId talent: talent magazineCapacity: capacity [
 	| rule |
-	rule := #(#(sandman 'weapon.shotgun.exotic.Lullaby.talent' 'Weapons Named + Exotics!E140') #(sandman 'weapon.shotgun.exotic.SweetDreams.talent' 'Weapons Named + Exotics!E142') #(symbiosis 'weapon.smg.exotic.Oxpecker.talent' 'Weapons Named + Exotics!E138') #(ganglandHit 'weapon.smg.exotic.UnderbossPTS.talent' 'Weapons Named + Exotics!E136') #(ruleThemAll 'weapon.smg.exotic.Ouroboros.talent' 'Weapons Named + Exotics!E134') #(breatheFree 'weapon.smg.exotic.LadyDeath.talent' 'Weapons Named + Exotics!E132') #(paymentInKind 'weapon.smg.exotic.Backfire.talent' 'Weapons Named + Exotics!E128') #(plagueOfTheOutcasts 'weapon.lmg.exotic.Pestilence.talent' 'Weapons Named + Exotics!E126') #(pakhan 'weapon.lmg.exotic.Pakhan.talent' 'Weapons Named + Exotics!E124') #(ardent 'weapon.lmg.exotic.IronLung.talent' 'Weapons Named + Exotics!E122') #(coverShooter 'weapon.lmg.exotic.BigAlejandro.talent' 'Weapons Named + Exotics!E118') #(bulletHell 'weapon.lmg.exotic.BulletKing.talent' 'Weapons Named + Exotics!E116') #(perturb 'weapon.assaultRifle.exotic.Agitator.talent' 'Weapons Named + Exotics!E114') #(unnerve 'weapon.assaultRifle.exotic.Strega.talent' 'Weapons Named + Exotics!E110') #(bigGameHunter 'weapon.assaultRifle.exotic.TheBighorn.talent' 'Weapons Named + Exotics!E108') #(actumEst 'weapon.assaultRifle.exotic.StElmosEngine.talent' 'Weapons Named + Exotics!E106') #(eagleStrike 'weapon.assaultRifle.exotic.EagleBearer.talent' 'Weapons Named + Exotics!E104') #(caduceus 'weapon.assaultRifle.exotic.CaduceusPTS.talent' 'Weapons Named + Exotics!E102') #(adaptiveInstincts 'weapon.assaultRifle.exotic.Chameleon.talent' 'Weapons Named + Exotics!E100') #(chatterbox 'incessantChatter' 'Weapons Named + Exotics!E130') #(capacitor 'capacitance' 'Weapons Named + Exotics!E112') #(liberty 'libertyOrDeath' 'Weapons Named + Exotics!E173') #(doctorHome 'doctorHome' 'Weapons Named + Exotics!E156') #(nemesis 'electromagneticAccelerator' 'Weapons Named + Exotics!E167') #(scorpio 'septicShock' 'Weapons Named + Exotics!E148') #(bluescreen 'disruptorRounds' 'Weapons Named + Exotics!E120'))
+	rule := #(#(capitulate 'weapon.shotgun.exotic.Overlord.talent' 'Weapons Named + Exotics!E144') #(sandman 'weapon.shotgun.exotic.Lullaby.talent' 'Weapons Named + Exotics!E140') #(sandman 'weapon.shotgun.exotic.SweetDreams.talent' 'Weapons Named + Exotics!E142') #(symbiosis 'weapon.smg.exotic.Oxpecker.talent' 'Weapons Named + Exotics!E138') #(ganglandHit 'weapon.smg.exotic.UnderbossPTS.talent' 'Weapons Named + Exotics!E136') #(ruleThemAll 'weapon.smg.exotic.Ouroboros.talent' 'Weapons Named + Exotics!E134') #(breatheFree 'weapon.smg.exotic.LadyDeath.talent' 'Weapons Named + Exotics!E132') #(paymentInKind 'weapon.smg.exotic.Backfire.talent' 'Weapons Named + Exotics!E128') #(plagueOfTheOutcasts 'weapon.lmg.exotic.Pestilence.talent' 'Weapons Named + Exotics!E126') #(pakhan 'weapon.lmg.exotic.Pakhan.talent' 'Weapons Named + Exotics!E124') #(ardent 'weapon.lmg.exotic.IronLung.talent' 'Weapons Named + Exotics!E122') #(coverShooter 'weapon.lmg.exotic.BigAlejandro.talent' 'Weapons Named + Exotics!E118') #(bulletHell 'weapon.lmg.exotic.BulletKing.talent' 'Weapons Named + Exotics!E116') #(perturb 'weapon.assaultRifle.exotic.Agitator.talent' 'Weapons Named + Exotics!E114') #(unnerve 'weapon.assaultRifle.exotic.Strega.talent' 'Weapons Named + Exotics!E110') #(bigGameHunter 'weapon.assaultRifle.exotic.TheBighorn.talent' 'Weapons Named + Exotics!E108') #(actumEst 'weapon.assaultRifle.exotic.StElmosEngine.talent' 'Weapons Named + Exotics!E106') #(eagleStrike 'weapon.assaultRifle.exotic.EagleBearer.talent' 'Weapons Named + Exotics!E104') #(caduceus 'weapon.assaultRifle.exotic.CaduceusPTS.talent' 'Weapons Named + Exotics!E102') #(adaptiveInstincts 'weapon.assaultRifle.exotic.Chameleon.talent' 'Weapons Named + Exotics!E100') #(chatterbox 'incessantChatter' 'Weapons Named + Exotics!E130') #(capacitor 'capacitance' 'Weapons Named + Exotics!E112') #(liberty 'libertyOrDeath' 'Weapons Named + Exotics!E173') #(doctorHome 'doctorHome' 'Weapons Named + Exotics!E156') #(nemesis 'electromagneticAccelerator' 'Weapons Named + Exotics!E167') #(scorpio 'septicShock' 'Weapons Named + Exotics!E148') #(bluescreen 'disruptorRounds' 'Weapons Named + Exotics!E120'))
 			detect: [ :spec | spec second = talent id ]
 			ifNone: [ self error: 'Unsupported exotic weapon talent' ].
 	weaponIdentifier := itemId copy.
@@ -510,6 +523,7 @@ CIExoticWeaponEncounter >> initializeWeapon: itemId talent: talent magazineCapac
 		ifTrue: [ plagueStacksByTarget := Dictionary new ].
 	mechanic = #paymentInKind
 		ifTrue: [ backfireStackExpiries := OrderedCollection new ].
+	mechanic = #capitulate ifTrue: [ capitulatePelletsByTarget := Dictionary new ].
 	^ self
 ]
 
@@ -813,6 +827,22 @@ CIExoticWeaponEncounter >> recordBreatheFreeMovementFrom: itemId mode: mode at: 
 					[ #moving ] -> [ parameters at: #movingStacksPerSecond ].
 					[ #sprinting ] -> [ parameters at: #sprintingStacksPerSecond ]}
 			otherwise: [ self error: 'Unknown movement mode for Breathe Free' ].
+	^ true
+]
+
+{ #category : 'combat' }
+CIExoticWeaponEncounter >> recordCapitulateHitFrom: itemId target: targetId pellets: pellets at: seconds [
+	self advanceTo: seconds.
+	(mechanic = #capitulate
+		and: [ itemId = weaponIdentifier and: [ targetId notNil ] ])
+		ifFalse: [ ^ false ].
+	(pellets isInteger and: [ pellets >= 0 ])
+		ifFalse: [ self error: 'Invalid pellet count' ].
+	pellets = 0 ifTrue: [ ^ false ].
+	capitulatePelletsByTarget at: targetId copy put: pellets.
+	markExpiryByTarget
+		at: targetId copy
+		put: seconds + (parameters at: #durationSeconds).
 	^ true
 ]
 

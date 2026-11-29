@@ -2156,3 +2156,11 @@ The current workbook export matches the retained snapshot. `Weapons Named + Exot
 A qualifying melee hit triggers the effect and starts the cooldown. Elite enemies, misses and other weapons leave it available. The next qualifying hit can trigger at the exact 15-second boundary. GT stores the cooldown in the temporary weapon encounter. The workbook leaves cooldown sharing between variants, behavior across swaps or combat exit, and detailed enemy tier mapping unspecified. The event caller supplies the enemy's elite classification and applies the outcome.
 
 `CIThatGameLaunchInventoryTest>>testSandmanCombatEventsAfterReload` generates, equips and reloads both variants through the service, then checks source and target eligibility, cooldown boundaries and fresh encounters. Overlord's Capitulate at `E144` follows in workbook order.
+
+### Overlord — Capitulate
+
+The current workbook export agrees with the retained snapshot at `Weapons Named + Exotics!E144:F144`, `J144` and `Weapons!E168`. The existing `weapon.shotgun.exotic.Overlord` item pins Capitulate. Each pellet that hits an enemy applies a 4% Movement Speed reduction for five seconds, and a subsequent hit reapplies the stacks.
+
+GT tracks the effect independently for each target. A later hit replaces the target's pellet count with the new hit count and restarts the five-second window. A miss or hit from another weapon leaves the current effect intact. The workbook leaves caps, stacking across shooters, and composition with other Movement Speed effects unspecified.
+
+`CIThatGameLaunchInventoryTest>>testCapitulateCombatEventsAfterReload` generates, equips and reloads Overlord through the service, then verifies the reduction per pellet, reapplication, independent targets, eligibility and exact expiry. The Sheriff's Autentico at `E146` follows in workbook order and is described as built into its base stats.

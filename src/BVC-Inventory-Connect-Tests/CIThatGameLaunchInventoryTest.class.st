@@ -2544,6 +2544,94 @@ CIThatGameLaunchInventoryTest >> testCapacitorGenerationUsesTypedFixedTalentAndF
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testCapitulateCombatEventsAfterReload [
+	| catalog type store id item encounter hit slow |
+	catalog := CIGameItemTypes buildCatalog.
+	type := catalog typeAt: 'weapon.shotgun.exotic.Overlord'.
+	store := CIInventoryReadStore new.
+	id := 'generated-overlord'.
+	self startInventory.
+	item := store
+			grantItem: id
+			type: type id
+			values: {'weaponDamage' -> 0.10} asDictionary
+			from: catalog
+			forOwner: id
+			using: [ 0.5 ].
+	self assert: item talentIdentifier equals: type id , '.talent'.
+	service replaceReadRows: {item} forOwner: id.
+	service
+		equipWeapon: id
+		inSlot: type slotIdentifier
+		forVerifiedUser: id.
+	service stop.
+	service := nil.
+	self startInventory.
+	encounter := service exoticWeaponEncounterFor: id forVerifiedUser: id.
+	self assert: encounter evidence equals: 'Weapons Named + Exotics!E144'.
+	hit := [ :target :pellets :time | 
+		encounter
+			recordCapitulateHitFrom: id
+			target: target
+			pellets: pellets
+			at: time ].
+	slow := [ :target :time | encounter capitulateMovementSpeedReductionOn: target at: time ].
+	self
+		deny: (encounter
+				recordCapitulateHitFrom: 'other'
+				target: 'a'
+				pellets: 3
+				at: 0).
+	self
+		deny: (hit
+				value: nil
+				value: 3
+				value: 0).
+	self assert: (slow value: 'a' value: 0) equals: 0.
+	self
+		assert: (hit
+				value: 'a'
+				value: 3
+				value: 1).
+	self assert: (slow value: 'a' value: 1) equals: 3 / 25.
+	self
+		assert: (hit
+				value: 'b'
+				value: 2
+				value: 2).
+	self assert: (slow value: 'b' value: 2) equals: 2 / 25.
+	self
+		assert: (hit
+				value: 'a'
+				value: 1
+				value: 3).
+	self assert: (slow value: 'a' value: 3) equals: 1 / 25.
+	self
+		deny: (hit
+				value: 'a'
+				value: 0
+				value: 4).
+	self
+		should: [ hit
+				value: 'a'
+				value: -1
+				value: 4 ]
+		raise: Error.
+	self assert: (slow value: 'a' value: 6) equals: 1 / 25.
+	self assert: (slow value: 'b' value: 6.99) equals: 2 / 25.
+	self assert: (slow value: 'b' value: 7) equals: 0.
+	self assert: (slow value: 'a' value: 7.99) equals: 1 / 25.
+	self assert: (slow value: 'a' value: 8) equals: 0.
+	self
+		assert: (hit
+				value: 'a'
+				value: 4
+				value: 9).
+	encounter := service exoticWeaponEncounterFor: id forVerifiedUser: id.
+	self assert: (slow value: 'a' value: 0) equals: 0
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testCatalogCombatCoverageReportsUnimplementedTalents [
 	| report counts |
 	report := self catalogCombatCoverageReport.
