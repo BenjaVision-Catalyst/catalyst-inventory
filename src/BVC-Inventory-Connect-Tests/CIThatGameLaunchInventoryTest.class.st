@@ -3088,6 +3088,120 @@ CIThatGameLaunchInventoryTest >> testDouglasAndBreakingPointThresholdsAndUpgrade
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testEagleStrikeCombatEvents [
+	| catalog store specs |
+	catalog := CIGameItemTypes buildCatalog.
+	store := CIInventoryReadStore new.
+	specs := #(#('weapon.assaultRifle.exotic.EagleBearer' 'weapon.assaultRifle.exotic.EagleBearer.talent')).
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| id pool roll item |
+			id := spec first.
+			pool := catalog talentPoolFor: id.
+			roll := ((pool indexOf: spec second) - 0.5) / pool size.
+			item := store
+					grantItem: id
+					type: id
+					values: {'weaponDamage' -> 0.10} asDictionary
+					from: catalog
+					forOwner: id
+					using: [ roll ].
+			self assert: item talentIdentifier equals: spec second.
+			item equippedSlotIdentifier: (catalog typeAt: id) slotIdentifier.
+			service replaceReadRows: {item} forOwner: id ].
+	service stop.
+	service := nil.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| encounter id settlement |
+			id := spec first.
+			encounter := service exoticWeaponEncounterFor: id forVerifiedUser: id.
+			self
+				assert: (encounter eagleStrikeAccuracyCapWhileContinuouslyFiringFrom: id at: 0)
+				equals: 0.30.
+			self
+				assert: (encounter eagleStrikeAccuracyCapWhileContinuouslyFiringFrom: 'other' at: 0)
+						isNil.
+			encounter
+				recordEagleStrikeKillFrom: id
+				headshot: false
+				at: 1.
+			encounter
+				recordEagleStrikeKillFrom: 'other'
+				headshot: true
+				at: 1.
+			self
+				assert: ((encounter recordEagleStrikeDamageTaken: 100 at: 1) at: #immediateDamage)
+				equals: 100.
+			encounter
+				recordEagleStrikeKillFrom: id
+				headshot: true
+				at: 2.
+			self
+				assert: ((encounter recordEagleStrikeDamageTaken: 100 at: 2) at: #deferredDamage)
+				equals: 40.
+			encounter
+				recordEagleStrikeHitFrom: id
+				zone: #body
+				at: 3.
+			self
+				assert: ((encounter recordEagleStrikeDamageTaken: 100 at: 3) at: #deferredDamage)
+				equals: 41.
+			encounter
+				recordEagleStrikeHitFrom: id
+				zone: #head
+				at: 4.
+			self
+				assert: ((encounter recordEagleStrikeDamageTaken: 100 at: 4) at: #deferredDamage)
+				equals: 46.
+			10
+				timesRepeat: [ encounter
+						recordEagleStrikeHitFrom: id
+						zone: #head
+						at: 5 ].
+			self
+				assert: ((encounter recordEagleStrikeDamageTaken: 100 at: 5) at: #deferredDamage)
+				equals: 80.
+			self assertEmpty: (encounter takeEagleStrikeSettlementsAt: 16.99).
+			settlement := (encounter takeEagleStrikeSettlementsAt: 17) first.
+			self assert: (settlement at: #damageDue) equals: 207.
+			self
+				assert: ((encounter recordEagleStrikeDamageTaken: 100 at: 17) at: #deferredDamage)
+				equals: 0.
+			encounter
+				recordEagleStrikeKillFrom: id
+				headshot: true
+				at: 18.
+			encounter recordEagleStrikeDamageTaken: 100 at: 18.
+			encounter
+				recordEagleStrikeKillFrom: id
+				headshot: false
+				at: 19.
+			self
+				assert: ((encounter takeEagleStrikeSettlementsAt: 33) first at: #damageDue) isNil.
+			encounter
+				recordEagleStrikeKillFrom: id
+				headshot: true
+				at: 34.
+			encounter recordEagleStrikeDamageTaken: 100 at: 34.
+			encounter
+				recordEagleStrikeKillFrom: 'other'
+				headshot: true
+				at: 35.
+			2
+				timesRepeat: [ encounter
+						recordEagleStrikeKillFrom: id
+						headshot: false
+						at: 36 ].
+			settlement := (encounter takeEagleStrikeSettlementsAt: 49) first.
+			self assert: (settlement at: #kills) equals: 3.
+			self assert: (settlement at: #damageDue) equals: 0.
+			self assertEmpty: (encounter takeEagleStrikeSettlementsAt: 49) ]
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testEdelweissAndStrikersBattlegearThresholdsAndUpgrades [
 	| catalog runner loadout activate edelweiss strikersBattlegear |
 	catalog := CIGameItemTypes buildCatalog.

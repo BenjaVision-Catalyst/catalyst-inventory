@@ -1993,3 +1993,20 @@ actual dealt damage supplied by the hit event. Noncritical hits,
 hits from other weapons and zero-damage hits emit no repair.
 The workbook leaves the repair pool, ally range and other
 recipient restrictions unspecified.
+
+## Eagle Strike on Eagle Bearer
+
+Weapons Named + Exotics E104 documents an Accuracy increase during
+continuous fire, capped at 30%, and a 15-second Tenacity window on
+an Eagle Bearer headshot kill. GT exposes the cap and leaves the
+accuracy ramp unspecified. Tenacity starts at the documented 40%
+delay floor and gains one percentage point from an Eagle Bearer
+body hit or five from a headshot, up to 80%. Damage taken during
+the window is split into immediate and deferred amounts.
+
+Expiry emits the total deferred damage and the wearer's kill count.
+With zero kills all of the deferred damage is due. Three kills
+cancel it. The workbook does not give reduction amounts for one
+or two kills, so those settlements leave the payable amount
+unspecified. GT keeps the original expiry during an active window
+and counts wearer kills, including those with another weapon.

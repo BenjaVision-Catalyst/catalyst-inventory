@@ -16,7 +16,12 @@ Class {
 		'markExpiryByTarget',
 		'venomExpiriesByTarget',
 		'adaptiveHitsByZone',
-		'adaptiveExpiryByZone'
+		'adaptiveExpiryByZone',
+		'tenacityExpiry',
+		'tenacityDelayPercent',
+		'tenacityDeferredDamage',
+		'tenacityKills',
+		'tenacitySettlements'
 	],
 	#category : 'BVC-Inventory-Core',
 	#package : 'BVC-Inventory-Core'
@@ -60,6 +65,8 @@ CIExoticWeaponEncounter >> advanceTo: seconds [
 		and: [ seconds >= 0 and: [ lastTime isNil or: [ seconds >= lastTime ] ] ])
 		ifFalse: [ self error: 'Exotic encounter time must advance monotonically' ].
 	lastTime := seconds.
+	(tenacityExpiry notNil and: [ seconds >= tenacityExpiry ])
+		ifTrue: [ self settleTenacity ].
 	(mechanic = #capacitor and: [ lastHitAt notNil ]) ifFalse: [ ^ self ].
 	elapsedTicks := (seconds - lastHitAt - (parameters at: #decayDelaySeconds)
 			max: 0) floor.
@@ -186,6 +193,13 @@ CIExoticWeaponEncounter >> doctorHomePickupOnKillOf: targetId at: seconds [
 		grantsBonusArmor: (parameters at: #grantsBonusArmor)
 ]
 
+{ #category : 'combat' }
+CIExoticWeaponEncounter >> eagleStrikeAccuracyCapWhileContinuouslyFiringFrom: itemId at: seconds [
+	self advanceTo: seconds.
+	(mechanic = #eagleStrike and: [ itemId = weaponIdentifier ]) ifFalse: [ ^ nil ].
+	^ parameters at: #accuracyCap
+]
+
 { #category : 'accessing' }
 CIExoticWeaponEncounter >> evidence [
 	^ evidence copy
@@ -200,7 +214,7 @@ CIExoticWeaponEncounter >> expireBluescreenMarkOn: targetId [
 { #category : 'initialization' }
 CIExoticWeaponEncounter >> initializeWeapon: itemId talent: talent magazineCapacity: capacity [
 	| rule |
-	rule := #(#(caduceus 'weapon.assaultRifle.exotic.CaduceusPTS.talent' 'Weapons Named + Exotics!E102') #(adaptiveInstincts 'weapon.assaultRifle.exotic.Chameleon.talent' 'Weapons Named + Exotics!E100') #(chatterbox 'incessantChatter' 'Weapons Named + Exotics!E130') #(capacitor 'capacitance' 'Weapons Named + Exotics!E112') #(liberty 'libertyOrDeath' 'Weapons Named + Exotics!E173') #(doctorHome 'doctorHome' 'Weapons Named + Exotics!E156') #(nemesis 'electromagneticAccelerator' 'Weapons Named + Exotics!E167') #(scorpio 'septicShock' 'Weapons Named + Exotics!E148') #(bluescreen 'disruptorRounds' 'Weapons Named + Exotics!E120'))
+	rule := #(#(eagleStrike 'weapon.assaultRifle.exotic.EagleBearer.talent' 'Weapons Named + Exotics!E104') #(caduceus 'weapon.assaultRifle.exotic.CaduceusPTS.talent' 'Weapons Named + Exotics!E102') #(adaptiveInstincts 'weapon.assaultRifle.exotic.Chameleon.talent' 'Weapons Named + Exotics!E100') #(chatterbox 'incessantChatter' 'Weapons Named + Exotics!E130') #(capacitor 'capacitance' 'Weapons Named + Exotics!E112') #(liberty 'libertyOrDeath' 'Weapons Named + Exotics!E173') #(doctorHome 'doctorHome' 'Weapons Named + Exotics!E156') #(nemesis 'electromagneticAccelerator' 'Weapons Named + Exotics!E167') #(scorpio 'septicShock' 'Weapons Named + Exotics!E148') #(bluescreen 'disruptorRounds' 'Weapons Named + Exotics!E120'))
 			detect: [ :spec | spec second = talent id ]
 			ifNone: [ self error: 'Unsupported exotic weapon talent' ].
 	weaponIdentifier := itemId copy.
@@ -219,6 +233,8 @@ CIExoticWeaponEncounter >> initializeWeapon: itemId talent: talent magazineCapac
 	mechanic = #adaptiveInstincts
 		ifTrue: [ adaptiveHitsByZone := Dictionary new.
 			adaptiveExpiryByZone := Dictionary new ].
+	mechanic = #eagleStrike
+		ifTrue: [ tenacitySettlements := OrderedCollection new ].
 	^ self
 ]
 
@@ -289,6 +305,48 @@ CIExoticWeaponEncounter >> recordDoctorHomeHitFrom: itemId on: targetId at: seco
 		at: targetId copy
 		put: seconds + (parameters at: #markSeconds).
 	^ true
+]
+
+{ #category : 'combat' }
+CIExoticWeaponEncounter >> recordEagleStrikeDamageTaken: damage at: seconds [
+	| deferred |
+	self advanceTo: seconds.
+	deferred := tenacityExpiry
+			ifNil: [ 0 ]
+			ifNotNil: [ damage * tenacityDelayPercent / 100 ].
+	deferred > 0
+		ifTrue: [ tenacityDeferredDamage := tenacityDeferredDamage + deferred ].
+	^ {#immediateDamage -> (damage - deferred).
+		#deferredDamage -> deferred} asDictionary
+]
+
+{ #category : 'combat' }
+CIExoticWeaponEncounter >> recordEagleStrikeHitFrom: itemId zone: zone at: seconds [
+	| increase |
+	self advanceTo: seconds.
+	(mechanic = #eagleStrike
+		and: [ itemId = weaponIdentifier and: [ tenacityExpiry notNil ] ])
+		ifFalse: [ ^ self ].
+	increase := (parameters at: #delayPercentByHitZone)
+			at: zone
+			ifAbsent: [ ^ self ].
+	tenacityDelayPercent := tenacityDelayPercent + increase
+			min: (parameters at: #maximumDelayPercent)
+]
+
+{ #category : 'combat' }
+CIExoticWeaponEncounter >> recordEagleStrikeKillFrom: itemId headshot: headshot at: seconds [
+	self advanceTo: seconds.
+	mechanic = #eagleStrike ifFalse: [ ^ self ].
+	tenacityExpiry
+		ifNotNil: [ tenacityKills := tenacityKills + 1
+					min: (parameters at: #killsForFullReduction).
+			^ self ].
+	(itemId = weaponIdentifier and: [ headshot ])
+		ifTrue: [ tenacityExpiry := seconds + (parameters at: #tenacitySeconds).
+			tenacityDelayPercent := parameters at: #minimumDelayPercent.
+			tenacityDeferredDamage := 0.
+			tenacityKills := 0 ]
 ]
 
 { #category : 'combat' }
@@ -376,4 +434,30 @@ CIExoticWeaponEncounter >> refreshAdaptiveInstinctsOutOfCombatAt: seconds [
 		do: [ :zone | 
 			seconds < (adaptiveExpiryByZone at: zone)
 				ifTrue: [ adaptiveExpiryByZone at: zone put: seconds + (parameters at: #durationSeconds) ] ]
+]
+
+{ #category : 'private' }
+CIExoticWeaponEncounter >> settleTenacity [
+	| payable |
+	payable := tenacityKills = 0
+			ifTrue: [ tenacityDeferredDamage ]
+			ifFalse: [ tenacityKills >= (parameters at: #killsForFullReduction)
+					ifTrue: [ 0 ]
+					ifFalse: [ nil ] ].
+	tenacitySettlements
+		add: {#expiredAt -> tenacityExpiry.
+				#deferredDamage -> tenacityDeferredDamage.
+				#kills -> tenacityKills.
+				#damageDue -> payable} asDictionary.
+	tenacityExpiry := nil
+]
+
+{ #category : 'combat' }
+CIExoticWeaponEncounter >> takeEagleStrikeSettlementsAt: seconds [
+	| settlements |
+	self advanceTo: seconds.
+	mechanic = #eagleStrike ifFalse: [ ^ #() ].
+	settlements := tenacitySettlements asArray.
+	tenacitySettlements removeAll.
+	^ settlements
 ]
