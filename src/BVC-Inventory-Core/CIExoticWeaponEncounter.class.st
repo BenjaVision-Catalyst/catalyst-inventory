@@ -483,7 +483,7 @@ CIExoticWeaponEncounter >> ganglandHitFrom: itemId agent: agentId target: target
 { #category : 'initialization' }
 CIExoticWeaponEncounter >> initializeWeapon: itemId talent: talent magazineCapacity: capacity [
 	| rule |
-	rule := #(#(ganglandHit 'weapon.smg.exotic.UnderbossPTS.talent' 'Weapons Named + Exotics!E136') #(ruleThemAll 'weapon.smg.exotic.Ouroboros.talent' 'Weapons Named + Exotics!E134') #(breatheFree 'weapon.smg.exotic.LadyDeath.talent' 'Weapons Named + Exotics!E132') #(paymentInKind 'weapon.smg.exotic.Backfire.talent' 'Weapons Named + Exotics!E128') #(plagueOfTheOutcasts 'weapon.lmg.exotic.Pestilence.talent' 'Weapons Named + Exotics!E126') #(pakhan 'weapon.lmg.exotic.Pakhan.talent' 'Weapons Named + Exotics!E124') #(ardent 'weapon.lmg.exotic.IronLung.talent' 'Weapons Named + Exotics!E122') #(coverShooter 'weapon.lmg.exotic.BigAlejandro.talent' 'Weapons Named + Exotics!E118') #(bulletHell 'weapon.lmg.exotic.BulletKing.talent' 'Weapons Named + Exotics!E116') #(perturb 'weapon.assaultRifle.exotic.Agitator.talent' 'Weapons Named + Exotics!E114') #(unnerve 'weapon.assaultRifle.exotic.Strega.talent' 'Weapons Named + Exotics!E110') #(bigGameHunter 'weapon.assaultRifle.exotic.TheBighorn.talent' 'Weapons Named + Exotics!E108') #(actumEst 'weapon.assaultRifle.exotic.StElmosEngine.talent' 'Weapons Named + Exotics!E106') #(eagleStrike 'weapon.assaultRifle.exotic.EagleBearer.talent' 'Weapons Named + Exotics!E104') #(caduceus 'weapon.assaultRifle.exotic.CaduceusPTS.talent' 'Weapons Named + Exotics!E102') #(adaptiveInstincts 'weapon.assaultRifle.exotic.Chameleon.talent' 'Weapons Named + Exotics!E100') #(chatterbox 'incessantChatter' 'Weapons Named + Exotics!E130') #(capacitor 'capacitance' 'Weapons Named + Exotics!E112') #(liberty 'libertyOrDeath' 'Weapons Named + Exotics!E173') #(doctorHome 'doctorHome' 'Weapons Named + Exotics!E156') #(nemesis 'electromagneticAccelerator' 'Weapons Named + Exotics!E167') #(scorpio 'septicShock' 'Weapons Named + Exotics!E148') #(bluescreen 'disruptorRounds' 'Weapons Named + Exotics!E120'))
+	rule := #(#(symbiosis 'weapon.smg.exotic.Oxpecker.talent' 'Weapons Named + Exotics!E138') #(ganglandHit 'weapon.smg.exotic.UnderbossPTS.talent' 'Weapons Named + Exotics!E136') #(ruleThemAll 'weapon.smg.exotic.Ouroboros.talent' 'Weapons Named + Exotics!E134') #(breatheFree 'weapon.smg.exotic.LadyDeath.talent' 'Weapons Named + Exotics!E132') #(paymentInKind 'weapon.smg.exotic.Backfire.talent' 'Weapons Named + Exotics!E128') #(plagueOfTheOutcasts 'weapon.lmg.exotic.Pestilence.talent' 'Weapons Named + Exotics!E126') #(pakhan 'weapon.lmg.exotic.Pakhan.talent' 'Weapons Named + Exotics!E124') #(ardent 'weapon.lmg.exotic.IronLung.talent' 'Weapons Named + Exotics!E122') #(coverShooter 'weapon.lmg.exotic.BigAlejandro.talent' 'Weapons Named + Exotics!E118') #(bulletHell 'weapon.lmg.exotic.BulletKing.talent' 'Weapons Named + Exotics!E116') #(perturb 'weapon.assaultRifle.exotic.Agitator.talent' 'Weapons Named + Exotics!E114') #(unnerve 'weapon.assaultRifle.exotic.Strega.talent' 'Weapons Named + Exotics!E110') #(bigGameHunter 'weapon.assaultRifle.exotic.TheBighorn.talent' 'Weapons Named + Exotics!E108') #(actumEst 'weapon.assaultRifle.exotic.StElmosEngine.talent' 'Weapons Named + Exotics!E106') #(eagleStrike 'weapon.assaultRifle.exotic.EagleBearer.talent' 'Weapons Named + Exotics!E104') #(caduceus 'weapon.assaultRifle.exotic.CaduceusPTS.talent' 'Weapons Named + Exotics!E102') #(adaptiveInstincts 'weapon.assaultRifle.exotic.Chameleon.talent' 'Weapons Named + Exotics!E100') #(chatterbox 'incessantChatter' 'Weapons Named + Exotics!E130') #(capacitor 'capacitance' 'Weapons Named + Exotics!E112') #(liberty 'libertyOrDeath' 'Weapons Named + Exotics!E173') #(doctorHome 'doctorHome' 'Weapons Named + Exotics!E156') #(nemesis 'electromagneticAccelerator' 'Weapons Named + Exotics!E167') #(scorpio 'septicShock' 'Weapons Named + Exotics!E148') #(bluescreen 'disruptorRounds' 'Weapons Named + Exotics!E120'))
 			detect: [ :spec | spec second = talent id ]
 			ifNone: [ self error: 'Unsupported exotic weapon talent' ].
 	weaponIdentifier := itemId copy.
@@ -1106,6 +1106,25 @@ CIExoticWeaponEncounter >> settleTenacity [
 				#kills -> tenacityKills.
 				#damageDue -> payable} asDictionary.
 	tenacityExpiry := nil
+]
+
+{ #category : 'combat' }
+CIExoticWeaponEncounter >> symbiosisShieldDrainFractionFrom: itemId deployedSeconds: elapsed [
+	"Return the requested Shield drain for the observed deployed interval."
+
+	(mechanic = #symbiosis and: [ itemId = weaponIdentifier ]) ifFalse: [ ^ 0 ].
+	(elapsed isNumber and: [ elapsed >= 0 ])
+		ifFalse: [ self error: 'Invalid deployed Shield interval' ].
+	^ elapsed * (parameters at: #shieldDrainFractionPerSecond)
+]
+
+{ #category : 'combat' }
+CIExoticWeaponEncounter >> symbiosisShieldRepairFrom: itemId damageDealt: damage shieldDeployed: deployed [
+	(mechanic = #symbiosis and: [ itemId = weaponIdentifier and: [ deployed ] ])
+		ifFalse: [ ^ 0 ].
+	(damage isNumber and: [ damage >= 0 ])
+		ifFalse: [ self error: 'Invalid damage dealt' ].
+	^ damage * (parameters at: #shieldRepairFractionOfDamage)
 ]
 
 { #category : 'combat' }

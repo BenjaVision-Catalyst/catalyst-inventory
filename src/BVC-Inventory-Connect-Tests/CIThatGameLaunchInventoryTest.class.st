@@ -8726,6 +8726,82 @@ CIThatGameLaunchInventoryTest >> testOverwhelmCombatEventsForBothVariants [
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testOxpeckerSymbiosisAfterReload [
+	| catalog type store id item encounter drain repair |
+	catalog := CIGameItemTypes buildCatalog.
+	type := catalog typeAt: 'weapon.smg.exotic.Oxpecker'.
+	store := CIInventoryReadStore new.
+	id := 'generated-oxpecker'.
+	self startInventory.
+	item := store
+			grantItem: id
+			type: type id
+			values: {'weaponDamage' -> 0.10} asDictionary
+			from: catalog
+			forOwner: id
+			using: [ 0.5 ].
+	self assert: item talentIdentifier equals: type id , '.talent'.
+	service replaceReadRows: {item} forOwner: id.
+	service
+		equipWeapon: id
+		inSlot: type slotIdentifier
+		forVerifiedUser: id.
+	service stop.
+	service := nil.
+	self startInventory.
+	encounter := service exoticWeaponEncounterFor: id forVerifiedUser: id.
+	self assert: encounter evidence equals: 'Weapons Named + Exotics!E138'.
+	drain := [ :weapon :seconds | encounter symbiosisShieldDrainFractionFrom: weapon deployedSeconds: seconds ].
+	repair := [ :weapon :damage :deployed | 
+		encounter
+			symbiosisShieldRepairFrom: weapon
+			damageDealt: damage
+			shieldDeployed: deployed ].
+	self assert: (drain value: 'other' value: 2) equals: 0.
+	self assert: (drain value: id value: 0) equals: 0.
+	self assert: (drain value: id value: 1 / 2) equals: 1 / 20.
+	self assert: (drain value: id value: 1) equals: 1 / 10.
+	self assert: (drain value: id value: 5 / 2) equals: 1 / 4.
+	self
+		assert: (repair
+				value: id
+				value: 200
+				value: true)
+		equals: 50.
+	self
+		assert: (repair
+				value: id
+				value: 50
+				value: true)
+		equals: 25 / 2.
+	self
+		assert: (repair
+				value: 'other'
+				value: 200
+				value: true)
+		equals: 0.
+	self
+		assert: (repair
+				value: id
+				value: 200
+				value: false)
+		equals: 0.
+	self
+		assert: (repair
+				value: id
+				value: 0
+				value: true)
+		equals: 0.
+	self should: [ drain value: id value: -1 ] raise: Error.
+	self
+		should: [ repair
+				value: id
+				value: -1
+				value: true ]
+		raise: Error
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testPakhanCombatEventsAfterReload [
 	| catalog type store id item encounter |
 	catalog := CIGameItemTypes buildCatalog.
