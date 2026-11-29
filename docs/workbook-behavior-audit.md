@@ -977,3 +977,21 @@ prototype. Heatstroke increases prototype range by 25% and amplifies
 weapon damage against prototype-ignited targets by 40%. Explosion
 damage, chain recursion and undocumented roll distributions remain
 unspecified.
+
+## Murakami Industries and Ortiz: Reficere
+
+Brandsets C18:M18 and Gearsets B39:J39, A40 supply these families.
+Each has five regular non-holster pieces with Utility cores.
+Emperor’s Guard references Murakami by family. Murakami grants
+15% Gadget Duration, 35% Gadget Repair, and 18% Gadget Damage at
+one, two, and three pieces in PvE and PvP.
+
+Ortiz: Reficere grants 8% Gadget Efficiency at two pieces and
+60% Gadget Repair at three. The four-piece prototype gives healing
+Gadgets +100% healing efficiency and reduces their duration and
+range by 75%. Healing an ally with a Gadget grants 30% Hazard
+Protection for ten seconds on a ten-second per-ally cooldown.
+Overcharged Nanites raises the efficiency bonus to 150%.
+Improved Dampeners reduces the duration and range penalty to 25%.
+The protection check takes the recipient’s elapsed time as input.
+Overlapping protection and undocumented roll distributions remain unspecified.

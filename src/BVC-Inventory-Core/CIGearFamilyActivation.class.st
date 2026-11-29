@@ -245,3 +245,30 @@ CIGearFamilyActivation >> ortizWeaponDamageMultiplierAgainstPrototypeBurn: proto
 	^ 1
 		+ (parameters at: #weaponDamageAmplificationAgainstPrototypeBurn ifAbsent: [ 0 ])
 ]
+
+{ #category : 'combat' }
+CIGearFamilyActivation >> reficereHealingGadgetModifiers [
+	| parameters retained |
+	parameters := self effectiveSetParameters.
+	(parameters notNil and: [ parameters includesKey: #healingEfficiencyIncrease ])
+		ifFalse: [ ^ Dictionary new ].
+	retained := 1 - (parameters at: #healingGadgetDurationAndRangeReduction).
+	^ {#durationMultiplier -> retained.
+		#rangeMultiplier -> retained.
+		#healingEfficiencyIncrease -> (parameters at: #healingEfficiencyIncrease)}
+		asDictionary
+]
+
+{ #category : 'combat' }
+CIGearFamilyActivation >> reficereProtectionOnGadgetHealOfAllySecondsSinceLastGrant: elapsed [
+	| parameters cooldown |
+	parameters := self effectiveSetParameters.
+	(parameters notNil
+		and: [ parameters includesKey: #allyProtectionCooldownSeconds ])
+		ifFalse: [ ^ Dictionary new ].
+	cooldown := parameters at: #allyProtectionCooldownSeconds.
+	(elapsed notNil and: [ elapsed < cooldown ]) ifTrue: [ ^ Dictionary new ].
+	^ {#hazardProtectionBonus -> (parameters at: #allyHazardProtectionBonus).
+		#durationSeconds -> (parameters at: #allyProtectionDurationSeconds).
+		#cooldownPerAllySeconds -> cooldown} asDictionary
+]

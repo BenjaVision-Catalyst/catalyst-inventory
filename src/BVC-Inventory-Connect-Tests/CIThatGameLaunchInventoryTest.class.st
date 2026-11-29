@@ -2506,7 +2506,7 @@ CIThatGameLaunchInventoryTest >> testGearFamilyThresholdsAndModeValues [
 	self
 		assert: (catalog gearFamilies
 				count: [ :family | (family id beginsWith: 'brand.workbook.') not ])
-		equals: 17.
+		equals: 18.
 	rows := self
 			gearRowsForFamily: 'rookStandard'
 			slots: #('Mask' 'Gloves')
@@ -3326,7 +3326,7 @@ CIThatGameLaunchInventoryTest >> testLaunchInventoryAndTalentsSurviveRestart [
 	self
 		assert: (catalog activeDefinitions
 				count: [ :definition | definition isKindOf: CIGearType ])
-		equals: 205.
+		equals: 215.
 	self startInventory.
 	self
 		assert: (service provisionLaunchInventoryForVerifiedUser: owner)
@@ -3571,6 +3571,107 @@ CIThatGameLaunchInventoryTest >> testMementoPreservesThreeCoreAttributesAfterRel
 				read: item).
 	self assert: item talentIdentifier equals: talent id.
 	self assert: item modSlots size equals: 1
+]
+
+{ #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testMurakamiAndOrtizReficereThresholdsAndUpgrades [
+	| catalog runner loadout activate murakami ortizReficere |
+	catalog := CIGameItemTypes buildCatalog.
+	runner := CIGearCatalogRunner new.
+	murakami := 'brand.workbook.murakamiindustries'.
+	ortizReficere := 'ortizReficere'.
+	loadout := [ :family :slots | 
+		slots
+			collect: [ :slot | 
+				| type row |
+				type := catalog activeDefinitions
+						detect: [ :definition | 
+							(definition isKindOf: CIWorkbookFamilyGearType)
+								and: [ definition gearFamilyIdentifier = family
+										and: [ definition gearSlotIdentifier = slot ] ] ].
+				row := CIInventoryReadStore new
+						grantItem: type id
+						type: type id
+						values: (runner
+								generationValuesFor: type generationLayout
+								layoutBoundary: #maximum)
+						from: catalog
+						forOwner: 'families'
+						using: [ 0 ].
+				row equippedSlotIdentifier: slot.
+				row ] ].
+	activate := [ :family :slots :mode | 
+		(CILoadoutFamilyEvaluator new
+			evaluateRows: (loadout value: family value: slots)
+			catalogue: catalog
+			mode: mode) detect: [ :activation | activation family id = family ] ].
+	#('Emperor’s Guard')
+		do: [ :name | 
+			| type |
+			type := catalog
+					typeAt: (catalog namedGearReferenceAt: name) itemDefinitionIdentifier.
+			self assert: type gearFamily identicalTo: (catalog gearFamilyAt: murakami) ].
+	#(0 1 2 3)
+		do: [ :count | 
+			#(pve pvp)
+				do: [ :mode | 
+					| activation |
+					activation := activate
+							value: murakami
+							value: (#('Mask' 'Gloves' 'KneePads') first: count)
+							value: mode.
+					self
+						assert: (activation activeTiers collect: #pieceCount) asArray
+						equals: (1 to: count) asArray.
+					self
+						assert: (activation modifiers collect: #magnitude) asArray
+						equals: ((mode = #pve
+								ifTrue: [ mode = #pvp ifTrue: [ #(0.15 0.35 0.18) ] ifFalse: [ #(0.15 0.35 0.18) ] ]
+								ifFalse: [ mode = #pvp ifTrue: [ #(0.15 0.35 0.18) ] ifFalse: [ #(0.15 0.35 0.18) ] ])
+								first: count) ] ].
+	#(1 2 3)
+		do: [ :count | 
+			| activation |
+			activation := activate
+					value: ortizReficere
+					value: (#('Mask' 'Chest' 'Backpack') first: count)
+					value: #pve.
+			self
+				assert: (activation activeTiers collect: #pieceCount) asArray
+				equals: (2 to: count) asArray.
+			self assertEmpty: activation reficereHealingGadgetModifiers.
+			self
+				assertEmpty: (activation reficereProtectionOnGadgetHealOfAllySecondsSinceLastGrant: nil) ].
+	#(#('Mask' 'Gloves' 'KneePads' 'Chest') #('Mask' 'Gloves' 'KneePads' 'Backpack') #('Mask' 'Gloves' 'Chest' 'Backpack'))
+		withIndexDo: [ :slots :index | 
+			| activation retained protection |
+			activation := activate
+					value: ortizReficere
+					value: slots
+					value: #pve.
+			self
+				assert: (activation activeTiers collect: #pieceCount) asArray
+				equals: #(2 3 4).
+			self
+				assert: (activation modifiers collect: #magnitude) asArray
+				equals: #(0.08 0.60).
+			retained := #(0.25 0.75 0.75) at: index.
+			self
+				assert: activation reficereHealingGadgetModifiers
+				equals: {#durationMultiplier -> retained.
+						#rangeMultiplier -> retained.
+						#healingEfficiencyIncrease -> (#(1.50 1 1.50) at: index)} asDictionary.
+			protection := {#hazardProtectionBonus -> 0.30.
+					#durationSeconds -> 10.
+					#cooldownPerAllySeconds -> 10} asDictionary.
+			self
+				assert: (activation reficereProtectionOnGadgetHealOfAllySecondsSinceLastGrant: nil)
+				equals: protection.
+			self
+				assertEmpty: (activation reficereProtectionOnGadgetHealOfAllySecondsSinceLastGrant: 9.99).
+			self
+				assert: (activation reficereProtectionOnGadgetHealOfAllySecondsSinceLastGrant: 10)
+				equals: protection ]
 ]
 
 { #category : 'tests' }
@@ -4655,7 +4756,7 @@ CIThatGameLaunchInventoryTest >> testRegularFamilyGearGeneratesAndReloads [
 	catalog := CIGameItemTypes buildCatalog.
 	types := catalog activeDefinitions
 			select: [ :type | type isKindOf: CIWorkbookFamilyGearType ].
-	self assert: types size equals: 120.
+	self assert: types size equals: 130.
 	path := (directory / 'regular-family-gear.ston') fullName.
 	store := CIInventoryReadStore new.
 	runner := CIGearCatalogRunner new.
@@ -4690,7 +4791,7 @@ CIThatGameLaunchInventoryTest >> testRegularFamilyGearGeneratesAndReloads [
 		replaceRows: (store allRowsForOwner: 'families')
 		forOwner: 'families'.
 	restored := (CIInventorySnapshotStore at: path) allRowsForOwner: 'families'.
-	self assert: restored size equals: 240.
+	self assert: restored size equals: 260.
 	restored
 		do: [ :row | 
 			self
