@@ -2288,3 +2288,11 @@ The current workbook export matches the retained snapshot at `Weapons Named + Ex
 An eligible hit adds one stack per distinct target in the pending batch. Swapping from Busy Little Bee to another weapon activates the amplifier for that weapon and starts a new batch. GT discards the active amplifier on a later weapon change or at exact expiry. The workbook leaves pending-stack expiry, target taxonomy and composition with other shot amplifiers unspecified.
 
 `CIThatGameLaunchInventoryTest>>testBusyLittleBeeCombatEventsAfterReload` generates, equips and reloads Busy Little Bee, then verifies duplicate targets, the ten-stack cap, activation and weapon eligibility, Headhunter composition, swap cancellation and exact expiry. Regulus's Regicide at `E179` follows in workbook order.
+
+### Regulus — Regicide
+
+The current workbook export matches the retained snapshot at `Weapons Named + Exotics!E179:F179`, `J179` and `C180`. The existing Regulus pins Regicide. Its headshot kills emit a five-metre explosion centered on the defeated enemy, requesting 400% Weapon Damage and Bleed for eligible enemies in range. GT includes the exact five-metre boundary and excludes the defeated enemy from the surviving recipients.
+
+The caller supplies nearby enemy distances and settles the explosion and Bleed. The workbook leaves Bleed duration and damage, detailed blast eligibility, and composition with other damage effects unspecified.
+
+`CIThatGameLaunchInventoryTest>>testRegulusRegicideAfterReload` generates, equips and reloads Regulus, then verifies source and kill eligibility, explosion damage, the range boundary, Bleed recipients and the explosion with no nearby enemy. Restrained at `E181` follows in workbook order.

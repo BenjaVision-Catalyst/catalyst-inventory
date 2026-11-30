@@ -11689,6 +11689,91 @@ CIThatGameLaunchInventoryTest >> testRegularFamilyThresholdsAndEclipseUpgrades [
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testRegulusRegicideAfterReload [
+	| catalog type store id item encounter distances explosion |
+	catalog := CIGameItemTypes buildCatalog.
+	type := catalog typeAt: 'weapon.pistol.exotic.Regulus'.
+	store := CIInventoryReadStore new.
+	id := 'generated-regulus'.
+	self startInventory.
+	item := store
+			grantItem: id
+			type: type id
+			values: {'weaponDamage' -> 0.10} asDictionary
+			from: catalog
+			forOwner: id
+			using: [ 0.5 ].
+	self assert: item talentIdentifier equals: type id , '.talent'.
+	service replaceReadRows: {item} forOwner: id.
+	service
+		equipWeapon: id
+		inSlot: type slotIdentifier
+		forVerifiedUser: id.
+	service stop.
+	service := nil.
+	self startInventory.
+	encounter := service exoticWeaponEncounterFor: id forVerifiedUser: id.
+	self assert: encounter evidence equals: 'Weapons Named + Exotics!E179'.
+	distances := {'defeated' -> 0.
+			'edge' -> 5.
+			'inside' -> 1.
+			'outside' -> 5.01} asDictionary.
+	self
+		assert: (encounter
+				regicideOnKillFrom: 'other'
+				headshot: true
+				defeated: 'defeated'
+				nearbyEnemyDistances: distances
+				at: 0) isNil.
+	self
+		assert: (encounter
+				regicideOnKillFrom: id
+				headshot: false
+				defeated: 'defeated'
+				nearbyEnemyDistances: distances
+				at: 0) isNil.
+	self
+		assert: (encounter
+				regicideOnKillFrom: id
+				headshot: true
+				defeated: nil
+				nearbyEnemyDistances: distances
+				at: 0) isNil.
+	explosion := encounter
+			regicideOnKillFrom: id
+			headshot: true
+			defeated: 'defeated'
+			nearbyEnemyDistances: distances
+			at: 1.
+	self assert: explosion defeatedIdentifier equals: 'defeated'.
+	self assert: explosion radiusMetres equals: 5.
+	self assert: explosion weaponDamageMultiplier equals: 4.
+	self
+		assert: ((explosion bleedApplicationsDescription read: explosion)
+				collect: #targetIdentifier)
+		equals: #('edge' 'inside').
+	self
+		assert: (explosion bleedApplications
+				allSatisfy: [ :application | application statusIdentifier = #bleed and: [ application durationSeconds isNil ] ]).
+	explosion := encounter
+			regicideOnKillFrom: id
+			headshot: true
+			defeated: 'isolated'
+			nearbyEnemyDistances: Dictionary new
+			at: 2.
+	self assert: explosion radiusMetres equals: 5.
+	self assertEmpty: explosion bleedApplications.
+	self
+		should: [ encounter
+				regicideOnKillFrom: id
+				headshot: true
+				defeated: 'defeated'
+				nearbyEnemyDistances: {'broken' -> -1} asDictionary
+				at: 3 ]
+		raise: Error
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testRichterKaiserAndRefactorThresholdsAndUpgrades [
 	| catalog runner loadout activate richter refactor |
 	catalog := CIGameItemTypes buildCatalog.
