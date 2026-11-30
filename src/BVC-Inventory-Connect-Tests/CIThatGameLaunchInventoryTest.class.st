@@ -1632,6 +1632,86 @@ CIThatGameLaunchInventoryTest >> testBigGameHunterCombatEvents [
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testBinaryTriggerCombatEventsAfterReload [
+	| catalog store variants |
+	catalog := CIGameItemTypes buildCatalog.
+	store := CIInventoryReadStore new.
+	variants := #(#('Ruthless' 'Weapons Named + Exotics!E150') #('Merciless' 'Weapons Named + Exotics!E152')).
+	self startInventory.
+	variants
+		do: [ :spec | 
+			| type id item |
+			id := spec first.
+			type := catalog typeAt: 'weapon.rifle.exotic.' , id.
+			item := store
+					grantItem: id
+					type: type id
+					values: {'weaponDamage' -> 0.10} asDictionary
+					from: catalog
+					forOwner: id
+					using: [ 0.5 ].
+			self assert: item talentIdentifier equals: type id , '.talent'.
+			service replaceReadRows: {item} forOwner: id.
+			service
+				equipWeapon: id
+				inSlot: type slotIdentifier
+				forVerifiedUser: id ].
+	service stop.
+	service := nil.
+	self startInventory.
+	variants
+		do: [ :spec | 
+			| id encounter fire outcome |
+			id := spec first.
+			encounter := service exoticWeaponEncounterFor: id forVerifiedUser: id.
+			self assert: encounter evidence equals: spec second.
+			fire := [ :edge :target | 
+				encounter
+					binaryTriggerShotFrom: id
+					edge: edge
+					enemy: target
+					at: 1 ].
+			self
+				assert: (encounter
+						binaryTriggerShotFrom: 'other'
+						edge: #pull
+						enemy: 'a'
+						at: 0) isNil.
+			self assert: (fire value: #release value: 'a') isNil.
+			self assert: (fire value: #pull value: 'a') damageMultiplier equals: 1.
+			self assert: (fire value: #pull value: 'b') isNil.
+			self assert: (fire value: #release value: 'b') damageMultiplier equals: 1.
+			self assert: (fire value: #pull value: nil) notNil.
+			self assert: (fire value: #release value: 'a') notNil.
+			self assert: encounter binaryTriggerStacks equals: 0.
+			7
+				timesRepeat: [ self assert: (fire value: #pull value: 'a') explosionRadiusMetres isNil.
+					self assert: (fire value: #release value: 'a') damageMultiplier equals: 1 ].
+			self
+				assert: (encounter binaryTriggerStacksDescription read: encounter)
+				equals: 7.
+			self assert: (fire value: #pull value: nil) damageMultiplier equals: 1.
+			self assert: encounter binaryTriggerStacks equals: 7.
+			outcome := fire value: #release value: 'b'.
+			self assert: outcome damageMultiplier equals: 6.
+			self
+				assert: (outcome explosionRadiusMetresDescription read: outcome)
+				equals: 7.
+			self assert: outcome explosionWeaponDamageMultiplier equals: 5.
+			self assert: encounter binaryTriggerStacks equals: 0.
+			7
+				timesRepeat: [ fire value: #pull value: 'a'.
+					fire value: #release value: 'a' ].
+			self assert: (fire value: #pull value: 'a') damageMultiplier equals: 6.
+			self assert: (fire value: #release value: 'a') damageMultiplier equals: 1.
+			self assert: encounter binaryTriggerStacks equals: 0.
+			fire value: #pull value: 'a'.
+			encounter := service exoticWeaponEncounterFor: id forVerifiedUser: id.
+			self assert: (fire value: #release value: 'a') isNil.
+			self assert: encounter binaryTriggerStacks equals: 0 ]
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testBirdieQuickFixPackGeneratesAndReloads [
 	| catalog type layout talent rule path store item |
 	catalog := CIGameItemTypes buildCatalog.

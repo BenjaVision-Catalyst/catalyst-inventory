@@ -2180,3 +2180,11 @@ The current workbook export matches the retained snapshot for `Weapons Named + E
 The hit outcome carries pellet-hit fraction, the statuses triggered and the damage-taken debuff start or refresh signal. Exact base durations and conversion from pellet-hit percentage to seconds remain unspecified. The event caller supplies venom gained on a hit. The workload verifies the encounter signals; damage settlement and status timers remain with their caller.
 
 `CIThatGameLaunchInventoryTest>>testScorpioVenomThresholdsAndStackNineRefresh` now generates, equips and reloads Scorpio through the service. It checks source eligibility, each threshold and its neighboring stack, pellet-hit fraction, the cap, independent targets and exact stack expiry. Ruthless and Merciless share Binary Trigger at `E150` and `E152`, next in workbook order.
+
+### Ruthless and Merciless — Binary Trigger
+
+The current workbook export agrees with the retained snapshot at `Weapons Named + Exotics!E150` and `E152`, including both variants' related notes and factory entries. The existing Ruthless and Merciless definitions and fixed talent IDs now resolve to one shared rule. Binary Trigger fires a round on pull and on release. A pair hitting the same enemy earns one stack. Once seven stacks are ready, the next enemy hit spends them and emits the direct hit and the seven-metre explosion.
+
+GT interprets the workbook's direct-hit “500% amplified damage” as +500%, giving a 6× direct-hit multiplier. The separately worded explosion “500% weapon damage” is 5× Weapon Damage. The hit that earns the seventh stack arms the next hit. Misses preserve the armed stacks, and a pair that spends stacks cannot also earn one. GT ignores duplicate pull events and releases with no matching pull. The workbook leaves explosion target selection, composition with other damage modifiers, and stack behavior across swaps or reloads unspecified. The encounter returns the shot and explosion parameters for the caller to resolve.
+
+`CIThatGameLaunchInventoryTest>>testBinaryTriggerCombatEventsAfterReload` generates, equips and reloads both rifles through the service. It verifies trigger edges, misses and mismatched targets, the seven-stack boundary, detonation on either edge, stack consumption and fresh encounter state. Diamondback's Agonizing Bite at `E154` follows in workbook order.
