@@ -127,7 +127,16 @@ CIWorkbookNamedGearData class >> registerAcostaKneepadsIn: catalog [
 				#maximumMovementSpeedBonus -> 0.20.
 				#stacksWithOtherMovementSpeedSources -> false.
 				#statusMovementImpairmentPenaltyReduction -> 0.50} asDictionary
-		in: catalog
+		in: catalog.
+	(catalog talentAt: 'escapePlan')
+		modeProfile: (CITalentModeProfile
+				status: #documented
+				parameters: {#flatMovementSpeedBonus -> 0.06.
+						#statusMovementImpairmentPenaltyReduction -> 0.30} asDictionary
+				sources: {'Ubisoft TUY8S3.2 PvP rebalance p. 3'
+							-> 'Revised Escape Plan: 6% Movement Speed and 30% status impairment penalty reduction.'}
+						asDictionary)
+		for: #pvp
 ]
 
 { #category : 'registration' }

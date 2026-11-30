@@ -2782,3 +2782,18 @@ Live GT had the four fixed catalog profiles but lacked equipped encounter behavi
 The workbook leaves Hoarder timer reset, Fireworks Show target priority and PvE damage, Over the Top same-event rearming, and Toxic Delivery scaling formula and tick cadence unspecified. GT uses the stated timer and target-order conventions without deriving the missing damage values. Hoarder and Toxic Delivery PvP remain unspecified. [TUY8S3.1 PvP balance table, p. 7](https://ubi.li/xhDwf)
 
 `CIThatGameLaunchInventoryTest>>testNamedGearGrenadesAndStatusesAfterReload` checks all four generated and reloaded items, including grant eligibility, timer boundaries, target uniqueness, distinct Fireworks Show and Seeing Red mode values, and the Toxic Delivery damage basis. The shared catalog runner checks all four.
+
+### Named and exotic gear batch 4
+
+Live GT had the four fixed catalog profiles below but lacked equipped encounter behavior.
+
+| Item | Workbook evidence | Verified behavior |
+| --- | --- | --- |
+| Sawyer’s Kneepads | Gear Named + Exotics F121:K121 and D122 | Stand Your Ground prevents explosion stagger except for the noted Morozova mortar. Each full stationary second adds 3% total Weapon Damage up to ten stacks. Beginning movement pauses accrual, and ten seconds of movement clears the stacks. GT resumes accrual from retained stacks if the wearer stops sooner. |
+| Acosta Kneepads | Gear Named + Exotics D123:G123 | Escape Plan grants movement speed from vaulting, standing still or receiving a status and halves the PvE status movement penalty. GT takes the strongest active internal bonus and caps it at 20%. The revised PvP profile gives flat +6% Movement Speed and 30% status penalty reduction. |
+| NinjaBike Messenger Kneepads | Gear Named + Exotics F129:K129 and Weapons Named + Exotics J128 | Parkour! flags the drawn weapon for a Parkour reload and grants 25% Bonus Armor for five seconds on a completed vault or cover-to-cover move. The reload flag identifies the already-modeled exception to Backfire's self-Bleed. |
+| Snow Machine | Gear Named + Exotics D62:G62 | Flurry emits a snowfall application to the target of a confirmed status application. The workbook gives no duration or downstream combat effect. |
+
+The caller supplies movement and status events and applies the returned effects. PvP remains unspecified for Sawyer's Kneepads, NinjaBike Messenger Kneepads and Snow Machine. The workbook leaves Sawyer's interrupted-movement timing, Escape Plan internal priority, Parkour refresh and other modifier interactions unspecified. [TUY8S3.2 PvP balance table, p. 3](https://canopy.ubisoft.com/AssetLink/7nldd32j3808dc3253uf1lt2l685om77.pdf#page=3)
+
+`CIThatGameLaunchInventoryTest>>testNamedGearMovementAfterReload` checks all four generated and reloaded items. It verifies stationary accrual, cap and expiry, Escape Plan's timed and flat profiles, the Parkour reload marker and the documented Snow Machine trigger. The shared catalog runner checks all four.

@@ -26,7 +26,11 @@ CIThatGameLaunchInventoryTest >> assertSignatureAmmo: grant personal: personal g
 { #category : 'tests' }
 CIThatGameLaunchInventoryTest >> catalogCombatCoverageReport [
 	| checks resultsBySelector |
-	checks := {#hoarder -> #(testNamedGearGrenadesAndStatusesAfterReload).
+	checks := {#standYourGround -> #(testNamedGearMovementAfterReload).
+			#escapePlan -> #(testNamedGearMovementAfterReload).
+			#parkour -> #(testNamedGearMovementAfterReload).
+			#flurry -> #(testNamedGearMovementAfterReload).
+			#hoarder -> #(testNamedGearGrenadesAndStatusesAfterReload).
 			#fireworksShow -> #(testNamedGearGrenadesAndStatusesAfterReload).
 			#overTheTop -> #(testNamedGearGrenadesAndStatusesAfterReload).
 			#toxicDelivery -> #(testNamedGearGrenadesAndStatusesAfterReload).
@@ -3111,15 +3115,15 @@ CIThatGameLaunchInventoryTest >> testCatalogCombatCoverageReportsUnimplementedTa
 	counts := Bag new.
 	report do: [ :row | counts add: row third ].
 	self assert: report size equals: 85.
-	self assert: (counts occurrencesOf: #passed) equals: 61.
-	self assert: (counts occurrencesOf: #needsExecutableRule) equals: 10.
+	self assert: (counts occurrencesOf: #passed) equals: 65.
+	self assert: (counts occurrencesOf: #needsExecutableRule) equals: 6.
 	self assert: (counts occurrencesOf: #noTalent) equals: 14.
 	self assert: (counts occurrencesOf: #failed) equals: 0.
 	self
 		assert: (report detect: [ :row | row second = 'Combat Medic' ]) third
 		equals: #passed.
 	self
-		assert: (report detect: [ :row | row second = 'Escape Plan' ]) third
+		assert: (report detect: [ :row | row second = 'Weakest Link' ]) third
 		equals: #needsExecutableRule
 ]
 
@@ -10782,6 +10786,92 @@ CIThatGameLaunchInventoryTest >> testNamedGearLayoutsEnforceFixedRollsExclusions
 	self
 		assert: snapshot second primaryAttribute generationSlotIdentifier
 		equals: 'core'
+]
+
+{ #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testNamedGearMovementAfterReload [
+	| catalog runner store lookup ids encounter effects |
+	catalog := CIGameItemTypes buildCatalog.
+	runner := CIGearCatalogRunner new.
+	store := CIInventoryReadStore new.
+	ids := #('gear.kneepads.exotic.SawyersKneepads' 'gear.kneepads.exotic.AcostaKneepads' 'gear.kneepads.exotic.NinjaBikeMessengerKneepads' 'gear.kneepads.named.SnowMachine').
+	self startInventory.
+	ids
+		do: [ :id | 
+			| type item |
+			type := catalog typeAt: id.
+			item := store
+					grantItem: id
+					type: id
+					values: (runner
+							generationValuesFor: type generationLayout
+							layoutBoundary: #maximum)
+					from: catalog
+					forOwner: id.
+			self assert: item talentIdentifier equals: type fixedTalent id.
+			item equippedSlotIdentifier: item gearSlotIdentifier.
+			service replaceReadRows: {item} forOwner: id ].
+	service stop.
+	service := nil.
+	self startInventory.
+	lookup := [ :index :mode | 
+		service
+			gearTalentEncounterFor: (ids at: index)
+			forVerifiedUser: (ids at: index)
+			mode: mode ].
+
+	encounter := lookup value: 1 value: #pve.
+	self
+		assert: (encounter sawyerPreventsExplosionStaggerFromMorozovaMortar: false).
+	self deny: (encounter sawyerPreventsExplosionStaggerFromMorozovaMortar: true).
+	encounter recordNamedGearStationary: true at: 0.
+	self assert: (encounter totalWeaponDamageBonusAt: 0.99) equals: 0.
+	self assert: (encounter totalWeaponDamageBonusAt: 1) closeTo: 0.03.
+	self assert: (encounter totalWeaponDamageBonusAt: 10) closeTo: 0.30.
+	self assert: (encounter totalWeaponDamageBonusAt: 11) closeTo: 0.30.
+	encounter recordNamedGearStationary: false at: 11.
+	self assert: (encounter totalWeaponDamageBonusAt: 20.99) closeTo: 0.30.
+	self assert: (encounter totalWeaponDamageBonusAt: 21) equals: 0.
+	encounter recordNamedGearStationary: true at: 21.
+	self assert: (encounter totalWeaponDamageBonusAt: 22) closeTo: 0.03.
+
+	encounter := lookup value: 2 value: #pve.
+	self
+		assert: encounter escapePlanStatusMovementImpairmentPenaltyMultiplier
+		equals: 0.5.
+	encounter recordEscapePlanEvent: #vault at: 0.
+	self assert: (encounter escapePlanMovementSpeedBonusAt: 2.99) closeTo: 0.10.
+	self assert: (encounter escapePlanMovementSpeedBonusAt: 3) equals: 0.
+	encounter recordNamedGearStationary: true at: 3.
+	encounter recordEscapePlanEvent: #statusApplied at: 7.
+	self assert: (encounter escapePlanMovementSpeedBonusAt: 7.99) closeTo: 0.10.
+	self assert: (encounter escapePlanMovementSpeedBonusAt: 8) closeTo: 0.20.
+	self assert: (encounter escapePlanMovementSpeedBonusAt: 13) equals: 0.
+	encounter := lookup value: 2 value: #pvp.
+	self
+		assert: encounter escapePlanStatusMovementImpairmentPenaltyMultiplier
+		closeTo: 0.70.
+	self assert: (encounter escapePlanMovementSpeedBonusAt: 0) closeTo: 0.06.
+	encounter recordEscapePlanEvent: #vault at: 1.
+	self assert: (encounter escapePlanMovementSpeedBonusAt: 1) closeTo: 0.06.
+
+	encounter := lookup value: 3 value: #pve.
+	self
+		assertEmpty: (encounter parkourEffectsOnCompletedMove: #walk drawnWeapon: 'rifle').
+	#(vault coverToCover)
+		do: [ :move | 
+			effects := encounter parkourEffectsOnCompletedMove: move drawnWeapon: 'rifle'.
+			self assert: (effects at: #reloadWeaponIdentifier) equals: 'rifle'.
+			self assert: (effects at: #reloadViaParkour).
+			self assert: (effects at: #bonusArmorFraction) closeTo: 0.25.
+			self assert: (effects at: #durationSeconds) equals: 5 ].
+
+	encounter := lookup value: 4 value: #pve.
+	self assertEmpty: (encounter flurryEffectOnStatusAppliedTo: nil).
+	self
+		assert: (encounter flurryEffectOnStatusAppliedTo: 'enemy')
+		equals: {#effect -> #snowfall.
+				#targetIdentifier -> 'enemy'} asDictionary
 ]
 
 { #category : 'tests' }
