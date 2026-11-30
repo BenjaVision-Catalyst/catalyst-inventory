@@ -17,7 +17,9 @@ Class {
 		'tamperProofReadyAt',
 		'explosiveDeliveryNextByDeployment',
 		'kineticStacksByGadget',
-		'focusAimSince'
+		'focusAimSince',
+		'energizeRule',
+		'energizeLastActivation'
 	],
 	#category : 'BVC-Inventory-Core',
 	#package : 'BVC-Inventory-Core'
@@ -94,6 +96,14 @@ CIGearTalentEncounter >> coverState: state at: seconds [
 	coverState := state
 ]
 
+{ #category : 'combat' }
+CIGearTalentEncounter >> energizeUtilityBonusAt: seconds [
+	self advanceTo: seconds.
+	^ (mechanic = #energize and: [ buffUntil notNil and: [ seconds < buffUntil ] ])
+		ifTrue: [ parameters at: #gadgetTierIncrease ]
+		ifFalse: [ 0 ]
+]
+
 { #category : 'accessing' }
 CIGearTalentEncounter >> evidence [
 	^ evidence copy
@@ -166,7 +176,7 @@ CIGearTalentEncounter >> glassCannonTakenDamageMultiplier [
 { #category : 'initialization' }
 CIGearTalentEncounter >> initializeTalent: aTalent [
 	| rule |
-	rule := #(#(focus 'focus' 'perfectFocus' 'Gear Talents!D5:F5') #(gunslinger 'gunslinger' 'perfectGunslinger' 'Gear Talents!D4:F4, Gear Named + Exotics!F47:G47') #(kineticMomentum 'kineticMomentum' 'perfectKineticMomentum' 'Gear Talents!D3:F3') #(explosiveDelivery 'explosiveDelivery' 'perfectlyExplosiveDelivery' 'Gear Talents!D2:F2') #(glassCannon 'glassCannon' 'perfectGlassCannon' 'Gear Talents!D12:F12') #(spotter 'spotter' 'perfectSpotter' 'Gear Talents!D13:F13') #(braced 'braced' 'perfectBraced' 'Gear Talents!D20:F20') #(obliterate 'obliterate' 'perfectObliterate' 'Gear Talents!D7:F7') #(unbreakable 'unbreakable' 'perfectUnbreakable' 'Gear Talents!D14:F14') #(overwatch 'overwatch' 'perfectOverwatch' 'Gear Talents!D11:F11') #(composure 'composure' 'perfectComposure' 'Gear Talents!D33:F33, Gear Named + Exotics!F25:G25') #(combinedArms 'combinedArms' 'perfectCombinedArms' 'Gear Talents!D26:F26') #(calculated 'calculated' 'perfectlyCalculated' 'Gear Talents!D45:F45, Gear Named + Exotics!F19:G19') #(techSupport 'techSupport' 'perfectTechSupport' 'Gear Talents!D27:F27, Gear Named + Exotics!F16:G16') #(overclock 'overclock' 'perfectOverclock' 'Gear Talents!D46:F46, Gear Named + Exotics!F8:G8') #(skilled 'skilled' 'perfectlySkilled' 'Gear Talents!D21:F21, Gear Named + Exotics!F38:G38') #(tamperProof 'tamperProof' 'perfectlyTamperProof' 'Gear Talents!D24:I24, Gear Named + Exotics!F22:G22') #(tagTeam 'tagTeam' 'tagTeam' 'Gear Talents!D22:F22') #(creepingDeath 'creepingDeath' 'perfectCreepingDeath' 'Gear Talents!D47:F47'))
+	rule := #(#(energize 'energize' 'perfectEnergize' 'Gear Talents!D44:F44') #(focus 'focus' 'perfectFocus' 'Gear Talents!D5:F5') #(gunslinger 'gunslinger' 'perfectGunslinger' 'Gear Talents!D4:F4, Gear Named + Exotics!F47:G47') #(kineticMomentum 'kineticMomentum' 'perfectKineticMomentum' 'Gear Talents!D3:F3') #(explosiveDelivery 'explosiveDelivery' 'perfectlyExplosiveDelivery' 'Gear Talents!D2:F2') #(glassCannon 'glassCannon' 'perfectGlassCannon' 'Gear Talents!D12:F12') #(spotter 'spotter' 'perfectSpotter' 'Gear Talents!D13:F13') #(braced 'braced' 'perfectBraced' 'Gear Talents!D20:F20') #(obliterate 'obliterate' 'perfectObliterate' 'Gear Talents!D7:F7') #(unbreakable 'unbreakable' 'perfectUnbreakable' 'Gear Talents!D14:F14') #(overwatch 'overwatch' 'perfectOverwatch' 'Gear Talents!D11:F11') #(composure 'composure' 'perfectComposure' 'Gear Talents!D33:F33, Gear Named + Exotics!F25:G25') #(combinedArms 'combinedArms' 'perfectCombinedArms' 'Gear Talents!D26:F26') #(calculated 'calculated' 'perfectlyCalculated' 'Gear Talents!D45:F45, Gear Named + Exotics!F19:G19') #(techSupport 'techSupport' 'perfectTechSupport' 'Gear Talents!D27:F27, Gear Named + Exotics!F16:G16') #(overclock 'overclock' 'perfectOverclock' 'Gear Talents!D46:F46, Gear Named + Exotics!F8:G8') #(skilled 'skilled' 'perfectlySkilled' 'Gear Talents!D21:F21, Gear Named + Exotics!F38:G38') #(tamperProof 'tamperProof' 'perfectlyTamperProof' 'Gear Talents!D24:I24, Gear Named + Exotics!F22:G22') #(tagTeam 'tagTeam' 'tagTeam' 'Gear Talents!D22:F22') #(creepingDeath 'creepingDeath' 'perfectCreepingDeath' 'Gear Talents!D47:F47'))
 			detect: [ :spec | aTalent id = spec second or: [ aTalent id = spec third ] ]
 			ifNone: [ self error: 'Unsupported gear talent' ].
 	mechanic := rule first.
@@ -180,6 +190,10 @@ CIGearTalentEncounter >> initializeTalent: aTalent [
 	mechanic = #explosiveDelivery
 		ifTrue: [ explosiveDeliveryNextByDeployment := Dictionary new ].
 	mechanic = #kineticMomentum ifTrue: [ kineticStacksByGadget := Dictionary new ].
+	mechanic = #energize
+		ifTrue: [ energizeRule := CIEnergizeRule
+					cooldownSeconds: (parameters at: #cooldownSeconds)
+					evidence: evidence ].
 	^ self
 ]
 
@@ -246,6 +260,21 @@ CIGearTalentEncounter >> overwatchActiveAtCurrentTime [
 	^ overwatchPrimed
 		or: [ coverState = #inCover
 				and: [ lastTime - coverSince >= (parameters at: #coverSeconds) ] ]
+]
+
+{ #category : 'combat' }
+CIGearTalentEncounter >> recordArmorKitUseAtGadgetTier: tier at: seconds [
+	| effects |
+	self advanceTo: seconds.
+	mechanic = #energize ifFalse: [ ^ Dictionary new ].
+	effects := energizeRule
+			effectsOnArmorKitUseAtGadgetTier: tier
+			secondsSinceLastActivation: (energizeLastActivation ifNotNil: [ seconds - energizeLastActivation ]).
+	(effects isNil or: [ effects isEmpty ]) ifTrue: [ ^ effects ].
+	energizeLastActivation := seconds.
+	(effects includesKey: #gadgetTierBonusSeconds)
+		ifTrue: [ buffUntil := seconds + (effects at: #gadgetTierBonusSeconds) ].
+	^ effects
 ]
 
 { #category : 'combat' }

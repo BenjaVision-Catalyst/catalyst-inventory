@@ -2384,3 +2384,11 @@ The Gear Talents row at D5 and the Pristine Example row at `Gear Named + Exotics
 One encounter rule tracks continuous aim through a scope with at least 8× magnification. GT starts a fresh ramp on eligible aim, keeps its start time through repeated eligible observations, and clears it when aim or qualifying scope is lost. The workbook does not specify reset or retention after interruption. GT uses immediate reset and leaves interactions with other damage bonuses unspecified.
 
 `CIThatGameLaunchInventoryTest>>testFocusAfterReload` generates, equips and reloads a standard chest and Pristine Example. It verifies both mode profiles, minimum magnification, the first full-second boundary, continued aim, caps, reset and reacquisition. The shared catalog runner checks Pristine Example.
+
+### Energize and Perfect Energize
+
+The linked balance workbook matches the retained migration snapshot. Energize appears at `Gear Talents!D44:F44`. D6 is Spark. `Gear Named + Exotics!F23:G23` confirms Axel's fixed Perfect Energize. A successful Armor Kit use grants +1 Utility for 15 seconds below Utility 6 and Overcharge at Utility 6. The standard cooldown is 60 seconds and Perfect is 30 seconds. K44 is blank. A PvP profile, Overcharge duration and behavior when the owner is already Overcharged remain unspecified.
+
+GT already evaluated both variants through the shared `CIEnergizeRule`. Standard Energize now rolls on ordinary workbook brand backpacks, and the equipped gear encounter uses that same rule for both variants. The encounter tracks successful activation time and the documented Utility window. A blocked or unresolved trigger leaves the cooldown unchanged. The encounter reports Overcharge without assigning a duration.
+
+`CIThatGameLaunchInventoryTest>>testEnergizeAfterReload` generates, equips and reloads a standard backpack and Axel. It drives Armor Kit events at Utility 5 and 6 and checks the Utility expiry, cooldown boundaries, Overcharge eligibility and unresolved repeat Overcharge. The existing shared runner check for Axel now also runs this reload test.

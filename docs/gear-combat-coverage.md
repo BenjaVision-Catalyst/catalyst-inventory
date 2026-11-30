@@ -6,7 +6,7 @@ The sweep covers 85 non-holster workbook pieces. The runner executes shared GT c
 
 - One in the Hand… Two in the Bag — gear.backpack.exotic.AcostasGoBag
 - Perfectly Wicked — gear.backpack.named.AnarchistsCookbook
-- Perfect Energize — gear.backpack.named.Axel
+- Perfect Energize — gear.backpack.named.Axel (verified after generation and reload)
 - Transference Overclock — gear.gloves.exotic.BTSUDatagloves
 - Perfectly Calculated — gear.backpack.named.BatteryPack
 - Combat Medic — gear.backpack.exotic.BirdiesQuickFixPack

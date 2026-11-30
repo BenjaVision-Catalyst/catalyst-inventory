@@ -37,7 +37,7 @@ CIThatGameLaunchInventoryTest >> catalogCombatCoverageReport [
 			#grenadeRefund
 				-> #(testAcostaGoBagRefundsOnActivationAndGrantsTierOrOvercharge).
 			#armorKitUtility
-				-> #(testEnergizeVariantsRespectCooldownAndPreserveUnknownOverchargeDuration).
+				-> #(testEnergizeVariantsRespectCooldownAndPreserveUnknownOverchargeDuration testEnergizeAfterReload).
 			#revive -> #(testCombatMedicResolvesReviveProtectionAndOvercharge).
 			#hiveTransfer -> #(testTransferenceOverclockUsesRecipientLockout).
 			#cooldownReduction
@@ -4652,6 +4652,68 @@ CIThatGameLaunchInventoryTest >> testEmpressAndOngoingDirectiveThresholdsAndUpgr
 				assert: (bleed at: #durationMultiplier)
 				equals: (#(1 1.50 1.50) at: index).
 			self assert: (bleed at: #damageMultiplier) equals: (#(1 2 2) at: index) ]
+]
+
+{ #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testEnergizeAfterReload [
+	| catalog store runner standard specs |
+	catalog := CIGameItemTypes buildCatalog.
+	store := CIInventoryReadStore new.
+	runner := CIGearCatalogRunner new.
+	standard := catalog activeDefinitions
+			detect: [ :type | (catalog talentPoolFor: type id) includes: 'energize' ].
+	specs := {{standard id.
+				'energize'.
+				60}.
+			#('gear.backpack.named.Axel' 'perfectEnergize' 30)}.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| id type pool item |
+			id := spec second.
+			type := catalog typeAt: spec first.
+			pool := catalog talentPoolFor: type id.
+			item := store
+					grantItem: id
+					type: type id
+					values: (runner
+							generationValuesFor: type generationLayout
+							layoutBoundary: #maximum)
+					from: catalog
+					forOwner: id
+					using: [ ((pool indexOf: id) - 0.5) / pool size ].
+			self assert: item talentIdentifier equals: id.
+			item equippedSlotIdentifier: 'Backpack'.
+			service replaceReadRows: {item} forOwner: id ].
+	service stop.
+	service := nil.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| encounter cooldown effects |
+			encounter := service
+					pveGearTalentEncounterFor: spec second
+					forVerifiedUser: spec second.
+			cooldown := spec third.
+			self assert: (encounter energizeUtilityBonusAt: 0) equals: 0.
+			effects := encounter recordArmorKitUseAtGadgetTier: 5 at: 1.
+			self assert: (effects at: #gadgetTierBonus) equals: 1.
+			self assert: (effects at: #gadgetTierBonusSeconds) equals: 15.
+			self assert: (encounter energizeUtilityBonusAt: 15.99) equals: 1.
+			self assert: (encounter energizeUtilityBonusAt: 16) equals: 0.
+			self
+				assertEmpty: (encounter recordArmorKitUseAtGadgetTier: 6 at: cooldown + 0.99).
+			effects := encounter recordArmorKitUseAtGadgetTier: 6 at: cooldown + 1.
+			self assert: (effects at: #overcharge).
+			self deny: (effects includesKey: #overchargeSeconds).
+			self assert: (encounter energizeUtilityBonusAt: cooldown + 1) equals: 0.
+			self
+				assertEmpty: (encounter recordArmorKitUseAtGadgetTier: 5 at: cooldown * 2).
+			self
+				assert: (encounter recordArmorKitUseAtGadgetTier: #overcharge at: cooldown * 2 + 1)
+						isNil.
+			effects := encounter recordArmorKitUseAtGadgetTier: 5 at: cooldown * 2 + 1.
+			self assert: (effects at: #gadgetTierBonus) equals: 1 ]
 ]
 
 { #category : 'tests' }
@@ -12281,7 +12343,7 @@ CIThatGameLaunchInventoryTest >> testRegularFamilyGearGeneratesAndReloads [
 		replaceRows: (store allRowsForOwner: 'families')
 		forOwner: 'families'.
 	restored := (CIInventorySnapshotStore at: path) allRowsForOwner: 'families'.
-	self assert: restored size equals: 954.
+	self assert: restored size equals: 991.
 	restored
 		do: [ :row | 
 			self
