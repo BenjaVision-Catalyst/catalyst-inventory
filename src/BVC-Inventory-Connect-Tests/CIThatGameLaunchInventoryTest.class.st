@@ -26,7 +26,8 @@ CIThatGameLaunchInventoryTest >> assertSignatureAmmo: grant personal: personal g
 { #category : 'tests' }
 CIThatGameLaunchInventoryTest >> catalogCombatCoverageReport [
 	| checks resultsBySelector |
-	checks := {#trauma -> #(testTraumaAfterReload).
+	checks := {#shockAndAwe -> #(testShockAndAweAfterReload).
+			#trauma -> #(testTraumaAfterReload).
 			#madBomber -> #(testMadBomberAfterReload).
 			#efficient -> #(testEfficientAfterReload).
 			#entrench -> #(testEntrenchAfterReload).
@@ -2876,8 +2877,8 @@ CIThatGameLaunchInventoryTest >> testCatalogCombatCoverageReportsUnimplementedTa
 	counts := Bag new.
 	report do: [ :row | counts add: row third ].
 	self assert: report size equals: 85.
-	self assert: (counts occurrencesOf: #passed) equals: 35.
-	self assert: (counts occurrencesOf: #needsExecutableRule) equals: 36.
+	self assert: (counts occurrencesOf: #passed) equals: 36.
+	self assert: (counts occurrencesOf: #needsExecutableRule) equals: 35.
 	self assert: (counts occurrencesOf: #noTalent) equals: 14.
 	self assert: (counts occurrencesOf: #failed) equals: 0.
 	self
@@ -13254,7 +13255,7 @@ CIThatGameLaunchInventoryTest >> testRegularFamilyGearGeneratesAndReloads [
 		replaceRows: (store allRowsForOwner: 'families')
 		forOwner: 'families'.
 	restored := (CIInventorySnapshotStore at: path) allRowsForOwner: 'families'.
-	self assert: restored size equals: 1398.
+	self assert: restored size equals: 1435.
 	restored
 		do: [ :row | 
 			self
@@ -14698,6 +14699,75 @@ CIThatGameLaunchInventoryTest >> testShinyMonkeyAndRiggerThresholdsAndUpgrades [
 			self
 				assert: (activation riggerCooldownAfterGadgetEndsBy: #expire remainingSeconds: 12)
 				equals: 12 ]
+]
+
+{ #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testShockAndAweAfterReload [
+	| catalog store runner standard specs |
+	catalog := CIGameItemTypes buildCatalog.
+	store := CIInventoryReadStore new.
+	runner := CIGearCatalogRunner new.
+	standard := catalog activeDefinitions
+			detect: [ :type | (catalog talentPoolFor: type id) includes: 'shockAndAwe' ].
+	specs := {{standard id.
+				'shockAndAwe'.
+				#(20 0.20).
+				#(15 0.08)}.
+			#('gear.backpack.named.StrategicAlignment' 'perfectShockAndAwe' #(27 0.20) #(20 0.12))}.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| id type pool item |
+			id := spec second.
+			type := catalog typeAt: spec first.
+			pool := catalog talentPoolFor: type id.
+			item := store
+					grantItem: id
+					type: type id
+					values: (runner
+							generationValuesFor: type generationLayout
+							layoutBoundary: #maximum)
+					from: catalog
+					forOwner: id
+					using: [ ((pool indexOf: id) - 0.5) / pool size ].
+			self assert: item talentIdentifier equals: id.
+			item equippedSlotIdentifier: 'Backpack'.
+			service replaceReadRows: {item} forOwner: id ].
+	service stop.
+	service := nil.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			#(pve pvp)
+				do: [ :mode | 
+					| encounter profile duration bonus verify |
+					encounter := service
+							gearTalentEncounterFor: spec second
+							forVerifiedUser: spec second
+							mode: mode.
+					profile := mode = #pve ifTrue: [ spec third ] ifFalse: [ spec fourth ].
+					duration := profile first.
+					bonus := profile second.
+					verify := [ :time :expected | 
+						self assert: (encounter totalSkillDamageBonusAt: time) closeTo: expected.
+						self
+							assert: (encounter shockAndAweGadgetRepairBonusAt: time)
+							closeTo: expected ].
+					encounter recordShockAndAweStatusAppliedToEnemy: nil at: 0.
+					encounter recordEnemyShotCritical: true at: 0.
+					verify value: 0 value: 0.
+					encounter recordShockAndAweStatusAppliedToEnemy: 'first-enemy' at: 1.
+					verify value: 1 value: bonus.
+					verify value: duration + 0.99 value: bonus.
+					verify value: duration + 1 value: 0.
+					encounter
+						recordShockAndAweStatusAppliedToEnemy: 'first-enemy'
+						at: duration + 1.
+					encounter
+						recordShockAndAweStatusAppliedToEnemy: 'second-enemy'
+						at: duration + 2.
+					verify value: duration * 2 + 1 value: bonus.
+					verify value: duration * 2 + 2 value: 0 ] ]
 ]
 
 { #category : 'tests' }

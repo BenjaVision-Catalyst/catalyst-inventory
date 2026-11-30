@@ -788,6 +788,16 @@ CIWorkbookNamedGearData class >> registerFixedTalentBackpacksIn: catalog [
 				#totalGadgetRepair -> 0.20.
 				#durationSeconds -> 27} asDictionary
 		in: catalog.
+	(catalog talentAt: 'perfectShockAndAwe')
+		modeProfile: (CITalentModeProfile
+				status: #documented
+				parameters: {#durationSeconds -> 20.
+						#totalGadgetDamage -> 0.12.
+						#totalGadgetRepair -> 0.12} asDictionary
+				sources: {'Ubisoft TUY8S3.1 PvP breakdown p. 4'
+							-> 'New PvP Changes: 8% for 15 seconds standard and 12% for 20 seconds Perfect. https://ubi.li/xhDwf'}
+						asDictionary)
+		for: #pvp.
 	self
 		registerFixedTalentGear: (catalog namedGearReferenceAt: 'Lavoisier')
 		minors: minors

@@ -2575,3 +2575,11 @@ The balance workbook and retained snapshot give 25% total Gadget Damage after a 
 The existing standard roll, fixed Perfect talent and shared encounter rule already match the PvE evidence. A qualifying Gadget kill starts or refreshes the window. Repeated kills do not stack the bonus. Composition with other damage bonuses remains unspecified.
 
 `CIThatGameLaunchInventoryTest>>testTechSupportAfterReload` generates, equips and reloads both variants, then checks both mode profiles, weapon-hit rejection, exact expiry and refresh without stacking. The shared catalog runner now includes this check for Percussive Maintenance.
+
+### Shock and Awe and Perfect Shock and Awe
+
+The linked balance workbook and retained snapshot agree at `Gear Talents!D28:G28` and `Gear Named + Exotics!D12:G12`. Applying a status effect to an enemy grants 20% total Gadget Damage and Repair for 20 seconds standard or 27 seconds Perfect. Strategic Alignment's row confirms the Perfect profile. H28 and K28 are blank. Ubisoft's TUY8S3.1 table gives the new PvP values as 8% for 15 seconds standard and 12% for 20 seconds Perfect. The TUY8S3.2 table lists no change to this talent. [TUY8S3.1 PvP balance table](https://ubi.li/xhDwf) · [TUY8S3.2 PvP balance table](https://canopy.ubisoft.com/AssetLink/7nldd32j3808dc3253uf1lt2l685om77.pdf)
+
+GT already had Strategic Alignment's fixed Perfect PvE values. Standard Shock and Awe now rolls on eligible workbook brand backpacks. Both use one equipped encounter rule that starts the damage and repair window on a confirmed status application to an enemy. GT refreshes the window on another qualifying event. The workbook leaves refresh, stacking and composition with other bonuses unspecified.
+
+`CIThatGameLaunchInventoryTest>>testShockAndAweAfterReload` generates, equips and reloads both variants, then verifies both modes, eligibility, damage and repair values, exact expiry and refresh without stacking. The shared catalog runner now checks Strategic Alignment.
