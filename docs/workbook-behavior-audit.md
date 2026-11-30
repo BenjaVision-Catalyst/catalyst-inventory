@@ -2447,3 +2447,11 @@ The linked balance workbook and retained snapshot agree at `Gear Talents!D11:G11
 Live GT already matches these values. Ordinary workbook brand chests can roll standard Overwatch. Ferocious Calm retains its fixed Perfect talent. The shared rule requires continuous time in cover to activate, carries an active bonus through a cover-to-cover move and resets it on exposure. The workbook leaves stacking among multiple Overwatch wearers and interaction with other damage bonuses unspecified.
 
 `CIThatGameLaunchInventoryTest>>testOverwatchAfterReload` generates, equips and reloads a standard chest and Ferocious Calm. It checks both mode profiles, moving before activation, the exact thresholds, persistence through movement and arrival in cover, and reset and reactivation after exposure. The shared catalog runner now uses this check for Ferocious Calm.
+
+### Glass Cannon and Perfect Glass Cannon
+
+The linked balance workbook and retained snapshot agree at `Gear Talents!D12:G12`, `K12` and `Gear Named + Exotics!D34:G34`. F12 gives standard and Perfect PvE amplification of 25% and 30% for all damage dealt, and 50% and 60% for all damage taken. G34 confirms the Perfect PvE profile for The Sacrifice. K12 gives 20% and 25% for damage dealt, and 40% and 50% for damage taken in PvP.
+
+Live GT already matches both profiles through the same passive encounter rule. Standard Glass Cannon can roll on ordinary workbook brand chests. The Sacrifice carries its fixed Perfect talent. The rule returns independent dealt and taken multipliers. Modifier ordering and damage-source exceptions remain unspecified by these rows.
+
+The existing `CIThatGameLaunchInventoryTest>>testPositionAndDamageGearTalentsAfterReload` generates and equips both variants, restarts the service, and checks both multipliers in both modes through the reloaded encounters. The shared catalog runner already uses this check for The Sacrifice. This pass required no Smalltalk changes.
