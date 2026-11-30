@@ -16564,6 +16564,119 @@ CIThatGameLaunchInventoryTest >> testWeaponTalentBoundariesAndPerfectVariants [
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testWhiplashCombatEventsAfterReload [
+	| catalog type store id item encounter swap bonuses |
+	catalog := CIGameItemTypes buildCatalog.
+	type := catalog typeAt: 'weapon.pistol.exotic.Whiplash'.
+	store := CIInventoryReadStore new.
+	id := 'generated-whiplash'.
+	self startInventory.
+	item := store
+			grantItem: id
+			type: type id
+			values: {'weaponDamage' -> 0.10} asDictionary
+			from: catalog
+			forOwner: id
+			using: [ 0.5 ].
+	self assert: item talentIdentifier equals: type id , '.talent'.
+	service replaceReadRows: {item} forOwner: id.
+	service
+		equipWeapon: id
+		inSlot: type slotIdentifier
+		forVerifiedUser: id.
+	service stop.
+	service := nil.
+	self startInventory.
+	encounter := service exoticWeaponEncounterFor: id forVerifiedUser: id.
+	self assert: encounter evidence equals: 'Weapons Named + Exotics!E175'.
+	swap := [ :from :to :time | 
+		encounter
+			recordWhiplashSwapFrom: from
+			to: to
+			at: time ].
+	bonuses := [ encounter whiplashBonusesFrom: id ].
+	self deny: (encounter whiplashHolsterReloadAt: 0).
+	self
+		assertEmpty: (swap
+				value: id
+				value: 'first'
+				value: 1).
+	self deny: (encounter whiplashHolsterReloadAt: 5.99).
+	self
+		assertEmpty: (swap
+				value: 'first'
+				value: 'second'
+				value: 5.99).
+	self assert: (encounter whiplashHolsterReloadAt: 6).
+	self deny: (encounter whiplashHolsterReloadAt: 6).
+	self
+		assert: (swap
+				value: 'second'
+				value: id
+				value: 6)
+		equals: #(primary secondary).
+	self assert: (encounter whiplashBonusActiveDescription read: encounter).
+	self assert: (bonuses value at: #rateOfFire) equals: 1 / 5.
+	self assert: (bonuses value at: #weaponDamage) equals: 1 / 2.
+	self
+		assert: ((encounter whiplashBonusesFrom: 'first') at: #weaponDamage)
+		equals: 0.
+	encounter recordMagazineEndedFrom: 'first'.
+	encounter recordWhiplashReloadFrom: 'first' at: 7.
+	self assert: encounter whiplashBonusActive.
+	encounter recordMagazineEndedFrom: id.
+	self assert: (bonuses value at: #rateOfFire) equals: 0.
+	self
+		assertEmpty: (swap
+				value: id
+				value: 'first'
+				value: 8).
+	self
+		assertEmpty: (swap
+				value: 'first'
+				value: id
+				value: 12.99).
+	self deny: encounter whiplashBonusActive.
+	self
+		assertEmpty: (swap
+				value: id
+				value: 'first'
+				value: 13).
+	self
+		assert: (swap
+				value: 'first'
+				value: id
+				value: 18)
+		equals: #(sidearm primary secondary).
+	self assert: encounter whiplashBonusActive.
+	encounter recordWhiplashReloadFrom: id at: 19.
+	self deny: encounter whiplashBonusActive.
+	swap
+		value: id
+		value: 'first'
+		value: 20.
+	self
+		assert: (swap
+				value: 'first'
+				value: id
+				value: 25)
+		equals: #(sidearm primary secondary).
+	self
+		assertEmpty: (swap
+				value: id
+				value: id
+				value: 25).
+	self assert: encounter whiplashBonusActive.
+	swap
+		value: id
+		value: 'first'
+		value: 26.
+	self deny: encounter whiplashBonusActive.
+	encounter := service exoticWeaponEncounterFor: id forVerifiedUser: id.
+	self deny: (encounter whiplashHolsterReloadAt: 30)
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testWhiteDeathGeneratesFixedHeadshotDamageAndRollsItsMarksmanTalent [
 	| catalog type policy fixed field store path item restored stats |
 	catalog := CIGameItemTypes buildCatalog.

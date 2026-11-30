@@ -45,7 +45,10 @@ Class {
 		'vindicatorSectionsByEnemy',
 		'trapTargets',
 		'trapReadyAt',
-		'mantisDecoyResetPending'
+		'mantisDecoyResetPending',
+		'whiplashHolsteredAt',
+		'whiplashReloadReported',
+		'whiplashBonusActive'
 	],
 	#category : 'BVC-Inventory-Core',
 	#package : 'BVC-Inventory-Core'
@@ -634,7 +637,7 @@ CIExoticWeaponEncounter >> ganglandHitFrom: itemId agent: agentId target: target
 { #category : 'initialization' }
 CIExoticWeaponEncounter >> initializeWeapon: itemId talent: talent magazineCapacity: capacity [
 	| rule |
-	rule := #(#(inPlainSight 'weapon.marksmanRifle.exotic.Mantis.talent' 'Weapons Named + Exotics!E171') #(highPriorityTarget 'weapon.marksmanRifle.exotic.Shroud.talent' 'Weapons Named + Exotics!E169') #(fullStop 'weapon.marksmanRifle.exotic.DreadEdict.talent' 'Weapons Named + Exotics!E165') #(theTrap 'weapon.marksmanRifle.exotic.SacrumImperium.talent' 'Weapons Named + Exotics!E163') #(ortizAssaultInterface 'weapon.rifle.exotic.Vindicator.talent' 'Weapons Named + Exotics!E161') #(geriAndFreki 'weapon.rifle.exotic.TheRavenous.talent' 'Weapons Named + Exotics!E159') #(transfusion 'weapon.rifle.exotic.Bittersweet.talent' 'Weapons Named + Exotics!E158') #(agonizingBite 'weapon.rifle.exotic.Diamondback.talent' 'Weapons Named + Exotics!E154') #(binaryTrigger 'weapon.rifle.exotic.Ruthless.talent' 'Weapons Named + Exotics!E150') #(binaryTrigger 'weapon.rifle.exotic.Merciless.talent' 'Weapons Named + Exotics!E152') #(capitulate 'weapon.shotgun.exotic.Overlord.talent' 'Weapons Named + Exotics!E144') #(sandman 'weapon.shotgun.exotic.Lullaby.talent' 'Weapons Named + Exotics!E140') #(sandman 'weapon.shotgun.exotic.SweetDreams.talent' 'Weapons Named + Exotics!E142') #(symbiosis 'weapon.smg.exotic.Oxpecker.talent' 'Weapons Named + Exotics!E138') #(ganglandHit 'weapon.smg.exotic.UnderbossPTS.talent' 'Weapons Named + Exotics!E136') #(ruleThemAll 'weapon.smg.exotic.Ouroboros.talent' 'Weapons Named + Exotics!E134') #(breatheFree 'weapon.smg.exotic.LadyDeath.talent' 'Weapons Named + Exotics!E132') #(paymentInKind 'weapon.smg.exotic.Backfire.talent' 'Weapons Named + Exotics!E128') #(plagueOfTheOutcasts 'weapon.lmg.exotic.Pestilence.talent' 'Weapons Named + Exotics!E126') #(pakhan 'weapon.lmg.exotic.Pakhan.talent' 'Weapons Named + Exotics!E124') #(ardent 'weapon.lmg.exotic.IronLung.talent' 'Weapons Named + Exotics!E122') #(coverShooter 'weapon.lmg.exotic.BigAlejandro.talent' 'Weapons Named + Exotics!E118') #(bulletHell 'weapon.lmg.exotic.BulletKing.talent' 'Weapons Named + Exotics!E116') #(perturb 'weapon.assaultRifle.exotic.Agitator.talent' 'Weapons Named + Exotics!E114') #(unnerve 'weapon.assaultRifle.exotic.Strega.talent' 'Weapons Named + Exotics!E110') #(bigGameHunter 'weapon.assaultRifle.exotic.TheBighorn.talent' 'Weapons Named + Exotics!E108') #(actumEst 'weapon.assaultRifle.exotic.StElmosEngine.talent' 'Weapons Named + Exotics!E106') #(eagleStrike 'weapon.assaultRifle.exotic.EagleBearer.talent' 'Weapons Named + Exotics!E104') #(caduceus 'weapon.assaultRifle.exotic.CaduceusPTS.talent' 'Weapons Named + Exotics!E102') #(adaptiveInstincts 'weapon.assaultRifle.exotic.Chameleon.talent' 'Weapons Named + Exotics!E100') #(chatterbox 'incessantChatter' 'Weapons Named + Exotics!E130') #(capacitor 'capacitance' 'Weapons Named + Exotics!E112') #(liberty 'libertyOrDeath' 'Weapons Named + Exotics!E173') #(doctorHome 'doctorHome' 'Weapons Named + Exotics!E156') #(nemesis 'electromagneticAccelerator' 'Weapons Named + Exotics!E167') #(scorpio 'septicShock' 'Weapons Named + Exotics!E148') #(bluescreen 'disruptorRounds' 'Weapons Named + Exotics!E120'))
+	rule := #(#(fasterThanReloading 'weapon.pistol.exotic.Whiplash.talent' 'Weapons Named + Exotics!E175') #(inPlainSight 'weapon.marksmanRifle.exotic.Mantis.talent' 'Weapons Named + Exotics!E171') #(highPriorityTarget 'weapon.marksmanRifle.exotic.Shroud.talent' 'Weapons Named + Exotics!E169') #(fullStop 'weapon.marksmanRifle.exotic.DreadEdict.talent' 'Weapons Named + Exotics!E165') #(theTrap 'weapon.marksmanRifle.exotic.SacrumImperium.talent' 'Weapons Named + Exotics!E163') #(ortizAssaultInterface 'weapon.rifle.exotic.Vindicator.talent' 'Weapons Named + Exotics!E161') #(geriAndFreki 'weapon.rifle.exotic.TheRavenous.talent' 'Weapons Named + Exotics!E159') #(transfusion 'weapon.rifle.exotic.Bittersweet.talent' 'Weapons Named + Exotics!E158') #(agonizingBite 'weapon.rifle.exotic.Diamondback.talent' 'Weapons Named + Exotics!E154') #(binaryTrigger 'weapon.rifle.exotic.Ruthless.talent' 'Weapons Named + Exotics!E150') #(binaryTrigger 'weapon.rifle.exotic.Merciless.talent' 'Weapons Named + Exotics!E152') #(capitulate 'weapon.shotgun.exotic.Overlord.talent' 'Weapons Named + Exotics!E144') #(sandman 'weapon.shotgun.exotic.Lullaby.talent' 'Weapons Named + Exotics!E140') #(sandman 'weapon.shotgun.exotic.SweetDreams.talent' 'Weapons Named + Exotics!E142') #(symbiosis 'weapon.smg.exotic.Oxpecker.talent' 'Weapons Named + Exotics!E138') #(ganglandHit 'weapon.smg.exotic.UnderbossPTS.talent' 'Weapons Named + Exotics!E136') #(ruleThemAll 'weapon.smg.exotic.Ouroboros.talent' 'Weapons Named + Exotics!E134') #(breatheFree 'weapon.smg.exotic.LadyDeath.talent' 'Weapons Named + Exotics!E132') #(paymentInKind 'weapon.smg.exotic.Backfire.talent' 'Weapons Named + Exotics!E128') #(plagueOfTheOutcasts 'weapon.lmg.exotic.Pestilence.talent' 'Weapons Named + Exotics!E126') #(pakhan 'weapon.lmg.exotic.Pakhan.talent' 'Weapons Named + Exotics!E124') #(ardent 'weapon.lmg.exotic.IronLung.talent' 'Weapons Named + Exotics!E122') #(coverShooter 'weapon.lmg.exotic.BigAlejandro.talent' 'Weapons Named + Exotics!E118') #(bulletHell 'weapon.lmg.exotic.BulletKing.talent' 'Weapons Named + Exotics!E116') #(perturb 'weapon.assaultRifle.exotic.Agitator.talent' 'Weapons Named + Exotics!E114') #(unnerve 'weapon.assaultRifle.exotic.Strega.talent' 'Weapons Named + Exotics!E110') #(bigGameHunter 'weapon.assaultRifle.exotic.TheBighorn.talent' 'Weapons Named + Exotics!E108') #(actumEst 'weapon.assaultRifle.exotic.StElmosEngine.talent' 'Weapons Named + Exotics!E106') #(eagleStrike 'weapon.assaultRifle.exotic.EagleBearer.talent' 'Weapons Named + Exotics!E104') #(caduceus 'weapon.assaultRifle.exotic.CaduceusPTS.talent' 'Weapons Named + Exotics!E102') #(adaptiveInstincts 'weapon.assaultRifle.exotic.Chameleon.talent' 'Weapons Named + Exotics!E100') #(chatterbox 'incessantChatter' 'Weapons Named + Exotics!E130') #(capacitor 'capacitance' 'Weapons Named + Exotics!E112') #(liberty 'libertyOrDeath' 'Weapons Named + Exotics!E173') #(doctorHome 'doctorHome' 'Weapons Named + Exotics!E156') #(nemesis 'electromagneticAccelerator' 'Weapons Named + Exotics!E167') #(scorpio 'septicShock' 'Weapons Named + Exotics!E148') #(bluescreen 'disruptorRounds' 'Weapons Named + Exotics!E120'))
 			detect: [ :spec | spec second = talent id ]
 			ifNone: [ self error: 'Unsupported exotic weapon talent' ].
 	weaponIdentifier := itemId copy.
@@ -1211,7 +1214,9 @@ CIExoticWeaponEncounter >> recordFullStopHitFrom: itemId headshot: headshot at: 
 { #category : 'combat' }
 CIExoticWeaponEncounter >> recordMagazineEndedFrom: itemId [
 	(mechanic = #chatterbox and: [ itemId = weaponIdentifier ])
-		ifTrue: [ reloadStacks := 0 ]
+		ifTrue: [ reloadStacks := 0 ].
+	(mechanic = #fasterThanReloading and: [ itemId = weaponIdentifier ])
+		ifTrue: [ whiplashBonusActive := false ]
 ]
 
 { #category : 'combat' }
@@ -1431,6 +1436,37 @@ CIExoticWeaponEncounter >> recordVindicatorScopeFrom: itemId scoped: scoped at: 
 		ifFalse: [ ^ false ].
 	scoped ifFalse: [ vindicatorSectionsByEnemy removeAll ].
 	^ scoped
+]
+
+{ #category : 'combat' }
+CIExoticWeaponEncounter >> recordWhiplashReloadFrom: itemId at: seconds [
+	self advanceTo: seconds.
+	(mechanic = #fasterThanReloading and: [ itemId = weaponIdentifier ])
+		ifTrue: [ whiplashBonusActive := false ]
+]
+
+{ #category : 'combat' }
+CIExoticWeaponEncounter >> recordWhiplashSwapFrom: previous to: next at: seconds [
+	"Return roles for reloads owed on this swap."
+
+	| reloads |
+	self advanceTo: seconds.
+	(mechanic = #fasterThanReloading and: [ previous ~= next ]) ifFalse: [ ^ #() ].
+	previous = weaponIdentifier
+		ifTrue: [ whiplashHolsteredAt := seconds.
+			whiplashReloadReported := false.
+			whiplashBonusActive := false.
+			^ #() ].
+	next = weaponIdentifier ifFalse: [ ^ #() ].
+	reloads := #().
+	whiplashBonusActive := self whiplashPrimedAt: seconds.
+	whiplashBonusActive
+		ifTrue: [ reloads := self whiplashReloadReported
+					ifTrue: [ #(primary secondary) ]
+					ifFalse: [ #(sidearm primary secondary) ] ].
+	whiplashHolsteredAt := nil.
+	whiplashReloadReported := false.
+	^ reloads
 ]
 
 { #category : 'combat' }
@@ -1720,4 +1756,75 @@ CIExoticWeaponEncounter >> vindicatorShotFrom: itemId enemy: targetId section: s
 		and: [ section = (vindicatorSectionsByEnemy at: targetId ifAbsent: [ nil ]) ])
 		ifFalse: [ ^ 1 ].
 	^ parameters at: #highlightedDamageMultiplier
+]
+
+{ #category : 'accessing' }
+CIExoticWeaponEncounter >> whiplashBonusActive [
+	^ whiplashBonusActive == true
+]
+
+{ #category : 'descriptions' }
+CIExoticWeaponEncounter >> whiplashBonusActiveDescription [
+	<magritteDescription>
+	^ MABooleanDescription new
+		accessor: #whiplashBonusActive;
+		label: 'Whiplash bonus active';
+		beReadOnly;
+		yourself
+]
+
+{ #category : 'combat' }
+CIExoticWeaponEncounter >> whiplashBonusesFrom: itemId [
+	(self whiplashBonusActive and: [ itemId = weaponIdentifier ])
+		ifFalse: [ ^ {#rateOfFire -> 0.
+				#weaponDamage -> 0} asDictionary ].
+	^ {#rateOfFire -> (parameters at: #primedRateOfFire).
+		#weaponDamage -> (parameters at: #primedWeaponDamage)} asDictionary
+]
+
+{ #category : 'combat' }
+CIExoticWeaponEncounter >> whiplashHolsterReloadAt: seconds [
+	"Report the holstered reload once if the observed interval qualifies."
+
+	self advanceTo: seconds.
+	((self whiplashPrimedAt: seconds) and: [ self whiplashReloadReported not ])
+		ifFalse: [ ^ false ].
+	whiplashReloadReported := true.
+	^ true
+]
+
+{ #category : 'accessing' }
+CIExoticWeaponEncounter >> whiplashHolsteredAt [
+	^ whiplashHolsteredAt
+]
+
+{ #category : 'descriptions' }
+CIExoticWeaponEncounter >> whiplashHolsteredAtDescription [
+	<magritteDescription>
+	^ MANumberDescription new
+		accessor: #whiplashHolsteredAt;
+		label: 'Whiplash holstered at (seconds)';
+		beReadOnly;
+		yourself
+]
+
+{ #category : 'private' }
+CIExoticWeaponEncounter >> whiplashPrimedAt: seconds [
+	^ whiplashHolsteredAt notNil
+		and: [ seconds - whiplashHolsteredAt >= (parameters at: #holsteredPrimeSeconds) ]
+]
+
+{ #category : 'accessing' }
+CIExoticWeaponEncounter >> whiplashReloadReported [
+	^ whiplashReloadReported == true
+]
+
+{ #category : 'descriptions' }
+CIExoticWeaponEncounter >> whiplashReloadReportedDescription [
+	<magritteDescription>
+	^ MABooleanDescription new
+		accessor: #whiplashReloadReported;
+		label: 'Holstered reload reported';
+		beReadOnly;
+		yourself
 ]

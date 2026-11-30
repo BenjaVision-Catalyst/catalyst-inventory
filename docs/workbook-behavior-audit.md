@@ -2272,3 +2272,11 @@ The current workbook export agrees with the retained snapshot at `Weapons Named 
 The encounter exposes separate hit and headshot-consumption events. The caller settles Shield repair. The workbook leaves the health basis, clamping, and whether the consuming headshot first earns a stack unspecified.
 
 `CIThatGameLaunchInventoryTest>>testCapacitorAndLibertyHitStacksUseWorkbookParameters` now generates, equips and reloads Liberty, then checks source eligibility, the per-stack effects, the 29/30/31-hit boundary, full consumption, and fresh encounter state. Whiplash's Faster than Reloading at `E175` follows in workbook order.
+
+### Whiplash — Faster than Reloading
+
+The current workbook export matches the retained snapshot at `Weapons Named + Exotics!E175:F175` and `C175`. The existing Whiplash entry pins Faster than Reloading. Five seconds holstered reloads and primes it. Drawing a primed Whiplash requests primary and secondary reloads and gives Whiplash +20% Rate of Fire and +50% Weapon Damage. An empty magazine, reload or swap away ends both bonuses.
+
+GT measures the interval from an observed swap away. A time observation can report the holstered reload once. Drawing at or after the threshold also returns any still-unreported sidearm reload. The encounter reports the affected weapon roles and bonuses. The caller applies the reloads to the loadout. E175 leaves initial holster duration, reserve accounting, and interactions with other reload effects unspecified.
+
+`CIThatGameLaunchInventoryTest>>testWhiplashCombatEventsAfterReload` generates, equips and reloads the weapon, then checks the exact five-second boundary, one-time self-reload reporting, reload roles on draw, the bonuses and all three cancellation paths. Busy Little Bee at `E177` follows in workbook order.
