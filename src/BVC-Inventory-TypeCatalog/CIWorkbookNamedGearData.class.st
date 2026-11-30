@@ -1001,6 +1001,17 @@ CIWorkbookNamedGearData class >> registerFixedTalentChestsIn: catalog [
 				#bonusArmorDurationSeconds -> 20.
 				#cooldownSeconds -> 25} asDictionary
 		in: catalog.
+	(catalog talentAt: 'perfectVanguard')
+		modeProfile: (CITalentModeProfile
+				status: #documented
+				parameters: {#shieldInvulnerabilitySeconds -> 3.
+						#bonusArmorFractionOfWearerArmor -> 0.40.
+						#bonusArmorDurationSeconds -> 5.
+						#cooldownSeconds -> 30} asDictionary
+				sources: {'Gear Talents!K15'
+							-> ((catalog talentReferenceAt: 'Gear Talents!D15') fieldAt: #dzPvpDescription)}
+						asDictionary)
+		for: #pvp.
 	self
 		registerFixedTalentGear: (catalog namedGearReferenceAt: 'Vedmedytsya Vest')
 		minors: minors

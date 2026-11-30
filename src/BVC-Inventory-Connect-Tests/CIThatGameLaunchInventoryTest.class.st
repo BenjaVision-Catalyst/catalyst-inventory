@@ -26,7 +26,8 @@ CIThatGameLaunchInventoryTest >> assertSignatureAmmo: grant personal: personal g
 { #category : 'tests' }
 CIThatGameLaunchInventoryTest >> catalogCombatCoverageReport [
 	| checks resultsBySelector |
-	checks := {#overwatch -> #(testOverwatchAfterReload).
+	checks := {#vanguard -> #(testVanguardAfterReload).
+			#overwatch -> #(testOverwatchAfterReload).
 			#empathicResolve -> #(testEmpathicResolveAfterReload).
 			#headhunter -> #(testHeadhunterAfterReload).
 			#intimidate -> #(testIntimidateAfterReload).
@@ -2870,8 +2871,8 @@ CIThatGameLaunchInventoryTest >> testCatalogCombatCoverageReportsUnimplementedTa
 	counts := Bag new.
 	report do: [ :row | counts add: row third ].
 	self assert: report size equals: 85.
-	self assert: (counts occurrencesOf: #passed) equals: 29.
-	self assert: (counts occurrencesOf: #needsExecutableRule) equals: 42.
+	self assert: (counts occurrencesOf: #passed) equals: 30.
+	self assert: (counts occurrencesOf: #needsExecutableRule) equals: 41.
 	self assert: (counts occurrencesOf: #noTalent) equals: 14.
 	self assert: (counts occurrencesOf: #failed) equals: 0.
 	self
@@ -12775,7 +12776,7 @@ CIThatGameLaunchInventoryTest >> testRegularFamilyGearGeneratesAndReloads [
 		replaceRows: (store allRowsForOwner: 'families')
 		forOwner: 'families'.
 	restored := (CIInventorySnapshotStore at: path) allRowsForOwner: 'families'.
-	self assert: restored size equals: 1139.
+	self assert: restored size equals: 1176.
 	restored
 		do: [ :row | 
 			self
@@ -17444,6 +17445,91 @@ CIThatGameLaunchInventoryTest >> testUzinaAndHeartbreakerThresholdsAndUpgrades [
 			state advanceTo: 7.
 			self assert: state stacks equals: 0.
 			self assert: state bonusArmorFraction equals: 0 ]
+]
+
+{ #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testVanguardAfterReload [
+	| catalog store runner standard specs shield turret |
+	catalog := CIGameItemTypes buildCatalog.
+	store := CIInventoryReadStore new.
+	runner := CIGearCatalogRunner new.
+	shield := (catalog gadgetFamilyNamed: 'Shield') variantNamed: 'Striker'.
+	turret := (catalog gadgetFamilyNamed: 'Turret') variants first.
+	standard := catalog activeDefinitions
+			detect: [ :type | (catalog talentPoolFor: type id) includes: 'vanguard' ].
+	specs := {{standard id.
+				'vanguard'.
+				#(25 5 45 20).
+				#(30 3 30 5)}.
+			#('gear.chest.named.Pointman' 'perfectVanguard' #(25 5 50 20) #(30 3 40 5))}.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| id type pool item |
+			id := spec second.
+			type := catalog typeAt: spec first.
+			pool := catalog talentPoolFor: type id.
+			item := store
+					grantItem: id
+					type: type id
+					values: (runner
+							generationValuesFor: type generationLayout
+							layoutBoundary: #maximum)
+					from: catalog
+					forOwner: id
+					using: [ ((pool indexOf: id) - 0.5) / pool size ].
+			self assert: item talentIdentifier equals: id.
+			item equippedSlotIdentifier: 'Chest'.
+			service replaceReadRows: {item} forOwner: id ].
+	service stop.
+	service := nil.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			#(pve pvp)
+				do: [ :mode | 
+					| encounter profile cooldown effect |
+					encounter := service
+							gearTalentEncounterFor: spec second
+							forVerifiedUser: spec second
+							mode: mode.
+					profile := mode = #pve ifTrue: [ spec third ] ifFalse: [ spec fourth ].
+					cooldown := profile first.
+					self
+						assertEmpty: (encounter
+								recordVanguardDeploymentOf: turret
+								wearerArmor: 100
+								at: 0).
+					effect := encounter
+							recordVanguardDeploymentOf: shield
+							wearerArmor: 100
+							at: 1.
+					self
+						assert: (effect at: #shieldInvulnerabilitySeconds)
+						equals: profile second.
+					self assert: (effect at: #bonusArmor) closeTo: profile third.
+					self assert: (effect at: #bonusArmorDurationSeconds) equals: profile fourth.
+					self assert: (effect at: #recipients) equals: #allOtherAllies.
+					self
+						assertEmpty: (encounter
+								recordVanguardDeploymentOf: shield
+								wearerArmor: 100
+								at: 1).
+					self
+						assertEmpty: (encounter
+								recordVanguardDeploymentOf: shield
+								wearerArmor: 100
+								at: cooldown + 0.99).
+					effect := encounter
+							recordVanguardDeploymentOf: shield
+							wearerArmor: 200
+							at: cooldown + 1.
+					self assert: (effect at: #bonusArmor) closeTo: profile third * 2.
+					self
+						assertEmpty: (encounter
+								recordVanguardDeploymentOf: shield
+								wearerArmor: 200
+								at: cooldown + 1) ] ]
 ]
 
 { #category : 'tests' }
