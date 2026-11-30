@@ -44,7 +44,8 @@ Class {
 		'ravenousPrimersByShoulder',
 		'vindicatorSectionsByEnemy',
 		'trapTargets',
-		'trapReadyAt'
+		'trapReadyAt',
+		'mantisDecoyResetPending'
 	],
 	#category : 'BVC-Inventory-Core',
 	#package : 'BVC-Inventory-Core'
@@ -633,7 +634,7 @@ CIExoticWeaponEncounter >> ganglandHitFrom: itemId agent: agentId target: target
 { #category : 'initialization' }
 CIExoticWeaponEncounter >> initializeWeapon: itemId talent: talent magazineCapacity: capacity [
 	| rule |
-	rule := #(#(highPriorityTarget 'weapon.marksmanRifle.exotic.Shroud.talent' 'Weapons Named + Exotics!E169') #(fullStop 'weapon.marksmanRifle.exotic.DreadEdict.talent' 'Weapons Named + Exotics!E165') #(theTrap 'weapon.marksmanRifle.exotic.SacrumImperium.talent' 'Weapons Named + Exotics!E163') #(ortizAssaultInterface 'weapon.rifle.exotic.Vindicator.talent' 'Weapons Named + Exotics!E161') #(geriAndFreki 'weapon.rifle.exotic.TheRavenous.talent' 'Weapons Named + Exotics!E159') #(transfusion 'weapon.rifle.exotic.Bittersweet.talent' 'Weapons Named + Exotics!E158') #(agonizingBite 'weapon.rifle.exotic.Diamondback.talent' 'Weapons Named + Exotics!E154') #(binaryTrigger 'weapon.rifle.exotic.Ruthless.talent' 'Weapons Named + Exotics!E150') #(binaryTrigger 'weapon.rifle.exotic.Merciless.talent' 'Weapons Named + Exotics!E152') #(capitulate 'weapon.shotgun.exotic.Overlord.talent' 'Weapons Named + Exotics!E144') #(sandman 'weapon.shotgun.exotic.Lullaby.talent' 'Weapons Named + Exotics!E140') #(sandman 'weapon.shotgun.exotic.SweetDreams.talent' 'Weapons Named + Exotics!E142') #(symbiosis 'weapon.smg.exotic.Oxpecker.talent' 'Weapons Named + Exotics!E138') #(ganglandHit 'weapon.smg.exotic.UnderbossPTS.talent' 'Weapons Named + Exotics!E136') #(ruleThemAll 'weapon.smg.exotic.Ouroboros.talent' 'Weapons Named + Exotics!E134') #(breatheFree 'weapon.smg.exotic.LadyDeath.talent' 'Weapons Named + Exotics!E132') #(paymentInKind 'weapon.smg.exotic.Backfire.talent' 'Weapons Named + Exotics!E128') #(plagueOfTheOutcasts 'weapon.lmg.exotic.Pestilence.talent' 'Weapons Named + Exotics!E126') #(pakhan 'weapon.lmg.exotic.Pakhan.talent' 'Weapons Named + Exotics!E124') #(ardent 'weapon.lmg.exotic.IronLung.talent' 'Weapons Named + Exotics!E122') #(coverShooter 'weapon.lmg.exotic.BigAlejandro.talent' 'Weapons Named + Exotics!E118') #(bulletHell 'weapon.lmg.exotic.BulletKing.talent' 'Weapons Named + Exotics!E116') #(perturb 'weapon.assaultRifle.exotic.Agitator.talent' 'Weapons Named + Exotics!E114') #(unnerve 'weapon.assaultRifle.exotic.Strega.talent' 'Weapons Named + Exotics!E110') #(bigGameHunter 'weapon.assaultRifle.exotic.TheBighorn.talent' 'Weapons Named + Exotics!E108') #(actumEst 'weapon.assaultRifle.exotic.StElmosEngine.talent' 'Weapons Named + Exotics!E106') #(eagleStrike 'weapon.assaultRifle.exotic.EagleBearer.talent' 'Weapons Named + Exotics!E104') #(caduceus 'weapon.assaultRifle.exotic.CaduceusPTS.talent' 'Weapons Named + Exotics!E102') #(adaptiveInstincts 'weapon.assaultRifle.exotic.Chameleon.talent' 'Weapons Named + Exotics!E100') #(chatterbox 'incessantChatter' 'Weapons Named + Exotics!E130') #(capacitor 'capacitance' 'Weapons Named + Exotics!E112') #(liberty 'libertyOrDeath' 'Weapons Named + Exotics!E173') #(doctorHome 'doctorHome' 'Weapons Named + Exotics!E156') #(nemesis 'electromagneticAccelerator' 'Weapons Named + Exotics!E167') #(scorpio 'septicShock' 'Weapons Named + Exotics!E148') #(bluescreen 'disruptorRounds' 'Weapons Named + Exotics!E120'))
+	rule := #(#(inPlainSight 'weapon.marksmanRifle.exotic.Mantis.talent' 'Weapons Named + Exotics!E171') #(highPriorityTarget 'weapon.marksmanRifle.exotic.Shroud.talent' 'Weapons Named + Exotics!E169') #(fullStop 'weapon.marksmanRifle.exotic.DreadEdict.talent' 'Weapons Named + Exotics!E165') #(theTrap 'weapon.marksmanRifle.exotic.SacrumImperium.talent' 'Weapons Named + Exotics!E163') #(ortizAssaultInterface 'weapon.rifle.exotic.Vindicator.talent' 'Weapons Named + Exotics!E161') #(geriAndFreki 'weapon.rifle.exotic.TheRavenous.talent' 'Weapons Named + Exotics!E159') #(transfusion 'weapon.rifle.exotic.Bittersweet.talent' 'Weapons Named + Exotics!E158') #(agonizingBite 'weapon.rifle.exotic.Diamondback.talent' 'Weapons Named + Exotics!E154') #(binaryTrigger 'weapon.rifle.exotic.Ruthless.talent' 'Weapons Named + Exotics!E150') #(binaryTrigger 'weapon.rifle.exotic.Merciless.talent' 'Weapons Named + Exotics!E152') #(capitulate 'weapon.shotgun.exotic.Overlord.talent' 'Weapons Named + Exotics!E144') #(sandman 'weapon.shotgun.exotic.Lullaby.talent' 'Weapons Named + Exotics!E140') #(sandman 'weapon.shotgun.exotic.SweetDreams.talent' 'Weapons Named + Exotics!E142') #(symbiosis 'weapon.smg.exotic.Oxpecker.talent' 'Weapons Named + Exotics!E138') #(ganglandHit 'weapon.smg.exotic.UnderbossPTS.talent' 'Weapons Named + Exotics!E136') #(ruleThemAll 'weapon.smg.exotic.Ouroboros.talent' 'Weapons Named + Exotics!E134') #(breatheFree 'weapon.smg.exotic.LadyDeath.talent' 'Weapons Named + Exotics!E132') #(paymentInKind 'weapon.smg.exotic.Backfire.talent' 'Weapons Named + Exotics!E128') #(plagueOfTheOutcasts 'weapon.lmg.exotic.Pestilence.talent' 'Weapons Named + Exotics!E126') #(pakhan 'weapon.lmg.exotic.Pakhan.talent' 'Weapons Named + Exotics!E124') #(ardent 'weapon.lmg.exotic.IronLung.talent' 'Weapons Named + Exotics!E122') #(coverShooter 'weapon.lmg.exotic.BigAlejandro.talent' 'Weapons Named + Exotics!E118') #(bulletHell 'weapon.lmg.exotic.BulletKing.talent' 'Weapons Named + Exotics!E116') #(perturb 'weapon.assaultRifle.exotic.Agitator.talent' 'Weapons Named + Exotics!E114') #(unnerve 'weapon.assaultRifle.exotic.Strega.talent' 'Weapons Named + Exotics!E110') #(bigGameHunter 'weapon.assaultRifle.exotic.TheBighorn.talent' 'Weapons Named + Exotics!E108') #(actumEst 'weapon.assaultRifle.exotic.StElmosEngine.talent' 'Weapons Named + Exotics!E106') #(eagleStrike 'weapon.assaultRifle.exotic.EagleBearer.talent' 'Weapons Named + Exotics!E104') #(caduceus 'weapon.assaultRifle.exotic.CaduceusPTS.talent' 'Weapons Named + Exotics!E102') #(adaptiveInstincts 'weapon.assaultRifle.exotic.Chameleon.talent' 'Weapons Named + Exotics!E100') #(chatterbox 'incessantChatter' 'Weapons Named + Exotics!E130') #(capacitor 'capacitance' 'Weapons Named + Exotics!E112') #(liberty 'libertyOrDeath' 'Weapons Named + Exotics!E173') #(doctorHome 'doctorHome' 'Weapons Named + Exotics!E156') #(nemesis 'electromagneticAccelerator' 'Weapons Named + Exotics!E167') #(scorpio 'septicShock' 'Weapons Named + Exotics!E148') #(bluescreen 'disruptorRounds' 'Weapons Named + Exotics!E120'))
 			detect: [ :spec | spec second = talent id ]
 			ifNone: [ self error: 'Unsupported exotic weapon talent' ].
 	weaponIdentifier := itemId copy.
@@ -729,6 +730,59 @@ CIExoticWeaponEncounter >> magazineRefillOnKillFrom: itemId remaining: remaining
 	rounds := rounds min: magazineCapacity - remaining.
 	rounds = rounds rounded ifFalse: [ ^ nil ].
 	^ rounds rounded
+]
+
+{ #category : 'combat' }
+CIExoticWeaponEncounter >> mantisDamageFrom: itemId enemyTargetsOwner: targeting headshot: headshot weakpoint: weakpoint shotDamage: damage headhunterBonus: bonus [
+	(mechanic = #inPlainSight
+		and: [ itemId = weaponIdentifier
+				and: [ targeting not and: [ headshot or: [ weakpoint ] ] ] ])
+		ifFalse: [ ^ damage + bonus ].
+	^ damage * (parameters at: #unfocusedPrecisionDamageMultiplier) + bonus
+]
+
+{ #category : 'combat' }
+CIExoticWeaponEncounter >> mantisDecoyCooldownOnKillFrom: itemId headshot: headshot decoyActive: active remaining: remaining at: seconds [
+	self advanceTo: seconds.
+	(mechanic = #inPlainSight and: [ itemId = weaponIdentifier and: [ headshot ] ])
+		ifFalse: [ ^ remaining ].
+	active
+		ifTrue: [ mantisDecoyResetPending := true.
+			^ remaining ].
+	remaining > 0 ifTrue: [ mantisDecoyResetPending := false ].
+	^ 0
+]
+
+{ #category : 'combat' }
+CIExoticWeaponEncounter >> mantisDecoyCooldownOnStart: duration at: seconds [
+	self advanceTo: seconds.
+	(mechanic = #inPlainSight
+		and: [ self mantisDecoyResetPending and: [ duration > 0 ] ])
+		ifFalse: [ ^ duration ].
+	mantisDecoyResetPending := false.
+	^ 0
+]
+
+{ #category : 'accessing' }
+CIExoticWeaponEncounter >> mantisDecoyResetPending [
+	^ mantisDecoyResetPending == true
+]
+
+{ #category : 'descriptions' }
+CIExoticWeaponEncounter >> mantisDecoyResetPendingDescription [
+	<magritteDescription>
+	^ MABooleanDescription new
+		accessor: #mantisDecoyResetPending;
+		label: 'Pending Decoy cooldown reset';
+		beReadOnly;
+		yourself
+]
+
+{ #category : 'combat' }
+CIExoticWeaponEncounter >> mantisScopeIndicatorFrom: itemId scoped: scoped enemyTargetsOwner: targeting [
+	(mechanic = #inPlainSight and: [ itemId = weaponIdentifier and: [ scoped ] ])
+		ifFalse: [ ^ nil ].
+	^ targeting ifTrue: [ #red ] ifFalse: [ #orange ]
 ]
 
 { #category : 'accessing' }

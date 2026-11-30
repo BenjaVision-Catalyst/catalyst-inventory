@@ -7786,6 +7786,163 @@ CIThatGameLaunchInventoryTest >> testLuckyShotCombatEventsForBothVariants [
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testMantisCombatEventsAfterReload [
+	| catalog type store id item encounter shot kill |
+	catalog := CIGameItemTypes buildCatalog.
+	type := catalog typeAt: 'weapon.marksmanRifle.exotic.Mantis'.
+	store := CIInventoryReadStore new.
+	id := 'generated-mantis'.
+	self startInventory.
+	item := store
+			grantItem: id
+			type: type id
+			values: {'weaponDamage' -> 0.10} asDictionary
+			from: catalog
+			forOwner: id
+			using: [ 0.5 ].
+	self assert: item talentIdentifier equals: type id , '.talent'.
+	service replaceReadRows: {item} forOwner: id.
+	service
+		equipWeapon: id
+		inSlot: type slotIdentifier
+		forVerifiedUser: id.
+	service stop.
+	service := nil.
+	self startInventory.
+	encounter := service exoticWeaponEncounterFor: id forVerifiedUser: id.
+	self assert: encounter evidence equals: 'Weapons Named + Exotics!E171'.
+	self
+		assert: (encounter
+				mantisScopeIndicatorFrom: id
+				scoped: true
+				enemyTargetsOwner: false)
+		equals: #orange.
+	self
+		assert: (encounter
+				mantisScopeIndicatorFrom: id
+				scoped: true
+				enemyTargetsOwner: true)
+		equals: #red.
+	self
+		assert: (encounter
+				mantisScopeIndicatorFrom: id
+				scoped: false
+				enemyTargetsOwner: false) isNil.
+	self
+		assert: (encounter
+				mantisScopeIndicatorFrom: 'other'
+				scoped: true
+				enemyTargetsOwner: false) isNil.
+	shot := [ :targeting :headshot :weakpoint | 
+		encounter
+			mantisDamageFrom: id
+			enemyTargetsOwner: targeting
+			headshot: headshot
+			weakpoint: weakpoint
+			shotDamage: 100
+			headhunterBonus: 20 ].
+	self
+		assert: (shot
+				value: false
+				value: true
+				value: false)
+		equals: 170.
+	self
+		assert: (shot
+				value: false
+				value: false
+				value: true)
+		equals: 170.
+	self
+		assert: (shot
+				value: false
+				value: true
+				value: true)
+		equals: 170.
+	self
+		assert: (shot
+				value: false
+				value: false
+				value: false)
+		equals: 120.
+	self
+		assert: (shot
+				value: true
+				value: true
+				value: true)
+		equals: 120.
+	self
+		assert: (encounter
+				mantisDamageFrom: 'other'
+				enemyTargetsOwner: false
+				headshot: true
+				weakpoint: false
+				shotDamage: 100
+				headhunterBonus: 20)
+		equals: 120.
+	kill := [ :headshot :active :remaining :time | 
+		encounter
+			mantisDecoyCooldownOnKillFrom: id
+			headshot: headshot
+			decoyActive: active
+			remaining: remaining
+			at: time ].
+	self assert: (encounter mantisDecoyCooldownOnStart: 25 at: 0) equals: 25.
+	self
+		assert: (kill
+				value: false
+				value: false
+				value: 20
+				value: 1)
+		equals: 20.
+	self
+		assert: (encounter
+				mantisDecoyCooldownOnKillFrom: 'other'
+				headshot: true
+				decoyActive: true
+				remaining: 0
+				at: 1)
+		equals: 0.
+	self deny: encounter mantisDecoyResetPending.
+	self
+		assert: (kill
+				value: true
+				value: false
+				value: 19
+				value: 2)
+		equals: 0.
+	self deny: encounter mantisDecoyResetPending.
+	self
+		assert: (kill
+				value: true
+				value: true
+				value: 0
+				value: 3)
+		equals: 0.
+	self
+		assert: (kill
+				value: true
+				value: true
+				value: 0
+				value: 4)
+		equals: 0.
+	self assert: (encounter mantisDecoyResetPendingDescription read: encounter).
+	self assert: (encounter mantisDecoyCooldownOnStart: 0 at: 5) equals: 0.
+	self assert: encounter mantisDecoyResetPending.
+	self assert: (encounter mantisDecoyCooldownOnStart: 25 at: 6) equals: 0.
+	self deny: encounter mantisDecoyResetPending.
+	self assert: (encounter mantisDecoyCooldownOnStart: 25 at: 7) equals: 25.
+	self
+		assert: (kill
+				value: true
+				value: false
+				value: 0
+				value: 8)
+		equals: 0.
+	self deny: encounter mantisDecoyResetPending
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testMementoPreservesThreeCoreAttributesAfterReload [
 	| catalog type talent path store item cores |
 	catalog := CIGameItemTypes buildCatalog.
