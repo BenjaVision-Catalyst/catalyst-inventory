@@ -48,7 +48,9 @@ Class {
 		'mantisDecoyResetPending',
 		'whiplashHolsteredAt',
 		'whiplashReloadReported',
-		'whiplashBonusActive'
+		'whiplashBonusActive',
+		'beeAmplifiedWeapon',
+		'beeBonusUntil'
 	],
 	#category : 'BVC-Inventory-Core',
 	#package : 'BVC-Inventory-Core'
@@ -119,6 +121,8 @@ CIExoticWeaponEncounter >> advanceTo: seconds [
 				ifNotNil: [ hitStacks := hitStacks + ((seconds - lastTime) * breatheFreeStacksPerSecond)
 							min: magazineCapacity ] ].
 	lastTime := seconds.
+	(beeBonusUntil notNil and: [ seconds >= beeBonusUntil ])
+		ifTrue: [ self clearBeeBonus ].
 	(breatheFreeSpeedBonusUntil notNil
 		and: [ seconds >= breatheFreeSpeedBonusUntil ])
 		ifTrue: [ breatheFreeSpeedBonusUntil := nil ].
@@ -188,6 +192,64 @@ CIExoticWeaponEncounter >> backfireStackCountAt: seconds [
 	mechanic = #paymentInKind ifFalse: [ ^ 0 ].
 	backfireStackExpiries removeAllSuchThat: [ :expiry | expiry <= seconds ].
 	^ backfireStackExpiries size
+]
+
+{ #category : 'accessing' }
+CIExoticWeaponEncounter >> beeAmplifiedWeapon [
+	^ beeAmplifiedWeapon copy
+]
+
+{ #category : 'descriptions' }
+CIExoticWeaponEncounter >> beeAmplifiedWeaponDescription [
+	<magritteDescription>
+	^ MAStringDescription new
+		accessor: #beeAmplifiedWeapon;
+		label: 'Weapon receiving the amplifier';
+		beReadOnly;
+		yourself
+]
+
+{ #category : 'accessing' }
+CIExoticWeaponEncounter >> beeBonusUntil [
+	^ beeBonusUntil
+]
+
+{ #category : 'descriptions' }
+CIExoticWeaponEncounter >> beeBonusUntilDescription [
+	<magritteDescription>
+	^ MANumberDescription new
+		accessor: #beeBonusUntil;
+		label: 'Amplifier expires at (seconds)';
+		beReadOnly;
+		yourself
+]
+
+{ #category : 'accessing' }
+CIExoticWeaponEncounter >> beePendingStacks [
+	^ mechanic = #busyLittleBee ifTrue: [ markedTargets size ] ifFalse: [ 0 ]
+]
+
+{ #category : 'descriptions' }
+CIExoticWeaponEncounter >> beePendingStacksDescription [
+	<magritteDescription>
+	^ MANumberDescription new
+		accessor: #beePendingStacks;
+		label: 'Distinct targets pending on swap';
+		beReadOnly;
+		yourself
+]
+
+{ #category : 'combat' }
+CIExoticWeaponEncounter >> beeShotDamageFrom: itemId shotDamage: damage headhunterBonus: bonus at: seconds [
+	^ damage * (self beeShotDamageMultiplierFrom: itemId at: seconds) + bonus
+]
+
+{ #category : 'combat' }
+CIExoticWeaponEncounter >> beeShotDamageMultiplierFrom: itemId at: seconds [
+	self advanceTo: seconds.
+	(beeAmplifiedWeapon notNil and: [ itemId = beeAmplifiedWeapon ])
+		ifFalse: [ ^ 1 ].
+	^ 1 + (hitStacks * (parameters at: #damageAmplificationPerStack))
 ]
 
 { #category : 'combat' }
@@ -390,6 +452,13 @@ CIExoticWeaponEncounter >> capitulateMovementSpeedReductionOn: targetId at: seco
 	markExpiryByTarget removeKey: targetId ifAbsent: [  ].
 	capitulatePelletsByTarget removeKey: targetId ifAbsent: [  ].
 	^ 0
+]
+
+{ #category : 'private' }
+CIExoticWeaponEncounter >> clearBeeBonus [
+	hitStacks := 0.
+	beeAmplifiedWeapon := nil.
+	beeBonusUntil := nil
 ]
 
 { #category : 'private' }
@@ -637,7 +706,7 @@ CIExoticWeaponEncounter >> ganglandHitFrom: itemId agent: agentId target: target
 { #category : 'initialization' }
 CIExoticWeaponEncounter >> initializeWeapon: itemId talent: talent magazineCapacity: capacity [
 	| rule |
-	rule := #(#(fasterThanReloading 'weapon.pistol.exotic.Whiplash.talent' 'Weapons Named + Exotics!E175') #(inPlainSight 'weapon.marksmanRifle.exotic.Mantis.talent' 'Weapons Named + Exotics!E171') #(highPriorityTarget 'weapon.marksmanRifle.exotic.Shroud.talent' 'Weapons Named + Exotics!E169') #(fullStop 'weapon.marksmanRifle.exotic.DreadEdict.talent' 'Weapons Named + Exotics!E165') #(theTrap 'weapon.marksmanRifle.exotic.SacrumImperium.talent' 'Weapons Named + Exotics!E163') #(ortizAssaultInterface 'weapon.rifle.exotic.Vindicator.talent' 'Weapons Named + Exotics!E161') #(geriAndFreki 'weapon.rifle.exotic.TheRavenous.talent' 'Weapons Named + Exotics!E159') #(transfusion 'weapon.rifle.exotic.Bittersweet.talent' 'Weapons Named + Exotics!E158') #(agonizingBite 'weapon.rifle.exotic.Diamondback.talent' 'Weapons Named + Exotics!E154') #(binaryTrigger 'weapon.rifle.exotic.Ruthless.talent' 'Weapons Named + Exotics!E150') #(binaryTrigger 'weapon.rifle.exotic.Merciless.talent' 'Weapons Named + Exotics!E152') #(capitulate 'weapon.shotgun.exotic.Overlord.talent' 'Weapons Named + Exotics!E144') #(sandman 'weapon.shotgun.exotic.Lullaby.talent' 'Weapons Named + Exotics!E140') #(sandman 'weapon.shotgun.exotic.SweetDreams.talent' 'Weapons Named + Exotics!E142') #(symbiosis 'weapon.smg.exotic.Oxpecker.talent' 'Weapons Named + Exotics!E138') #(ganglandHit 'weapon.smg.exotic.UnderbossPTS.talent' 'Weapons Named + Exotics!E136') #(ruleThemAll 'weapon.smg.exotic.Ouroboros.talent' 'Weapons Named + Exotics!E134') #(breatheFree 'weapon.smg.exotic.LadyDeath.talent' 'Weapons Named + Exotics!E132') #(paymentInKind 'weapon.smg.exotic.Backfire.talent' 'Weapons Named + Exotics!E128') #(plagueOfTheOutcasts 'weapon.lmg.exotic.Pestilence.talent' 'Weapons Named + Exotics!E126') #(pakhan 'weapon.lmg.exotic.Pakhan.talent' 'Weapons Named + Exotics!E124') #(ardent 'weapon.lmg.exotic.IronLung.talent' 'Weapons Named + Exotics!E122') #(coverShooter 'weapon.lmg.exotic.BigAlejandro.talent' 'Weapons Named + Exotics!E118') #(bulletHell 'weapon.lmg.exotic.BulletKing.talent' 'Weapons Named + Exotics!E116') #(perturb 'weapon.assaultRifle.exotic.Agitator.talent' 'Weapons Named + Exotics!E114') #(unnerve 'weapon.assaultRifle.exotic.Strega.talent' 'Weapons Named + Exotics!E110') #(bigGameHunter 'weapon.assaultRifle.exotic.TheBighorn.talent' 'Weapons Named + Exotics!E108') #(actumEst 'weapon.assaultRifle.exotic.StElmosEngine.talent' 'Weapons Named + Exotics!E106') #(eagleStrike 'weapon.assaultRifle.exotic.EagleBearer.talent' 'Weapons Named + Exotics!E104') #(caduceus 'weapon.assaultRifle.exotic.CaduceusPTS.talent' 'Weapons Named + Exotics!E102') #(adaptiveInstincts 'weapon.assaultRifle.exotic.Chameleon.talent' 'Weapons Named + Exotics!E100') #(chatterbox 'incessantChatter' 'Weapons Named + Exotics!E130') #(capacitor 'capacitance' 'Weapons Named + Exotics!E112') #(liberty 'libertyOrDeath' 'Weapons Named + Exotics!E173') #(doctorHome 'doctorHome' 'Weapons Named + Exotics!E156') #(nemesis 'electromagneticAccelerator' 'Weapons Named + Exotics!E167') #(scorpio 'septicShock' 'Weapons Named + Exotics!E148') #(bluescreen 'disruptorRounds' 'Weapons Named + Exotics!E120'))
+	rule := #(#(busyLittleBee 'weapon.pistol.exotic.BusyLittleBee.talent' 'Weapons Named + Exotics!E177') #(fasterThanReloading 'weapon.pistol.exotic.Whiplash.talent' 'Weapons Named + Exotics!E175') #(inPlainSight 'weapon.marksmanRifle.exotic.Mantis.talent' 'Weapons Named + Exotics!E171') #(highPriorityTarget 'weapon.marksmanRifle.exotic.Shroud.talent' 'Weapons Named + Exotics!E169') #(fullStop 'weapon.marksmanRifle.exotic.DreadEdict.talent' 'Weapons Named + Exotics!E165') #(theTrap 'weapon.marksmanRifle.exotic.SacrumImperium.talent' 'Weapons Named + Exotics!E163') #(ortizAssaultInterface 'weapon.rifle.exotic.Vindicator.talent' 'Weapons Named + Exotics!E161') #(geriAndFreki 'weapon.rifle.exotic.TheRavenous.talent' 'Weapons Named + Exotics!E159') #(transfusion 'weapon.rifle.exotic.Bittersweet.talent' 'Weapons Named + Exotics!E158') #(agonizingBite 'weapon.rifle.exotic.Diamondback.talent' 'Weapons Named + Exotics!E154') #(binaryTrigger 'weapon.rifle.exotic.Ruthless.talent' 'Weapons Named + Exotics!E150') #(binaryTrigger 'weapon.rifle.exotic.Merciless.talent' 'Weapons Named + Exotics!E152') #(capitulate 'weapon.shotgun.exotic.Overlord.talent' 'Weapons Named + Exotics!E144') #(sandman 'weapon.shotgun.exotic.Lullaby.talent' 'Weapons Named + Exotics!E140') #(sandman 'weapon.shotgun.exotic.SweetDreams.talent' 'Weapons Named + Exotics!E142') #(symbiosis 'weapon.smg.exotic.Oxpecker.talent' 'Weapons Named + Exotics!E138') #(ganglandHit 'weapon.smg.exotic.UnderbossPTS.talent' 'Weapons Named + Exotics!E136') #(ruleThemAll 'weapon.smg.exotic.Ouroboros.talent' 'Weapons Named + Exotics!E134') #(breatheFree 'weapon.smg.exotic.LadyDeath.talent' 'Weapons Named + Exotics!E132') #(paymentInKind 'weapon.smg.exotic.Backfire.talent' 'Weapons Named + Exotics!E128') #(plagueOfTheOutcasts 'weapon.lmg.exotic.Pestilence.talent' 'Weapons Named + Exotics!E126') #(pakhan 'weapon.lmg.exotic.Pakhan.talent' 'Weapons Named + Exotics!E124') #(ardent 'weapon.lmg.exotic.IronLung.talent' 'Weapons Named + Exotics!E122') #(coverShooter 'weapon.lmg.exotic.BigAlejandro.talent' 'Weapons Named + Exotics!E118') #(bulletHell 'weapon.lmg.exotic.BulletKing.talent' 'Weapons Named + Exotics!E116') #(perturb 'weapon.assaultRifle.exotic.Agitator.talent' 'Weapons Named + Exotics!E114') #(unnerve 'weapon.assaultRifle.exotic.Strega.talent' 'Weapons Named + Exotics!E110') #(bigGameHunter 'weapon.assaultRifle.exotic.TheBighorn.talent' 'Weapons Named + Exotics!E108') #(actumEst 'weapon.assaultRifle.exotic.StElmosEngine.talent' 'Weapons Named + Exotics!E106') #(eagleStrike 'weapon.assaultRifle.exotic.EagleBearer.talent' 'Weapons Named + Exotics!E104') #(caduceus 'weapon.assaultRifle.exotic.CaduceusPTS.talent' 'Weapons Named + Exotics!E102') #(adaptiveInstincts 'weapon.assaultRifle.exotic.Chameleon.talent' 'Weapons Named + Exotics!E100') #(chatterbox 'incessantChatter' 'Weapons Named + Exotics!E130') #(capacitor 'capacitance' 'Weapons Named + Exotics!E112') #(liberty 'libertyOrDeath' 'Weapons Named + Exotics!E173') #(doctorHome 'doctorHome' 'Weapons Named + Exotics!E156') #(nemesis 'electromagneticAccelerator' 'Weapons Named + Exotics!E167') #(scorpio 'septicShock' 'Weapons Named + Exotics!E148') #(bluescreen 'disruptorRounds' 'Weapons Named + Exotics!E120'))
 			detect: [ :spec | spec second = talent id ]
 			ifNone: [ self error: 'Unsupported exotic weapon talent' ].
 	weaponIdentifier := itemId copy.
@@ -1028,6 +1097,32 @@ CIExoticWeaponEncounter >> recordBackfireDamageFrom: itemId toEnemy: targetId am
 	damage = 0 ifTrue: [ ^ false ].
 	count < (parameters at: #maxStacks)
 		ifTrue: [ backfireStackExpiries add: seconds + (parameters at: #stackDurationSeconds) ].
+	^ true
+]
+
+{ #category : 'combat' }
+CIExoticWeaponEncounter >> recordBeeHitFrom: itemId target: targetId at: seconds [
+	self advanceTo: seconds.
+	(mechanic = #busyLittleBee
+		and: [ itemId = weaponIdentifier and: [ targetId notNil ] ])
+		ifFalse: [ ^ false ].
+	(markedTargets size >= (parameters at: #maxStacks)
+		or: [ markedTargets includesKey: targetId ]) ifTrue: [ ^ false ].
+	markedTargets at: targetId copy put: true.
+	^ true
+]
+
+{ #category : 'combat' }
+CIExoticWeaponEncounter >> recordBeeSwapFrom: previous to: next at: seconds [
+	self advanceTo: seconds.
+	(mechanic = #busyLittleBee and: [ previous ~= next ]) ifFalse: [ ^ false ].
+	self clearBeeBonus.
+	(previous = weaponIdentifier
+		and: [ next notNil and: [ markedTargets notEmpty ] ]) ifFalse: [ ^ false ].
+	hitStacks := markedTargets size.
+	markedTargets removeAll.
+	beeAmplifiedWeapon := next copy.
+	beeBonusUntil := seconds + (parameters at: #durationSeconds).
 	^ true
 ]
 

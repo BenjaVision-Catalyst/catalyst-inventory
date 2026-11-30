@@ -2280,3 +2280,11 @@ The current workbook export matches the retained snapshot at `Weapons Named + Ex
 GT measures the interval from an observed swap away. A time observation can report the holstered reload once. Drawing at or after the threshold also returns any still-unreported sidearm reload. The encounter reports the affected weapon roles and bonuses. The caller applies the reloads to the loadout. E175 leaves initial holster duration, reserve accounting, and interactions with other reload effects unspecified.
 
 `CIThatGameLaunchInventoryTest>>testWhiplashCombatEventsAfterReload` generates, equips and reloads the weapon, then checks the exact five-second boundary, one-time self-reload reporting, reload roles on draw, the bonuses and all three cancellation paths. Busy Little Bee at `E177` follows in workbook order.
+
+### Busy Little Bee
+
+The current workbook export matches the retained snapshot at `Weapons Named + Exotics!E177:F177`, `J177` and `C177`. The existing Busy Little Bee pins its namesake talent. E177's editor's note resolves the displayed Weapon Damage wording to shot amplification of 1 + 0.2 per stack, up to ten stacks. J177 specifies that another weapon change cancels the ten-second activation. The [Headhunter guide](https://docs.google.com/document/d/1EvwDhb9A70ZsCyK1gLYWFg3OFX_-VAT76Eu23Doav9Y/edit) places this talent among shot-only amplifiers, so GT adds the supplied Headhunter bonus separately.
+
+An eligible hit adds one stack per distinct target in the pending batch. Swapping from Busy Little Bee to another weapon activates the amplifier for that weapon and starts a new batch. GT discards the active amplifier on a later weapon change or at exact expiry. The workbook leaves pending-stack expiry, target taxonomy and composition with other shot amplifiers unspecified.
+
+`CIThatGameLaunchInventoryTest>>testBusyLittleBeeCombatEventsAfterReload` generates, equips and reloads Busy Little Bee, then verifies duplicate targets, the ten-stack cap, activation and weapon eligibility, Headhunter composition, swap cancellation and exact expiry. Regulus's Regicide at `E179` follows in workbook order.

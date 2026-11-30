@@ -2439,6 +2439,112 @@ CIThatGameLaunchInventoryTest >> testBulletHellCombatEvents [
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testBusyLittleBeeCombatEventsAfterReload [
+	| catalog type store id item encounter hit swap multiplier |
+	catalog := CIGameItemTypes buildCatalog.
+	type := catalog typeAt: 'weapon.pistol.exotic.BusyLittleBee'.
+	store := CIInventoryReadStore new.
+	id := 'generated-busy-little-bee'.
+	self startInventory.
+	item := store
+			grantItem: id
+			type: type id
+			values: {'weaponDamage' -> 0.10} asDictionary
+			from: catalog
+			forOwner: id
+			using: [ 0.5 ].
+	self assert: item talentIdentifier equals: type id , '.talent'.
+	service replaceReadRows: {item} forOwner: id.
+	service
+		equipWeapon: id
+		inSlot: type slotIdentifier
+		forVerifiedUser: id.
+	service stop.
+	service := nil.
+	self startInventory.
+	encounter := service exoticWeaponEncounterFor: id forVerifiedUser: id.
+	self assert: encounter evidence equals: 'Weapons Named + Exotics!E177'.
+	hit := [ :target :time | 
+		encounter
+			recordBeeHitFrom: id
+			target: target
+			at: time ].
+	swap := [ :from :to :time | 
+		encounter
+			recordBeeSwapFrom: from
+			to: to
+			at: time ].
+	multiplier := [ :weapon :time | encounter beeShotDamageMultiplierFrom: weapon at: time ].
+	self
+		deny: (encounter
+				recordBeeHitFrom: 'other'
+				target: 'a'
+				at: 0).
+	self deny: (hit value: nil value: 0).
+	self assert: (hit value: 'a' value: 1).
+	self assert: (hit value: 'b' value: 1).
+	self deny: (hit value: 'a' value: 1).
+	self assert: (encounter beePendingStacksDescription read: encounter) equals: 2.
+	self assert: (multiplier value: id value: 1) equals: 1.
+	self
+		deny: (swap
+				value: 'other'
+				value: 'first'
+				value: 1).
+	self
+		assert: (swap
+				value: id
+				value: 'first'
+				value: 2).
+	self assert: encounter beePendingStacks equals: 0.
+	self assert: (multiplier value: 'first' value: 2) equals: 7 / 5.
+	self assert: (multiplier value: 'other' value: 2) equals: 1.
+	self
+		assert: (encounter
+				beeShotDamageFrom: 'first'
+				shotDamage: 100
+				headhunterBonus: 20
+				at: 2)
+		equals: 160.
+	self
+		deny: (swap
+				value: 'first'
+				value: 'first'
+				value: 3).
+	self assert: (multiplier value: 'first' value: 3) equals: 7 / 5.
+	self
+		deny: (swap
+				value: 'first'
+				value: id
+				value: 4).
+	self assert: (multiplier value: 'first' value: 4) equals: 1.
+	self assert: (hit value: 'a' value: 5).
+	1 to: 8 do: [ :index | self assert: (hit value: index asString value: 5) ].
+	self assert: encounter beePendingStacks equals: 9.
+	self assert: (hit value: 'tenth' value: 5).
+	self deny: (hit value: 'eleventh' value: 5).
+	self assert: encounter beePendingStacks equals: 10.
+	self
+		assert: (swap
+				value: id
+				value: 'second'
+				value: 6).
+	self assert: (multiplier value: 'second' value: 15.99) equals: 3.
+	self assert: (multiplier value: 'second' value: 16) equals: 1.
+	self assert: encounter beeBonusUntil isNil.
+	self
+		deny: (swap
+				value: 'second'
+				value: id
+				value: 17).
+	self
+		deny: (swap
+				value: id
+				value: 'first'
+				value: 17)
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testCaduceusPTSCombatEvents [
 	| catalog store specs |
 	catalog := CIGameItemTypes buildCatalog.
