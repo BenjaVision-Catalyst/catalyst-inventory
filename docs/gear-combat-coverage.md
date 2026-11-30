@@ -2,7 +2,7 @@
 
 The sweep covers 85 non-holster workbook pieces. The runner executes shared GT checks by mechanic and reports coverage per item. Passes apply to the documented outcomes each check exercises. Unreal gameplay parity and undocumented behavior are outside these results.
 
-## Passed mechanic check (39)
+## Passed mechanic check (40)
 
 - One in the Hand… Two in the Bag — gear.backpack.exotic.AcostasGoBag
 - Perfectly Wicked — gear.backpack.named.AnarchistsCookbook
@@ -25,6 +25,7 @@ The sweep covers 85 non-holster workbook pieces. The runner executes shared GT c
 - Perfectly Efficient — gear.chest.named.EverydayCarrier
 - Perfect Overwatch — gear.chest.named.FerociousCalm (verified after generation and reload)
 - Perfect Combined Arms — gear.backpack.named.ForceMultiplier (verified after generation and reload)
+- Perfect Companion — gear.chest.named.Henri
 - Perfect Overclock — gear.backpack.named.Hermano
 - Perfect Intimidate — gear.chest.named.HunterKiller
 - Perfect Kinetic Momentum — gear.chest.named.Impetus
@@ -50,7 +51,7 @@ The sweep covers 85 non-holster workbook pieces. The runner executes shared GT c
 ## Executable rule awaiting a runner check (0)
 
 
-## Needs an executable rule (32)
+## Needs an executable rule (31)
 
 - Escape Plan — gear.kneepads.exotic.AcostaKneepads
 - Bond — gear.chest.exotic.Beacon
@@ -65,7 +66,6 @@ The sweep covers 85 non-holster workbook pieces. The runner executes shared GT c
 - Smoke Screen — gear.gloves.exotic.ExodusGloves
 - Fireworks Show — gear.backpack.named.FestiveDelivery
 - Harrier Pride — gear.backpack.exotic.HarrierPride
-- Perfect Companion — gear.chest.named.Henri
 - Slotted — gear.mask.exotic.Investor
 - Perfect Galvanize — gear.backpack.named.Lavoisier
 - Perfect Bloodsucker — gear.backpack.named.LiquidEngineer

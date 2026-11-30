@@ -2609,3 +2609,11 @@ H31 and K31 are blank. Ubisoft's TUY8S3.2 PvP table gives 14% standard for six s
 GT already held Backbone's fixed Perfect PvE profile. Standard Unstoppable Force now rolls on eligible workbook brand backpacks. Both use one equipped encounter rule. GT interprets the printed duration as one window refreshed by each qualifying kill, including a kill at cap. Expiry clears the bonus, and the next kill starts from zero stacks. Per-stack expiry and interactions with other damage bonuses remain unspecified by the sources.
 
 `CIThatGameLaunchInventoryTest>>testUnstoppableForceAfterReload` generates, equips and reloads both variants. It verifies both modes, ordinary and grenade kills, non-kill rejection, additive stacks, caps, expiry and a new window. The shared catalog runner now checks Backbone.
+
+### Companion and Perfect Companion
+
+The linked balance workbook and retained snapshot agree at `Gear Talents!D32:G32` and `Gear Named + Exotics!D28:G28`. F32 gives 15% total Weapon Damage within five metres of an ally or Gadget for standard, and 20% within ten metres for Perfect. F32 and Henri's named row assign Perfect to the chest. H32 and K32 are blank, so PvP remains unspecified.
+
+GT already had Henri's fixed Perfect profile. Standard Companion now rolls on eligible workbook brand backpacks. Both use one equipped encounter rule that checks the distances to an eligible ally and Gadget supplied by the caller. Either can qualify, the boundary is inclusive, and meeting both conditions grants a single bonus. GT uses current proximity with no grace period. The workbook leaves Gadget ownership, any grace period and composition with other damage bonuses unspecified.
+
+`CIThatGameLaunchInventoryTest>>testCompanionAfterReload` generates, equips and reloads a standard backpack and Henri, then checks both triggering sources, exact range, simultaneous eligibility and leaving range. The shared catalog runner now checks Henri.
