@@ -2392,3 +2392,11 @@ The linked balance workbook matches the retained migration snapshot. Energize ap
 GT already evaluated both variants through the shared `CIEnergizeRule`. Standard Energize now rolls on ordinary workbook brand backpacks, and the equipped gear encounter uses that same rule for both variants. The encounter tracks successful activation time and the documented Utility window. A blocked or unresolved trigger leaves the cooldown unchanged. The encounter reports Overcharge without assigning a duration.
 
 `CIThatGameLaunchInventoryTest>>testEnergizeAfterReload` generates, equips and reloads a standard backpack and Axel. It drives Armor Kit events at Utility 5 and 6 and checks the Utility expiry, cooldown boundaries, Overcharge eligibility and unresolved repeat Overcharge. The existing shared runner check for Axel now also runs this reload test.
+
+### Spark and Perfect Spark
+
+The retained migration snapshot and linked balance workbook agree at `Gear Talents!D6:F6`, `K6` and the Door-Kicker’s Knock row at `Gear Named + Exotics!D37:G37`. F6 gives 15% total Weapon Damage for 15 seconds for standard and 18% for 20 seconds for Perfect. G37 confirms the Perfect PvE values. K6 gives 14% for eight seconds for standard and 18% for 12 seconds for Perfect in PvP.
+
+Ordinary workbook brand chests can roll Spark. Door-Kicker’s Knock retains its fixed Perfect talent and typed generation layout. Both variants use one equipped encounter rule triggered by an owner Gadget damage event with an enemy identifier. The workbook leaves repeat hits during the buff and composition with other bonuses unspecified. GT keeps the current window on a repeat hit and accepts a new activation at expiry.
+
+`CIThatGameLaunchInventoryTest>>testSparkAfterReload` generates, equips and reloads a standard chest and Door-Kicker’s Knock. It verifies both mode profiles, trigger eligibility, expiry, repeat-hit handling and clean encounter state. The shared runner now uses this encounter check for Spark in place of its single-activation simulation.

@@ -1006,6 +1006,15 @@ CIWorkbookNamedGearData class >> registerFixedTalentChestsIn: catalog [
 				#totalWeaponDamage -> 0.18.
 				#durationSeconds -> 20} asDictionary
 		in: catalog.
+	(catalog talentAt: 'perfectSpark')
+		modeProfile: (CITalentModeProfile
+				status: #documented
+				parameters: {#totalWeaponDamage -> 0.18.
+						#durationSeconds -> 12} asDictionary
+				sources: {'Gear Talents!K6'
+							-> ((catalog talentReferenceAt: 'Gear Talents!D6') fieldAt: #dzPvpDescription)}
+						asDictionary)
+		for: #pvp.
 	self
 		registerFixedTalentGear: (catalog namedGearReferenceAt: 'Caesar''s Guard')
 		minors: minors

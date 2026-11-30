@@ -195,7 +195,7 @@ CIGearCatalogRunner >> inventorySignatureFor: item [
 
 { #category : 'verification' }
 CIGearCatalogRunner >> mechanicTalentGroups [
-	^ #(#(focus 'perfectFocus') #(gunslinger 'perfectGunslinger') #(kineticMomentum 'perfectKineticMomentum') #(explosiveDelivery 'perfectlyExplosiveDelivery') #(glassCannon 'perfectGlassCannon') #(spotter 'perfectSpotter') #(braced 'perfectBraced') #(equippedEffects 'killConfirmed' 'resourceful') #(grenadeRefund 'oneInTheHandTwoInTheBag') #(armorKitUtility 'perfectEnergize') #(revive 'combatMedic') #(hiveTransfer 'transferenceOverclock') #(cooldownReduction 'perfectlyCalculated' 'perfectOverclock') #(cooldownReset 'perfectlySkilled') #(damageLifecycle 'perfectComposure' 'perfectObliterate' 'perfectOverwatch' 'perfectCombinedArms' 'perfectTechSupport') #(armorBreak 'perfectUnbreakable') #(deploymentArming 'perfectlyTamperProof') #(statusSpread 'perfectCreepingDeath'))
+	^ #(#(spark 'perfectSpark') #(focus 'perfectFocus') #(gunslinger 'perfectGunslinger') #(kineticMomentum 'perfectKineticMomentum') #(explosiveDelivery 'perfectlyExplosiveDelivery') #(glassCannon 'perfectGlassCannon') #(spotter 'perfectSpotter') #(braced 'perfectBraced') #(equippedEffects 'killConfirmed' 'resourceful') #(grenadeRefund 'oneInTheHandTwoInTheBag') #(armorKitUtility 'perfectEnergize') #(revive 'combatMedic') #(hiveTransfer 'transferenceOverclock') #(cooldownReduction 'perfectlyCalculated' 'perfectOverclock') #(cooldownReset 'perfectlySkilled') #(damageLifecycle 'perfectComposure' 'perfectObliterate' 'perfectOverwatch' 'perfectCombinedArms' 'perfectTechSupport') #(armorBreak 'perfectUnbreakable') #(deploymentArming 'perfectlyTamperProof') #(statusSpread 'perfectCreepingDeath'))
 ]
 
 { #category : 'verification' }
@@ -233,7 +233,7 @@ CIGearCatalogRunner >> mementoReplayFor: rifle and: backpack talent: talent even
 CIGearCatalogRunner >> timedDamageCaseFor: talent [
 	"Independent reference values for documented, single-activation cases."
 
-	^ #(#('perfectSpark' enemyDamagedByGadget 20 0.18) #('perfectlyWicked' statusEffectApplied 27 0.18))
+	^ #(#('perfectlyWicked' statusEffectApplied 27 0.18))
 		detect: [ :spec | spec first = talent id ]
 		ifNone: [ nil ]
 ]

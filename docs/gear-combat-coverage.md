@@ -14,7 +14,7 @@ The sweep covers 85 non-holster workbook pieces. The runner executes shared GT c
 - Perfectly Skilled — gear.chest.named.CaesarsGuard
 - Perfect Spotter — gear.chest.named.Closer
 - Perfectly Explosive Delivery — gear.chest.named.Combustor
-- Perfect Spark — gear.chest.named.DoorKickersKnock
+- Perfect Spark — gear.chest.named.DoorKickersKnock (verified after generation and reload)
 - Perfect Obliterate — gear.chest.named.Equalizer
 - Perfect Overwatch — gear.chest.named.FerociousCalm
 - Perfect Combined Arms — gear.backpack.named.ForceMultiplier

@@ -26,7 +26,8 @@ CIThatGameLaunchInventoryTest >> assertSignatureAmmo: grant personal: personal g
 { #category : 'tests' }
 CIThatGameLaunchInventoryTest >> catalogCombatCoverageReport [
 	| checks resultsBySelector |
-	checks := {#focus -> #(testFocusAfterReload).
+	checks := {#spark -> #(testSparkAfterReload).
+			#focus -> #(testFocusAfterReload).
 			#gunslinger -> #(testGunslingerAfterReload).
 			#kineticMomentum -> #(testKineticMomentumAfterReload).
 			#explosiveDelivery -> #(testExplosiveDeliveryAfterReload).
@@ -12343,7 +12344,7 @@ CIThatGameLaunchInventoryTest >> testRegularFamilyGearGeneratesAndReloads [
 		replaceRows: (store allRowsForOwner: 'families')
 		forOwner: 'families'.
 	restored := (CIInventorySnapshotStore at: path) allRowsForOwner: 'families'.
-	self assert: restored size equals: 991.
+	self assert: restored size equals: 1028.
 	restored
 		do: [ :row | 
 			self
@@ -14394,6 +14395,79 @@ CIThatGameLaunchInventoryTest >> testSokolovThresholdsAndNamedLinks [
 			description := variant magritteDescription children
 					detect: [ :each | each label = 'Gear family' ].
 			self assert: (description read: variant) identicalTo: family ]
+]
+
+{ #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testSparkAfterReload [
+	| catalog store runner standard specs |
+	catalog := CIGameItemTypes buildCatalog.
+	store := CIInventoryReadStore new.
+	runner := CIGearCatalogRunner new.
+	standard := catalog activeDefinitions
+			detect: [ :type | (catalog talentPoolFor: type id) includes: 'spark' ].
+	specs := {{standard id.
+				'spark'.
+				0.15.
+				0.14.
+				15.
+				8}.
+			#('gear.chest.named.DoorKickersKnock' 'perfectSpark' 0.18 0.18 20 12)}.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| id type pool item |
+			id := spec second.
+			type := catalog typeAt: spec first.
+			pool := catalog talentPoolFor: type id.
+			item := store
+					grantItem: id
+					type: type id
+					values: (runner
+							generationValuesFor: type generationLayout
+							layoutBoundary: #maximum)
+					from: catalog
+					forOwner: id
+					using: [ ((pool indexOf: id) - 0.5) / pool size ].
+			self assert: item talentIdentifier equals: id.
+			item equippedSlotIdentifier: 'Chest'.
+			service replaceReadRows: {item} forOwner: id ].
+	service stop.
+	service := nil.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			#(pve pvp)
+				do: [ :mode | 
+					| encounter bonus duration |
+					encounter := service
+							gearTalentEncounterFor: spec second
+							forVerifiedUser: spec second
+							mode: mode.
+					bonus := mode = #pve ifTrue: [ spec third ] ifFalse: [ spec fourth ].
+					duration := mode = #pve ifTrue: [ spec fifth ] ifFalse: [ spec sixth ].
+					self assert: (encounter totalWeaponDamageBonusAt: 0) equals: 0.
+					encounter recordGadgetDamageToEnemy: nil at: 0.
+					encounter
+						recordWeaponDamageToEnemy: 'enemy'
+						at: 0
+						remainingGadgetCooldowns: Dictionary new.
+					self assert: (encounter totalWeaponDamageBonusAt: 0) equals: 0.
+					encounter recordGadgetDamageToEnemy: 'enemy' at: 1.
+					self assert: (encounter totalWeaponDamageBonusAt: 1) closeTo: bonus.
+					encounter recordGadgetDamageToEnemy: 'another' at: duration.
+					self
+						assert: (encounter totalWeaponDamageBonusAt: duration + 0.99)
+						closeTo: bonus.
+					self assert: (encounter totalWeaponDamageBonusAt: duration + 1) equals: 0.
+					encounter recordGadgetDamageToEnemy: 'another' at: duration + 1.
+					self
+						assert: (encounter totalWeaponDamageBonusAt: duration + 1)
+						closeTo: bonus.
+					encounter := service
+							gearTalentEncounterFor: spec second
+							forVerifiedUser: spec second
+							mode: mode.
+					self assert: (encounter totalWeaponDamageBonusAt: duration + 1) equals: 0 ] ]
 ]
 
 { #category : 'tests' }
