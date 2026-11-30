@@ -48,7 +48,8 @@ Class {
 		'harrierRed',
 		'harrierBlue',
 		'harrierHitsDealt',
-		'harrierHitsTaken'
+		'harrierHitsTaken',
+		'harrierThresholdBonuses'
 	],
 	#category : 'BVC-Inventory-Core',
 	#package : 'BVC-Inventory-Core'
@@ -467,21 +468,19 @@ CIGearTalentEncounter >> glassCannonTakenDamageMultiplier [
 
 { #category : 'combat' }
 CIGearTalentEncounter >> harrierPrideBonuses [
-	| atThreshold |
+	| bonuses |
 	mechanic = #harrierPride ifFalse: [ ^ Dictionary new ].
-	atThreshold := harrierRed + harrierBlue
-			= (parameters at: #combinedStackThreshold).
-	^ {#weaponDamage -> (harrierRed * (parameters at: #weaponDamagePerRedStack)).
-		#damageResistance
-			-> (harrierBlue * (parameters at: #damageResistancePerBlueStack)).
-		#thresholdWeaponDamage
-			-> (atThreshold
-					ifTrue: [ harrierBlue * (parameters at: #thresholdWeaponDamagePerBlueStack) ]
-					ifFalse: [ 0 ]).
-		#thresholdDamageResistance
-			-> (atThreshold
-					ifTrue: [ harrierRed * (parameters at: #thresholdDamageResistancePerRedStack) ]
-					ifFalse: [ 0 ])} asDictionary
+	bonuses := harrierThresholdBonuses
+			ifNil: [ {#thresholdWeaponDamage -> 0.
+					#thresholdDamageResistance -> 0} asDictionary ]
+			ifNotNil: [ harrierThresholdBonuses copy ].
+	bonuses
+		at: #weaponDamage
+		put: harrierRed * (parameters at: #weaponDamagePerRedStack).
+	bonuses
+		at: #damageResistance
+		put: harrierBlue * (parameters at: #damageResistancePerBlueStack).
+	^ bonuses
 ]
 
 { #category : 'combat' }
@@ -1170,7 +1169,23 @@ CIGearTalentEncounter >> recordHarrierPrideEvent: event [
 		ifTrue: [ harrierHitsTaken := harrierHitsTaken + 1.
 			harrierHitsTaken = (parameters at: #hitsTakenForBlueStack)
 				ifTrue: [ harrierBlue := harrierBlue + 1.
-					harrierHitsTaken := 0 ] ]
+					harrierHitsTaken := 0 ] ].
+	harrierRed + harrierBlue = (parameters at: #combinedStackThreshold)
+		ifTrue: [ harrierThresholdBonuses := {#thresholdWeaponDamage
+						-> (harrierBlue * (parameters at: #thresholdWeaponDamagePerBlueStack)).
+					#thresholdDamageResistance
+						-> (harrierRed * (parameters at: #thresholdDamageResistancePerRedStack))}
+					asDictionary ]
+]
+
+{ #category : 'combat' }
+CIGearTalentEncounter >> recordHarrierPrideStacksCleared [
+	(mechanic = #harrierPride
+		and: [ harrierRed + harrierBlue = (parameters at: #combinedStackThreshold) ])
+		ifFalse: [ ^ false ].
+	harrierRed := 0.
+	harrierBlue := 0.
+	^ true
 ]
 
 { #category : 'combat' }

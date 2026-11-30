@@ -10665,6 +10665,7 @@ CIThatGameLaunchInventoryTest >> testNamedGearFinalTalentsAfterReload [
 	encounter recordHarrierPrideEvent: #enemyHit.
 	encounter recordHarrierPrideEvent: #hitTaken.
 	77 timesRepeat: [ encounter recordHarrierPrideEvent: #enemyKill ].
+	self deny: encounter recordHarrierPrideStacksCleared.
 	self
 		assert: (encounter harrierPrideBonuses at: #thresholdDamageResistance)
 		equals: 0.
@@ -10679,8 +10680,39 @@ CIThatGameLaunchInventoryTest >> testNamedGearFinalTalentsAfterReload [
 	self
 		assert: (encounter harrierPrideBonuses at: #thresholdWeaponDamage)
 		closeTo: 0.005.
+	self assert: encounter recordHarrierPrideStacksCleared.
+	self deny: encounter recordHarrierPrideStacksCleared.
+	self assert: (encounter harrierPrideBonuses at: #weaponDamage) equals: 0.
+	self assert: (encounter harrierPrideBonuses at: #damageResistance) equals: 0.
+	self
+		assert: (encounter harrierPrideBonuses at: #thresholdWeaponDamage)
+		closeTo: 0.005.
+	self
+		assert: (encounter harrierPrideBonuses at: #thresholdDamageResistance)
+		closeTo: 0.395.
+	237 timesRepeat: [ encounter recordHarrierPrideEvent: #hitTaken ].
+	self
+		assert: (encounter harrierPrideBonuses at: #damageResistance)
+		closeTo: 0.395.
+	self
+		assert: (encounter harrierPrideBonuses at: #thresholdDamageResistance)
+		closeTo: 0.395.
+	encounter recordHarrierPrideEvent: #enemyKill.
+	self
+		assert: (encounter harrierPrideBonuses at: #thresholdWeaponDamage)
+		closeTo: 0.395.
+	self
+		assert: (encounter harrierPrideBonuses at: #thresholdDamageResistance)
+		closeTo: 0.005.
+	self assert: encounter recordHarrierPrideStacksCleared.
+	self
+		assert: (encounter harrierPrideBonuses at: #thresholdWeaponDamage)
+		closeTo: 0.395.
 	encounter := lookup value: 2 value: #pve.
 	self assert: (encounter harrierPrideBonuses at: #weaponDamage) equals: 0.
+	self
+		assert: (encounter harrierPrideBonuses at: #thresholdWeaponDamage)
+		equals: 0.
 
 	encounter := lookup value: 3 value: #pve.
 	talent := catalog talentAt: 'ranger'.

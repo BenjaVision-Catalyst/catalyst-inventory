@@ -2835,3 +2835,11 @@ Gear Named + Exotics F76:G76 applies the secondary weapon's talent to the primar
 The Inventory service now takes explicit primary and secondary item IDs and the equipped Tinkerer ID. It reads the three items from one owner snapshot, checks the equipment and workbook weapon definitions, and builds the granted weapon talent encounter for the primary. The primary's own encounter is still available through the existing service entry point. The caller supplies swap classification, and the service also excludes Back and Forth using its registered mechanic. Duplicate effects, modifier ordering, and a separate PvP profile remain unspecified.
 
 `CIThatGameLaunchInventoryTest>>testTinkererAppliesSecondaryTalentToPrimaryAfterReload` generates, equips, and reloads Tinkerer and its weapons. It checks Ranger's distance boundary and damage on the primary, the direction of the grant, and guards for same-item, mismatched, named, swapped, and unequipped inputs.
+
+### Harrier Pride's next cap
+
+Both workbook snapshots give Gear Named + Exotics G87 the same wording. Red and blue stacks give their usual bonuses while building. Reaching 80 combined stacks grants the separate cross-color bonuses, which last until the next cap. Ubisoft's anniversary announcement matches G87. Neither source gives the stack-clear trigger or specifies what happens to partial groups of hits. [Ubisoft anniversary announcement](https://www.ubisoft.com/en-us/game/the-division/the-division-2/news-updates/1myuMJ5wGJFqIy2ic0mYnp)
+
+Live GT previously stopped accepting stack-building events at the first cap. The encounter now snapshots the two cross-color bonuses at 80. A caller-reported stack clear at the cap zeros the active red and blue stacks and lets combat events build the next cycle. The clear event only clears completed stacks. GT retains the previous cap's bonuses through the rebuild and replaces them at the next cap. Automatic clear timing and partial-hit reset behavior remain unspecified.
+
+The shared `testNamedGearFinalTalentsAfterReload` check generates, equips, and reloads Harrier Pride. It verifies rejection of an early or duplicate clear, persistence of the first cap bonuses through a second cycle with a different color mix, and replacement at the second cap.
