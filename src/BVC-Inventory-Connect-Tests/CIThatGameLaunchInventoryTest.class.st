@@ -52,7 +52,7 @@ CIThatGameLaunchInventoryTest >> catalogCombatCoverageReport [
 				-> #(testSkilledGearTalentResetsActiveCooldownsAtDocumentedChances testSkilledGearTalentBanksOnlyOneResetForTheNextGadget).
 			#damageLifecycle
 				-> #(testGearTalentTimersAndThresholds testTechSupportUsesWorkbookDamageDurationsAndFixedNamedTalent).
-			#armorBreak -> #(testGearTalentTimersAndThresholds).
+			#armorBreak -> #(testUnbreakableAfterReload).
 			#deploymentArming -> #(testTamperProofArmsAndCoolsDownPerDeployment).
 			#statusSpread -> #(testEquippedCreepingDeathSpreadsWithCooldown)}
 			asDictionary.
@@ -12423,23 +12423,25 @@ CIThatGameLaunchInventoryTest >> testPumpedUpCombatEventsForBothVariants [
 
 { #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testPvPGearTalentProfilesPreserveConflictsAndUseDocumentedOverrides [
-	| catalog normal perfect conflicting missing owner row encounter cover |
+	| catalog normal perfect resolved missing owner row encounter cover |
 	catalog := self catalogWithPrototypeGearFixtures.
 	normal := catalog talentAt: 'obliterate'.
 	perfect := catalog talentAt: 'perfectObliterate'.
 	self assert: ((normal parametersForMode: #pvp) at: #maxStacks) equals: 16.
 	self assert: ((perfect parametersForMode: #pvp) at: #maxStacks) equals: 20.
 	self assert: ((perfect parametersForMode: #pve) at: #maxStacks) equals: 24.
-	conflicting := (catalog talentAt: 'unbreakable') modeProfileFor: #pvp.
-	self assert: conflicting status equals: #conflicting.
+	resolved := (catalog talentAt: 'unbreakable') modeProfileFor: #pvp.
+	self assert: resolved status equals: #documented.
 	self
-		assert: ((conflicting sources at: 'Gear Talents!H14') includesSubstring: '50%').
+		assert: ((resolved sources at: 'Gear Talents!H14') includesSubstring: '50%').
 	self
-		assert: ((conflicting sources at: 'Gear Talents!K14') includesSubstring: '30%').
-	self assert: ((catalog talentAt: 'unbreakable') parametersForMode: #pvp) isNil.
+		assert: ((resolved sources at: 'Gear Talents!K14') includesSubstring: '30%').
 	self
-		should: [ CIGearTalentEncounter talent: (catalog talentAt: 'unbreakable') mode: #pvp ]
-		raise: Error.
+		assert: (resolved sources includesKey: 'Ubisoft TUY8S3.1 PvP breakdown p. 4').
+	self
+		assert: (((catalog talentAt: 'unbreakable') parametersForMode: #pvp)
+				at: #armorRepairOnDepletion)
+		equals: 0.20.
 	missing := (catalog talentAt: 'creepingDeath') modeProfileFor: #pvp.
 	self assert: missing status equals: #unspecified.
 	self assert: (missing sources at: 'Gear Talents!K47') isNil.
@@ -16830,6 +16832,71 @@ CIThatGameLaunchInventoryTest >> testTransfusionCombatEventsAfterReload [
 	encounter := service exoticWeaponEncounterFor: id forVerifiedUser: id.
 	self assert: encounter transfusionStacks equals: 0.
 	self deny: (encounter transfusionGuaranteesHeadshotsFrom: id at: 0)
+]
+
+{ #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testUnbreakableAfterReload [
+	| catalog store runner standard specs |
+	catalog := CIGameItemTypes buildCatalog.
+	store := CIInventoryReadStore new.
+	runner := CIGearCatalogRunner new.
+	standard := catalog activeDefinitions
+			detect: [ :type | (catalog talentPoolFor: type id) includes: 'unbreakable' ].
+	specs := {{standard id.
+				'unbreakable'.
+				#(60 0.95).
+				#(30 0.20)}.
+			#('gear.chest.named.ZeroFs' 'perfectUnbreakable' #(55 1.0) #(30 0.35))}.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| id type pool item |
+			id := spec second.
+			type := catalog typeAt: spec first.
+			pool := catalog talentPoolFor: type id.
+			item := store
+					grantItem: id
+					type: type id
+					values: (runner
+							generationValuesFor: type generationLayout
+							layoutBoundary: #maximum)
+					from: catalog
+					forOwner: id
+					using: [ ((pool indexOf: id) - 0.5) / pool size ].
+			self assert: item talentIdentifier equals: id.
+			item equippedSlotIdentifier: 'Chest'.
+			service replaceReadRows: {item} forOwner: id ].
+	service stop.
+	service := nil.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			#(pve pvp)
+				do: [ :mode | 
+					| encounter profile cooldown repair |
+					encounter := service
+							gearTalentEncounterFor: spec second
+							forVerifiedUser: spec second
+							mode: mode.
+					profile := mode = #pve ifTrue: [ spec third ] ifFalse: [ spec fourth ].
+					cooldown := profile first.
+					repair := profile second.
+					self
+						assert: (encounter armorRepairFractionOnDepletionAt: 1)
+						closeTo: repair.
+					self assert: (encounter armorRepairFractionOnDepletionAt: 1) equals: 0.
+					self
+						assert: (encounter armorRepairFractionOnDepletionAt: cooldown + 0.99)
+						equals: 0.
+					self
+						assert: (encounter armorRepairFractionOnDepletionAt: cooldown + 1)
+						closeTo: repair.
+					self
+						assert: (encounter armorRepairFractionOnDepletionAt: cooldown + 1)
+						equals: 0.
+					self
+						assert: (encounter armorRepairFractionOnDepletionAt: cooldown * 2 + 1)
+						closeTo: repair ] ]
 ]
 
 { #category : 'tests' }

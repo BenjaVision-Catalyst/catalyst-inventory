@@ -2461,3 +2461,11 @@ The existing `CIThatGameLaunchInventoryTest>>testPositionAndDamageGearTalentsAft
 The linked balance workbook and retained snapshot agree at `Gear Talents!D13:G13`, `K13` and Closer's named gear row at `Gear Named + Exotics!D39:G39`. F13 gives standard and Perfect PvE amplification of 15% and 20% for total Weapon Damage and Gadget Damage against pulsed enemies. Closer's named entry confirms the Perfect PvE value. K13 gives 10% and 15% in PvP.
 
 Live GT already matches these profiles through the shared Spotter encounter rule. Standard Spotter rolls on eligible workbook brand chests and Closer carries fixed Perfect Spotter. The existing `CIThatGameLaunchInventoryTest>>testPositionAndDamageGearTalentsAfterReload` generates, equips and reloads both variants and checks neutral and amplified results against unpulsed and pulsed targets in both modes. The shared catalog runner already uses this test for Closer. Pulse lifetime and composition with other amplifiers remain outside this rule.
+
+### Unbreakable and Perfect Unbreakable
+
+F14 gives standard and Perfect PvE armor repair of 95% and 100% on depletion with 60- and 55-second cooldowns. `Gear Named + Exotics!F35:G35` confirms the Perfect PvE profile on Zero F’s. Live GT already matches both PvE profiles and uses one depletion rule.
+
+H14 gives PvP repair of 50% and 55% with 60- and 55-second cooldowns. K14 gives 30% and 50% with a shared 50-second cooldown. GT previously retained both cells and left PvP unresolved. Page 4 of Ubisoft's later TUY8S3.1 balance table gives 20% standard and 35% Perfect with a shared 30-second cooldown under New PvP Changes. GT now uses those values to resolve the conflict and retains both original workbook cells in the mode profiles. [Official PvP balance table](https://ubi.li/xhDwf)
+
+`CIThatGameLaunchInventoryTest>>testUnbreakableAfterReload` generates, equips and reloads a standard chest and Zero F’s. It verifies each mode's repair fraction, immediate retrigger rejection, the boundary before and at cooldown expiry, and cooldown restart. The shared catalog runner now uses the reload check for Zero F’s. The rule takes an armor depletion event from the caller. Damage overflow and composition with other repair modifiers remain unspecified.
