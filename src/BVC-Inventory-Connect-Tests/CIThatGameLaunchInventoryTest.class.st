@@ -8117,6 +8117,115 @@ CIThatGameLaunchInventoryTest >> testMementoPreservesThreeCoreAttributesAfterRel
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testMosquitoSongAfterReload [
+	| catalog type store agents encounters shared hit activation |
+	catalog := CIGameItemTypes buildCatalog.
+	type := catalog typeAt: 'weapon.pistol.exotic.Mosquito'.
+	store := CIInventoryReadStore new.
+	agents := #('first' 'second').
+	self startInventory.
+	agents
+		do: [ :agent | 
+			| item |
+			item := store
+					grantItem: agent
+					type: type id
+					values: {'weaponDamage' -> 0.10} asDictionary
+					from: catalog
+					forOwner: agent
+					using: [ 0.5 ].
+			self assert: item talentIdentifier equals: type id , '.talent'.
+			service replaceReadRows: {item} forOwner: agent.
+			service
+				equipWeapon: agent
+				inSlot: type slotIdentifier
+				forVerifiedUser: agent ].
+	service stop.
+	service := nil.
+	self startInventory.
+	encounters := (agents
+			collect: [ :agent | agent -> (service exoticWeaponEncounterFor: agent forVerifiedUser: agent) ])
+			asDictionary.
+	self
+		assert: (encounters at: 'first') evidence
+		equals: 'Weapons Named + Exotics!E183'.
+	shared := CIMosquitoSongEncounter new.
+	hit := [ :agent :target :time | 
+		(encounters at: agent)
+			mosquitoSongHitFrom: agent
+			agent: agent
+			enemy: target
+			shared: shared
+			at: time ].
+	self
+		assert: ((encounters at: 'first')
+				mosquitoSongHitFrom: 'wrong'
+				agent: 'first'
+				enemy: 'a'
+				shared: shared
+				at: 0) isNil.
+	self
+		assert: (hit
+				value: 'first'
+				value: nil
+				value: 0) isNil.
+	self assert: (shared stackCountOn: 'a' at: 0) equals: 0.
+	self
+		assert: (hit
+				value: 'first'
+				value: 'a'
+				value: 0) isNil.
+	self
+		assert: (hit
+				value: 'second'
+				value: 'a'
+				value: 4) isNil.
+	self assert: (shared stackCountOn: 'a' at: 4.99) equals: 2.
+	self assert: (shared stackCountOn: 'a' at: 5) equals: 1.
+	self
+		assert: (hit
+				value: 'first'
+				value: 'b'
+				value: 5) isNil.
+	3
+		timesRepeat: [ self
+				assert: (hit
+						value: 'first'
+						value: 'a'
+						value: 5) isNil ].
+	self assert: (shared stackCountOn: 'a' at: 5) equals: 4.
+	self assert: (shared stackCountOn: 'b' at: 5) equals: 1.
+	activation := hit
+			value: 'second'
+			value: 'a'
+			value: 6.
+	self assert: activation targetIdentifier equals: 'a'.
+	self
+		assert: (activation forcedAgentIdentifierDescription read: activation)
+		equals: 'second'.
+	self assert: activation expiresAt equals: 11.
+	self assert: (activation forcedAgentAt: 10.99) equals: 'second'.
+	self
+		assert: (activation damageMultiplierForLayer: #armor at: 10.99)
+		equals: 5 / 4.
+	self
+		assert: (activation damageMultiplierForLayer: #armorPlating at: 10.99)
+		equals: 5 / 4.
+	self assert: (activation damageMultiplierForLayer: #health at: 10.99) equals: 1.
+	self assert: (activation forcedAgentAt: 11) isNil.
+	self assert: (activation damageMultiplierForLayer: #armor at: 11) equals: 1.
+	self assert: (shared stackCountOn: 'a' at: 6) equals: 0.
+	self assert: (shared stackCountOn: 'b' at: 6) equals: 0.
+	self
+		assert: (hit
+				value: 'first'
+				value: 'b'
+				value: 7) isNil.
+	shared := CIMosquitoSongEncounter new.
+	self assert: (shared stackCountOn: 'b' at: 0) equals: 0
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testMurakamiAndOrtizReficereThresholdsAndUpgrades [
 	| catalog runner loadout activate murakami ortizReficere |
 	catalog := CIGameItemTypes buildCatalog.

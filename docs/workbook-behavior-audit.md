@@ -2304,3 +2304,11 @@ The current workbook export agrees with the retained snapshot at `Weapons Named 
 GT exposes fully automatic mode on the Tempest shot profile and applies a 1.25× multiplier during the window after the caller reports the owner's Shield break. A subsequent break refreshes the window. The workbook leaves repeat-event stacking, weapon swap behavior, and composition with other damage amplifiers unspecified. Trigger scheduling and Shield-break detection remain with the caller.
 
 `CIThatGameLaunchInventoryTest>>testTempestRestrainedAfterReload` generates, equips and reloads Tempest, then verifies its fire mode, eligible shot source, the immediate and exact expiry boundaries, refresh, and a fresh encounter. Mosquito Song at `E183` follows in workbook order.
+
+### Mosquito — Mosquito Song
+
+The current workbook export agrees with the retained snapshot at `Weapons Named + Exotics!C183`, `E183:F183` and `J183`. The existing Mosquito pins Mosquito Song. Hits add shared stacks per enemy. On the fifth stack, that enemy targets the last player to add a stack for five seconds. The editor's note specifies that the +25% damage amplifier applies to armor and armor plating.
+
+GT expires each pending stack five seconds after its hit. Activation consumes the triggering stacks and clears pending stacks on other enemies. The resulting armor and plating multiplier uses the same five-second window as forced targeting. E183 leaves the precise decay schedule, the separate amplifier duration, repeat activation during an active window and interactions with other effects unspecified. The caller supplies agent identity and one shared combat state for the participating weapon encounters.
+
+`CIThatGameLaunchInventoryTest>>testMosquitoSongAfterReload` generates, equips and reloads Mosquitos for two owners. It checks shared hits, exact stack expiry, the fifth-hit player, cross-target reset, armor, plating and health multipliers, and effect expiry.
