@@ -2625,3 +2625,11 @@ The linked balance workbook and retained snapshot agree at `Gear Talents!D33:G33
 Live GT already matches this evidence. Eligible ordinary backpacks can roll Composure, and Bulldog carries fixed Perfect Composure. Both use one rule that grants the bonus in cover and clears it on leaving cover, including during a cover-to-cover move. The workbook leaves modifier composition unspecified.
 
 `CIThatGameLaunchInventoryTest>>testComposureAfterReload` generates, equips and reloads both variants and verifies the bonus, cover-to-cover movement, re-entry and exposure. The shared catalog runner now includes this check for Bulldog. The gameplay rule needed no changes.
+
+### Concussion and Perfect Concussion
+
+The linked balance workbook and retained snapshot agree at `Gear Talents!D34:G34`. F34 gives 10% standard and 20% Perfect total Weapon Damage on a headshot for 1.5 seconds, or five seconds with a Marksman Rifle. A headshot kill also grants 15% for ten seconds. The two windows can overlap for 25% or 35%. H34 and K34 are blank. No named gear row assigns Perfect Concussion.
+
+Live GT lacked both definitions and the shared encounter rule. Standard Concussion now rolls on eligible workbook brand backpacks. Perfect uses the same rule and overrides only the headshot bonus. The caller reports an enemy weapon hit, whether it was a headshot and a kill, and the weapon class. GT refreshes each window independently when its trigger recurs. The workbook leaves PvP, same-window refresh behavior and interaction with other modifiers unspecified.
+
+`CIThatGameLaunchInventoryTest>>testConcussionAfterReload` generates, equips and reloads both variants, then checks body-shot rejection, the ordinary and Marksman Rifle timers, overlap and separate expiry. The test permits Perfect in its local generation catalog to verify an owned instance. Production acquisition for Perfect remains unspecified, so the standard pools contain only the standard variant and the named-item runner has no associated item.

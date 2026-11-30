@@ -3734,6 +3734,81 @@ CIThatGameLaunchInventoryTest >> testComposureAfterReload [
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testConcussionAfterReload [
+	| catalog store runner standard specs |
+	catalog := CIGameItemTypes buildCatalog.
+	store := CIInventoryReadStore new.
+	runner := CIGearCatalogRunner new.
+	standard := catalog activeDefinitions
+			detect: [ :type | (catalog talentPoolFor: type id) includes: 'concussion' ].
+	specs := {{standard id.
+				'concussion'.
+				0.10}.
+			{standard id.
+				'perfectConcussion'.
+				0.20}}.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| id type pool item |
+			id := spec second.
+			type := catalog typeAt: spec first.	"The workbook documents Perfect values without an acquisition item."
+			id = 'perfectConcussion' ifTrue: [ catalog talentPool: {id} for: type id ].
+			pool := catalog talentPoolFor: type id.
+			item := store
+					grantItem: id
+					type: type id
+					values: (runner
+							generationValuesFor: type generationLayout
+							layoutBoundary: #maximum)
+					from: catalog
+					forOwner: id
+					using: [ ((pool indexOf: id) - 0.5) / pool size ].
+			self assert: item talentIdentifier equals: id.
+			item equippedSlotIdentifier: 'Backpack'.
+			service replaceReadRows: {item} forOwner: id ].
+	service stop.
+	service := nil.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| encounter bonus |
+			self assert: ((catalog talentAt: spec second) parametersForMode: #pvp) isNil.
+			encounter := service
+					pveGearTalentEncounterFor: spec second
+					forVerifiedUser: spec second.
+			bonus := spec third.
+			encounter
+				recordConcussionEnemyWeaponHitHeadshot: false
+				killed: true
+				weaponClass: #rifle
+				at: 0.
+			self assert: (encounter totalWeaponDamageBonusAt: 0) equals: 0.
+			encounter
+				recordConcussionEnemyWeaponHitHeadshot: true
+				killed: false
+				weaponClass: #rifle
+				at: 1.
+			self assert: (encounter totalWeaponDamageBonusAt: 2.49) closeTo: bonus.
+			self assert: (encounter totalWeaponDamageBonusAt: 2.5) equals: 0.
+			encounter
+				recordConcussionEnemyWeaponHitHeadshot: true
+				killed: true
+				weaponClass: #marksmanRifle
+				at: 3.
+			self assert: (encounter totalWeaponDamageBonusAt: 7.99) closeTo: bonus + 0.15.
+			self assert: (encounter totalWeaponDamageBonusAt: 8) closeTo: 0.15.
+			encounter
+				recordConcussionEnemyWeaponHitHeadshot: true
+				killed: false
+				weaponClass: #rifle
+				at: 12.
+			self assert: (encounter totalWeaponDamageBonusAt: 12) closeTo: bonus + 0.15.
+			self assert: (encounter totalWeaponDamageBonusAt: 13) closeTo: bonus.
+			self assert: (encounter totalWeaponDamageBonusAt: 13.5) equals: 0 ]
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testCoreStrengthCoreChoicesSurviveReload [
 	| catalog store type slot runner values snapshot |
 	catalog := CIGameItemTypes buildCatalog.
@@ -13369,7 +13444,7 @@ CIThatGameLaunchInventoryTest >> testRegularFamilyGearGeneratesAndReloads [
 		replaceRows: (store allRowsForOwner: 'families')
 		forOwner: 'families'.
 	restored := (CIInventorySnapshotStore at: path) allRowsForOwner: 'families'.
-	self assert: restored size equals: 1583.
+	self assert: restored size equals: 1620.
 	restored
 		do: [ :row | 
 			self
