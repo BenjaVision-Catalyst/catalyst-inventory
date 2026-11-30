@@ -3912,8 +3912,9 @@ CIThatGameLaunchInventoryTest >> testCombinedArmsAfterReload [
 			detect: [ :type | (catalog talentPoolFor: type id) includes: 'combinedArms' ].
 	specs := {{standard id.
 				'combinedArms'.
-				0.25}.
-			#('gear.backpack.named.ForceMultiplier' 'perfectCombinedArms' 0.30)}.
+				0.25.
+				0.12}.
+			#('gear.backpack.named.ForceMultiplier' 'perfectCombinedArms' 0.30 0.16)}.
 	self startInventory.
 	specs
 		do: [ :spec | 
@@ -3938,21 +3939,30 @@ CIThatGameLaunchInventoryTest >> testCombinedArmsAfterReload [
 	self startInventory.
 	specs
 		do: [ :spec | 
-			| encounter talent |
-			talent := catalog talentAt: spec second.
-			self assert: (talent modeProfileFor: #pvp) status equals: #unspecified.
-			encounter := service
-					pveGearTalentEncounterFor: spec second
-					forVerifiedUser: spec second.
-			self assert: (encounter totalSkillDamageBonusAt: 0) equals: 0.
-			encounter recordEnemyShotCritical: false at: 1.
-			self assert: (encounter totalSkillDamageBonusAt: 1) closeTo: spec third.
-			self assert: (encounter totalSkillDamageBonusAt: 3.99) closeTo: spec third.
-			self assert: (encounter totalSkillDamageBonusAt: 4) equals: 0.
-			encounter recordEnemyShotCritical: true at: 5.
-			encounter recordEnemyShotCritical: false at: 7.
-			self assert: (encounter totalSkillDamageBonusAt: 9.99) closeTo: spec third.
-			self assert: (encounter totalSkillDamageBonusAt: 10) equals: 0 ]
+			#(pve pvp)
+				do: [ :mode | 
+					| encounter bonus duration |
+					encounter := service
+							gearTalentEncounterFor: spec second
+							forVerifiedUser: spec second
+							mode: mode.
+					bonus := mode = #pve ifTrue: [ spec third ] ifFalse: [ spec fourth ].
+					duration := mode = #pve ifTrue: [ 3 ] ifFalse: [ 4 ].
+					self assert: (encounter totalSkillDamageBonusAt: 0) equals: 0.
+					encounter recordEnemyShotCritical: false at: 1.
+					self assert: (encounter totalSkillDamageBonusAt: 1) closeTo: bonus.
+					self
+						assert: (encounter totalSkillDamageBonusAt: duration + 0.99)
+						closeTo: bonus.
+					self assert: (encounter totalSkillDamageBonusAt: duration + 1) equals: 0.
+					encounter recordEnemyShotCritical: true at: duration + 2.
+					encounter recordEnemyShotCritical: false at: duration + 3.
+					self
+						assert: (encounter totalSkillDamageBonusAt: duration * 2 + 2.99)
+						closeTo: bonus.
+					self
+						assert: (encounter totalSkillDamageBonusAt: duration * 2 + 3)
+						equals: 0 ] ]
 ]
 
 { #category : 'tests' }
