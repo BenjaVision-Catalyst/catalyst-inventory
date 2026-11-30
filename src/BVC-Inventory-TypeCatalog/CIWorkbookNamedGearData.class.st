@@ -1084,6 +1084,15 @@ CIWorkbookNamedGearData class >> registerFixedTalentChestsIn: catalog [
 				#chestHitStatus -> #bleed.
 				#chestHitCooldownSeconds -> 20} asDictionary
 		in: catalog.
+	(catalog talentAt: 'perfectTrauma')
+		modeProfile: (CITalentModeProfile
+				status: #documented
+				parameters: {#headHitCooldownSeconds -> 25.
+						#chestHitCooldownSeconds -> 25} asDictionary
+				sources: {'Gear Talents!K23'
+							-> ((catalog talentReferenceAt: 'Gear Talents!D23') fieldAt: #dzPvpDescription)}
+						asDictionary)
+		for: #pvp.
 	self
 		registerFixedTalentGear: (catalog namedGearReferenceAt: 'Carpenter')
 		minors: minors

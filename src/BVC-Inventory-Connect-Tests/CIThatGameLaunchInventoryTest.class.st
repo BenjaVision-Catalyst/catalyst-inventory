@@ -26,7 +26,8 @@ CIThatGameLaunchInventoryTest >> assertSignatureAmmo: grant personal: personal g
 { #category : 'tests' }
 CIThatGameLaunchInventoryTest >> catalogCombatCoverageReport [
 	| checks resultsBySelector |
-	checks := {#madBomber -> #(testMadBomberAfterReload).
+	checks := {#trauma -> #(testTraumaAfterReload).
+			#madBomber -> #(testMadBomberAfterReload).
 			#efficient -> #(testEfficientAfterReload).
 			#entrench -> #(testEntrenchAfterReload).
 			#protectedReload -> #(testProtectedReloadAfterReload).
@@ -2875,8 +2876,8 @@ CIThatGameLaunchInventoryTest >> testCatalogCombatCoverageReportsUnimplementedTa
 	counts := Bag new.
 	report do: [ :row | counts add: row third ].
 	self assert: report size equals: 85.
-	self assert: (counts occurrencesOf: #passed) equals: 34.
-	self assert: (counts occurrencesOf: #needsExecutableRule) equals: 37.
+	self assert: (counts occurrencesOf: #passed) equals: 35.
+	self assert: (counts occurrencesOf: #needsExecutableRule) equals: 36.
 	self assert: (counts occurrencesOf: #noTalent) equals: 14.
 	self assert: (counts occurrencesOf: #failed) equals: 0.
 	self
@@ -13137,7 +13138,7 @@ CIThatGameLaunchInventoryTest >> testRegularFamilyGearGeneratesAndReloads [
 		replaceRows: (store allRowsForOwner: 'families')
 		forOwner: 'families'.
 	restored := (CIInventorySnapshotStore at: path) allRowsForOwner: 'families'.
-	self assert: restored size equals: 1324.
+	self assert: restored size equals: 1361.
 	restored
 		do: [ :row | 
 			self
@@ -17302,6 +17303,102 @@ CIThatGameLaunchInventoryTest >> testTransfusionCombatEventsAfterReload [
 	encounter := service exoticWeaponEncounterFor: id forVerifiedUser: id.
 	self assert: encounter transfusionStacks equals: 0.
 	self deny: (encounter transfusionGuaranteesHeadshotsFrom: id at: 0)
+]
+
+{ #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testTraumaAfterReload [
+	| catalog store runner standard specs |
+	catalog := CIGameItemTypes buildCatalog.
+	store := CIInventoryReadStore new.
+	runner := CIGearCatalogRunner new.
+	standard := catalog activeDefinitions
+			detect: [ :type | (catalog talentPoolFor: type id) includes: 'trauma' ].
+	specs := {{standard id.
+				'trauma'.
+				30.
+				35}.
+			#('gear.chest.named.Cherished' 'perfectTrauma' 20 25)}.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| id type pool item |
+			id := spec second.
+			type := catalog typeAt: spec first.
+			pool := catalog talentPoolFor: type id.
+			item := store
+					grantItem: id
+					type: type id
+					values: (runner
+							generationValuesFor: type generationLayout
+							layoutBoundary: #maximum)
+					from: catalog
+					forOwner: id
+					using: [ ((pool indexOf: id) - 0.5) / pool size ].
+			self assert: item talentIdentifier equals: id.
+			item equippedSlotIdentifier: 'Chest'.
+			service replaceReadRows: {item} forOwner: id ].
+	service stop.
+	service := nil.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			#(pve pvp)
+				do: [ :mode | 
+					| encounter cooldown application |
+					encounter := service
+							gearTalentEncounterFor: spec second
+							forVerifiedUser: spec second
+							mode: mode.
+					cooldown := mode = #pve ifTrue: [ spec third ] ifFalse: [ spec fourth ].
+					self
+						assert: (encounter
+								traumaStatusOnEnemyWeaponHit: 'enemy'
+								region: #arm
+								at: 0) isNil.
+					self
+						assert: (encounter
+								traumaStatusOnEnemyWeaponHit: nil
+								region: #head
+								at: 0) isNil.
+					application := encounter
+							traumaStatusOnEnemyWeaponHit: 'first'
+							region: #head
+							at: 1.
+					self assert: application statusIdentifier equals: #blind.
+					self assert: application targetIdentifier equals: 'first'.
+					self assert: application durationSeconds isNil.
+					application := encounter
+							traumaStatusOnEnemyWeaponHit: 'second'
+							region: #chest
+							at: 2.
+					self assert: application statusIdentifier equals: #bleed.
+					self assert: application targetIdentifier equals: 'second'.
+					self assert: application durationSeconds isNil.
+					self
+						assert: (encounter
+								traumaStatusOnEnemyWeaponHit: 'third'
+								region: #head
+								at: cooldown + 0.99) isNil.
+					application := encounter
+							traumaStatusOnEnemyWeaponHit: 'third'
+							region: #head
+							at: cooldown + 1.
+					self assert: application statusIdentifier equals: #blind.
+					self
+						assert: (encounter
+								traumaStatusOnEnemyWeaponHit: 'third'
+								region: #head
+								at: cooldown + 1) isNil.
+					self
+						assert: (encounter
+								traumaStatusOnEnemyWeaponHit: 'third'
+								region: #chest
+								at: cooldown + 1.99) isNil.
+					application := encounter
+							traumaStatusOnEnemyWeaponHit: 'third'
+							region: #chest
+							at: cooldown + 2.
+					self assert: application statusIdentifier equals: #bleed ] ]
 ]
 
 { #category : 'tests' }

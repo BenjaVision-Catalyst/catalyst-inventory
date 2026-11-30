@@ -2535,3 +2535,11 @@ The linked balance workbook and retained snapshot agree at `Gear Talents!D22:G22
 Live GT already had the standard roll and shared mark and cooldown behavior in PvE. The missing documented PvP profile now reuses the PvE parameters. GT floors reductions at zero, retains the mark when no cooldown is active, and accepts a new mark when its four-second cooldown ends. The workbook leaves mark lifetime and interaction with other cooldown changes unspecified.
 
 The extended `CIThatGameLaunchInventoryTest>>testTagTeamConsumesLatestMarkOnlyToReduceActiveCooldowns` generates, equips and reloads a standard chest and tests both modes. It verifies mark replacement, off-target hits, no-active-cooldown hits, mark consumption and clamped reductions, and the exact cooldown boundary. Tag Team has no named item for the named-gear combat coverage runner.
+
+### Trauma and Perfect Trauma
+
+The linked balance workbook and retained snapshot agree at `Gear Talents!D23:G23`, `K23` and `Gear Named + Exotics!D40:G40`. F23 assigns Blind to head hits and Bleed to chest hits, with 30-second standard and 20-second Perfect cooldowns for each. Cherished's named row confirms the Perfect PvE profile. K23 sets 35-second standard and 25-second Perfect cooldowns for each effect in PvP.
+
+Ordinary workbook brand chests can roll Trauma. Cherished retains its fixed Perfect talent and typed layout. Both use one equipped encounter rule that returns a status application to the hit enemy. GT interprets the separate cooldown statements as independent timers for Blind and Bleed, shared across targets within the encounter. Other hit regions leave both timers alone. Status duration, Bleed damage and composition with other status effects remain unspecified.
+
+`CIThatGameLaunchInventoryTest>>testTraumaAfterReload` generates, equips and reloads both variants and verifies both modes, region and target eligibility, independent cooldowns, exact expiry and restart, and status applications without inferred durations. The shared catalog runner now checks Cherished.
