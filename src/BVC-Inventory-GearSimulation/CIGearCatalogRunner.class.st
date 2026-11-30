@@ -195,7 +195,7 @@ CIGearCatalogRunner >> inventorySignatureFor: item [
 
 { #category : 'verification' }
 CIGearCatalogRunner >> mechanicTalentGroups [
-	^ #(#(gunslinger 'perfectGunslinger') #(kineticMomentum 'perfectKineticMomentum') #(explosiveDelivery 'perfectlyExplosiveDelivery') #(glassCannon 'perfectGlassCannon') #(spotter 'perfectSpotter') #(braced 'perfectBraced') #(equippedEffects 'killConfirmed' 'resourceful') #(grenadeRefund 'oneInTheHandTwoInTheBag') #(armorKitUtility 'perfectEnergize') #(revive 'combatMedic') #(hiveTransfer 'transferenceOverclock') #(cooldownReduction 'perfectlyCalculated' 'perfectOverclock') #(cooldownReset 'perfectlySkilled') #(damageLifecycle 'perfectComposure' 'perfectObliterate' 'perfectOverwatch' 'perfectCombinedArms' 'perfectTechSupport') #(armorBreak 'perfectUnbreakable') #(deploymentArming 'perfectlyTamperProof') #(statusSpread 'perfectCreepingDeath'))
+	^ #(#(focus 'perfectFocus') #(gunslinger 'perfectGunslinger') #(kineticMomentum 'perfectKineticMomentum') #(explosiveDelivery 'perfectlyExplosiveDelivery') #(glassCannon 'perfectGlassCannon') #(spotter 'perfectSpotter') #(braced 'perfectBraced') #(equippedEffects 'killConfirmed' 'resourceful') #(grenadeRefund 'oneInTheHandTwoInTheBag') #(armorKitUtility 'perfectEnergize') #(revive 'combatMedic') #(hiveTransfer 'transferenceOverclock') #(cooldownReduction 'perfectlyCalculated' 'perfectOverclock') #(cooldownReset 'perfectlySkilled') #(damageLifecycle 'perfectComposure' 'perfectObliterate' 'perfectOverwatch' 'perfectCombinedArms' 'perfectTechSupport') #(armorBreak 'perfectUnbreakable') #(deploymentArming 'perfectlyTamperProof') #(statusSpread 'perfectCreepingDeath'))
 ]
 
 { #category : 'verification' }

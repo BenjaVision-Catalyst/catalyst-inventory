@@ -2376,3 +2376,11 @@ The linked balance workbook export matches the retained migration snapshot at `G
 The standard talent can roll on ordinary workbook brand chests. Robin keeps its fixed Perfect talent and existing generation layout. One encounter rule starts the buff on an observed swap between distinct weapons. Swapping again during the buff clears it and suppresses reactivation for five seconds in PvE or four seconds in PvP. An event during suppression does not extend the timer. Both timers expire at their exact boundaries. The workbook leaves special weapon eligibility and composition with other damage bonuses unspecified.
 
 `CIThatGameLaunchInventoryTest>>testGunslingerAfterReload` generates and equips a standard chest and Robin, reloads both through the service and drives swaps in both modes. It checks invalid swaps, activation, expiry, early loss, suppression and reactivation at the boundary. The shared catalog runner checks Robin.
+
+### Focus and Perfect Focus
+
+The Gear Talents row at D5 and the Pristine Example row at `Gear Named + Exotics!D43:G43` agree on Perfect Focus in PvE. F5 gives standard and Perfect damage bonuses of 5% and 6% per full second. K5 gives 7% and 10% in PvP. The standard cap is 50% and the Perfect cap is 60% in both modes. Ordinary workbook brand chests can roll Focus. Pristine Example retains its fixed Perfect talent and typed generation layout.
+
+One encounter rule tracks continuous aim through a scope with at least 8× magnification. GT starts a fresh ramp on eligible aim, keeps its start time through repeated eligible observations, and clears it when aim or qualifying scope is lost. The workbook does not specify reset or retention after interruption. GT uses immediate reset and leaves interactions with other damage bonuses unspecified.
+
+`CIThatGameLaunchInventoryTest>>testFocusAfterReload` generates, equips and reloads a standard chest and Pristine Example. It verifies both mode profiles, minimum magnification, the first full-second boundary, continued aim, caps, reset and reacquisition. The shared catalog runner checks Pristine Example.

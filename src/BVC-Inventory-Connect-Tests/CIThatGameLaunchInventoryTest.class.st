@@ -26,7 +26,8 @@ CIThatGameLaunchInventoryTest >> assertSignatureAmmo: grant personal: personal g
 { #category : 'tests' }
 CIThatGameLaunchInventoryTest >> catalogCombatCoverageReport [
 	| checks resultsBySelector |
-	checks := {#gunslinger -> #(testGunslingerAfterReload).
+	checks := {#focus -> #(testFocusAfterReload).
+			#gunslinger -> #(testGunslingerAfterReload).
 			#kineticMomentum -> #(testKineticMomentumAfterReload).
 			#explosiveDelivery -> #(testExplosiveDeliveryAfterReload).
 			#glassCannon -> #(testPositionAndDamageGearTalentsAfterReload).
@@ -2863,8 +2864,8 @@ CIThatGameLaunchInventoryTest >> testCatalogCombatCoverageReportsUnimplementedTa
 	counts := Bag new.
 	report do: [ :row | counts add: row third ].
 	self assert: report size equals: 85.
-	self assert: (counts occurrencesOf: #passed) equals: 25.
-	self assert: (counts occurrencesOf: #needsExecutableRule) equals: 46.
+	self assert: (counts occurrencesOf: #passed) equals: 26.
+	self assert: (counts occurrencesOf: #needsExecutableRule) equals: 45.
 	self assert: (counts occurrencesOf: #noTalent) equals: 14.
 	self assert: (counts occurrencesOf: #failed) equals: 0.
 	self
@@ -5785,6 +5786,98 @@ CIThatGameLaunchInventoryTest >> testFixedTalentGearGeneratesAndReloads [
 			self
 				assert: item talentIdentifier
 				equals: (cases detect: [ :spec | spec first = item itemIdentifier ]) second ]
+]
+
+{ #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testFocusAfterReload [
+	| catalog store runner standard specs |
+	catalog := CIGameItemTypes buildCatalog.
+	store := CIInventoryReadStore new.
+	runner := CIGearCatalogRunner new.
+	standard := catalog activeDefinitions
+			detect: [ :type | (catalog talentPoolFor: type id) includes: 'focus' ].
+	specs := {{standard id.
+				'focus'.
+				0.05.
+				0.07.
+				0.50}.
+			#('gear.chest.named.PristineExample' 'perfectFocus' 0.06 0.10 0.60)}.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| id type pool item |
+			id := spec second.
+			type := catalog typeAt: spec first.
+			pool := catalog talentPoolFor: type id.
+			item := store
+					grantItem: id
+					type: type id
+					values: (runner
+							generationValuesFor: type generationLayout
+							layoutBoundary: #maximum)
+					from: catalog
+					forOwner: id
+					using: [ ((pool indexOf: id) - 0.5) / pool size ].
+			self assert: item talentIdentifier equals: id.
+			item equippedSlotIdentifier: 'Chest'.
+			service replaceReadRows: {item} forOwner: id ].
+	service stop.
+	service := nil.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			#(pve pvp)
+				do: [ :mode | 
+					| encounter rate cap |
+					encounter := service
+							gearTalentEncounterFor: spec second
+							forVerifiedUser: spec second
+							mode: mode.
+					rate := mode = #pve ifTrue: [ spec third ] ifFalse: [ spec fourth ].
+					cap := spec fifth.
+					self
+						deny: (encounter
+								recordFocusAiming: false
+								scopedAtMagnification: 8
+								at: 0).
+					self
+						deny: (encounter
+								recordFocusAiming: true
+								scopedAtMagnification: 7.99
+								at: 1).
+					self assert: (encounter totalWeaponDamageBonusAt: 2) equals: 0.
+					self
+						assert: (encounter
+								recordFocusAiming: true
+								scopedAtMagnification: 8
+								at: 2).
+					self assert: (encounter totalWeaponDamageBonusAt: 2.99) equals: 0.
+					self assert: (encounter totalWeaponDamageBonusAt: 3) closeTo: rate.
+					self
+						assert: (encounter
+								recordFocusAiming: true
+								scopedAtMagnification: 8
+								at: 3.5).
+					self assert: (encounter totalWeaponDamageBonusAt: 4) closeTo: 2 * rate.
+					self assert: (encounter totalWeaponDamageBonusAt: 20) closeTo: cap.
+					self
+						deny: (encounter
+								recordFocusAiming: false
+								scopedAtMagnification: 8
+								at: 20).
+					self assert: (encounter totalWeaponDamageBonusAt: 20) equals: 0.
+					self
+						assert: (encounter
+								recordFocusAiming: true
+								scopedAtMagnification: 12
+								at: 21).
+					self assert: (encounter totalWeaponDamageBonusAt: 22) closeTo: rate.
+					self
+						deny: (encounter
+								recordFocusAiming: true
+								scopedAtMagnification: nil
+								at: 22).
+					self assert: (encounter totalWeaponDamageBonusAt: 22) equals: 0 ] ]
 ]
 
 { #category : 'tests' }
@@ -12188,7 +12281,7 @@ CIThatGameLaunchInventoryTest >> testRegularFamilyGearGeneratesAndReloads [
 		replaceRows: (store allRowsForOwner: 'families')
 		forOwner: 'families'.
 	restored := (CIInventorySnapshotStore at: path) allRowsForOwner: 'families'.
-	self assert: restored size equals: 917.
+	self assert: restored size equals: 954.
 	restored
 		do: [ :row | 
 			self

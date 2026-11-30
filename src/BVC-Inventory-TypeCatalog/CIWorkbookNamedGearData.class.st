@@ -1062,6 +1062,14 @@ CIWorkbookNamedGearData class >> registerFixedTalentChestsIn: catalog [
 				#totalWeaponDamagePerSecond -> 0.06.
 				#maximumTotalWeaponDamageBonus -> 0.60} asDictionary
 		in: catalog.
+	(catalog talentAt: 'perfectFocus')
+		modeProfile: (CITalentModeProfile
+				status: #documented
+				parameters: {#totalWeaponDamagePerSecond -> 0.10} asDictionary
+				sources: {'Gear Talents!K5'
+							-> ((catalog talentReferenceAt: 'Gear Talents!D5') fieldAt: #dzPvpDescription)}
+						asDictionary)
+		for: #pvp.
 	self
 		registerFixedTalentGear: (catalog namedGearReferenceAt: 'Sleight')
 		minors: minors
