@@ -2707,3 +2707,11 @@ Standard Adrenaline Rush now rolls on eligible workbook brand backpacks, and Mat
 Standard Galvanize now rolls on eligible workbook brand backpacks. Lavoisier retains its fixed Perfect talent. Both use one encounter rule. The caller supplies a confirmed status application, the wearer's Armor, and eligible ally distances measured from the affected enemy. GT includes the exact boundary and returns the wearer grant independently of ally distance. In PvP, the cooldown applies across targets. PvE has no documented cooldown. Stacking and replacement of existing Bonus Armor grants remain unspecified.
 
 `CIThatGameLaunchInventoryTest>>testGalvanizeAfterReload` generates, equips and reloads both variants. It checks both modes, all four status triggers, ineligible events, recipient scope, range, duration and the exact PvP cooldown boundary. The shared catalog runner now checks Lavoisier.
+
+### Calculated and Perfectly Calculated
+
+The linked balance workbook and retained snapshot agree at `Gear Talents!D45:G45` and `Gear Named + Exotics!D19:G19`. Kills from cover reduce Gadget cooldowns by 10% standard or 15% Perfect. Battery Pack's named row confirms the Perfect value. H45 and K45 are blank, and the cooldown calculation basis is unspecified.
+
+Live GT already has the standard roll, Battery Pack's fixed Perfect talent and one rule reporting the documented fraction on a kill from cover. It reports zero while exposed or in cover-to-cover movement. The caller applies the reduction to Gadget cooldowns. This batch leaves the gameplay rule intact.
+
+The extended `CIThatGameLaunchInventoryTest>>testCalculatedVariantsReportCooldownReductionOnlyOnKillsFromCover` generates, equips and reloads both variants, then checks the fractions, repeated kills in cover, movement, re-entry, exposure and unresolved PvP profiles. The shared catalog runner uses the extended check for Battery Pack. D44 Energize was also rechecked against the workbook and its existing reload test.

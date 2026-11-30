@@ -9,7 +9,7 @@ The sweep covers 85 non-holster workbook pieces. The runner executes shared GT c
 - Perfect Energize — gear.backpack.named.Axel (verified after generation and reload)
 - Perfectly Unstoppable Force — gear.backpack.named.Backbone
 - Transference Overclock — gear.gloves.exotic.BTSUDatagloves
-- Perfectly Calculated — gear.backpack.named.BatteryPack
+- Perfectly Calculated — gear.backpack.named.BatteryPack (verified after generation and reload)
 - Combat Medic — gear.backpack.exotic.BirdiesQuickFixPack
 - Perfect Composure — gear.backpack.named.Bulldog (verified after generation and reload)
 - Perfectly Skilled — gear.chest.named.CaesarsGuard (verified after generation and reload)

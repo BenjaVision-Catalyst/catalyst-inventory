@@ -2821,36 +2821,67 @@ CIThatGameLaunchInventoryTest >> testCaduceusPTSCombatEvents [
 
 { #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testCalculatedVariantsReportCooldownReductionOnlyOnKillsFromCover [
-	| catalog reference standard perfect |
+	| catalog store runner standard specs |
 	catalog := CIGameItemTypes buildCatalog.
-	reference := catalog talentReferenceAt: 'Gear Talents!D45'.
-	standard := CIGearTalentEncounter
-			talent: (catalog talentAt: reference talentIdentifier).
-	perfect := CIGearTalentEncounter
-			talent: (catalog talentAt: reference perfectTalentIdentifier).
-	self
-		assert: (standard gadgetCooldownReductionFractionOnEnemyKillAt: 0)
-		equals: 0.
-	standard coverState: #inCover at: 1.
-	self
-		assert: (standard gadgetCooldownReductionFractionOnEnemyKillAt: 1)
-		equals: 0.10.
-	self
-		assert: (standard gadgetCooldownReductionFractionOnEnemyKillAt: 2)
-		equals: 0.10.
-	standard coverState: #exposed at: 3.
-	self
-		assert: (standard gadgetCooldownReductionFractionOnEnemyKillAt: 3)
-		equals: 0.
-	perfect coverState: #inCover at: 0.
-	self
-		assert: (perfect gadgetCooldownReductionFractionOnEnemyKillAt: 0)
-		equals: 0.15.
-	self
-		should: [ CIGearTalentEncounter
-				talent: (catalog talentAt: reference perfectTalentIdentifier)
-				mode: #pvp ]
-		raise: Error
+	store := CIInventoryReadStore new.
+	runner := CIGearCatalogRunner new.
+	standard := catalog activeDefinitions
+			detect: [ :type | (catalog talentPoolFor: type id) includes: 'calculated' ].
+	specs := {{standard id.
+				'calculated'.
+				0.10}.
+			#('gear.backpack.named.BatteryPack' 'perfectlyCalculated' 0.15)}.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| id type pool item |
+			id := spec second.
+			type := catalog typeAt: spec first.
+			pool := catalog talentPoolFor: type id.
+			item := store
+					grantItem: id
+					type: type id
+					values: (runner
+							generationValuesFor: type generationLayout
+							layoutBoundary: #maximum)
+					from: catalog
+					forOwner: id
+					using: [ ((pool indexOf: id) - 0.5) / pool size ].
+			self assert: item talentIdentifier equals: id.
+			item equippedSlotIdentifier: 'Backpack'.
+			service replaceReadRows: {item} forOwner: id ].
+	service stop.
+	service := nil.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| encounter |
+			self assert: ((catalog talentAt: spec second) parametersForMode: #pvp) isNil.
+			encounter := service
+					pveGearTalentEncounterFor: spec second
+					forVerifiedUser: spec second.
+			self
+				assert: (encounter gadgetCooldownReductionFractionOnEnemyKillAt: 0)
+				equals: 0.
+			encounter coverState: #inCover at: 1.
+			self
+				assert: (encounter gadgetCooldownReductionFractionOnEnemyKillAt: 1)
+				closeTo: spec third.
+			self
+				assert: (encounter gadgetCooldownReductionFractionOnEnemyKillAt: 2)
+				closeTo: spec third.
+			encounter coverState: #coverMove at: 3.
+			self
+				assert: (encounter gadgetCooldownReductionFractionOnEnemyKillAt: 3)
+				equals: 0.
+			encounter coverState: #inCover at: 4.
+			self
+				assert: (encounter gadgetCooldownReductionFractionOnEnemyKillAt: 4)
+				closeTo: spec third.
+			encounter coverState: #exposed at: 5.
+			self
+				assert: (encounter gadgetCooldownReductionFractionOnEnemyKillAt: 5)
+				equals: 0 ]
 ]
 
 { #category : 'tests' }
