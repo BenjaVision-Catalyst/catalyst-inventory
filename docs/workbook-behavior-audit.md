@@ -2861,3 +2861,13 @@ Live GT already returns a snowfall event and the target identifier for a confirm
 Gear Named + Exotics G68 gives Toxic Delivery a ten-second debuff, a base total of 50% of Concussion Grenade damage, and an increase from Status Effects attributes. I68 records the range of Vile's rolled Status Effects attribute, which does not specify the damage formula. The reviewed Ubisoft balance tables through Y8S4 yielded no exact scaling formula. Tick cadence, modifier order, and a separate PvP profile remain unspecified.
 
 Live GT already returns the target, ten-second duration, 50% base total, and the Status Effects scaling marker. The shared `testNamedGearGrenadesAndStatusesAfterReload` now verifies that full event on generated, equipped, and reloaded Vile at zero, whole, and fractional base totals. It also checks missing-target suppression and rejection of a negative grenade damage basis. The returned base total remains separate from scaled damage.
+
+### Post-migration coverage reconciliation
+
+The retained and linked balance workbook snapshots matched in the compared behavior and attribute columns of Weapons Named + Exotics, Weapon Talents, Gearsets, Gear Named + Exotics, and Gear Talents.
+
+The live non-holster named gear report returned 71 passing mechanic checks and 14 entries without a talent across 85 items. The prior full-sheet audits account for the weapon definitions and talent references. The later Gear Talents batches complete the row-by-row follow-up through D47. The remaining source questions in the follow-up entries do not establish additional runtime rules. These coverage checks establish the behaviors they exercise.
+
+Gear Named + Exotics G129 gives Parkour! a drawn-weapon reload and 25% Bonus Armor for five seconds on a vault or completed cover-to-cover move. Weapons Named + Exotics J128 explicitly exempts that reload from Backfire's self-Bleed. Both live rules existed, but the Backfire reload test supplied the exception flag directly. It now generates, equips, and reloads both items, passes the Parkour! reload event into Backfire for both moves, and verifies that the reload suppresses self-Bleed while preserving active stacks. The normal reload still applies self-Bleed. Reserve ammunition remains unspecified.
+
+The shared named-gear coverage report now includes the joined Parkour and Backfire check and the Abridged primary and secondary weapon-role check. The coverage document groups all 71 passing entries under the passing heading.

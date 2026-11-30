@@ -52,8 +52,6 @@ The sweep covers 85 non-holster workbook pieces. The runner executes shared GT c
 - Perfect Focus — gear.chest.named.PristineExample
 - Perfect Gunslinger — gear.chest.named.Robin
 
-## Failed mechanic check (0)
-
 - Bond — gear.chest.exotic.Beacon
 - Pack Instincts — gear.mask.exotic.CoyotesMask
 - Slotted — gear.mask.exotic.Investor
@@ -78,6 +76,8 @@ The sweep covers 85 non-holster workbook pieces. The runner executes shared GT c
 - Chemical Agent — gear.mask.exotic.Catalyst
 - Harrier Pride — gear.backpack.exotic.HarrierPride
 - Abridged — gear.mask.exotic.Tinkerer
+
+## Failed mechanic check (0)
 
 ## Executable rule awaiting a runner check (0)
 

@@ -28,13 +28,15 @@ CIThatGameLaunchInventoryTest >> catalogCombatCoverageReport [
 	| checks resultsBySelector |
 	checks := {#chemicalAgent -> #(testNamedGearFinalTalentsAfterReload).
 			#harrierPride -> #(testNamedGearFinalTalentsAfterReload).
-			#abridged -> #(testNamedGearFinalTalentsAfterReload).
+			#abridged
+				-> #(testNamedGearFinalTalentsAfterReload testTinkererAppliesSecondaryTalentToPrimaryAfterReload).
 			#weakestLink -> #(testNamedGearTargetingAfterReload).
 			#ostracize -> #(testNamedGearTargetingAfterReload).
 			#bewildered -> #(testNamedGearTargetingAfterReload).
 			#standYourGround -> #(testNamedGearMovementAfterReload).
 			#escapePlan -> #(testNamedGearMovementAfterReload).
-			#parkour -> #(testNamedGearMovementAfterReload).
+			#parkour
+				-> #(testNamedGearMovementAfterReload testBackfireCombatEventsAfterReload).
 			#flurry -> #(testNamedGearMovementAfterReload).
 			#hoarder -> #(testNamedGearGrenadesAndStatusesAfterReload).
 			#fireworksShow -> #(testNamedGearGrenadesAndStatusesAfterReload).
@@ -1261,7 +1263,7 @@ CIThatGameLaunchInventoryTest >> testBTSUDataglovesGeneratesAndReloads [
 
 { #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testBackfireCombatEventsAfterReload [
-	| catalog type store id owner item encounter damage bonus bleed |
+	| catalog type store id owner item kneesType knees parkour encounter damage bonus bleed |
 	catalog := CIGameItemTypes buildCatalog.
 	type := catalog typeAt: 'weapon.smg.exotic.Backfire'.
 	store := CIInventoryReadStore new.
@@ -1276,7 +1278,20 @@ CIThatGameLaunchInventoryTest >> testBackfireCombatEventsAfterReload [
 			forOwner: owner
 			using: [ 0.5 ].
 	self assert: item talentIdentifier equals: type id , '.talent'.
-	service replaceReadRows: {item} forOwner: owner.
+	kneesType := catalog typeAt: 'gear.kneepads.exotic.NinjaBikeMessengerKneepads'.
+	knees := store
+			grantItem: 'parkour-knees'
+			type: kneesType id
+			values: (CIGearCatalogRunner new
+					generationValuesFor: kneesType generationLayout
+					layoutBoundary: #maximum)
+			from: catalog
+			forOwner: owner.
+	knees equippedSlotIdentifier: 'Knees'.
+	service
+		replaceReadRows: {item.
+				knees}
+		forOwner: owner.
 	service
 		equipWeapon: id
 		inSlot: type slotIdentifier
@@ -1284,6 +1299,10 @@ CIThatGameLaunchInventoryTest >> testBackfireCombatEventsAfterReload [
 	service stop.
 	service := nil.
 	self startInventory.
+	parkour := service
+			gearTalentEncounterFor: 'parkour-knees'
+			forVerifiedUser: owner
+			mode: #pve.
 	encounter := service exoticWeaponEncounterFor: id forVerifiedUser: owner.
 	self assert: encounter evidence equals: 'Weapons Named + Exotics!E128'.
 	damage := [ :time | 
@@ -1340,12 +1359,20 @@ CIThatGameLaunchInventoryTest >> testBackfireCombatEventsAfterReload [
 				owner: owner
 				viaParkour: false
 				at: 3) isNil.
-	self
-		assert: (encounter
-				reloadBackfireFrom: id
-				owner: owner
-				viaParkour: true
-				at: 3) isNil.
+	#(vault coverToCover)
+		do: [ :move | 
+			| effects |
+			effects := parkour parkourEffectsOnCompletedMove: move drawnWeapon: id.
+			self assert: (effects at: #reloadWeaponIdentifier) equals: id.
+			self assert: (effects at: #bonusArmorFraction) equals: 0.25.
+			self assert: (effects at: #durationSeconds) equals: 5.
+			self
+				assert: (encounter
+						reloadBackfireFrom: (effects at: #reloadWeaponIdentifier)
+						owner: owner
+						viaParkour: (effects at: #reloadViaParkour)
+						at: 3) isNil ].
+	self assert: (bonus value: 3) equals: 2.
 	bleed := encounter
 			reloadBackfireFrom: id
 			owner: owner
