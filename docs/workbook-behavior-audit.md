@@ -2218,3 +2218,11 @@ The current workbook export matches the retained snapshot at `Weapons Named + Ex
 GT takes two barrel outcomes per trigger and tracks primers independently by target. A hit detonates existing opposite primers and then adds its own. GT treats ten stacks as the threshold for doubled effectiveness, including counts above ten. E159 leaves the cap, primer expiry, swap and reload behavior, and composition with other armor and damage effects unspecified. The encounter emits the damage or timed defensive bonuses for the caller to settle, including armor-plate eligibility.
 
 `CIThatGameLaunchInventoryTest>>testRavenousCombatEventsAfterReload` verifies the generated, equipped and reloaded weapon, including two-barrel hits and misses, independent targets, both detonation directions, doubling at and above ten, and fresh encounter state. Vindicator's Ortiz Assault Interface at `E161` follows in workbook order.
+
+### Vindicator — Ortiz Assault Interface
+
+The current workbook export matches the retained snapshot at `Weapons Named + Exotics!E161:F161` and the associated notes. The existing Vindicator pins Ortiz Assault Interface. While scoped, the weapon highlights a random body section for each enemy. Hitting that highlighted section amplifies damage by 60%.
+
+GT accepts eligible enemy sections and an injected chooser from the encounter caller. It keeps one choice per enemy while scoped and clears the choices on an observed scope exit. The workbook leaves the refresh cadence, eligible body-section taxonomy and composition with other amplifiers unspecified. The encounter returns the multiplier for the caller to apply.
+
+`CIThatGameLaunchInventoryTest>>testVindicatorCombatEventsAfterReload` generates, equips and reloads Vindicator, then verifies scoped eligibility, deterministic choices on two enemies, matching and nonmatching hits, scope exit and a new encounter. Sacrum Imperium's The Trap at `E163` follows in workbook order.

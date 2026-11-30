@@ -41,7 +41,8 @@ Class {
 		'diamondbackMarkedTarget',
 		'diamondbackCriticalUntil',
 		'transfusionHeadshotsUntil',
-		'ravenousPrimersByShoulder'
+		'ravenousPrimersByShoulder',
+		'vindicatorSectionsByEnemy'
 	],
 	#category : 'BVC-Inventory-Core',
 	#package : 'BVC-Inventory-Core'
@@ -595,7 +596,7 @@ CIExoticWeaponEncounter >> ganglandHitFrom: itemId agent: agentId target: target
 { #category : 'initialization' }
 CIExoticWeaponEncounter >> initializeWeapon: itemId talent: talent magazineCapacity: capacity [
 	| rule |
-	rule := #(#(geriAndFreki 'weapon.rifle.exotic.TheRavenous.talent' 'Weapons Named + Exotics!E159') #(transfusion 'weapon.rifle.exotic.Bittersweet.talent' 'Weapons Named + Exotics!E158') #(agonizingBite 'weapon.rifle.exotic.Diamondback.talent' 'Weapons Named + Exotics!E154') #(binaryTrigger 'weapon.rifle.exotic.Ruthless.talent' 'Weapons Named + Exotics!E150') #(binaryTrigger 'weapon.rifle.exotic.Merciless.talent' 'Weapons Named + Exotics!E152') #(capitulate 'weapon.shotgun.exotic.Overlord.talent' 'Weapons Named + Exotics!E144') #(sandman 'weapon.shotgun.exotic.Lullaby.talent' 'Weapons Named + Exotics!E140') #(sandman 'weapon.shotgun.exotic.SweetDreams.talent' 'Weapons Named + Exotics!E142') #(symbiosis 'weapon.smg.exotic.Oxpecker.talent' 'Weapons Named + Exotics!E138') #(ganglandHit 'weapon.smg.exotic.UnderbossPTS.talent' 'Weapons Named + Exotics!E136') #(ruleThemAll 'weapon.smg.exotic.Ouroboros.talent' 'Weapons Named + Exotics!E134') #(breatheFree 'weapon.smg.exotic.LadyDeath.talent' 'Weapons Named + Exotics!E132') #(paymentInKind 'weapon.smg.exotic.Backfire.talent' 'Weapons Named + Exotics!E128') #(plagueOfTheOutcasts 'weapon.lmg.exotic.Pestilence.talent' 'Weapons Named + Exotics!E126') #(pakhan 'weapon.lmg.exotic.Pakhan.talent' 'Weapons Named + Exotics!E124') #(ardent 'weapon.lmg.exotic.IronLung.talent' 'Weapons Named + Exotics!E122') #(coverShooter 'weapon.lmg.exotic.BigAlejandro.talent' 'Weapons Named + Exotics!E118') #(bulletHell 'weapon.lmg.exotic.BulletKing.talent' 'Weapons Named + Exotics!E116') #(perturb 'weapon.assaultRifle.exotic.Agitator.talent' 'Weapons Named + Exotics!E114') #(unnerve 'weapon.assaultRifle.exotic.Strega.talent' 'Weapons Named + Exotics!E110') #(bigGameHunter 'weapon.assaultRifle.exotic.TheBighorn.talent' 'Weapons Named + Exotics!E108') #(actumEst 'weapon.assaultRifle.exotic.StElmosEngine.talent' 'Weapons Named + Exotics!E106') #(eagleStrike 'weapon.assaultRifle.exotic.EagleBearer.talent' 'Weapons Named + Exotics!E104') #(caduceus 'weapon.assaultRifle.exotic.CaduceusPTS.talent' 'Weapons Named + Exotics!E102') #(adaptiveInstincts 'weapon.assaultRifle.exotic.Chameleon.talent' 'Weapons Named + Exotics!E100') #(chatterbox 'incessantChatter' 'Weapons Named + Exotics!E130') #(capacitor 'capacitance' 'Weapons Named + Exotics!E112') #(liberty 'libertyOrDeath' 'Weapons Named + Exotics!E173') #(doctorHome 'doctorHome' 'Weapons Named + Exotics!E156') #(nemesis 'electromagneticAccelerator' 'Weapons Named + Exotics!E167') #(scorpio 'septicShock' 'Weapons Named + Exotics!E148') #(bluescreen 'disruptorRounds' 'Weapons Named + Exotics!E120'))
+	rule := #(#(ortizAssaultInterface 'weapon.rifle.exotic.Vindicator.talent' 'Weapons Named + Exotics!E161') #(geriAndFreki 'weapon.rifle.exotic.TheRavenous.talent' 'Weapons Named + Exotics!E159') #(transfusion 'weapon.rifle.exotic.Bittersweet.talent' 'Weapons Named + Exotics!E158') #(agonizingBite 'weapon.rifle.exotic.Diamondback.talent' 'Weapons Named + Exotics!E154') #(binaryTrigger 'weapon.rifle.exotic.Ruthless.talent' 'Weapons Named + Exotics!E150') #(binaryTrigger 'weapon.rifle.exotic.Merciless.talent' 'Weapons Named + Exotics!E152') #(capitulate 'weapon.shotgun.exotic.Overlord.talent' 'Weapons Named + Exotics!E144') #(sandman 'weapon.shotgun.exotic.Lullaby.talent' 'Weapons Named + Exotics!E140') #(sandman 'weapon.shotgun.exotic.SweetDreams.talent' 'Weapons Named + Exotics!E142') #(symbiosis 'weapon.smg.exotic.Oxpecker.talent' 'Weapons Named + Exotics!E138') #(ganglandHit 'weapon.smg.exotic.UnderbossPTS.talent' 'Weapons Named + Exotics!E136') #(ruleThemAll 'weapon.smg.exotic.Ouroboros.talent' 'Weapons Named + Exotics!E134') #(breatheFree 'weapon.smg.exotic.LadyDeath.talent' 'Weapons Named + Exotics!E132') #(paymentInKind 'weapon.smg.exotic.Backfire.talent' 'Weapons Named + Exotics!E128') #(plagueOfTheOutcasts 'weapon.lmg.exotic.Pestilence.talent' 'Weapons Named + Exotics!E126') #(pakhan 'weapon.lmg.exotic.Pakhan.talent' 'Weapons Named + Exotics!E124') #(ardent 'weapon.lmg.exotic.IronLung.talent' 'Weapons Named + Exotics!E122') #(coverShooter 'weapon.lmg.exotic.BigAlejandro.talent' 'Weapons Named + Exotics!E118') #(bulletHell 'weapon.lmg.exotic.BulletKing.talent' 'Weapons Named + Exotics!E116') #(perturb 'weapon.assaultRifle.exotic.Agitator.talent' 'Weapons Named + Exotics!E114') #(unnerve 'weapon.assaultRifle.exotic.Strega.talent' 'Weapons Named + Exotics!E110') #(bigGameHunter 'weapon.assaultRifle.exotic.TheBighorn.talent' 'Weapons Named + Exotics!E108') #(actumEst 'weapon.assaultRifle.exotic.StElmosEngine.talent' 'Weapons Named + Exotics!E106') #(eagleStrike 'weapon.assaultRifle.exotic.EagleBearer.talent' 'Weapons Named + Exotics!E104') #(caduceus 'weapon.assaultRifle.exotic.CaduceusPTS.talent' 'Weapons Named + Exotics!E102') #(adaptiveInstincts 'weapon.assaultRifle.exotic.Chameleon.talent' 'Weapons Named + Exotics!E100') #(chatterbox 'incessantChatter' 'Weapons Named + Exotics!E130') #(capacitor 'capacitance' 'Weapons Named + Exotics!E112') #(liberty 'libertyOrDeath' 'Weapons Named + Exotics!E173') #(doctorHome 'doctorHome' 'Weapons Named + Exotics!E156') #(nemesis 'electromagneticAccelerator' 'Weapons Named + Exotics!E167') #(scorpio 'septicShock' 'Weapons Named + Exotics!E148') #(bluescreen 'disruptorRounds' 'Weapons Named + Exotics!E120'))
 			detect: [ :spec | spec second = talent id ]
 			ifNone: [ self error: 'Unsupported exotic weapon talent' ].
 	weaponIdentifier := itemId copy.
@@ -625,6 +626,8 @@ CIExoticWeaponEncounter >> initializeWeapon: itemId talent: talent magazineCapac
 	mechanic = #geriAndFreki
 		ifTrue: [ ravenousPrimersByShoulder := {#right -> Dictionary new.
 					#left -> Dictionary new} asDictionary ].
+	mechanic = #ortizAssaultInterface
+		ifTrue: [ vindicatorSectionsByEnemy := Dictionary new ].
 	^ self
 ]
 
@@ -1272,6 +1275,15 @@ CIExoticWeaponEncounter >> recordUnnerveKillFrom: itemId defeated: defeated enem
 ]
 
 { #category : 'combat' }
+CIExoticWeaponEncounter >> recordVindicatorScopeFrom: itemId scoped: scoped at: seconds [
+	self advanceTo: seconds.
+	(mechanic = #ortizAssaultInterface and: [ itemId = weaponIdentifier ])
+		ifFalse: [ ^ false ].
+	scoped ifFalse: [ vindicatorSectionsByEnemy removeAll ].
+	^ scoped
+]
+
+{ #category : 'combat' }
 CIExoticWeaponEncounter >> refreshAdaptiveInstinctsOutOfCombatAt: seconds [
 	self advanceTo: seconds.
 	mechanic = #adaptiveInstincts ifFalse: [ ^ self ].
@@ -1474,4 +1486,32 @@ CIExoticWeaponEncounter >> unnerveHitFrom: itemId target: enemy at: seconds [
 	^ {#marks -> marks.
 		#weaponDamageMultiplier
 			-> (1 + (marks * (parameters at: #amplificationPerMark)))} asDictionary
+]
+
+{ #category : 'combat' }
+CIExoticWeaponEncounter >> vindicatorHighlightFrom: itemId enemy: targetId sections: sections scoped: scoped choose: choose at: seconds [
+	(self
+		recordVindicatorScopeFrom: itemId
+		scoped: scoped
+		at: seconds) ifFalse: [ ^ nil ].
+	(targetId isNil or: [ sections isEmpty ]) ifTrue: [ ^ nil ].
+	^ (vindicatorSectionsByEnemy
+		at: targetId copy
+		ifAbsentPut: [ | choice |
+			choice := choose value: sections asArray.
+			(sections includes: choice)
+				ifFalse: [ self error: 'Invalid Vindicator body section' ].
+			choice copy ]) copy
+]
+
+{ #category : 'combat' }
+CIExoticWeaponEncounter >> vindicatorShotFrom: itemId enemy: targetId section: section scoped: scoped at: seconds [
+	(self
+		recordVindicatorScopeFrom: itemId
+		scoped: scoped
+		at: seconds) ifFalse: [ ^ 1 ].
+	(section notNil
+		and: [ section = (vindicatorSectionsByEnemy at: targetId ifAbsent: [ nil ]) ])
+		ifFalse: [ ^ 1 ].
+	^ parameters at: #highlightedDamageMultiplier
 ]

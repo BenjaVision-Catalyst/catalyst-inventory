@@ -15500,6 +15500,150 @@ CIThatGameLaunchInventoryTest >> testVersionOneInventorySnapshotCanStoreSpeciali
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testVindicatorCombatEventsAfterReload [
+	| catalog type store id item encounter highlight shot choice |
+	catalog := CIGameItemTypes buildCatalog.
+	type := catalog typeAt: 'weapon.rifle.exotic.Vindicator'.
+	store := CIInventoryReadStore new.
+	id := 'generated-vindicator'.
+	self startInventory.
+	item := store
+			grantItem: id
+			type: type id
+			values: {'weaponDamage' -> 0.10} asDictionary
+			from: catalog
+			forOwner: id
+			using: [ 0.5 ].
+	self assert: item talentIdentifier equals: type id , '.talent'.
+	service replaceReadRows: {item} forOwner: id.
+	service
+		equipWeapon: id
+		inSlot: type slotIdentifier
+		forVerifiedUser: id.
+	service stop.
+	service := nil.
+	self startInventory.
+	encounter := service exoticWeaponEncounterFor: id forVerifiedUser: id.
+	self assert: encounter evidence equals: 'Weapons Named + Exotics!E161'.
+	highlight := [ :target :scoped :choose | 
+		encounter
+			vindicatorHighlightFrom: id
+			enemy: target
+			sections: #(head torso)
+			scoped: scoped
+			choose: choose
+			at: 0 ].
+	shot := [ :target :section :scoped | 
+		encounter
+			vindicatorShotFrom: id
+			enemy: target
+			section: section
+			scoped: scoped
+			at: 0 ].
+	choice := [ :sections | 
+		self assert: sections equals: #(head torso).
+		sections last ].
+	self
+		assert: (highlight
+				value: 'a'
+				value: false
+				value: [ :ignored | self fail ]) isNil.
+	self
+		assert: (shot
+				value: 'a'
+				value: #torso
+				value: true)
+		equals: 1.
+	self
+		assert: (highlight
+				value: 'a'
+				value: true
+				value: choice)
+		equals: #torso.
+	self
+		assert: (highlight
+				value: 'a'
+				value: true
+				value: [ :ignored | self fail ])
+		equals: #torso.
+	self
+		assert: (highlight
+				value: 'b'
+				value: true
+				value: [ :sections | sections first ])
+		equals: #head.
+	self
+		assert: (shot
+				value: 'a'
+				value: #torso
+				value: true)
+		equals: 8 / 5.
+	self
+		assert: (shot
+				value: 'a'
+				value: #head
+				value: true)
+		equals: 1.
+	self
+		assert: (shot
+				value: 'b'
+				value: #torso
+				value: true)
+		equals: 1.
+	self
+		assert: (shot
+				value: 'b'
+				value: #head
+				value: true)
+		equals: 8 / 5.
+	self
+		assert: (encounter
+				vindicatorShotFrom: 'other'
+				enemy: 'a'
+				section: #torso
+				scoped: true
+				at: 0)
+		equals: 1.
+	self
+		assert: (shot
+				value: 'a'
+				value: #torso
+				value: false)
+		equals: 1.
+	self
+		assert: (shot
+				value: 'a'
+				value: #torso
+				value: true)
+		equals: 1.
+	self
+		assert: (shot
+				value: 'b'
+				value: #head
+				value: true)
+		equals: 1.
+	self
+		assert: (highlight
+				value: 'a'
+				value: true
+				value: [ :sections | sections first ])
+		equals: #head.
+	self
+		assert: (shot
+				value: 'a'
+				value: #head
+				value: true)
+		equals: 8 / 5.
+	encounter := service exoticWeaponEncounterFor: id forVerifiedUser: id.
+	self
+		assert: (shot
+				value: 'a'
+				value: #head
+				value: true)
+		equals: 1
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testVindictiveCombatEventsForBothVariants [
 	| catalog store specs |
 	catalog := CIGameItemTypes buildCatalog.
