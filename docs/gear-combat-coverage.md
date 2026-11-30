@@ -2,7 +2,7 @@
 
 The sweep covers 85 non-holster workbook pieces. The runner executes shared GT checks by mechanic and reports coverage per item. Passes apply to the documented outcomes each check exercises. Unreal gameplay parity and undocumented behavior are outside these results.
 
-## Passed mechanic check (42)
+## Passed mechanic check (43)
 
 - One in the Hand… Two in the Bag — gear.backpack.exotic.AcostasGoBag
 - Perfectly Wicked — gear.backpack.named.AnarchistsCookbook (verified after generation and reload)
@@ -31,6 +31,7 @@ The sweep covers 85 non-holster workbook pieces. The runner executes shared GT c
 - Perfect Intimidate — gear.chest.named.HunterKiller
 - Perfect Kinetic Momentum — gear.chest.named.Impetus
 - Kill Confirmed — gear.backpack.exotic.Memento
+- Perfect Safeguard — gear.backpack.named.MommaBadger
 - Resourceful — gear.backpack.exotic.NinjaBikeMessengerBackpack
 - Perfect Tech Support — gear.backpack.named.PercussiveMaintenance (verified after generation and reload)
 - Perfectly Tamper Proof — gear.backpack.named.Proxy (verified after generation and reload)
@@ -53,7 +54,7 @@ The sweep covers 85 non-holster workbook pieces. The runner executes shared GT c
 ## Executable rule awaiting a runner check (0)
 
 
-## Needs an executable rule (29)
+## Needs an executable rule (28)
 
 - Escape Plan — gear.kneepads.exotic.AcostaKneepads
 - Bond — gear.chest.exotic.Beacon
@@ -71,7 +72,6 @@ The sweep covers 85 non-holster workbook pieces. The runner executes shared GT c
 - Perfect Galvanize — gear.backpack.named.Lavoisier
 - Perfect Bloodsucker — gear.backpack.named.LiquidEngineer
 - Perfect Adrenaline Rush — gear.backpack.named.Matador
-- Perfect Safeguard — gear.backpack.named.MommaBadger
 - Parkour! — gear.kneepads.exotic.NinjaBikeMessengerKneepads
 - Impervious — gear.kneepads.exotic.NursesKneepads
 - Weakest Link — gear.gloves.exotic.Overdogs

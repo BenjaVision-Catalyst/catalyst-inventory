@@ -2659,3 +2659,11 @@ H37 and K37 are blank. Ubisoft's TUY8S3.1 table gives the revised PvP thresholds
 GT already held Devil's Due's fixed PvE profile. Standard Clutch now rolls on eligible workbook brand backpacks. Both variants use one encounter rule. A new kill replaces the post-kill window. The rule returns a fraction of maximum Armor calculated from the missing Armor, and returns zero at full Armor. The caller supplies the current Armor, critical-hit status and red-core count. Modifier ordering and interaction with other repairs remain unspecified.
 
 `CIThatGameLaunchInventoryTest>>testClutchAfterReload` generates, equips and reloads both variants, then checks both modes, the strict low-Armor threshold, critical-hit eligibility, missing-Armor scaling, zero and six red cores, full Armor and exact expiry. The shared catalog runner now checks Devil's Due.
+
+### Safeguard and Perfect Safeguard
+
+The linked balance workbook and retained snapshot agree at `Gear Talents!D38:G38` and `Gear Named + Exotics!D26:G26`. F38 gives 130% standard and 160% Perfect total Gadget Repair increase while the wearer is at full Armor. G26 confirms the Perfect value on Momma Badger. H38 and K38 are blank, so PvP remains unspecified.
+
+GT already held Momma Badger's fixed Perfect profile. Standard Safeguard now rolls on eligible workbook brand backpacks. Both use one equipped encounter rule and return the repair increase only at full Armor. The caller supplies the wearer's current Armor fraction and applies the repair modifier. The sources leave Bonus Armor treatment and composition with other repair modifiers unspecified.
+
+`CIThatGameLaunchInventoryTest>>testSafeguardAfterReload` generates, equips and reloads both variants, then tests empty, nearly full and full Armor, loss of the bonus on damage, and restoration at full Armor. The shared catalog runner now checks Momma Badger.
