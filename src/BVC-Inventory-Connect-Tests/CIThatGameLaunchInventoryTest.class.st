@@ -814,6 +814,80 @@ CIThatGameLaunchInventoryTest >> testAllSpecializationGrenadesClaimWithWorkbookS
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testAllSpecializationRewardsAndUpgradesAfterReload [
+	| cases claims |
+	cases := #(#('Sharpshooter' 'sharpshooter.tac50crifle' 'TAC-50 C Rifle' 'Specializations!G18' #('sharpshooter.tactician' 'sharpshooter.graphenebattery' 'sharpshooter.carbonfiberframe') #(#('Duration' 300 345) #('Scan Range' 50 50)) 1) #('Survivalist' 'survivalist.crossbow' 'Crossbow' 'Specializations!K18' #('survivalist.mender' 'survivalist.magneticdisc' 'survivalist.larreatridentatainfusion') #(#('Health' 199087 199087) #('Healing' 17918 20605.7)) 1) #('Technician' 'technician.p017launcher' 'P-017 Launcher' 'Specializations!G38' #('technician.artificer' 'technician.upgradedsensorpackage' 'technician.liquidcooling') #(#('Range' 8 8.8) #('Duration' 180 198)) 2) #('Gunner' 'gunner.minigun' 'Minigun' 'Specializations!K37' #('gunner.banshee' 'gunner.microwaveamplifier' 'gunner.directionaltransmitter') #(#('Disorient Duration' 4 4.6) #('Radius' 30 34.5)) 2) #('Demolitionist' 'demolitionist.m32a1multishotgrenadelauncher' 'M32A1 Multi-shot Grenade Launcher' 'Specializations!G57' #('demolitionist.artilleryturret' 'demolitionist.cyclonemagazine' 'demolitionist.shdcpuv2') #(#('Ammo' 3 4) #('Damage' 729985 802983.5)) 2) #('Firewall' 'firewall.k8jetstreamflamethrower' 'K8-JetStream Flamethrower' 'Specializations!K57' #('firewall.strikershield' 'firewall.shockhardenedframe' 'firewall.macromolecularcoverings') #(#('Health' 1327245 1433424.6) #('Active / Regeneration' 39817 43002.36)) 2)).
+	self startInventory.
+	claims := cases
+			collect: [ :spec | 
+				| owner gadget weapon |
+				owner := spec first.
+				service
+					selectSpecialization: spec first
+					perks: spec fifth
+							, {spec second.
+									'universal.signatureweapondamage'}
+					forVerifiedUser: owner.
+				gadget := service
+						claimSpecializationGadgetForPerk: spec fifth first
+						forVerifiedUser: owner.
+				weapon := service
+						claimSpecializationSignatureWeaponForPerk: spec second
+						forVerifiedUser: owner.
+				{gadget.
+					weapon} ].
+	service stop.
+	service := nil.
+	self startInventory.
+	cases
+		withIndexDo: [ :spec :index | 
+			| owner gadget weapon loadout stats |
+			owner := spec first.
+			gadget := (claims at: index) first.
+			weapon := (claims at: index) second.
+			loadout := service specializationLoadoutForVerifiedUser: owner.
+			self
+				assert: (loadout definition perkAt: spec second) evidence
+				equals: spec fourth.
+			self
+				assert: (service
+						claimSpecializationSignatureWeaponForPerk: spec second
+						forVerifiedUser: owner) itemIdentifier
+				equals: weapon itemIdentifier.
+			self assert: weapon displayName equals: spec third.
+			self
+				assert: (service
+						signatureWeaponDamageMultiplierFor: weapon itemIdentifier
+						forVerifiedUser: owner)
+				closeTo: 1.40.
+			self
+				assert: (loadout gadgetUpgradePerksForType: gadget definitionIdentifier) size
+				equals: 2.
+			self
+				assert: (loadout resolvedGadgetUpgradesForType: gadget definitionIdentifier) size
+				equals: spec seventh.
+			stats := service
+					workbookGadgetStatsFor: gadget itemIdentifier
+					forVerifiedUser: owner.
+			spec sixth
+				do: [ :track | self assert: (stats at: track first) closeTo: track third ].
+			service
+				selectSpecialization: spec first
+				perks: {spec second}
+				forVerifiedUser: owner.
+			stats := service
+					workbookGadgetStatsFor: gadget itemIdentifier
+					forVerifiedUser: owner.
+			spec sixth
+				do: [ :track | self assert: (stats at: track first) closeTo: track second ].
+			self
+				assert: (service
+						signatureWeaponDamageMultiplierFor: weapon itemIdentifier
+						forVerifiedUser: owner)
+				equals: 1 ]
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testAllWorkbookSpecializationGadgetRewardsResolveToTheirRegisteredItemTypes [
 	| catalog store owner rows |
 	catalog := CIGameItemTypes buildCatalog.

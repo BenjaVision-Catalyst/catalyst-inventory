@@ -2928,3 +2928,9 @@ Live GT exposed Crunch Time's 10% Skill Haste as a conditional perk value. The e
 The Inventory service now resolves the C5:D5 Signature Weapon Damage multiplier for an owned signature weapon whose reward belongs to the active selection. The selected perk returns 1.40. Ordinary weapons, inactive rewards and selections without the perk return 1. The caller applies the multiplier to the supplied weapon damage. Ammo, equip behavior and World Tier scaling remain independent and unspecified by this change.
 
 `testSurvivalistPerksAndSignatureDamageAfterReload` generates and reloads the equipped Gadgets and weapon, the selected perks, and the claimed Crossbow. It checks Crunch Time at Utility 0 and 1 in and out of cover, the Mender healing upgrade, and signature multiplier eligibility after a perk removal and a Specialization change.
+
+### Specializations all-tree reload verification
+
+The prior reconciliation verified the new Signature Weapon Damage path after reloading Survivalist. This follow-up checks the same path for all six Specializations, together with the twelve perks at G13:H14, K13:L14, G33:H34, K32:L33, G52:H53, and K52:L53. The workbook and live GT comparison found a shared reload coverage gap. The runtime rules already resolve the supported upgrades and signature reward eligibility.
+
+`testAllSpecializationRewardsAndUpgradesAfterReload` claims each tree's signature weapon and Gadget, reloads all six selected loadouts, and checks stable claim identity, workbook reward evidence, and the selected 1.40 signature multiplier. It verifies both reported Gadget upgrades per tree, including the ten resolved stat changes and the unchanged Scan Range and Health values for the two unresolved upgrades. Removing the upgrades and the damage perk restores each Gadget's baseline and each signature multiplier to 1. The scope remains claim and modifier behavior. Weapon-specific damage bases, World Tier scaling, and equip behavior remain unspecified.
