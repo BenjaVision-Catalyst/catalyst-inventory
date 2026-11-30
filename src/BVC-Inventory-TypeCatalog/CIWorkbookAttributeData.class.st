@@ -11,21 +11,22 @@ CIWorkbookAttributeData class >> attributeCaps [
 ]
 
 { #category : 'registration' }
+CIWorkbookAttributeData class >> linkImportedBaseWeaponClassRulesIn: catalog [
+	| rules |
+	rules := self weaponClassGenerationRulesIn: catalog.
+	catalog activeDefinitions
+		do: [ :type | 
+			((type isKindOf: CIWorkbookNamedWeaponType)
+				and: [ type namedReference isNil
+						and: [ type statisticsReference notNil
+								and: [ (type id includesSubstring: '.named.') not ] ] ])
+				ifTrue: [ type classGenerationRule: (rules at: type statisticsReference weaponClass) ] ]
+]
+
+{ #category : 'registration' }
 CIWorkbookAttributeData class >> linkWeaponClassGenerationRulesIn: catalog [
 	| rules eligibleIds |
-	rules := Dictionary new.
-	#(#(assaultRifle 'assaultRifle' 'healthDamage' 'Health damage' 0.55 'Weapons!P2:R2') #(lmg 'lmg' 'damageToTargetsOutOfCover' 'Damage to targets out of cover' 0.65 'Weapons!P3:R3') #(smg 'smg' 'criticalHitChance' 'Critical hit chance' 0.50 'Weapons!P4:R4') #(shotgun 'shotgun' 'damageToArmor' 'Damage to armor' 0.45 'Weapons!P5:R5') #(rifle 'rifle' 'criticalHitDamage' 'Critical hit damage' 0.80 'TUY8S3.2 Gear Updates, p. 1; Weapons!P6:R6 preserves the previous 60%') #(marksmanRifle 'mmr' 'headshotDamage' 'Headshot damage' 0 'Weapons!P7:R7') #(pistol 'pistol' nil nil 1.0 'Weapons!P8:R8'))
-		do: [ :row | 
-			rules
-				at: row first
-				put: (CIWeaponClassGenerationRule
-						weaponClass: row first
-						attribute: (catalog attributeCatalogue
-								definitionAt: 'weapon.class.' , row second)
-						stat: row third
-						label: row fourth
-						innateHeadshotDamage: row fifth
-						evidence: row sixth) ].
+	rules := self weaponClassGenerationRulesIn: catalog.
 	eligibleIds := ((CIThatGameLaunchCatalog weaponSpecs
 			select: [ :row | row third = row fourth ]) collect: #first) asSet.
 	catalog weaponReferences
@@ -123,4 +124,23 @@ CIWorkbookAttributeData class >> resistanceThresholds [
 { #category : 'workbook data' }
 CIWorkbookAttributeData class >> watchBonuses [
 	^ #(#('watch.weaponDamage' 'Weapon damage' watch 'Offensive / Attributes' #(#(watchBonus documented '0.1' 0.1 fraction 'Attribute Info!D50')) #()) #('watch.headshotDamage' 'Headshot damage' watch 'Offensive / Attributes' #(#(watchBonus documented '0.2' 0.2 fraction 'Attribute Info!D51')) #()) #('watch.criticalHitChance' 'Critlcal Hit Chance' watch 'Offensive / Attributes' #(#(watchBonus documented '0.1' 0.1 fraction 'Attribute Info!D52')) #()) #('watch.criticalHitDamage' 'Critical Hit Damage' watch 'Offensive / Attributes' #(#(watchBonus documented '0.2' 0.2 fraction 'Attribute Info!D53')) #()) #('watch.armor' 'Armor' watch 'Defensive / Attributes' #(#(watchBonus documented '0.1' 0.1 fraction 'Attribute Info!D54')) #()) #('watch.health' 'Health' watch 'Defensive / Attributes' #(#(watchBonus documented '0.1' 0.1 fraction 'Attribute Info!D55')) #()) #('watch.hazardProtection' 'Hazard Protection' watch 'Defensive / Attributes' #(#(watchBonus documented '0.1' 0.1 fraction 'Attribute Info!D56')) #()) #('watch.explosiveResistance' 'Explosive Resistance' watch 'Defensive / Attributes' #(#(watchBonus documented '0.1' 0.1 fraction 'Attribute Info!D57')) #()) #('watch.skillDamage' 'Skill damage' watch 'Skill / Attributes' #(#(watchBonus documented '0.1' 0.1 fraction 'Attribute Info!D58')) #()) #('watch.skillRepair' 'Skill Repair' watch 'Skill / Attributes' #(#(watchBonus documented '0.1' 0.1 fraction 'Attribute Info!D59')) #()) #('watch.skillHaste' 'Skill Haste' watch 'Skill / Attributes' #(#(watchBonus documented '0.1' 0.1 fraction 'Attribute Info!D60')) #()) #('watch.skillDuration' 'Skill Duration' watch 'Skill / Attributes' #(#(watchBonus documented '0.2' 0.2 fraction 'Attribute Info!D61')) #()) #('watch.reloadSpeed' 'Reload speed' watch 'Utility / Attributes' #(#(watchBonus documented '0.1' 0.1 fraction 'Attribute Info!D62')) #()) #('watch.accuracy' 'Accuracy' watch 'Utility / Attributes' #(#(watchBonus documented '0.1' 0.1 fraction 'Attribute Info!D63')) #()) #('watch.ammo' 'Ammo' watch 'Utility / Attributes' #(#(watchBonus documented '0.2' 0.2 fraction 'Attribute Info!D64')) #()) #('watch.stability' 'Stability' watch 'Utility / Attributes' #(#(watchBonus documented '0.1' 0.1 fraction 'Attribute Info!D65')) #()))
+]
+
+{ #category : 'registration' }
+CIWorkbookAttributeData class >> weaponClassGenerationRulesIn: catalog [
+	| rules |
+	rules := Dictionary new.
+	#(#(assaultRifle 'assaultRifle' 'healthDamage' 'Health damage' 0.55 'Weapons!P2:R2') #(lmg 'lmg' 'damageToTargetsOutOfCover' 'Damage to targets out of cover' 0.65 'Weapons!P3:R3') #(smg 'smg' 'criticalHitChance' 'Critical hit chance' 0.50 'Weapons!P4:R4') #(shotgun 'shotgun' 'damageToArmor' 'Damage to armor' 0.45 'Weapons!P5:R5') #(rifle 'rifle' 'criticalHitDamage' 'Critical hit damage' 0.80 'TUY8S3.2 Gear Updates, p. 1; Weapons!P6:R6 preserves the previous 60%') #(marksmanRifle 'mmr' 'headshotDamage' 'Headshot damage' 0 'Weapons!P7:R7') #(pistol 'pistol' nil nil 1.0 'Weapons!P8:R8'))
+		do: [ :row | 
+			rules
+				at: row first
+				put: (CIWeaponClassGenerationRule
+						weaponClass: row first
+						attribute: (catalog attributeCatalogue
+								definitionAt: 'weapon.class.' , row second)
+						stat: row third
+						label: row fourth
+						innateHeadshotDamage: row fifth
+						evidence: row sixth) ].
+	^ rules
 ]

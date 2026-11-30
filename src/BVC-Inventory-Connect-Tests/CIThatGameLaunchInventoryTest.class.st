@@ -8607,6 +8607,70 @@ CIThatGameLaunchInventoryTest >> testImmobilizeCombatEventsForBothVariants [
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testImportedBaseWeaponAttributeCapsAfterReload [
+	| catalog store path owner types specs restored |
+	self timeLimit: 60 seconds.
+	catalog := CIGameItemTypes buildCatalog.
+	store := CIInventoryReadStore new.
+	owner := 'imported-class-attributes'.
+	path := (directory / 'imported-class-attributes.ston') fullName.
+	types := catalog activeDefinitions
+			select: [ :type | 
+				(type isKindOf: CIWorkbookNamedWeaponType)
+					and: [ type namedReference isNil
+							and: [ type statisticsReference notNil
+									and: [ (type id includesSubstring: '.named.') not ] ] ] ].
+	self assert: types size equals: 153.
+	specs := (#(#(assaultRifle 'healthDamage' 0.21 0.315 0.55) #(lmg 'damageToTargetsOutOfCover' 0.12 0.17 0.65) #(smg 'criticalHitChance' 0.21 0.315 0.50) #(shotgun 'damageToArmor' 0.12 0.17 0.45) #(rifle 'criticalHitDamage' 0.34 0.51 0.80) #(marksmanRifle 'headshotDamage' 1.11 nil 0) #(pistol nil nil nil 1.0))
+			collect: [ :spec | spec first -> spec ]) asDictionary.
+	types
+		do: [ :type | 
+			| spec rule fields |
+			spec := specs at: type statisticsReference weaponClass.
+			rule := type classGenerationRule.
+			self assert: rule statIdentifier equals: spec second.
+			self assert: (rule maximumFor: #standardMaximum) equals: spec third.
+			self assert: (rule maximumFor: #prototypeMaximum) equals: spec fourth.
+			self assert: rule innateHeadshotDamage equals: spec fifth.
+			fields := {'weaponDamage' -> 0.15} asDictionary.
+			spec second ifNotNil: [ fields at: spec second put: spec third ].
+			store
+				grantItem: type id
+				type: type id
+				values: fields
+				from: catalog
+				forOwner: owner
+				using: [ 0 ].
+			spec second
+				ifNotNil: [ fields at: spec second put: spec third + 0.001.
+					self
+						should: [ store
+								grantItem: type id , '-over-cap'
+								type: type id
+								values: fields
+								from: catalog
+								forOwner: owner
+								using: [ 0 ] ]
+						raise: Error ] ].
+	(CIInventorySnapshotStore at: path)
+		replaceRows: (store allRowsForOwner: owner)
+		forOwner: owner.
+	restored := (CIInventorySnapshotStore at: path) allRowsForOwner: owner.
+	self assert: restored size equals: types size.
+	restored
+		do: [ :item | 
+			| spec stats |
+			spec := specs
+					at: (catalog typeAt: item definitionIdentifier) statisticsReference weaponClass.
+			stats := (item comparisonStats
+					collect: [ :stat | stat statIdentifier -> stat value ]) asDictionary.
+			self assert: (stats at: 'weaponDamage') equals: 0.15.
+			spec second
+				ifNil: [ self assert: stats size equals: 1 ]
+				ifNotNil: [ self assert: (stats at: spec second) equals: spec third ] ]
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testImportedFixedWeaponTalentsAndAttachmentsSurviveReload [
 	| catalog store snapshot path owner weaponIds search loaded evaluator eagle mag fixedSlots expected |
 	catalog := CIGameItemTypes buildCatalog.
