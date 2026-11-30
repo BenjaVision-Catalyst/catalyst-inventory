@@ -9,7 +9,9 @@ Class {
 		'expertiseScaling',
 		'behaviorProfile',
 		'overchargeRule',
-		'expertiseRule'
+		'expertiseRule',
+		'documentedDamageAttributes',
+		'damageAttributeEvidence'
 	],
 	#category : 'BVC-Inventory-Core',
 	#package : 'BVC-Inventory-Core'
@@ -33,6 +35,44 @@ CIGadgetVariantDefinition >> behaviorProfile [
 { #category : 'initialization' }
 CIGadgetVariantDefinition >> behaviorProfile: profile [
 	behaviorProfile := profile
+]
+
+{ #category : 'accessing' }
+CIGadgetVariantDefinition >> damageAttributeEvidence [
+	^ damageAttributeEvidence ifNotNil: #copy
+]
+
+{ #category : 'descriptions' }
+CIGadgetVariantDefinition >> damageAttributeEvidenceDescription [
+	<magritteDescription>
+	^ MAStringDescription new
+		accessor: #damageAttributeEvidence;
+		label: 'Damage attribute evidence';
+		beReadOnly;
+		yourself
+]
+
+{ #category : 'accessing' }
+CIGadgetVariantDefinition >> documentedDamageAttributes [
+	^ documentedDamageAttributes ifNil: [ #() ] ifNotNil: #copy
+]
+
+{ #category : 'initialization' }
+CIGadgetVariantDefinition >> documentedDamageAttributes: attributes evidence: source [
+	documentedDamageAttributes := attributes asArray copy.
+	damageAttributeEvidence := source copy
+]
+
+{ #category : 'descriptions' }
+CIGadgetVariantDefinition >> documentedDamageAttributesDescription [
+	<magritteDescription>
+	^ MAStringDescription new
+		accessor: (MAPluggableAccessor
+				read: [ :definition | ', ' join: (definition documentedDamageAttributes collect: #asString) ]
+				write: nil);
+		label: 'Documented damage attributes';
+		beReadOnly;
+		yourself
 ]
 
 { #category : 'accessing' }

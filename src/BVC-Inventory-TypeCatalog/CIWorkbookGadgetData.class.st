@@ -47,6 +47,18 @@ CIWorkbookGadgetData class >> pulseVariants [
 ]
 
 { #category : 'registration' }
+CIWorkbookGadgetData class >> registerDamageAttributeEvidenceIn: catalog [
+	#(#('Trap' 'Shrapnel' 37 #(explosiveDamage damageToArmor)) #('Turret' 'Incinerator' 38 #(damageToArmor)) #('Turret' 'Artillery' 39 #(explosiveDamage damageToArmor)) #('Turret' 'Sniper' 40 #()) #('Turret' 'Assault' 41 #()) #('Sticky Bomb' 'Explosive' 42 #(explosiveDamage damageToArmor)) #('Sticky Bomb' 'Burn' 43 #(damageToArmor)) #('Hive' 'Stinger' 44 #(damageToArmor)) #('Drone' 'Bombardier' 45 #(explosiveDamage damageToArmor)) #('Drone' 'Striker' 46 #()) #('Chem Launcher' 'Firestarter' 47 #(damageToArmor)) #('Chem Launcher' 'Oxidizer' 48 #(damageToArmor damageToTargetsOutOfCover)) #('Seeker' 'Explosive' 49 #(explosiveDamage damageToArmor)) #('Seeker' 'Cluster' 50 #(explosiveDamage damageToArmor)) #('Seeker' 'Airburst' 51 #(damageToArmor)) #('Firefly' 'Burster' 52 #(explosiveDamage damageToArmor)) #('Firefly' 'Demolisher' 53 #(damageToArmor damageToTargetsOutOfCover)))
+		do: [ :spec | 
+			| variant row |
+			variant := (catalog gadgetFamilyNamed: spec first) variantNamed: spec second.
+			row := spec third asString.
+			variant
+				documentedDamageAttributes: spec fourth
+				evidence: 'Skill Info!M' , row , ':U' , row ]
+]
+
+{ #category : 'registration' }
 CIWorkbookGadgetData class >> registerExpertiseRulesIn: catalog [
 	| skillRule |
 	skillRule := catalog attributeCatalogue ruleAt: 'expertise.skill'.
@@ -141,7 +153,8 @@ CIWorkbookGadgetData class >> registerIn: catalog [
 		registerFamily: 'Shield'
 		variants: self shieldVariants
 		in: catalog.
-	self registerOverchargeRulesIn: catalog
+	self registerOverchargeRulesIn: catalog.
+	self registerDamageAttributeEvidenceIn: catalog
 ]
 
 { #category : 'registration' }

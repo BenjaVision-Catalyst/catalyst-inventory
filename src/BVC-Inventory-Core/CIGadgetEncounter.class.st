@@ -125,7 +125,7 @@ CIGadgetEncounter >> statsAt: seconds inCover: inCover [
 			withSpecializationUpgrades: (specializationUpgrades ifNil: [ #() ]).
 	haste := coverGadgetHaste ifNil: [ 0 ].
 	(inCover and: [ haste > 0 ])
-		ifTrue: [ #('Cooldown' 'Refill Speed')
+		ifTrue: [ #('Cooldown' 'Refill Speed' 'Ammo Cooldown')
 				do: [ :label | 
 					(stats includesKey: label)
 						ifTrue: [ stats

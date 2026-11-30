@@ -3500,6 +3500,74 @@ CIThatGameLaunchInventoryTest >> testChatterboxReloadAndRefillUseEffectiveMagazi
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testChemLauncherAmmoCooldownWithCrunchTimeAfterReload [
+	| catalog store specs pool |
+	catalog := CIGameItemTypes buildCatalog.
+	store := CIInventoryReadStore new.
+	specs := #(#('reinforcer' 2 30) #('firestarter' 1 30) #('riotfoam' 1 30) #('oxidizer' 1 25)).
+	pool := catalog talentPoolFor: 'weapon.assaultRifle.ACR'.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| owner gadget weapon |
+			owner := spec first.
+			gadget := store
+					grantItem: 'launcher'
+					type: 'gadget.workbook.chemlauncher.' , owner
+					values: Dictionary new
+					from: catalog
+					forOwner: owner.
+			gadget equippedSlotIdentifier: 'GadgetLeft'.
+			weapon := store
+					grantItem: 'weapon'
+					type: 'weapon.assaultRifle.ACR'
+					values: {'weaponDamage' -> 0.10} asDictionary
+					from: catalog
+					forOwner: owner
+					using: [ ((pool indexOf: 'futurePerfect') - 0.5) / pool size ].
+			weapon equippedSlotIdentifier: 'RangedWeapon'.
+			service
+				replaceReadRows: {gadget.
+						weapon}
+				forOwner: owner.
+			service
+				selectSpecialization: 'Survivalist'
+				perks: #('survivalist.crunchtime')
+				forVerifiedUser: owner ].
+	service stop.
+	service := nil.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| owner encounter covered exposed |
+			owner := spec first.
+			encounter := service
+					gadgetEncounterFor: 'launcher'
+					weapon: 'weapon'
+					forVerifiedUser: owner.
+			exposed := encounter statsAt: 0 inCover: false.
+			covered := encounter statsAt: 0 inCover: true.
+			self assert: (exposed at: 'Ammo Cooldown') equals: spec third.
+			self assert: (covered at: 'Ammo Cooldown') closeTo: spec third / 1.10.
+			self assert: (covered at: 'Ammo') equals: spec second.
+			self assert: (encounter recordWeaponKillFrom: 'weapon' at: 1).
+			covered := encounter statsAt: 1 inCover: true.
+			self assert: (covered at: 'Ammo') equals: spec second + 1.
+			self assert: (covered at: 'Ammo Cooldown') closeTo: spec third / 1.10.
+			service
+				selectSpecialization: 'Survivalist'
+				perks: #()
+				forVerifiedUser: owner.
+			encounter := service
+					gadgetEncounterFor: 'launcher'
+					weapon: 'weapon'
+					forVerifiedUser: owner.
+			self
+				assert: ((encounter statsAt: 0 inCover: true) at: 'Ammo Cooldown')
+				equals: spec third ]
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testChillOutUsesOneMinorAndTwoIndependentGearSockets [
 	| catalog type layout minor values store path item restored description |
 	catalog := CIGameItemTypes buildCatalog.
@@ -17281,6 +17349,49 @@ CIThatGameLaunchInventoryTest >> testSkillEfficiencyUsesActualHasteForCooldownAn
 				efficiency: 0.10 ]
 		raise: Error.
 	self should: [ rule actualContributionsForEfficiency: -0.1 ] raise: Error
+]
+
+{ #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testSkillInfoDamageMatrixAfterReload [
+	| catalog path store owner familyRows variants restored marked |
+	catalog := CIGameItemTypes buildCatalog.
+	path := (directory / 'skill-info-matrix.ston') fullName.
+	store := CIInventorySnapshotStore at: path.
+	owner := 'skill-info-matrix'.
+	familyRows := #(#('Trap' 'Shrapnel' 37 #(explosiveDamage damageToArmor)) #('Turret' 'Incinerator' 38 #(damageToArmor)) #('Turret' 'Artillery' 39 #(explosiveDamage damageToArmor)) #('Turret' 'Sniper' 40 #()) #('Turret' 'Assault' 41 #()) #('Sticky Bomb' 'Explosive' 42 #(explosiveDamage damageToArmor)) #('Sticky Bomb' 'Burn' 43 #(damageToArmor)) #('Hive' 'Stinger' 44 #(damageToArmor)) #('Drone' 'Bombardier' 45 #(explosiveDamage damageToArmor)) #('Drone' 'Striker' 46 #()) #('Chem Launcher' 'Firestarter' 47 #(damageToArmor)) #('Chem Launcher' 'Oxidizer' 48 #(damageToArmor damageToTargetsOutOfCover)) #('Seeker' 'Explosive' 49 #(explosiveDamage damageToArmor)) #('Seeker' 'Cluster' 50 #(explosiveDamage damageToArmor)) #('Seeker' 'Airburst' 51 #(damageToArmor)) #('Firefly' 'Burster' 52 #(explosiveDamage damageToArmor)) #('Firefly' 'Demolisher' 53 #(damageToArmor damageToTargetsOutOfCover))).
+	variants := familyRows
+			collect: [ :spec | (catalog gadgetFamilyNamed: spec first) variantNamed: spec second ].
+	variants
+		do: [ :variant | 
+			| id |
+			id := CIWorkbookGadgetData identifierFor: variant.
+			store
+				grantItem: id
+				type: id
+				values: Dictionary new
+				from: catalog
+				forOwner: owner ].
+	restored := (CIInventorySnapshotStore at: path) allRowsForOwner: owner.
+	self assert: restored size equals: 17.
+	marked := 0.
+	variants
+		withIndexDo: [ :variant :index | 
+			| item actual spec row |
+			item := restored
+					detect: [ :each | each definitionIdentifier = (CIWorkbookGadgetData identifierFor: variant) ].
+			actual := (catalog typeAt: item definitionIdentifier)
+					workbookVariantDefinition.
+			spec := familyRows at: index.
+			row := spec third asString.
+			self assert: actual documentedDamageAttributes equals: spec fourth.
+			self
+				assert: actual damageAttributeEvidence
+				equals: 'Skill Info!M' , row , ':U' , row.
+			marked := marked + actual documentedDamageAttributes size ].
+	self assert: marked equals: 23.
+	self
+		assert: ((catalog gadgetFamilyNamed: 'Pulse') variantNamed: 'Scanner')
+				damageAttributeEvidence isNil
 ]
 
 { #category : 'tests' }
