@@ -44,6 +44,15 @@ CIModEvaluation >> magazineCapacityFor: anItem base: baseRounds [
 	^ effects inject: baseRounds into: [ :rounds :effect | rounds + effect value ]
 ]
 
+{ #category : 'combat' }
+CIModEvaluation >> pulseApplicationOnAimFrom: itemId target: targetId [
+	targetId ifNil: [ ^ nil ].
+	((self contributionsFor: #pulse on: itemId)
+		anySatisfy: [ :effect | effect operation = #onAim and: [ effect value = true ] ])
+		ifFalse: [ ^ nil ].
+	^ CICombatStatusApplication status: #pulse target: targetId
+]
+
 { #category : 'accessing' }
 CIModEvaluation >> unresolved [
 	^ unresolved collect: #copy

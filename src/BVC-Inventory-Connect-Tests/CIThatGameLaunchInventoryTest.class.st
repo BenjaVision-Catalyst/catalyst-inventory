@@ -9782,6 +9782,111 @@ CIThatGameLaunchInventoryTest >> testLengmoAndFutureInitiativeThresholdsAndUpgra
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testLinkedLaserPointerPulsesAimedTargetAfterReload [
+	| catalog mods owner path store typeId pool unlock restored weapon report pulse encounter |
+	catalog := CIGameItemTypes buildCatalog.
+	mods := catalog modCatalogue.
+	owner := 'linked-laser-owner'.
+	path := (directory / 'linked-laser.ston') fullName.
+	store := CIInventorySnapshotStore at: path.
+	typeId := 'weapon.assaultRifle.ACR'.
+	pool := catalog talentPoolFor: typeId.
+	mods
+		registerSocket: (CIItemSocket id: 'underbarrel' interface: #longUnderbarrelRail)
+		forItem: typeId.
+	mods
+		registerSocket: (CIItemSocket id: 'underbarrel' interface: #shortUnderbarrelRail)
+		forItem: 'weapon.rifle.M16A2'.
+	#('aiming-weapon' 'other-weapon')
+		do: [ :id | 
+			store
+				grantItem: id
+				type: typeId
+				values: {'weaponDamage' -> 0.10} asDictionary
+				from: catalog
+				forOwner: owner
+				using: [ ((pool indexOf: 'flatline') - 0.5) / pool size ] ].
+	store
+		grantItem: 'short-rail'
+		type: 'weapon.rifle.M16A2'
+		values: {'weaponDamage' -> 0.10} asDictionary
+		from: catalog
+		forOwner: owner
+		using: [ 0 ].
+	self
+		should: [ store
+				unlockWeaponMod: 'attachment.workbook87'
+				from: catalog
+				forOwner: owner ]
+		raise: Error.
+	store
+		specialization: (CISpecializationSelection
+				specialization: 'Technician'
+				perks: #('universal.thisismyrifle' 'technician.linkedlaserpointer'))
+		forOwner: owner.
+	unlock := store
+			unlockWeaponMod: 'attachment.workbook87'
+			from: catalog
+			forOwner: owner.
+	self
+		should: [ store
+				installMod: unlock itemIdentifier
+				on: 'short-rail'
+				socket: 'underbarrel'
+				from: catalog
+				forOwner: owner ]
+		raise: Error.
+	weapon := store
+			installMod: unlock itemIdentifier
+			on: 'aiming-weapon'
+			socket: 'underbarrel'
+			from: catalog
+			forOwner: owner.
+	weapon equippedSlotIdentifier: 'RangedWeapon'.
+	store
+		replaceRows: ((store allRowsForOwner: owner)
+				reject: [ :row | row itemIdentifier = weapon itemIdentifier ]) , {weapon}
+		forOwner: owner.
+	store := CIInventorySnapshotStore at: path.
+	restored := store allRowsForOwner: owner.
+	weapon := restored detect: [ :row | row itemIdentifier = 'aiming-weapon' ].
+	self assert: weapon equippedSlotIdentifier equals: 'RangedWeapon'.
+	self assert: weapon talentIdentifier equals: 'flatline'.
+	report := CIEquipmentModEvaluator new
+			evaluateEquipment: (restored
+					select: [ :row | row isKindOf: CIInventoryWeaponToolSummary ])
+			owned: restored
+			catalogue: mods.
+	self assertEmpty: report unresolved.
+	self
+		assert: (report pulseApplicationOnAimFrom: 'other-weapon' target: 'enemy') isNil.
+	self
+		assert: (report pulseApplicationOnAimFrom: weapon itemIdentifier target: nil) isNil.
+	pulse := report
+			pulseApplicationOnAimFrom: weapon itemIdentifier
+			target: 'enemy'.
+	self assert: pulse statusIdentifier equals: #pulse.
+	self assert: pulse targetIdentifier equals: 'enemy'.
+	self assert: pulse durationSeconds isNil.
+	encounter := CIWeaponTalentEncounter
+			weapon: weapon itemIdentifier
+			talent: (catalog talentAt: weapon talentIdentifier).
+	self
+		assert: (encounter
+				weaponDamageMultiplierOnHitFrom: weapon itemIdentifier
+				targetPulsed: false
+				at: 0)
+		equals: 1.
+	self
+		assert: (encounter
+				weaponDamageMultiplierOnHitFrom: weapon itemIdentifier
+				targetPulsed: (pulse statusIdentifier = #pulse
+						and: [ pulse targetIdentifier = 'enemy' ])
+				at: 0)
+		closeTo: 1.15
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testLiquidCoolingIncreasesArtificerDuration [
 	| catalog typeIdentifier variant loadout upgrades liquid base effective |
 	catalog := CIGameItemTypes buildCatalog.
