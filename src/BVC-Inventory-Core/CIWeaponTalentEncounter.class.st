@@ -40,7 +40,8 @@ Class {
 		'hiddenRockReadyAt',
 		'refreshingByAlly',
 		'perpetuationPending',
-		'perpetuationReadyAt'
+		'perpetuationReadyAt',
+		'sledgehammerMarksByTarget'
 	],
 	#category : 'BVC-Inventory-Core',
 	#package : 'BVC-Inventory-Core'
@@ -296,6 +297,8 @@ CIWeaponTalentEncounter >> initializeWeapon: itemId talent: aTalent [
 	statusTriggerKills := 0.
 	mechanic = #unwavering
 		ifTrue: [ self useUnwaveringSwapState: CIUnwaveringSwapState new ].
+	mechanic = #sledgehammer
+		ifTrue: [ sledgehammerMarksByTarget := Dictionary new ].
 	^ self
 ]
 
@@ -591,7 +594,11 @@ CIWeaponTalentEncounter >> recordGrenadeDamage: damage toEnemy: target from: ite
 			asDictionary.
 	parameters
 		at: #durationSeconds
-		ifPresent: [ :secondsToExpire | mark at: #durationSeconds put: secondsToExpire ].
+		ifPresent: [ :duration | 
+			mark at: #durationSeconds put: duration.
+			sledgehammerMarksByTarget
+				at: target copy
+				put: seconds + duration -> mark copy ].
 	^ mark
 ]
 
@@ -829,6 +836,28 @@ CIWeaponTalentEncounter >> refreshingStateFor: ally at: seconds [
 CIWeaponTalentEncounter >> reloadSpeedBonus [
 	mechanic = #fastHands ifFalse: [ ^ 0 ].
 	^ criticalStacks * (parameters at: #reloadSpeedPerCriticalHit)
+]
+
+{ #category : 'combat' }
+CIWeaponTalentEncounter >> sledgehammerDamageMultiplierOn: target layer: layer at: seconds [
+	"Apply the target mark regardless of who dealt the damage."
+
+	| mark |
+	mark := self sledgehammerMarkOn: target at: seconds.
+	(mark notNil and: [ #(armor armorPlating) includes: layer ]) ifFalse: [ ^ 1 ].
+	^ mark at: #damageToArmorTakenMultiplier
+]
+
+{ #category : 'combat' }
+CIWeaponTalentEncounter >> sledgehammerMarkOn: target at: seconds [
+	self advanceTo: seconds.
+	mechanic = #sledgehammer ifFalse: [ ^ nil ].
+	^ (sledgehammerMarksByTarget at: target ifAbsent: [ ^ nil ])
+		in: [ :entry | 
+			seconds < entry key
+				ifTrue: [ entry value copy ]
+				ifFalse: [ sledgehammerMarksByTarget removeKey: target.
+					nil ] ]
 ]
 
 { #category : 'combat' }

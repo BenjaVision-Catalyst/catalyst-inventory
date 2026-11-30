@@ -10436,29 +10436,44 @@ CIThatGameLaunchInventoryTest >> testPerfectPressurePointCombatEventsForBothImpo
 
 { #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testPerfectSledgehammerCombatEventsForBothImportedWeapons [
-	| catalog store ids |
+	| catalog store standard specs |
 	catalog := CIGameItemTypes buildCatalog.
 	store := CIInventoryReadStore new.
-	ids := #('weapon.shotgun.named.Lefty' 'weapon.rifle.named.StageLeft').
+	standard := catalog activeDefinitions
+			detect: [ :type | (catalog talentPoolFor: type id) includes: 'sledgehammer' ].
+	specs := {{standard id.
+				'sledgehammer'.
+				1.15.
+				0.80}.
+			#('weapon.shotgun.named.Lefty' 'weapon.shotgun.named.Lefty.talent' 1.40 0.90).
+			#('weapon.rifle.named.StageLeft' 'weapon.rifle.named.StageLeft.talent' 1.40 0.90)}.
 	self startInventory.
-	ids
-		do: [ :id | 
-			| row |
-			row := store
+	specs
+		do: [ :spec | 
+			| id pool roll item |
+			id := spec first.
+			pool := catalog talentPoolFor: id.
+			roll := ((pool indexOf: spec second) - 0.5) / pool size.
+			item := store
 					grantItem: id
 					type: id
 					values: {'weaponDamage' -> 0.10} asDictionary
 					from: catalog
 					forOwner: id
-					using: [ self error: 'Expected a fixed talent' ].
-			row equippedSlotIdentifier: 'RangedWeapon'.
-			service replaceReadRows: {row} forOwner: id ].
+					using: [ roll ].
+			self assert: item talentIdentifier equals: spec second.
+			service replaceReadRows: {item} forOwner: id.
+			service
+				equipWeapon: id
+				inSlot: (catalog typeAt: id) slotIdentifier
+				forVerifiedUser: id ].
 	service stop.
 	service := nil.
 	self startInventory.
-	ids
-		do: [ :id | 
-			| encounter mark |
+	specs
+		do: [ :spec | 
+			| id encounter mark |
+			id := spec first.
 			encounter := service weaponTalentEncounterFor: id forVerifiedUser: id.
 			self
 				assert: (encounter
@@ -10484,9 +10499,40 @@ CIThatGameLaunchInventoryTest >> testPerfectSledgehammerCombatEventsForBothImpor
 					from: id
 					at: 2.
 			self assert: (mark at: #target) equals: 'enemy-b'.
-			self assert: (mark at: #damageToArmorTakenMultiplier) closeTo: 1.40.
-			self assert: (mark at: #movementSpeedMultiplier) closeTo: 0.90.
-			self assert: (mark at: #durationSeconds) equals: 10 ]
+			self assert: (mark at: #damageToArmorTakenMultiplier) closeTo: spec third.
+			self assert: (mark at: #movementSpeedMultiplier) closeTo: spec fourth.
+			self assert: (mark at: #durationSeconds) equals: 10.
+			self
+				assert: (encounter
+						sledgehammerDamageMultiplierOn: 'enemy-a'
+						layer: #armor
+						at: 2)
+				equals: 1.
+			self
+				assert: (encounter
+						sledgehammerDamageMultiplierOn: 'enemy-b'
+						layer: #health
+						at: 2)
+				equals: 1.
+			self
+				assert: (encounter
+						sledgehammerDamageMultiplierOn: 'enemy-b'
+						layer: #armor
+						at: 2)
+				closeTo: spec third.
+			self
+				assert: (encounter
+						sledgehammerDamageMultiplierOn: 'enemy-b'
+						layer: #armorPlating
+						at: 11.99)
+				closeTo: spec third.
+			self
+				assert: (encounter
+						sledgehammerDamageMultiplierOn: 'enemy-b'
+						layer: #armor
+						at: 12)
+				equals: 1.
+			self assert: (encounter sledgehammerMarkOn: 'enemy-b' at: 12) isNil ]
 ]
 
 { #category : 'tests' }
