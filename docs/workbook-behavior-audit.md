@@ -2172,3 +2172,11 @@ The current workbook export matches the retained snapshot at `Weapons Named + Ex
 `CIThatGameLaunchInventoryTest>>testSheriffAutenticoUsesBuiltInBonusesAndNoDamageFalloff` now generates, equips and reloads the item through the inventory service, then verifies its intrinsic and rolled values, base damage, no-falloff policy and absence of a triggered talent. Verification covers the falloff policy in GT's catalog and restored inventory. Simulated shots at range remain untested.
 
 Scorpio's Septic Shock at `E148` follows in workbook order and already has an encounter rule to compare with the editor's note.
+
+### Scorpio — Septic Shock
+
+The current workbook export matches the retained snapshot for `Weapons Named + Exotics!E148:F148`, `J148` and the linked Scorpio stat row. The existing `weapon.launch.scorpio` entry pins `septicShock`. GT already tracks ten-second venom stacks independently by target, triggers Poison at two, Disorient at four and Shock at six, and caps venom at nine. E148's main text puts the 20% damage-taken debuff at nine. The editor's note specifies that it starts at eight and refreshes at nine. The existing encounter follows that correction.
+
+The hit outcome carries pellet-hit fraction, the statuses triggered and the damage-taken debuff start or refresh signal. Exact base durations and conversion from pellet-hit percentage to seconds remain unspecified. The event caller supplies venom gained on a hit. The workload verifies the encounter signals; damage settlement and status timers remain with their caller.
+
+`CIThatGameLaunchInventoryTest>>testScorpioVenomThresholdsAndStackNineRefresh` now generates, equips and reloads Scorpio through the service. It checks source eligibility, each threshold and its neighboring stack, pellet-hit fraction, the cap, independent targets and exact stack expiry. Ruthless and Merciless share Binary Trigger at `E150` and `E152`, next in workbook order.

@@ -11728,44 +11728,85 @@ CIThatGameLaunchInventoryTest >> testSawyersKneepadsGeneratesAndReloads [
 
 { #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testScorpioVenomThresholdsAndStackNineRefresh [
-	| catalog scorpio outcome |
+	| catalog type store owner id item scorpio hit outcome |
 	catalog := CIGameItemTypes buildCatalog.
-	scorpio := CIExoticWeaponEncounter
-			weapon: 'scorpio'
-			talent: (catalog talentAt: 'septicShock')
-			magazineCapacity: nil.
-	outcome := scorpio
-			recordScorpioHitFrom: 'scorpio'
-			on: 'target'
-			venomStacks: 6
-			pelletHitFraction: 0.5
-			at: 0.
-	self assert: outcome triggeredStatuses equals: #(poison disorient shock).
-	self assert: outcome pelletHitFraction equals: 0.5.
-	self assert: outcome damageMultiplier isNil.
-	outcome := scorpio
-			recordScorpioHitFrom: 'scorpio'
-			on: 'target'
-			venomStacks: 2
-			pelletHitFraction: 1
-			at: 0.
+	type := catalog typeAt: 'weapon.launch.scorpio'.
+	store := CIInventoryReadStore new.
+	owner := 'scorpio-owner'.
+	id := 'generated-scorpio'.
+	self startInventory.
+	item := store
+			grantItem: id
+			type: type id
+			values: {'weaponDamage' -> 0.10} asDictionary
+			from: catalog
+			forOwner: owner
+			using: [ 0.5 ].
+	self assert: item talentIdentifier equals: 'septicShock'.
+	service replaceReadRows: {item} forOwner: owner.
+	service
+		equipWeapon: id
+		inSlot: type slotIdentifier
+		forVerifiedUser: owner.
+	service stop.
+	service := nil.
+	self startInventory.
+	scorpio := service exoticWeaponEncounterFor: id forVerifiedUser: owner.
+	self assert: scorpio evidence equals: 'Weapons Named + Exotics!E148'.
+	hit := [ :target :fraction :time | 
+		scorpio
+			recordScorpioHitFrom: id
+			on: target
+			venomStacks: 1
+			pelletHitFraction: fraction
+			at: time ].
+	self
+		assert: (scorpio
+				recordScorpioHitFrom: 'other'
+				on: 'target'
+				venomStacks: 1
+				pelletHitFraction: 1
+				at: 0) isNil.
+	#(#() #(poison) #() #(disorient) #() #(shock) #())
+		withIndexDo: [ :statuses :stack | 
+			outcome := hit
+					value: 'target'
+					value: 0.5
+					value: 0.
+			self assert: outcome stackCount equals: stack.
+			self assert: outcome triggeredStatuses equals: statuses.
+			self assert: outcome pelletHitFraction equals: 0.5.
+			self assert: outcome damageMultiplier isNil ].
+	outcome := hit
+			value: 'target'
+			value: 1
+			value: 0.
 	self assert: outcome stackCount equals: 8.
 	self assert: outcome damageMultiplier equals: 1.20.
 	self deny: outcome refreshesDamageDebuff.
-	outcome := scorpio
-			recordScorpioHitFrom: 'scorpio'
-			on: 'target'
-			venomStacks: 2
-			pelletHitFraction: 1
-			at: 0.
+	outcome := hit
+			value: 'target'
+			value: 1
+			value: 0.
 	self assert: outcome stackCount equals: 9.
+	self assert: outcome damageMultiplier equals: 1.20.
 	self assert: outcome refreshesDamageDebuff.
-	outcome := scorpio
-			recordScorpioHitFrom: 'scorpio'
-			on: 'target'
-			venomStacks: 1
-			pelletHitFraction: 1
-			at: 10.
+	outcome := hit
+			value: 'target'
+			value: 1
+			value: 9.99.
+	self assert: outcome stackCount equals: 9.
+	self deny: outcome refreshesDamageDebuff.
+	self
+		assert: (hit
+				value: 'other-target'
+				value: 1
+				value: 9.99) stackCount
+		equals: 1.
+	outcome := hit
+			value: 'target'
+			value: 1
+			value: 10.
 	self assert: outcome stackCount equals: 1.
 	self assertEmpty: outcome triggeredStatuses
 ]
