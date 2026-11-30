@@ -1092,6 +1092,16 @@ CIWorkbookNamedGearData class >> registerFixedTalentChestsIn: catalog [
 				#armorRepairFraction -> 0.30.
 				#cooldownSeconds -> 2} asDictionary
 		in: catalog.
+	(catalog talentAt: 'perfectEntrench')
+		modeProfile: (CITalentModeProfile
+				status: #documented
+				parameters: {#armorFractionBelow -> 0.40.
+						#armorRepairFraction -> 0.40.
+						#cooldownSeconds -> 5} asDictionary
+				sources: {'Gear Talents!K17'
+							-> ((catalog talentReferenceAt: 'Gear Talents!D17') fieldAt: #dzPvpDescription)}
+						asDictionary)
+		for: #pvp.
 	self
 		registerFixedTalentGear: (catalog namedGearReferenceAt: 'Pristine Example')
 		minors: minors

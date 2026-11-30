@@ -26,7 +26,8 @@ CIThatGameLaunchInventoryTest >> assertSignatureAmmo: grant personal: personal g
 { #category : 'tests' }
 CIThatGameLaunchInventoryTest >> catalogCombatCoverageReport [
 	| checks resultsBySelector |
-	checks := {#protectedReload -> #(testProtectedReloadAfterReload).
+	checks := {#entrench -> #(testEntrenchAfterReload).
+			#protectedReload -> #(testProtectedReloadAfterReload).
 			#vanguard -> #(testVanguardAfterReload).
 			#overwatch -> #(testOverwatchAfterReload).
 			#empathicResolve -> #(testEmpathicResolveAfterReload).
@@ -2872,8 +2873,8 @@ CIThatGameLaunchInventoryTest >> testCatalogCombatCoverageReportsUnimplementedTa
 	counts := Bag new.
 	report do: [ :row | counts add: row third ].
 	self assert: report size equals: 85.
-	self assert: (counts occurrencesOf: #passed) equals: 31.
-	self assert: (counts occurrencesOf: #needsExecutableRule) equals: 40.
+	self assert: (counts occurrencesOf: #passed) equals: 32.
+	self assert: (counts occurrencesOf: #needsExecutableRule) equals: 39.
 	self assert: (counts occurrencesOf: #noTalent) equals: 14.
 	self assert: (counts occurrencesOf: #failed) equals: 0.
 	self
@@ -4868,6 +4869,111 @@ CIThatGameLaunchInventoryTest >> testEnergizeVariantsRespectCooldownAndPreserveU
 		assert: (perfect
 				effectsOnArmorKitUseAtGadgetTier: #overcharge
 				secondsSinceLastActivation: 30) isNil
+]
+
+{ #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testEntrenchAfterReload [
+	| catalog store runner standard specs |
+	catalog := CIGameItemTypes buildCatalog.
+	store := CIInventoryReadStore new.
+	runner := CIGearCatalogRunner new.
+	standard := catalog activeDefinitions
+			detect: [ :type | (catalog talentPoolFor: type id) includes: 'entrench' ].
+	specs := {{standard id.
+				'entrench'.
+				#(2 0.30 0.20).
+				#(3 0.40 0.20)}.
+			#('gear.chest.named.Bober' 'perfectEntrench' #(2 0.30 0.30) #(5 0.40 0.40))}.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| id type pool item |
+			id := spec second.
+			type := catalog typeAt: spec first.
+			pool := catalog talentPoolFor: type id.
+			item := store
+					grantItem: id
+					type: type id
+					values: (runner
+							generationValuesFor: type generationLayout
+							layoutBoundary: #maximum)
+					from: catalog
+					forOwner: id
+					using: [ ((pool indexOf: id) - 0.5) / pool size ].
+			self assert: item talentIdentifier equals: id.
+			item equippedSlotIdentifier: 'Chest'.
+			service replaceReadRows: {item} forOwner: id ].
+	service stop.
+	service := nil.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			#(pve pvp)
+				do: [ :mode | 
+					| encounter profile cooldown threshold repair hit |
+					encounter := service
+							gearTalentEncounterFor: spec second
+							forVerifiedUser: spec second
+							mode: mode.
+					profile := mode = #pve ifTrue: [ spec third ] ifFalse: [ spec fourth ].
+					cooldown := profile first.
+					threshold := profile second.
+					repair := profile third.
+					hit := [ :headshot :armor :time | 
+						encounter
+							entrenchArmorRepairFractionOnWeaponHitHeadshot: headshot
+							armorFraction: armor
+							at: time ].
+					self
+						assert: (hit
+								value: true
+								value: 0.1
+								value: 0)
+						equals: 0.
+					encounter coverState: #coverMove at: 0.
+					self
+						assert: (hit
+								value: true
+								value: 0.1
+								value: 0)
+						equals: 0.
+					encounter coverState: #inCover at: 1.
+					self
+						assert: (hit
+								value: false
+								value: 0.1
+								value: 1)
+						equals: 0.
+					self
+						assert: (hit
+								value: true
+								value: threshold
+								value: 1)
+						equals: 0.
+					self
+						assert: (hit
+								value: true
+								value: threshold - 0.001
+								value: 1)
+						closeTo: repair.
+					self
+						assert: (hit
+								value: true
+								value: 0.1
+								value: cooldown + 0.99)
+						equals: 0.
+					self
+						assert: (hit
+								value: true
+								value: 0.1
+								value: cooldown + 1)
+						closeTo: repair.
+					self
+						assert: (hit
+								value: true
+								value: 0.1
+								value: cooldown + 1)
+						equals: 0 ] ]
 ]
 
 { #category : 'tests' }
@@ -12880,7 +12986,7 @@ CIThatGameLaunchInventoryTest >> testRegularFamilyGearGeneratesAndReloads [
 		replaceRows: (store allRowsForOwner: 'families')
 		forOwner: 'families'.
 	restored := (CIInventorySnapshotStore at: path) allRowsForOwner: 'families'.
-	self assert: restored size equals: 1213.
+	self assert: restored size equals: 1250.
 	restored
 		do: [ :row | 
 			self
