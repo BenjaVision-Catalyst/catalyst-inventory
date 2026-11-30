@@ -26,7 +26,8 @@ CIThatGameLaunchInventoryTest >> assertSignatureAmmo: grant personal: personal g
 { #category : 'tests' }
 CIThatGameLaunchInventoryTest >> catalogCombatCoverageReport [
 	| checks resultsBySelector |
-	checks := {#explosiveDelivery -> #(testExplosiveDeliveryAfterReload).
+	checks := {#kineticMomentum -> #(testKineticMomentumAfterReload).
+			#explosiveDelivery -> #(testExplosiveDeliveryAfterReload).
 			#glassCannon -> #(testPositionAndDamageGearTalentsAfterReload).
 			#spotter -> #(testPositionAndDamageGearTalentsAfterReload).
 			#braced -> #(testPositionAndDamageGearTalentsAfterReload).
@@ -2861,8 +2862,8 @@ CIThatGameLaunchInventoryTest >> testCatalogCombatCoverageReportsUnimplementedTa
 	counts := Bag new.
 	report do: [ :row | counts add: row third ].
 	self assert: report size equals: 85.
-	self assert: (counts occurrencesOf: #passed) equals: 23.
-	self assert: (counts occurrencesOf: #needsExecutableRule) equals: 48.
+	self assert: (counts occurrencesOf: #passed) equals: 24.
+	self assert: (counts occurrencesOf: #needsExecutableRule) equals: 47.
 	self assert: (counts occurrencesOf: #noTalent) equals: 14.
 	self assert: (counts occurrencesOf: #failed) equals: 0.
 	self
@@ -7598,6 +7599,119 @@ CIThatGameLaunchInventoryTest >> testJupiterCombatSpreadUsesRangeAndDocumentedRe
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testKineticMomentumAfterReload [
+	| catalog store runner standard specs |
+	catalog := CIGameItemTypes buildCatalog.
+	store := CIInventoryReadStore new.
+	runner := CIGearCatalogRunner new.
+	standard := catalog activeDefinitions
+			detect: [ :type | (catalog talentPoolFor: type id) includes: 'kineticMomentum' ].
+	specs := {{standard id.
+				'kineticMomentum'.
+				15}.
+			#('gear.chest.named.Impetus' 'perfectKineticMomentum' 18)}.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| id type pool item |
+			id := spec second.
+			type := catalog typeAt: spec first.
+			pool := catalog talentPoolFor: type id.
+			item := store
+					grantItem: id
+					type: type id
+					values: (runner
+							generationValuesFor: type generationLayout
+							layoutBoundary: #maximum)
+					from: catalog
+					forOwner: id
+					using: [ ((pool indexOf: id) - 0.5) / pool size ].
+			self assert: item talentIdentifier equals: id.
+			item equippedSlotIdentifier: 'Chest'.
+			service replaceReadRows: {item} forOwner: id ].
+	service stop.
+	service := nil.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			#(#(pve 0.015 0.02) #(pvp 0.008 0.025))
+				do: [ :profile | 
+					| encounter cap bonuses |
+					encounter := service
+							gearTalentEncounterFor: spec second
+							forVerifiedUser: spec second
+							mode: profile first.
+					cap := spec third.
+					self
+						deny: (encounter
+								recordKineticMomentumStackFrom: 'turret'
+								state: #active
+								inCombat: false
+								at: 0).
+					self
+						deny: (encounter
+								recordKineticMomentumStackFrom: nil
+								state: #ready
+								inCombat: true
+								at: 0).
+					self assert: (encounter kineticMomentumBonuses at: #totalGadgetDamage) = 0.
+					1
+						to: cap
+						do: [ :time | 
+							self
+								assert: (encounter
+										recordKineticMomentumStackFrom: 'turret'
+										state: #active
+										inCombat: true
+										at: time).
+							self
+								assert: (encounter
+										recordKineticMomentumStackFrom: 'hive'
+										state: #ready
+										inCombat: true
+										at: time) ].
+					self
+						deny: (encounter
+								recordKineticMomentumStackFrom: 'turret'
+								state: #active
+								inCombat: true
+								at: cap).
+					self assert: (encounter kineticMomentumStacksFor: 'turret') equals: cap.
+					self assert: (encounter kineticMomentumStacksFor: 'hive') equals: cap.
+					bonuses := encounter kineticMomentumBonuses.
+					self
+						assert: (bonuses at: #totalGadgetDamage)
+						closeTo: 2 * cap * profile second.
+					self
+						assert: (bonuses at: #totalGadgetRepair)
+						closeTo: 2 * cap * profile third.
+					self
+						deny: (encounter
+								recordKineticMomentumStackFrom: 'turret'
+								state: #cooldown
+								inCombat: true
+								at: cap + 1).
+					self assert: (encounter kineticMomentumStacksFor: 'turret') equals: 0.
+					self assert: (encounter kineticMomentumStacksFor: 'hive') equals: cap.
+					self
+						assert: (encounter kineticMomentumBonuses at: #totalGadgetRepair)
+						closeTo: cap * profile third.
+					self
+						deny: (encounter
+								recordKineticMomentumStackFrom: 'turret'
+								state: #ready
+								inCombat: false
+								at: cap + 2).
+					self
+						assert: (encounter
+								recordKineticMomentumStackFrom: 'turret'
+								state: #ready
+								inCombat: true
+								at: cap + 3).
+					self assert: (encounter kineticMomentumStacksFor: 'turret') equals: 1 ] ]
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testLadyDeathCombatEventsAfterReload [
 	| catalog type store id item encounter |
 	catalog := CIGameItemTypes buildCatalog.
@@ -11974,7 +12088,7 @@ CIThatGameLaunchInventoryTest >> testRegularFamilyGearGeneratesAndReloads [
 		replaceRows: (store allRowsForOwner: 'families')
 		forOwner: 'families'.
 	restored := (CIInventorySnapshotStore at: path) allRowsForOwner: 'families'.
-	self assert: restored size equals: 843.
+	self assert: restored size equals: 880.
 	restored
 		do: [ :row | 
 			self

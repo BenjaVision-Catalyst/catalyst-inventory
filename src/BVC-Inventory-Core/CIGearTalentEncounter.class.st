@@ -15,7 +15,8 @@ Class {
 		'markedEnemyIdentifier',
 		'bankedGadgetReset',
 		'tamperProofReadyAt',
-		'explosiveDeliveryNextByDeployment'
+		'explosiveDeliveryNextByDeployment',
+		'kineticStacksByGadget'
 	],
 	#category : 'BVC-Inventory-Core',
 	#package : 'BVC-Inventory-Core'
@@ -164,7 +165,7 @@ CIGearTalentEncounter >> glassCannonTakenDamageMultiplier [
 { #category : 'initialization' }
 CIGearTalentEncounter >> initializeTalent: aTalent [
 	| rule |
-	rule := #(#(explosiveDelivery 'explosiveDelivery' 'perfectlyExplosiveDelivery' 'Gear Talents!D2:F2') #(glassCannon 'glassCannon' 'perfectGlassCannon' 'Gear Talents!D12:F12') #(spotter 'spotter' 'perfectSpotter' 'Gear Talents!D13:F13') #(braced 'braced' 'perfectBraced' 'Gear Talents!D20:F20') #(obliterate 'obliterate' 'perfectObliterate' 'Gear Talents!D7:F7') #(unbreakable 'unbreakable' 'perfectUnbreakable' 'Gear Talents!D14:F14') #(overwatch 'overwatch' 'perfectOverwatch' 'Gear Talents!D11:F11') #(composure 'composure' 'perfectComposure' 'Gear Talents!D33:F33, Gear Named + Exotics!F25:G25') #(combinedArms 'combinedArms' 'perfectCombinedArms' 'Gear Talents!D26:F26') #(calculated 'calculated' 'perfectlyCalculated' 'Gear Talents!D45:F45, Gear Named + Exotics!F19:G19') #(techSupport 'techSupport' 'perfectTechSupport' 'Gear Talents!D27:F27, Gear Named + Exotics!F16:G16') #(overclock 'overclock' 'perfectOverclock' 'Gear Talents!D46:F46, Gear Named + Exotics!F8:G8') #(skilled 'skilled' 'perfectlySkilled' 'Gear Talents!D21:F21, Gear Named + Exotics!F38:G38') #(tamperProof 'tamperProof' 'perfectlyTamperProof' 'Gear Talents!D24:I24, Gear Named + Exotics!F22:G22') #(tagTeam 'tagTeam' 'tagTeam' 'Gear Talents!D22:F22') #(creepingDeath 'creepingDeath' 'perfectCreepingDeath' 'Gear Talents!D47:F47'))
+	rule := #(#(kineticMomentum 'kineticMomentum' 'perfectKineticMomentum' 'Gear Talents!D3:F3') #(explosiveDelivery 'explosiveDelivery' 'perfectlyExplosiveDelivery' 'Gear Talents!D2:F2') #(glassCannon 'glassCannon' 'perfectGlassCannon' 'Gear Talents!D12:F12') #(spotter 'spotter' 'perfectSpotter' 'Gear Talents!D13:F13') #(braced 'braced' 'perfectBraced' 'Gear Talents!D20:F20') #(obliterate 'obliterate' 'perfectObliterate' 'Gear Talents!D7:F7') #(unbreakable 'unbreakable' 'perfectUnbreakable' 'Gear Talents!D14:F14') #(overwatch 'overwatch' 'perfectOverwatch' 'Gear Talents!D11:F11') #(composure 'composure' 'perfectComposure' 'Gear Talents!D33:F33, Gear Named + Exotics!F25:G25') #(combinedArms 'combinedArms' 'perfectCombinedArms' 'Gear Talents!D26:F26') #(calculated 'calculated' 'perfectlyCalculated' 'Gear Talents!D45:F45, Gear Named + Exotics!F19:G19') #(techSupport 'techSupport' 'perfectTechSupport' 'Gear Talents!D27:F27, Gear Named + Exotics!F16:G16') #(overclock 'overclock' 'perfectOverclock' 'Gear Talents!D46:F46, Gear Named + Exotics!F8:G8') #(skilled 'skilled' 'perfectlySkilled' 'Gear Talents!D21:F21, Gear Named + Exotics!F38:G38') #(tamperProof 'tamperProof' 'perfectlyTamperProof' 'Gear Talents!D24:I24, Gear Named + Exotics!F22:G22') #(tagTeam 'tagTeam' 'tagTeam' 'Gear Talents!D22:F22') #(creepingDeath 'creepingDeath' 'perfectCreepingDeath' 'Gear Talents!D47:F47'))
 			detect: [ :spec | aTalent id = spec second or: [ aTalent id = spec third ] ]
 			ifNone: [ self error: 'Unsupported gear talent' ].
 	mechanic := rule first.
@@ -177,7 +178,28 @@ CIGearTalentEncounter >> initializeTalent: aTalent [
 	mechanic = #tamperProof ifTrue: [ tamperProofReadyAt := Dictionary new ].
 	mechanic = #explosiveDelivery
 		ifTrue: [ explosiveDeliveryNextByDeployment := Dictionary new ].
+	mechanic = #kineticMomentum ifTrue: [ kineticStacksByGadget := Dictionary new ].
 	^ self
+]
+
+{ #category : 'combat' }
+CIGearTalentEncounter >> kineticMomentumBonuses [
+	| stacks |
+	stacks := kineticStacksByGadget values
+			inject: 0
+			into: [ :total :count | total + count ].
+	^ Dictionary new
+		at: #totalGadgetDamage
+			put: stacks * (parameters at: #totalGadgetDamagePerStack);
+		at: #totalGadgetRepair
+			put: stacks * (parameters at: #totalGadgetRepairPerStack);
+		yourself
+]
+
+{ #category : 'accessing' }
+CIGearTalentEncounter >> kineticMomentumStacksFor: gadgetId [
+	mechanic = #kineticMomentum ifFalse: [ ^ 0 ].
+	^ kineticStacksByGadget at: gadgetId ifAbsent: [ 0 ]
 ]
 
 { #category : 'accessing' }
@@ -310,6 +332,24 @@ CIGearTalentEncounter >> recordGadgetKillAt: seconds roll: roll remainingGadgetC
 	remaining
 		keysAndValuesDo: [ :gadget :duration | duration > 0 ifTrue: [ result at: gadget put: 0 ] ].
 	^ result
+]
+
+{ #category : 'combat' }
+CIGearTalentEncounter >> recordKineticMomentumStackFrom: gadgetId state: state inCombat: inCombat at: seconds [
+	"Observe one stack opportunity or the start of a Gadget cooldown."
+
+	self advanceTo: seconds.
+	(mechanic = #kineticMomentum and: [ gadgetId notNil ]) ifFalse: [ ^ false ].
+	state = #cooldown
+		ifTrue: [ kineticStacksByGadget removeKey: gadgetId ifAbsent: [  ].
+			^ false ].
+	(inCombat and: [ #(active ready) includes: state ]) ifFalse: [ ^ false ].
+	(self kineticMomentumStacksFor: gadgetId)
+		>= (parameters at: #maximumStacksPerGadget) ifTrue: [ ^ false ].
+	kineticStacksByGadget
+		at: gadgetId copy
+		put: (self kineticMomentumStacksFor: gadgetId) + 1.
+	^ true
 ]
 
 { #category : 'combat' }
