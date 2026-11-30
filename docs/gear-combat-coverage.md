@@ -11,7 +11,7 @@ The sweep covers 85 non-holster workbook pieces. The runner executes shared GT c
 - Transference Overclock — gear.gloves.exotic.BTSUDatagloves
 - Perfectly Calculated — gear.backpack.named.BatteryPack
 - Combat Medic — gear.backpack.exotic.BirdiesQuickFixPack
-- Perfect Composure — gear.backpack.named.Bulldog
+- Perfect Composure — gear.backpack.named.Bulldog (verified after generation and reload)
 - Perfectly Skilled — gear.chest.named.CaesarsGuard (verified after generation and reload)
 - Perfect Trauma — gear.chest.named.Cherished
 - Perfect Spotter — gear.chest.named.Closer

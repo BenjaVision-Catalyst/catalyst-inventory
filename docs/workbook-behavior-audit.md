@@ -2617,3 +2617,11 @@ The linked balance workbook and retained snapshot agree at `Gear Talents!D32:G32
 GT already had Henri's fixed Perfect profile. Standard Companion now rolls on eligible workbook brand backpacks. Both use one equipped encounter rule that checks the distances to an eligible ally and Gadget supplied by the caller. Either can qualify, the boundary is inclusive, and meeting both conditions grants a single bonus. GT uses current proximity with no grace period. The workbook leaves Gadget ownership, any grace period and composition with other damage bonuses unspecified.
 
 `CIThatGameLaunchInventoryTest>>testCompanionAfterReload` generates, equips and reloads a standard backpack and Henri, then checks both triggering sources, exact range, simultaneous eligibility and leaving range. The shared catalog runner now checks Henri.
+
+### Composure and Perfect Composure
+
+The linked balance workbook and retained snapshot agree at `Gear Talents!D33:G33` and `Gear Named + Exotics!D25:G25`. F33 gives 15% total Weapon Damage while in cover for standard. Bulldog's named row gives 20% for Perfect. H33 and K33 are blank, so PvP remains unspecified.
+
+Live GT already matches this evidence. Eligible ordinary backpacks can roll Composure, and Bulldog carries fixed Perfect Composure. Both use one rule that grants the bonus in cover and clears it on leaving cover, including during a cover-to-cover move. The workbook leaves modifier composition unspecified.
+
+`CIThatGameLaunchInventoryTest>>testComposureAfterReload` generates, equips and reloads both variants and verifies the bonus, cover-to-cover movement, re-entry and exposure. The shared catalog runner now includes this check for Bulldog. The gameplay rule needed no changes.

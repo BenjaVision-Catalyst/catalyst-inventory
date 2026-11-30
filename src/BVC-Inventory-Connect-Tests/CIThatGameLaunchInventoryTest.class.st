@@ -62,7 +62,7 @@ CIThatGameLaunchInventoryTest >> catalogCombatCoverageReport [
 			#cooldownReset
 				-> #(testSkilledGearTalentResetsActiveCooldownsAtDocumentedChances testSkilledGearTalentBanksOnlyOneResetForTheNextGadget testSkilledAfterReload).
 			#damageLifecycle
-				-> #(testGearTalentTimersAndThresholds testTechSupportUsesWorkbookDamageDurationsAndFixedNamedTalent testTechSupportAfterReload testCombinedArmsAfterReload).
+				-> #(testGearTalentTimersAndThresholds testTechSupportUsesWorkbookDamageDurationsAndFixedNamedTalent testTechSupportAfterReload testCombinedArmsAfterReload testComposureAfterReload).
 			#armorBreak -> #(testUnbreakableAfterReload).
 			#deploymentArming -> #(testTamperProofArmsAndCoolsDownPerDeployment).
 			#statusSpread -> #(testEquippedCreepingDeathSpreadsWithCooldown)}
@@ -3679,6 +3679,58 @@ CIThatGameLaunchInventoryTest >> testCompanionAfterReload [
 			self assert: (proximity value: radius value: radius) closeTo: bonus.
 			self assert: (proximity value: -1 value: radius + 0.01) equals: 0.
 			self assert: (proximity value: radius + 0.01 value: radius + 0.01) equals: 0 ]
+]
+
+{ #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testComposureAfterReload [
+	| catalog store runner standard specs |
+	catalog := CIGameItemTypes buildCatalog.
+	store := CIInventoryReadStore new.
+	runner := CIGearCatalogRunner new.
+	standard := catalog activeDefinitions
+			detect: [ :type | (catalog talentPoolFor: type id) includes: 'composure' ].
+	specs := {{standard id.
+				'composure'.
+				0.15}.
+			#('gear.backpack.named.Bulldog' 'perfectComposure' 0.20)}.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| id type pool item |
+			id := spec second.
+			type := catalog typeAt: spec first.
+			pool := catalog talentPoolFor: type id.
+			item := store
+					grantItem: id
+					type: type id
+					values: (runner
+							generationValuesFor: type generationLayout
+							layoutBoundary: #maximum)
+					from: catalog
+					forOwner: id
+					using: [ ((pool indexOf: id) - 0.5) / pool size ].
+			self assert: item talentIdentifier equals: id.
+			item equippedSlotIdentifier: 'Backpack'.
+			service replaceReadRows: {item} forOwner: id ].
+	service stop.
+	service := nil.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| encounter |
+			self assert: ((catalog talentAt: spec second) parametersForMode: #pvp) isNil.
+			encounter := service
+					pveGearTalentEncounterFor: spec second
+					forVerifiedUser: spec second.
+			self assert: (encounter totalWeaponDamageBonusAt: 0) equals: 0.
+			encounter coverState: #inCover at: 1.
+			self assert: (encounter totalWeaponDamageBonusAt: 1) closeTo: spec third.
+			encounter coverState: #coverMove at: 2.
+			self assert: (encounter totalWeaponDamageBonusAt: 2) equals: 0.
+			encounter coverState: #inCover at: 3.
+			self assert: (encounter totalWeaponDamageBonusAt: 3) closeTo: spec third.
+			encounter coverState: #exposed at: 4.
+			self assert: (encounter totalWeaponDamageBonusAt: 4) equals: 0 ]
 ]
 
 { #category : 'tests' }
