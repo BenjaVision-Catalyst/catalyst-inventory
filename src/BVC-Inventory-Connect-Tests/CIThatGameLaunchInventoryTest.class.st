@@ -26,7 +26,8 @@ CIThatGameLaunchInventoryTest >> assertSignatureAmmo: grant personal: personal g
 { #category : 'tests' }
 CIThatGameLaunchInventoryTest >> catalogCombatCoverageReport [
 	| checks resultsBySelector |
-	checks := {#adrenalineRush -> #(testAdrenalineRushAfterReload).
+	checks := {#galvanize -> #(testGalvanizeAfterReload).
+			#adrenalineRush -> #(testAdrenalineRushAfterReload).
 			#leadership -> #(testLeadershipAfterReload).
 			#bloodsucker -> #(testBloodsuckerAfterReload).
 			#safeguard -> #(testSafeguardAfterReload).
@@ -3065,8 +3066,8 @@ CIThatGameLaunchInventoryTest >> testCatalogCombatCoverageReportsUnimplementedTa
 	counts := Bag new.
 	report do: [ :row | counts add: row third ].
 	self assert: report size equals: 85.
-	self assert: (counts occurrencesOf: #passed) equals: 46.
-	self assert: (counts occurrencesOf: #needsExecutableRule) equals: 25.
+	self assert: (counts occurrencesOf: #passed) equals: 47.
+	self assert: (counts occurrencesOf: #needsExecutableRule) equals: 24.
 	self assert: (counts occurrencesOf: #noTalent) equals: 14.
 	self assert: (counts occurrencesOf: #failed) equals: 0.
 	self
@@ -7075,6 +7076,99 @@ CIThatGameLaunchInventoryTest >> testGadgetUpgradeAddsCountAndPreservesUnspecifi
 	self deny: (stats includesKey: 'Ammo').
 	self deny: (stats includesKey: 'Damage').
 	self assert: stats equals: (type statsAtUtilityTier: 6)
+]
+
+{ #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testGalvanizeAfterReload [
+	| catalog store runner standard specs |
+	catalog := CIGameItemTypes buildCatalog.
+	store := CIInventoryReadStore new.
+	runner := CIGearCatalogRunner new.
+	standard := catalog activeDefinitions
+			detect: [ :type | (catalog talentPoolFor: type id) includes: 'galvanize' ].
+	specs := {{standard id.
+				'galvanize'.
+				#(20 40 10 0).
+				#(8 25 3 3)}.
+			#('gear.backpack.named.Lavoisier' 'perfectGalvanize' #(30 50 10 0) #(14 30 3 3))}.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| id type pool item |
+			id := spec second.
+			type := catalog typeAt: spec first.
+			pool := catalog talentPoolFor: type id.
+			item := store
+					grantItem: id
+					type: type id
+					values: (runner
+							generationValuesFor: type generationLayout
+							layoutBoundary: #maximum)
+					from: catalog
+					forOwner: id
+					using: [ ((pool indexOf: id) - 0.5) / pool size ].
+			self assert: item talentIdentifier equals: id.
+			item equippedSlotIdentifier: 'Backpack'.
+			service replaceReadRows: {item} forOwner: id ].
+	service stop.
+	service := nil.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			#(pve pvp)
+				do: [ :mode | 
+					| encounter profile radius distances proc effect cooldown |
+					encounter := service
+							gearTalentEncounterFor: spec second
+							forVerifiedUser: spec second
+							mode: mode.
+					profile := mode = #pve ifTrue: [ spec third ] ifFalse: [ spec fourth ].
+					radius := profile first.
+					cooldown := profile fourth.
+					distances := {'inside' -> 0.
+							'boundary' -> radius.
+							'outside' -> (radius + 0.01).
+							'unknown' -> nil} asDictionary.
+					proc := [ :status :enemy :time | 
+						encounter
+							recordGalvanizeStatus: status
+							appliedToEnemy: enemy
+							wearerArmor: 100
+							allyDistancesMetres: distances
+							at: time ].
+					self
+						assertEmpty: (proc
+								value: #bleed
+								value: 'enemy'
+								value: 0).
+					self
+						assertEmpty: (proc
+								value: #shock
+								value: nil
+								value: 0).
+					effect := proc
+							value: #blind
+							value: 'enemy'
+							value: 0.
+					self assert: (effect at: #bonusArmor) closeTo: profile second.
+					self assert: (effect at: #durationSeconds) equals: profile third.
+					self assert: (effect at: #includesWearer).
+					self
+						assert: (effect at: #allyIdentifiers) asSet
+						equals: (Set with: 'inside' with: 'boundary').
+					cooldown > 0
+						ifTrue: [ self
+								assertEmpty: (proc
+										value: #ensnare
+										value: 'another-enemy'
+										value: cooldown - 0.01) ].
+					#(ensnare confuse shock)
+						withIndexDo: [ :status :index | 
+							effect := proc
+									value: status
+									value: 'another-enemy'
+									value: cooldown * index.
+							self assert: (effect at: #bonusArmor) closeTo: profile second ] ] ]
 ]
 
 { #category : 'tests' }
@@ -13965,7 +14059,7 @@ CIThatGameLaunchInventoryTest >> testRegularFamilyGearGeneratesAndReloads [
 		replaceRows: (store allRowsForOwner: 'families')
 		forOwner: 'families'.
 	restored := (CIInventorySnapshotStore at: path) allRowsForOwner: 'families'.
-	self assert: restored size equals: 1916.
+	self assert: restored size equals: 1953.
 	restored
 		do: [ :row | 
 			self

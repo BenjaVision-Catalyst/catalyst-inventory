@@ -829,6 +829,19 @@ CIWorkbookNamedGearData class >> registerFixedTalentBackpacksIn: catalog [
 				#allyRadiusFromEnemyMetres -> 30.
 				#durationSeconds -> 10} asDictionary
 		in: catalog.
+	(catalog talentAt: 'perfectGalvanize')
+		modeProfile: (CITalentModeProfile
+				status: #documented
+				parameters: {#bonusArmorFractionOfWearerArmor -> 0.30.
+						#allyRadiusFromEnemyMetres -> 14.
+						#durationSeconds -> 3.
+						#cooldownSeconds -> 3} asDictionary
+				sources: {'Gear Talents!H43'
+							-> ((catalog talentReferenceAt: 'Gear Talents!D43') fieldAt: #pvpModifier).
+						'Ubisoft TUY8S3.2 PvP rebalance p. 5'
+							-> 'Revised profile: 25% standard within 8m and 30% Perfect within 14m, for three seconds with a three-second cooldown.'}
+						asDictionary)
+		for: #pvp.
 	self
 		registerFixedTalentGear: (catalog namedGearReferenceAt: 'Matador')
 		minors: minors
