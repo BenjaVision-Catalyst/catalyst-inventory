@@ -2811,3 +2811,19 @@ Live GT had fixed catalog profiles for these talents. The equipped encounter rej
 The caller supplies active hostiles, roles, or an ordered recipient list. GT retains an active Ostracize mark when the wearer shoots another enemy. For Bewildered it uses the first eligible recipient in caller order. The workbook leaves recipient priority, separate PvP values, and cross-talent modifier ordering unspecified.
 
 `CIThatGameLaunchInventoryTest>>testNamedGearTargetingAfterReload` generates, equips, and reloads all three items, then exercises their eligibility and boundary conditions through the Inventory service's gear encounters. The catalog runner checks the three mechanics.
+
+### Named and exotic gear batch 6
+
+Live GT had fixed catalog profiles for Chemical Agent, Harrier Pride, and Abridged. The equipped encounter rejected all three as unsupported.
+
+| Item | Workbook evidence | Verified behavior |
+| --- | --- | --- |
+| Catalyst | Gear Named + Exotics D74:G74 and N74 | Chemical Agent accrues Catalysis from eligible statuses on nearby enemies or the wearer, capped at 12 stacks. Foam is excluded. A qualifying kill at the cap grants Reactant's temporary Bonus Armor and Reload Speed. Stabilizer preserves aim while burning. |
+| Harrier Pride | Gear Named + Exotics F87:G87 and D88 | Kills and groups of three dealt hits give red stacks. Groups of three received hits give blue stacks. The first combined threshold at 80 grants the separate cross-color bonuses. |
+| Tinkerer | Gear Named + Exotics F76:G76 | Abridged grants the secondary weapon talent to the primary when weapon types match and each weapon is neither exotic nor named, and the talent does not involve swapping. The encounter consumes the caller's current weapon metadata and returns the granted talent for application to the primary. |
+
+The workbook PvE values for Catalyst remain 2% Weapon Damage and 2% Status Effects per stack, plus 25% Bonus Armor and 20% Reload Speed for five seconds from Reactant. The latest applicable PvP table gives 1.2% Weapon Damage and 0.8% Status Effects per stack, plus 20% Bonus Armor and 20% Reload Speed for four seconds. The workbook and PvP table both describe a stack gain while status-affected and also list that state in the decay clause. GT applies the clear decay case with no nearby enemies and no eligible wearer status, after five seconds without either. Decay concurrent with wearer-based gain remains unspecified. [TUY8S3.1 PvP balance table, pp. 7–8](https://ubi.li/xhDwf)
+
+The workbook leaves Harrier Pride's reset after the first cap and the next threshold cycle unspecified. GT exposes the first threshold bonuses and preserves that snapshot. Tinkerer duplicate talents, modifier ordering and separate PvP values for Tinkerer and Harrier Pride remain unspecified.
+
+`CIThatGameLaunchInventoryTest>>testNamedGearFinalTalentsAfterReload` generates, equips, and reloads all three items and checks the documented events and eligibility through the Inventory service. The catalog runner checks all three mechanics.

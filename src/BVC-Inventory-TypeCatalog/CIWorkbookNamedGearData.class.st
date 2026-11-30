@@ -644,6 +644,18 @@ CIWorkbookNamedGearData class >> registerExoticMasksIn: catalog [
 				#reactantReloadSpeed -> 0.20.
 				#maintainsAimDownSightsWhileBurning -> true} asDictionary
 		in: catalog.
+	(catalog talentAt: 'chemicalAgent')
+		modeProfile: (CITalentModeProfile
+				status: #documented
+				parameters: {#weaponDamagePerStack -> 0.012.
+						#statusEffectsPerStack -> 0.008.
+						#reactantBonusArmor -> 0.20.
+						#reactantReloadSpeed -> 0.20.
+						#reactantDurationSeconds -> 4} asDictionary
+				sources: {'Ubisoft TUY8S3.1 PvP breakdown pp. 7–8'
+							-> 'Revised Catalysis and Reactant values. https://ubi.li/xhDwf'}
+						asDictionary)
+		for: #pvp.
 	self
 		registerFixedTalentGear: (catalog namedGearReferenceAt: 'Tinkerer')
 		minors: {CIGearAttributeSlot

@@ -26,7 +26,10 @@ CIThatGameLaunchInventoryTest >> assertSignatureAmmo: grant personal: personal g
 { #category : 'tests' }
 CIThatGameLaunchInventoryTest >> catalogCombatCoverageReport [
 	| checks resultsBySelector |
-	checks := {#weakestLink -> #(testNamedGearTargetingAfterReload).
+	checks := {#chemicalAgent -> #(testNamedGearFinalTalentsAfterReload).
+			#harrierPride -> #(testNamedGearFinalTalentsAfterReload).
+			#abridged -> #(testNamedGearFinalTalentsAfterReload).
+			#weakestLink -> #(testNamedGearTargetingAfterReload).
 			#ostracize -> #(testNamedGearTargetingAfterReload).
 			#bewildered -> #(testNamedGearTargetingAfterReload).
 			#standYourGround -> #(testNamedGearMovementAfterReload).
@@ -3118,8 +3121,8 @@ CIThatGameLaunchInventoryTest >> testCatalogCombatCoverageReportsUnimplementedTa
 	counts := Bag new.
 	report do: [ :row | counts add: row third ].
 	self assert: report size equals: 85.
-	self assert: (counts occurrencesOf: #passed) equals: 68.
-	self assert: (counts occurrencesOf: #needsExecutableRule) equals: 3.
+	self assert: (counts occurrencesOf: #passed) equals: 71.
+	self assert: (counts occurrencesOf: #needsExecutableRule) equals: 0.
 	self assert: (counts occurrencesOf: #noTalent) equals: 14.
 	self assert: (counts occurrencesOf: #failed) equals: 0.
 	self
@@ -3127,7 +3130,7 @@ CIThatGameLaunchInventoryTest >> testCatalogCombatCoverageReportsUnimplementedTa
 		equals: #passed.
 	self
 		assert: (report detect: [ :row | row second = 'Chemical Agent' ]) third
-		equals: #needsExecutableRule
+		equals: #passed
 ]
 
 { #category : 'tests' }
@@ -10538,6 +10541,190 @@ CIThatGameLaunchInventoryTest >> testNamedGearArmorAndRepairAfterReload [
 				assert: (encounter
 						bleedingEdgeRepairArmorFractionPerSecondForBleedingEnemyDistances: (Array new: 6 withAll: radius))
 						isNil ]
+]
+
+{ #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testNamedGearFinalTalentsAfterReload [
+	| catalog runner store lookup ids encounter talent |
+	catalog := CIGameItemTypes buildCatalog.
+	runner := CIGearCatalogRunner new.
+	store := CIInventoryReadStore new.
+	ids := #('gear.mask.exotic.Catalyst' 'gear.backpack.exotic.HarrierPride' 'gear.mask.exotic.Tinkerer').
+	self startInventory.
+	ids
+		do: [ :id | 
+			| type item |
+			type := catalog typeAt: id.
+			item := store
+					grantItem: id
+					type: id
+					values: (runner
+							generationValuesFor: type generationLayout
+							layoutBoundary: #maximum)
+					from: catalog
+					forOwner: id.
+			self assert: item talentIdentifier equals: type fixedTalent id.
+			item equippedSlotIdentifier: item gearSlotIdentifier.
+			service replaceReadRows: {item} forOwner: id ].
+	service stop.
+	service := nil.
+	self startInventory.
+	lookup := [ :index :mode | 
+		service
+			gearTalentEncounterFor: (ids at: index)
+			forVerifiedUser: (ids at: index)
+			mode: mode ].
+
+	encounter := lookup value: 1 value: #pve.
+	self
+		assert: (encounter
+				recordChemicalAgentSecondAt: 0
+				enemiesAtDistancesWithStatuses: #(#(25 #(shock)) #(25.01 #(burn)) #(10 #(foam)))
+				wearerStatuses: #(bleed))
+		equals: 3.
+	self
+		assert: (encounter
+				recordChemicalAgentSecondAt: 0
+				enemiesAtDistancesWithStatuses: #()
+				wearerStatuses: #(bleed))
+		equals: 3.
+	self
+		assert: (encounter recordChemicalAgentKillWithStatuses: #(burn) at: 0) isEmpty.
+	1
+		to: 6
+		do: [ :second | 
+			encounter
+				recordChemicalAgentSecondAt: second
+				enemiesAtDistancesWithStatuses: #(#(25 #(shock)))
+				wearerStatuses: #(bleed) ].
+	self
+		assert: ((encounter chemicalAgentBonusesAt: 6) at: #weaponDamage)
+		closeTo: 0.24.
+	self
+		assert: ((encounter chemicalAgentBonusesAt: 6) at: #statusEffects)
+		closeTo: 0.24.
+	self
+		assert: (encounter recordChemicalAgentKillWithStatuses: #(foam) at: 6) isEmpty.
+	self
+		assert: ((encounter recordChemicalAgentKillWithStatuses: #(burn) at: 6) at: #bonusArmor)
+		closeTo: 0.25.
+	self
+		assert: ((encounter chemicalAgentBonusesAt: 10.99) at: #reloadSpeed)
+		closeTo: 0.20.
+	self
+		assert: ((encounter chemicalAgentBonusesAt: 11) at: #reloadSpeed)
+		equals: 0.
+	self
+		assert: (encounter
+				recordChemicalAgentSecondAt: 11
+				enemiesAtDistancesWithStatuses: #()
+				wearerStatuses: #())
+		equals: 12.
+	self
+		assert: (encounter
+				recordChemicalAgentSecondAt: 15
+				enemiesAtDistancesWithStatuses: #()
+				wearerStatuses: #())
+		equals: 12.
+	self
+		assert: (encounter
+				recordChemicalAgentSecondAt: 16
+				enemiesAtDistancesWithStatuses: #()
+				wearerStatuses: #())
+		equals: 11.
+	self assert: (encounter chemicalAgentMaintainsAimWithStatuses: #(burn)).
+	self deny: (encounter chemicalAgentMaintainsAimWithStatuses: #(shock)).
+	encounter := lookup value: 1 value: #pvp.
+	0
+		to: 3
+		do: [ :second | 
+			encounter
+				recordChemicalAgentSecondAt: second
+				enemiesAtDistancesWithStatuses: #(#(25 #(shock)))
+				wearerStatuses: #(bleed) ].
+	self
+		assert: ((encounter chemicalAgentBonusesAt: 3) at: #weaponDamage)
+		closeTo: 0.144.
+	self
+		assert: ((encounter chemicalAgentBonusesAt: 3) at: #statusEffects)
+		closeTo: 0.096.
+	self
+		assert: ((encounter recordChemicalAgentKillWithStatuses: #(shock) at: 3) at: #bonusArmor)
+		closeTo: 0.20.
+	self
+		assert: ((encounter chemicalAgentBonusesAt: 6.99) at: #reloadSpeed)
+		closeTo: 0.20.
+	self assert: ((encounter chemicalAgentBonusesAt: 7) at: #reloadSpeed) equals: 0.
+
+	encounter := lookup value: 2 value: #pve.
+	2
+		timesRepeat: [ encounter recordHarrierPrideEvent: #enemyHit.
+			encounter recordHarrierPrideEvent: #hitTaken ].
+	self assert: (encounter harrierPrideBonuses at: #weaponDamage) equals: 0.
+	self assert: (encounter harrierPrideBonuses at: #damageResistance) equals: 0.
+	encounter recordHarrierPrideEvent: #enemyHit.
+	encounter recordHarrierPrideEvent: #hitTaken.
+	77 timesRepeat: [ encounter recordHarrierPrideEvent: #enemyKill ].
+	self
+		assert: (encounter harrierPrideBonuses at: #thresholdDamageResistance)
+		equals: 0.
+	encounter recordHarrierPrideEvent: #enemyKill.
+	self assert: (encounter harrierPrideBonuses at: #weaponDamage) closeTo: 0.395.
+	self
+		assert: (encounter harrierPrideBonuses at: #damageResistance)
+		closeTo: 0.005.
+	self
+		assert: (encounter harrierPrideBonuses at: #thresholdDamageResistance)
+		closeTo: 0.395.
+	self
+		assert: (encounter harrierPrideBonuses at: #thresholdWeaponDamage)
+		closeTo: 0.005.
+	encounter := lookup value: 2 value: #pve.
+	self assert: (encounter harrierPrideBonuses at: #weaponDamage) equals: 0.
+
+	encounter := lookup value: 3 value: #pve.
+	talent := catalog talentAt: 'ranger'.
+	self
+		assert: (encounter
+				abridgedTalentFromSecondary: talent
+				weaponType: #rifle
+				kind: #standard
+				toPrimaryWeaponType: #rifle
+				kind: #standard
+				requiresWeaponSwap: false)
+		identicalTo: talent.
+	self
+		assert: (encounter
+				abridgedTalentFromSecondary: talent
+				weaponType: #rifle
+				kind: #standard
+				toPrimaryWeaponType: #shotgun
+				kind: #standard
+				requiresWeaponSwap: false) isNil.
+	self
+		assert: (encounter
+				abridgedTalentFromSecondary: talent
+				weaponType: #rifle
+				kind: #named
+				toPrimaryWeaponType: #rifle
+				kind: #standard
+				requiresWeaponSwap: false) isNil.
+	self
+		assert: (encounter
+				abridgedTalentFromSecondary: talent
+				weaponType: #rifle
+				kind: #standard
+				toPrimaryWeaponType: #rifle
+				kind: #exotic
+				requiresWeaponSwap: false) isNil.
+	self
+		assert: (encounter
+				abridgedTalentFromSecondary: talent
+				weaponType: #rifle
+				kind: #standard
+				toPrimaryWeaponType: #rifle
+				kind: #standard
+				requiresWeaponSwap: true) isNil
 ]
 
 { #category : 'tests' }
