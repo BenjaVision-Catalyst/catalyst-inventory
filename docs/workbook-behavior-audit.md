@@ -2691,3 +2691,11 @@ The linked balance workbook and retained snapshot agree at `Gear Talents!D41:G41
 GT lacked the rollable talent and encounter rule. Protector now rolls on eligible workbook brand backpacks. The encounter takes a confirmed Shield-damage event and returns distinct wearer and other-ally grants. Zero damage does not trigger the rule. The caller applies the grants and duration. Ally distance and composition with other Bonus Armor effects remain unspecified.
 
 `CIThatGameLaunchInventoryTest>>testProtectorAfterReload` generates, equips and reloads the standard backpack, then verifies eligibility, wearer Armor scaling, recipient amounts, duration, and the exact cooldown boundary. There is no named item for the named-gear runner.
+
+### Adrenaline Rush and Perfect Adrenaline Rush
+
+`Gear Talents!D42:H42` gives 20% standard and 23% Perfect Bonus Armor per stack within ten metres in PvE, up to three stacks, with five-second duration and cooldown. `Gear Named + Exotics!D14:G14` corroborates Matador's Perfect PvE profile. H42 gives partial PvP values of 10% and 12%, and K42 is blank. Ubisoft's TUY8S3.1 PvP table gives 6% standard within eight metres and 10% Perfect within ten, a four-second duration and cooldown, and a two-stack cap. GT uses that later profile and preserves H42. [Ubisoft PvP balance table, page 4](https://ubi.li/xhDwf)
+
+Standard Adrenaline Rush now rolls on eligible workbook brand backpacks, and Matador retains its fixed Perfect talent. Both use one equipped encounter rule. GT interprets the stack and cooldown wording as one independent stack and cooldown per eligible enemy, subject to the shared cap. Proximity includes the stated distance boundary. A rejected observation at cap does not start a cooldown. The sources leave polling cadence, departing proximity, already-spent armor and composition with other Bonus Armor effects unspecified. GT lets active stacks expire on their original timers.
+
+`CIThatGameLaunchInventoryTest>>testAdrenalineRushAfterReload` generates, equips and reloads both variants, then verifies both modes, proximity boundaries, repeat observations of the same enemy, stacking across enemies, the cap, staggered expiry and exact reactivation. The shared catalog runner now checks Matador.

@@ -841,6 +841,19 @@ CIWorkbookNamedGearData class >> registerFixedTalentBackpacksIn: catalog [
 				#maximumStacks -> 3.
 				#cooldownSeconds -> 5} asDictionary
 		in: catalog.
+	(catalog talentAt: 'perfectAdrenalineRush')
+		modeProfile: (CITalentModeProfile
+				status: #documented
+				parameters: {#bonusArmorPerStack -> 0.10.
+						#durationSeconds -> 4.
+						#maximumStacks -> 2.
+						#cooldownSeconds -> 4} asDictionary
+				sources: {'Gear Talents!H42'
+							-> ((catalog talentReferenceAt: 'Gear Talents!D42') fieldAt: #pvpModifier).
+						'Ubisoft TUY8S3.1 PvP breakdown p. 4'
+							-> 'New PvP Changes: standard 8 metres and 6%, Perfect 10 metres and 10%. Four-second duration and cooldown, two stacks. https://ubi.li/xhDwf'}
+						asDictionary)
+		for: #pvp.
 	self
 		registerFixedTalentGear: (catalog namedGearReferenceAt: 'The Gift')
 		minors: minors

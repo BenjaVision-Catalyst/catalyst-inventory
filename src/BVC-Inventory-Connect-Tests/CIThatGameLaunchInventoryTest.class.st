@@ -26,7 +26,8 @@ CIThatGameLaunchInventoryTest >> assertSignatureAmmo: grant personal: personal g
 { #category : 'tests' }
 CIThatGameLaunchInventoryTest >> catalogCombatCoverageReport [
 	| checks resultsBySelector |
-	checks := {#leadership -> #(testLeadershipAfterReload).
+	checks := {#adrenalineRush -> #(testAdrenalineRushAfterReload).
+			#leadership -> #(testLeadershipAfterReload).
 			#bloodsucker -> #(testBloodsuckerAfterReload).
 			#safeguard -> #(testSafeguardAfterReload).
 			#clutch -> #(testClutchAfterReload).
@@ -519,6 +520,119 @@ CIThatGameLaunchInventoryTest >> testAdaptiveInstinctsCombatEvents [
 			self
 				assert: ((encounter adaptiveInstinctsBonusesAt: 93) values
 						allSatisfy: [ :value | value = 0 ]) ]
+]
+
+{ #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testAdrenalineRushAfterReload [
+	| catalog store runner standard specs |
+	catalog := CIGameItemTypes buildCatalog.
+	store := CIInventoryReadStore new.
+	runner := CIGearCatalogRunner new.
+	standard := catalog activeDefinitions
+			detect: [ :type | (catalog talentPoolFor: type id) includes: 'adrenalineRush' ].
+	specs := {{standard id.
+				'adrenalineRush'.
+				#(10 0.20 5 3).
+				#(8 0.06 4 2)}.
+			#('gear.backpack.named.Matador' 'perfectAdrenalineRush' #(10 0.23 5 3) #(10 0.10 4 2))}.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| id type pool item |
+			id := spec second.
+			type := catalog typeAt: spec first.
+			pool := catalog talentPoolFor: type id.
+			item := store
+					grantItem: id
+					type: type id
+					values: (runner
+							generationValuesFor: type generationLayout
+							layoutBoundary: #maximum)
+					from: catalog
+					forOwner: id
+					using: [ ((pool indexOf: id) - 0.5) / pool size ].
+			self assert: item talentIdentifier equals: id.
+			item equippedSlotIdentifier: 'Backpack'.
+			service replaceReadRows: {item} forOwner: id ].
+	service stop.
+	service := nil.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			#(pve pvp)
+				do: [ :mode | 
+					| encounter profile radius bonus duration cap observe |
+					encounter := service
+							gearTalentEncounterFor: spec second
+							forVerifiedUser: spec second
+							mode: mode.
+					profile := mode = #pve ifTrue: [ spec third ] ifFalse: [ spec fourth ].
+					radius := profile first.
+					bonus := profile second.
+					duration := profile third.
+					cap := profile fourth.
+					observe := [ :enemy :distance :time | 
+						encounter
+							recordAdrenalineRushEnemy: enemy
+							distanceMetres: distance
+							at: time ].
+					self
+						deny: (observe
+								value: 'first'
+								value: radius + 0.01
+								value: 0).
+					self assert: (encounter adrenalineRushBonusArmorFractionAt: 0) equals: 0.
+					self
+						assert: (observe
+								value: 'first'
+								value: radius
+								value: 1).
+					self
+						assert: (encounter adrenalineRushBonusArmorFractionAt: 1)
+						closeTo: bonus.
+					self
+						deny: (observe
+								value: 'first'
+								value: radius
+								value: 2).
+					2
+						to: cap
+						do: [ :index | 
+							self
+								assert: (observe
+										value: index asString
+										value: radius
+										value: 2) ].
+					self
+						deny: (observe
+								value: 'extra'
+								value: 0
+								value: 2).
+					self
+						deny: (observe
+								value: 'first'
+								value: radius
+								value: duration + 0.99).
+					self
+						assert: (encounter adrenalineRushBonusArmorFractionAt: duration + 0.99)
+						closeTo: bonus * cap.
+					self
+						assert: (encounter adrenalineRushBonusArmorFractionAt: duration + 1)
+						closeTo: bonus * (cap - 1).
+					self
+						assert: (observe
+								value: 'first'
+								value: radius
+								value: duration + 1).
+					self
+						assert: (encounter adrenalineRushBonusArmorFractionAt: duration + 1)
+						closeTo: bonus * cap.
+					self
+						assert: (encounter adrenalineRushBonusArmorFractionAt: duration + 2)
+						closeTo: bonus.
+					self
+						assert: (encounter adrenalineRushBonusArmorFractionAt: duration * 2 + 1)
+						equals: 0 ] ]
 ]
 
 { #category : 'tests' }
@@ -2951,8 +3065,8 @@ CIThatGameLaunchInventoryTest >> testCatalogCombatCoverageReportsUnimplementedTa
 	counts := Bag new.
 	report do: [ :row | counts add: row third ].
 	self assert: report size equals: 85.
-	self assert: (counts occurrencesOf: #passed) equals: 45.
-	self assert: (counts occurrencesOf: #needsExecutableRule) equals: 26.
+	self assert: (counts occurrencesOf: #passed) equals: 46.
+	self assert: (counts occurrencesOf: #needsExecutableRule) equals: 25.
 	self assert: (counts occurrencesOf: #noTalent) equals: 14.
 	self assert: (counts occurrencesOf: #failed) equals: 0.
 	self
@@ -13851,7 +13965,7 @@ CIThatGameLaunchInventoryTest >> testRegularFamilyGearGeneratesAndReloads [
 		replaceRows: (store allRowsForOwner: 'families')
 		forOwner: 'families'.
 	restored := (CIInventorySnapshotStore at: path) allRowsForOwner: 'families'.
-	self assert: restored size equals: 1879.
+	self assert: restored size equals: 1916.
 	restored
 		do: [ :row | 
 			self
