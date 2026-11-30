@@ -2,7 +2,7 @@
 
 The sweep covers 85 non-holster workbook pieces. The runner executes shared GT checks by mechanic and reports coverage per item. Passes apply to the documented outcomes each check exercises. Unreal gameplay parity and undocumented behavior are outside these results.
 
-## Passed mechanic check (37)
+## Passed mechanic check (38)
 
 - One in the Hand… Two in the Bag — gear.backpack.exotic.AcostasGoBag
 - Perfectly Wicked — gear.backpack.named.AnarchistsCookbook
@@ -36,6 +36,7 @@ The sweep covers 85 non-holster workbook pieces. The runner executes shared GT c
 - Perfect Shock and Awe — gear.backpack.named.StrategicAlignment
 - Perfect Vigilance — gear.backpack.named.TheGift
 - Perfect Glass Cannon — gear.chest.named.TheSacrifice
+- Perfect Versatile — gear.backpack.named.Vigil
 - Perfect Unbreakable — gear.chest.named.ZeroFs
 - Perfect Braced — gear.chest.named.VedmedytsyaVest
 - Perfect Vanguard — gear.chest.named.Pointman
@@ -48,7 +49,7 @@ The sweep covers 85 non-holster workbook pieces. The runner executes shared GT c
 ## Executable rule awaiting a runner check (0)
 
 
-## Needs an executable rule (34)
+## Needs an executable rule (33)
 
 - Escape Plan — gear.kneepads.exotic.AcostaKneepads
 - Perfectly Unstoppable Force — gear.backpack.named.Backbone
@@ -82,7 +83,6 @@ The sweep covers 85 non-holster workbook pieces. The runner executes shared GT c
 - Perfectly Opportunistic — gear.backpack.named.TheSetup
 - Abridged — gear.mask.exotic.Tinkerer
 - Bewildered — gear.kneepads.named.Turmoil
-- Perfect Versatile — gear.backpack.named.Vigil
 - Toxic Delivery — gear.mask.exotic.Vile
 
 ## No talent (14)

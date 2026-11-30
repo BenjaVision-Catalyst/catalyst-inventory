@@ -2591,3 +2591,11 @@ The linked balance workbook and retained snapshot agree at `Gear Talents!D29:G29
 The Gift keeps its existing fixed Perfect talent and typed layout. Standard Vigilance now rolls on eligible workbook brand backpacks. Both use one equipped encounter rule. The caller reports actual damage taken. Positive damage starts or restarts suppression, and the bonus returns at expiry. The workbook leaves further hits during suppression, damage-source exceptions and composition with other modifiers unspecified. GT uses the most recent positive damage event to time the window.
 
 `CIThatGameLaunchInventoryTest>>testVigilanceAfterReload` generates, equips and reloads both variants, then verifies the passive bonus, zero damage, suppression, exact recovery and GT's restart behavior. The shared catalog runner now checks The Gift.
+
+### Versatile and Perfect Versatile
+
+The linked balance workbook and retained snapshot agree at `Gear Talents!D30:G30` and `Gear Named + Exotics!D17:G17`. F30 gives 35% standard and 45% Perfect amplification for Shotguns and SMGs within 15 metres and for Rifles and Marksman Rifles beyond 25 metres. LMGs and Assault Rifles gain 10% and 20% between 15 and 25 metres. Vigil's row confirms the Perfect values. The proc lasts ten seconds, with a five-second cooldown per weapon type. H30 and K30 are blank, so PvP remains unspecified.
+
+Standard Versatile now rolls on eligible workbook brand backpacks. Vigil retains its fixed Perfect talent and typed layout. Both use one equipped encounter rule. GT accepts a swap between different weapon instances in primary and secondary slots, keys the cooldown by the destination weapon class, and associates the active window with the destination weapon. GT treats 15 and 25 metres as inclusive for the middle band. The workbook does not detail same-class swaps, how a blocked swap affects a previous window, or composition with other amplifiers. GT allows distinct weapon instances of the same class subject to that class's cooldown and clears the active window on a swap to a different weapon before checking reactivation.
+
+`CIThatGameLaunchInventoryTest>>testVersatileAfterReload` generates, equips and reloads both variants, then checks slot and weapon eligibility, all range bands, the per-class cooldown boundary and ten-second expiry. The shared catalog runner now checks Vigil.

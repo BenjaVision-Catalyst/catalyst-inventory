@@ -26,7 +26,8 @@ CIThatGameLaunchInventoryTest >> assertSignatureAmmo: grant personal: personal g
 { #category : 'tests' }
 CIThatGameLaunchInventoryTest >> catalogCombatCoverageReport [
 	| checks resultsBySelector |
-	checks := {#vigilance -> #(testVigilanceAfterReload).
+	checks := {#versatile -> #(testVersatileAfterReload).
+			#vigilance -> #(testVigilanceAfterReload).
 			#shockAndAwe -> #(testShockAndAweAfterReload).
 			#trauma -> #(testTraumaAfterReload).
 			#madBomber -> #(testMadBomberAfterReload).
@@ -2878,8 +2879,8 @@ CIThatGameLaunchInventoryTest >> testCatalogCombatCoverageReportsUnimplementedTa
 	counts := Bag new.
 	report do: [ :row | counts add: row third ].
 	self assert: report size equals: 85.
-	self assert: (counts occurrencesOf: #passed) equals: 37.
-	self assert: (counts occurrencesOf: #needsExecutableRule) equals: 34.
+	self assert: (counts occurrencesOf: #passed) equals: 38.
+	self assert: (counts occurrencesOf: #needsExecutableRule) equals: 33.
 	self assert: (counts occurrencesOf: #noTalent) equals: 14.
 	self assert: (counts occurrencesOf: #failed) equals: 0.
 	self
@@ -13256,7 +13257,7 @@ CIThatGameLaunchInventoryTest >> testRegularFamilyGearGeneratesAndReloads [
 		replaceRows: (store allRowsForOwner: 'families')
 		forOwner: 'families'.
 	restored := (CIInventorySnapshotStore at: path) allRowsForOwner: 'families'.
-	self assert: restored size equals: 1472.
+	self assert: restored size equals: 1509.
 	restored
 		do: [ :row | 
 			self
@@ -18499,6 +18500,179 @@ CIThatGameLaunchInventoryTest >> testVerifiedWeaponEquipPersistsPathfinderAndRej
 	self assert: restored equippedSlotIdentifier equals: 'RangedWeapon'.
 	self assert: restored weaponDefinitionRevision revision equals: 1.
 	self assert: restored talentIdentifier equals: accepted talentIdentifier
+]
+
+{ #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testVersatileAfterReload [
+	| catalog store runner standard specs |
+	catalog := CIGameItemTypes buildCatalog.
+	store := CIInventoryReadStore new.
+	runner := CIGearCatalogRunner new.
+	standard := catalog activeDefinitions
+			detect: [ :type | (catalog talentPoolFor: type id) includes: 'versatile' ].
+	specs := {{standard id.
+				'versatile'.
+				0.35.
+				0.10}.
+			#('gear.backpack.named.Vigil' 'perfectVersatile' 0.45 0.20)}.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| id type pool item |
+			id := spec second.
+			type := catalog typeAt: spec first.
+			pool := catalog talentPoolFor: type id.
+			item := store
+					grantItem: id
+					type: type id
+					values: (runner
+							generationValuesFor: type generationLayout
+							layoutBoundary: #maximum)
+					from: catalog
+					forOwner: id
+					using: [ ((pool indexOf: id) - 0.5) / pool size ].
+			self assert: item talentIdentifier equals: id.
+			item equippedSlotIdentifier: 'Backpack'.
+			service replaceReadRows: {item} forOwner: id ].
+	service stop.
+	service := nil.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| encounter multiplier longRangeBonus midRangeBonus |
+			self assert: ((catalog talentAt: spec second) parametersForMode: #pvp) isNil.
+			encounter := service
+					pveGearTalentEncounterFor: spec second
+					forVerifiedUser: spec second.
+			multiplier := [ :weapon :distance :time | 
+				encounter
+					versatileWeaponDamageMultiplierFor: weapon
+					distanceMetres: distance
+					at: time ].
+			longRangeBonus := 1 + spec third.
+			midRangeBonus := 1 + spec fourth.
+			self
+				deny: (encounter
+						recordVersatileSwapFrom: 'smg'
+						slot: #primary
+						to: 'smg'
+						slot: #secondary
+						weaponClass: #smg
+						at: 0).
+			self
+				deny: (encounter
+						recordVersatileSwapFrom: 'pistol'
+						slot: #sidearm
+						to: 'smg'
+						slot: #primary
+						weaponClass: #smg
+						at: 0).
+			self
+				assert: (encounter
+						recordVersatileSwapFrom: 'rifle'
+						slot: #secondary
+						to: 'smg'
+						slot: #primary
+						weaponClass: #smg
+						at: 1).
+			self
+				assert: (multiplier
+						value: 'smg'
+						value: 15
+						value: 1)
+				closeTo: longRangeBonus.
+			self
+				assert: (multiplier
+						value: 'smg'
+						value: 15.01
+						value: 1)
+				equals: 1.
+			self
+				assert: (multiplier
+						value: 'rifle'
+						value: 30
+						value: 1)
+				equals: 1.
+			self
+				assert: (encounter
+						recordVersatileSwapFrom: 'smg'
+						slot: #primary
+						to: 'rifle'
+						slot: #secondary
+						weaponClass: #rifle
+						at: 2).
+			self
+				assert: (multiplier
+						value: 'rifle'
+						value: 25
+						value: 2)
+				equals: 1.
+			self
+				assert: (multiplier
+						value: 'rifle'
+						value: 25.01
+						value: 2)
+				closeTo: longRangeBonus.
+			self
+				deny: (encounter
+						recordVersatileSwapFrom: 'rifle'
+						slot: #secondary
+						to: 'smg'
+						slot: #primary
+						weaponClass: #smg
+						at: 5.99).
+			self
+				assert: (multiplier
+						value: 'smg'
+						value: 15
+						value: 5.99)
+				equals: 1.
+			self
+				assert: (encounter
+						recordVersatileSwapFrom: 'smg'
+						slot: #primary
+						to: 'ar'
+						slot: #secondary
+						weaponClass: #assaultRifle
+						at: 5.99).
+			self
+				assert: (multiplier
+						value: 'ar'
+						value: 15
+						value: 5.99)
+				closeTo: midRangeBonus.
+			self
+				assert: (multiplier
+						value: 'ar'
+						value: 25
+						value: 5.99)
+				closeTo: midRangeBonus.
+			self
+				assert: (multiplier
+						value: 'ar'
+						value: 25.01
+						value: 5.99)
+				equals: 1.
+			self
+				assert: (encounter
+						recordVersatileSwapFrom: 'ar'
+						slot: #secondary
+						to: 'smg'
+						slot: #primary
+						weaponClass: #smg
+						at: 6).
+			self
+				assert: (multiplier
+						value: 'smg'
+						value: 5
+						value: 15.99)
+				closeTo: longRangeBonus.
+			self
+				assert: (multiplier
+						value: 'smg'
+						value: 5
+						value: 16)
+				equals: 1 ]
 ]
 
 { #category : 'tests' }
