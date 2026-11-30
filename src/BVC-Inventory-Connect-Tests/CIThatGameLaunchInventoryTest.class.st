@@ -10852,6 +10852,79 @@ CIThatGameLaunchInventoryTest >> testPvPGearTalentProfilesPreserveConflictsAndUs
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testRavenousCombatEventsAfterReload [
+	| catalog type store id item encounter fire outcome |
+	catalog := CIGameItemTypes buildCatalog.
+	type := catalog typeAt: 'weapon.rifle.exotic.TheRavenous'.
+	store := CIInventoryReadStore new.
+	id := 'generated-ravenous'.
+	self startInventory.
+	item := store
+			grantItem: id
+			type: type id
+			values: {'weaponDamage' -> 0.10} asDictionary
+			from: catalog
+			forOwner: id
+			using: [ 0.5 ].
+	self assert: item talentIdentifier equals: type id , '.talent'.
+	service replaceReadRows: {item} forOwner: id.
+	service
+		equipWeapon: id
+		inSlot: type slotIdentifier
+		forVerifiedUser: id.
+	service stop.
+	service := nil.
+	self startInventory.
+	encounter := service exoticWeaponEncounterFor: id forVerifiedUser: id.
+	self assert: encounter evidence equals: 'Weapons Named + Exotics!E159'.
+	fire := [ :shoulder :targets | 
+		encounter
+			ravenousTriggerFrom: id
+			shoulder: shoulder
+			barrelTargets: targets
+			at: 0 ].
+	self
+		assertEmpty: (encounter
+				ravenousTriggerFrom: 'other'
+				shoulder: #right
+				barrelTargets: #('a' 'a')
+				at: 0).
+	self should: [ fire value: #right value: #('a') ] raise: Error.
+	self assertEmpty: (fire value: #right value: #(nil nil)).
+	self assert: (encounter ravenousPrimerCountOn: 'a' shoulder: #right) equals: 0.
+	4 timesRepeat: [ self assertEmpty: (fire value: #right value: #('a' 'a')) ].
+	self assertEmpty: (fire value: #right value: #('a' 'b')).
+	self assert: (encounter ravenousPrimerCountOn: 'a' shoulder: #right) equals: 9.
+	self assert: (encounter ravenousPrimerCountOn: 'b' shoulder: #right) equals: 1.
+	outcome := (fire value: #left value: #('a' 'a')) first.
+	self assert: outcome targetIdentifier equals: 'a'.
+	self
+		assert: (outcome weaponDamageMultiplierDescription read: outcome)
+		equals: 9.
+	self assert: outcome bonusArmorFraction isNil.
+	self assert: (encounter ravenousPrimerCountOn: 'a' shoulder: #right) equals: 0.
+	self assert: (encounter ravenousPrimerCountOn: 'a' shoulder: #left) equals: 2.
+	4 timesRepeat: [ self assertEmpty: (fire value: #left value: #('a' 'a')) ].
+	self assert: (encounter ravenousPrimerCountOn: 'a' shoulder: #left) equals: 10.
+	outcome := (fire value: #right value: #('a' nil)) first.
+	self assert: outcome weaponDamageMultiplier isNil.
+	self assert: outcome bonusArmorFraction equals: 4 / 5.
+	self assert: outcome armorPlateAmplification equals: 2.
+	self assert: outcome durationSeconds equals: 5.
+	self assert: (encounter ravenousPrimerCountOn: 'a' shoulder: #left) equals: 0.
+	5 timesRepeat: [ fire value: #right value: #('a' 'a') ].
+	self assert: (encounter ravenousPrimerCountOn: 'a' shoulder: #right) equals: 11.
+	outcome := (fire value: #left value: #('a' 'b')) first.
+	self assert: outcome weaponDamageMultiplier equals: 22.
+	self assert: (encounter ravenousPrimerCountOn: 'b' shoulder: #right) equals: 0.
+	outcome := (fire value: #right value: #('b' nil)) first.
+	self assert: outcome bonusArmorFraction equals: 1 / 25.
+	self assert: outcome armorPlateAmplification equals: 1 / 10.
+	encounter := service exoticWeaponEncounterFor: id forVerifiedUser: id.
+	self assert: (encounter ravenousPrimerCountOn: 'a' shoulder: #left) equals: 0
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testRedLotusCombatStacksDecayAndRefreshWithLoadout [
 	| owner catalog rows encounter |
 	self startInventory.

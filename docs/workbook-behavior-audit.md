@@ -2210,3 +2210,11 @@ The current workbook export matches the retained snapshot at `Weapons Named + Ex
 GT retains stacks on repair, refreshes the headshot window on qualifying repair at cap, and treats a positive repair request as the trigger. The workbook leaves stack consumption or expiry, armor basis and caps, overheal handling, and swap behavior unspecified. The caller supplies shot damage and the Gadget Repair bonus and settles the requested repair and armor.
 
 `CIThatGameLaunchInventoryTest>>testTransfusionCombatEventsAfterReload` verifies the generated, equipped and reloaded weapon, including ally and Gadget eligibility, the stack cap, repair scaling, ally-only Bonus Armor and exact headshot-window expiry. The Ravenous's Geri and Freki at `E159` follows in workbook order.
+
+### The Ravenous — Geri and Freki
+
+The current workbook export matches the retained snapshot at `Weapons Named + Exotics!E159:F159`, `J159` and `C160`. The trigger fires both barrels. Right-shoulder hits add offensive primers and left-shoulder hits add defensive primers. A hit detonates all opposite-shoulder primers on that target. Each offensive primer deals 100% Weapon Damage. Each defensive primer grants 4% Bonus Armor and 10% amplified damage to armor plates for five seconds. J159 identifies plates such as those on warhounds and tanks.
+
+GT takes two barrel outcomes per trigger and tracks primers independently by target. A hit detonates existing opposite primers and then adds its own. GT treats ten stacks as the threshold for doubled effectiveness, including counts above ten. E159 leaves the cap, primer expiry, swap and reload behavior, and composition with other armor and damage effects unspecified. The encounter emits the damage or timed defensive bonuses for the caller to settle, including armor-plate eligibility.
+
+`CIThatGameLaunchInventoryTest>>testRavenousCombatEventsAfterReload` verifies the generated, equipped and reloaded weapon, including two-barrel hits and misses, independent targets, both detonation directions, doubling at and above ten, and fresh encounter state. Vindicator's Ortiz Assault Interface at `E161` follows in workbook order.

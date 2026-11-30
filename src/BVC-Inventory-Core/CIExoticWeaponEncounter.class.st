@@ -40,7 +40,8 @@ Class {
 		'binaryTriggerPullTarget',
 		'diamondbackMarkedTarget',
 		'diamondbackCriticalUntil',
-		'transfusionHeadshotsUntil'
+		'transfusionHeadshotsUntil',
+		'ravenousPrimersByShoulder'
 	],
 	#category : 'BVC-Inventory-Core',
 	#package : 'BVC-Inventory-Core'
@@ -594,7 +595,7 @@ CIExoticWeaponEncounter >> ganglandHitFrom: itemId agent: agentId target: target
 { #category : 'initialization' }
 CIExoticWeaponEncounter >> initializeWeapon: itemId talent: talent magazineCapacity: capacity [
 	| rule |
-	rule := #(#(transfusion 'weapon.rifle.exotic.Bittersweet.talent' 'Weapons Named + Exotics!E158') #(agonizingBite 'weapon.rifle.exotic.Diamondback.talent' 'Weapons Named + Exotics!E154') #(binaryTrigger 'weapon.rifle.exotic.Ruthless.talent' 'Weapons Named + Exotics!E150') #(binaryTrigger 'weapon.rifle.exotic.Merciless.talent' 'Weapons Named + Exotics!E152') #(capitulate 'weapon.shotgun.exotic.Overlord.talent' 'Weapons Named + Exotics!E144') #(sandman 'weapon.shotgun.exotic.Lullaby.talent' 'Weapons Named + Exotics!E140') #(sandman 'weapon.shotgun.exotic.SweetDreams.talent' 'Weapons Named + Exotics!E142') #(symbiosis 'weapon.smg.exotic.Oxpecker.talent' 'Weapons Named + Exotics!E138') #(ganglandHit 'weapon.smg.exotic.UnderbossPTS.talent' 'Weapons Named + Exotics!E136') #(ruleThemAll 'weapon.smg.exotic.Ouroboros.talent' 'Weapons Named + Exotics!E134') #(breatheFree 'weapon.smg.exotic.LadyDeath.talent' 'Weapons Named + Exotics!E132') #(paymentInKind 'weapon.smg.exotic.Backfire.talent' 'Weapons Named + Exotics!E128') #(plagueOfTheOutcasts 'weapon.lmg.exotic.Pestilence.talent' 'Weapons Named + Exotics!E126') #(pakhan 'weapon.lmg.exotic.Pakhan.talent' 'Weapons Named + Exotics!E124') #(ardent 'weapon.lmg.exotic.IronLung.talent' 'Weapons Named + Exotics!E122') #(coverShooter 'weapon.lmg.exotic.BigAlejandro.talent' 'Weapons Named + Exotics!E118') #(bulletHell 'weapon.lmg.exotic.BulletKing.talent' 'Weapons Named + Exotics!E116') #(perturb 'weapon.assaultRifle.exotic.Agitator.talent' 'Weapons Named + Exotics!E114') #(unnerve 'weapon.assaultRifle.exotic.Strega.talent' 'Weapons Named + Exotics!E110') #(bigGameHunter 'weapon.assaultRifle.exotic.TheBighorn.talent' 'Weapons Named + Exotics!E108') #(actumEst 'weapon.assaultRifle.exotic.StElmosEngine.talent' 'Weapons Named + Exotics!E106') #(eagleStrike 'weapon.assaultRifle.exotic.EagleBearer.talent' 'Weapons Named + Exotics!E104') #(caduceus 'weapon.assaultRifle.exotic.CaduceusPTS.talent' 'Weapons Named + Exotics!E102') #(adaptiveInstincts 'weapon.assaultRifle.exotic.Chameleon.talent' 'Weapons Named + Exotics!E100') #(chatterbox 'incessantChatter' 'Weapons Named + Exotics!E130') #(capacitor 'capacitance' 'Weapons Named + Exotics!E112') #(liberty 'libertyOrDeath' 'Weapons Named + Exotics!E173') #(doctorHome 'doctorHome' 'Weapons Named + Exotics!E156') #(nemesis 'electromagneticAccelerator' 'Weapons Named + Exotics!E167') #(scorpio 'septicShock' 'Weapons Named + Exotics!E148') #(bluescreen 'disruptorRounds' 'Weapons Named + Exotics!E120'))
+	rule := #(#(geriAndFreki 'weapon.rifle.exotic.TheRavenous.talent' 'Weapons Named + Exotics!E159') #(transfusion 'weapon.rifle.exotic.Bittersweet.talent' 'Weapons Named + Exotics!E158') #(agonizingBite 'weapon.rifle.exotic.Diamondback.talent' 'Weapons Named + Exotics!E154') #(binaryTrigger 'weapon.rifle.exotic.Ruthless.talent' 'Weapons Named + Exotics!E150') #(binaryTrigger 'weapon.rifle.exotic.Merciless.talent' 'Weapons Named + Exotics!E152') #(capitulate 'weapon.shotgun.exotic.Overlord.talent' 'Weapons Named + Exotics!E144') #(sandman 'weapon.shotgun.exotic.Lullaby.talent' 'Weapons Named + Exotics!E140') #(sandman 'weapon.shotgun.exotic.SweetDreams.talent' 'Weapons Named + Exotics!E142') #(symbiosis 'weapon.smg.exotic.Oxpecker.talent' 'Weapons Named + Exotics!E138') #(ganglandHit 'weapon.smg.exotic.UnderbossPTS.talent' 'Weapons Named + Exotics!E136') #(ruleThemAll 'weapon.smg.exotic.Ouroboros.talent' 'Weapons Named + Exotics!E134') #(breatheFree 'weapon.smg.exotic.LadyDeath.talent' 'Weapons Named + Exotics!E132') #(paymentInKind 'weapon.smg.exotic.Backfire.talent' 'Weapons Named + Exotics!E128') #(plagueOfTheOutcasts 'weapon.lmg.exotic.Pestilence.talent' 'Weapons Named + Exotics!E126') #(pakhan 'weapon.lmg.exotic.Pakhan.talent' 'Weapons Named + Exotics!E124') #(ardent 'weapon.lmg.exotic.IronLung.talent' 'Weapons Named + Exotics!E122') #(coverShooter 'weapon.lmg.exotic.BigAlejandro.talent' 'Weapons Named + Exotics!E118') #(bulletHell 'weapon.lmg.exotic.BulletKing.talent' 'Weapons Named + Exotics!E116') #(perturb 'weapon.assaultRifle.exotic.Agitator.talent' 'Weapons Named + Exotics!E114') #(unnerve 'weapon.assaultRifle.exotic.Strega.talent' 'Weapons Named + Exotics!E110') #(bigGameHunter 'weapon.assaultRifle.exotic.TheBighorn.talent' 'Weapons Named + Exotics!E108') #(actumEst 'weapon.assaultRifle.exotic.StElmosEngine.talent' 'Weapons Named + Exotics!E106') #(eagleStrike 'weapon.assaultRifle.exotic.EagleBearer.talent' 'Weapons Named + Exotics!E104') #(caduceus 'weapon.assaultRifle.exotic.CaduceusPTS.talent' 'Weapons Named + Exotics!E102') #(adaptiveInstincts 'weapon.assaultRifle.exotic.Chameleon.talent' 'Weapons Named + Exotics!E100') #(chatterbox 'incessantChatter' 'Weapons Named + Exotics!E130') #(capacitor 'capacitance' 'Weapons Named + Exotics!E112') #(liberty 'libertyOrDeath' 'Weapons Named + Exotics!E173') #(doctorHome 'doctorHome' 'Weapons Named + Exotics!E156') #(nemesis 'electromagneticAccelerator' 'Weapons Named + Exotics!E167') #(scorpio 'septicShock' 'Weapons Named + Exotics!E148') #(bluescreen 'disruptorRounds' 'Weapons Named + Exotics!E120'))
 			detect: [ :spec | spec second = talent id ]
 			ifNone: [ self error: 'Unsupported exotic weapon talent' ].
 	weaponIdentifier := itemId copy.
@@ -621,6 +622,9 @@ CIExoticWeaponEncounter >> initializeWeapon: itemId talent: talent magazineCapac
 	mechanic = #paymentInKind
 		ifTrue: [ backfireStackExpiries := OrderedCollection new ].
 	mechanic = #capitulate ifTrue: [ capitulatePelletsByTarget := Dictionary new ].
+	mechanic = #geriAndFreki
+		ifTrue: [ ravenousPrimersByShoulder := {#right -> Dictionary new.
+					#left -> Dictionary new} asDictionary ].
 	^ self
 ]
 
@@ -809,6 +813,66 @@ CIExoticWeaponEncounter >> plagueStacksOn: targetId at: seconds [
 CIExoticWeaponEncounter >> rateOfFireBonus [
 	mechanic = #chatterbox ifFalse: [ ^ 0 ].
 	^ reloadStacks * (parameters at: #rateOfFirePerEnemyOnReload)
+]
+
+{ #category : 'private' }
+CIExoticWeaponEncounter >> ravenousDetonationOn: targetId from: shoulder oppositeCount: count [
+	| effectiveness |
+	effectiveness := count >= (parameters at: #doubleEffectivenessAt)
+			ifTrue: [ count * 2 ]
+			ifFalse: [ count ].
+	shoulder = #left
+		ifTrue: [ ^ CIRavenousDetonation
+				target: targetId
+				damageMultiplier: effectiveness
+						* (parameters at: #offensiveWeaponDamagePerPrimer)
+				bonusArmor: nil
+				armorPlateAmplification: nil
+				durationSeconds: nil ].
+	^ CIRavenousDetonation
+		target: targetId
+		damageMultiplier: nil
+		bonusArmor: effectiveness * (parameters at: #bonusArmorPerDefensivePrimer)
+		armorPlateAmplification: effectiveness
+				* (parameters at: #plateAmplificationPerDefensivePrimer)
+		durationSeconds: (parameters at: #defensiveDurationSeconds)
+]
+
+{ #category : 'accessing' }
+CIExoticWeaponEncounter >> ravenousPrimerCountOn: targetId shoulder: shoulder [
+	mechanic = #geriAndFreki ifFalse: [ ^ 0 ].
+	^ (ravenousPrimersByShoulder at: shoulder) at: targetId ifAbsent: [ 0 ]
+]
+
+{ #category : 'combat' }
+CIExoticWeaponEncounter >> ravenousTriggerFrom: itemId shoulder: shoulder barrelTargets: targets at: seconds [
+	"Record both barrels of a trigger pull. A nil target denotes a miss."
+
+	| current opposite detonations |
+	self advanceTo: seconds.
+	(mechanic = #geriAndFreki and: [ itemId = weaponIdentifier ])
+		ifFalse: [ ^ #() ].
+	(#(right left) includes: shoulder)
+		ifFalse: [ self error: 'Invalid Ravenous shoulder' ].
+	targets size = 2
+		ifFalse: [ self error: 'A Ravenous trigger fires two barrels' ].
+	current := ravenousPrimersByShoulder at: shoulder.
+	opposite := ravenousPrimersByShoulder
+			at: (shoulder = #right ifTrue: [ #left ] ifFalse: [ #right ]).
+	detonations := OrderedCollection new.
+	targets
+		do: [ :targetId | 
+			targetId
+				ifNotNil: [ | count |
+					count := opposite removeKey: targetId ifAbsent: [ 0 ].
+					count > 0
+						ifTrue: [ detonations
+								add: (self
+										ravenousDetonationOn: targetId
+										from: shoulder
+										oppositeCount: count) ].
+					current at: targetId copy put: (current at: targetId ifAbsent: [ 0 ]) + 1 ] ].
+	^ detonations asArray
 ]
 
 { #category : 'combat' }
