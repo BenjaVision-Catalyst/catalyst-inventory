@@ -16,6 +16,52 @@ CIInventoryService class >> configurationClass [
 	^ CIInventoryConfiguration
 ]
 
+{ #category : 'reading' }
+CIInventoryService >> abridgedWeaponTalentEncounterForPrimary: primaryId secondary: secondaryId tinkerer: gearId secondaryTalentRequiresSwap: requiresSwap forVerifiedUser: identity [
+	^ savedSetsLock
+		critical: [ | rows gear primary secondary primaryType secondaryType talent granted |
+			primaryId = secondaryId ifTrue: [ ^ nil ].
+			rows := readStore allRowsForOwner: identity.
+			gear := self
+					gearTalentEncounterFor: gearId
+					inRows: rows
+					mode: #pve.
+			primary := rows
+					detect: [ :row | row itemIdentifier = primaryId ]
+					ifNone: [ ^ nil ].
+			secondary := rows
+					detect: [ :row | row itemIdentifier = secondaryId ]
+					ifNone: [ ^ nil ].
+			({primary.
+				secondary}
+				allSatisfy: [ :row | 
+					(row isKindOf: CIInventoryWeaponToolSummary)
+						and: [ row equippedSlotIdentifier = 'RangedWeapon' ] ]) ifFalse: [ ^ nil ].
+			primaryType := itemTypeCatalog
+					typeAt: primary definitionIdentifier
+					ifAbsent: [ ^ nil ].
+			secondaryType := itemTypeCatalog
+					typeAt: secondary definitionIdentifier
+					ifAbsent: [ ^ nil ].
+			({primaryType.
+				secondaryType}
+				allSatisfy: [ :type | 
+					(type isKindOf: CIWorkbookNamedWeaponType)
+						and: [ type namedReference isNil and: [ type statisticsReference notNil ] ] ])
+				ifFalse: [ ^ nil ].
+			talent := itemTypeCatalog talentForEquipment: secondary ifAbsent: [ ^ nil ].
+			granted := gear
+					abridgedTalentFromSecondary: talent
+					weaponType: secondaryType statisticsReference weaponClass
+					kind: #standard
+					toPrimaryWeaponType: primaryType statisticsReference weaponClass
+					kind: #standard
+					requiresWeaponSwap: (requiresSwap
+							or: [ (talent parameters at: #weaponMechanic ifAbsent: [ nil ]) = #backAndForth ]).
+			granted
+				ifNotNil: [ CIWeaponTalentEncounter weapon: primaryId talent: granted ] ]
+]
+
 { #category : 'private' }
 CIInventoryService >> applySavedSet: savedSet forOwner: identity outfit: isOutfit sets: ownerSets [
 	| rows reply |
@@ -244,25 +290,33 @@ CIInventoryService >> gadgetStatsForFamily: familyName variant: variantName tier
 { #category : 'reading' }
 CIInventoryService >> gearTalentEncounterFor: itemId forVerifiedUser: identity mode: mode [
 	^ savedSetsLock
-		critical: [ | item talent slot encounter |
-			item := (readStore allRowsForOwner: identity)
-					detect: [ :row | row itemIdentifier = itemId ]
-					ifNone: [ self error: 'Gear item is not owned' ].
-			(item isKindOf: CIInventoryGearSummary)
-				ifFalse: [ self error: 'Expected a gear item' ].
-			slot := item equippedSlotIdentifier.
-			(#('Chest' 'Backpack' 'Mask' 'Gloves' 'Knees') includes: slot)
-				ifFalse: [ self error: 'Eligible gear must be equipped' ].
-			talent := item talentIdentifier
-					ifNil: [ self error: 'The gear item has no talent' ]
-					ifNotNil: [ :id | itemTypeCatalog talentAt: id ].
-			talent eligibility = slot asSymbol
-				ifFalse: [ self error: 'Talent is ineligible for this gear slot' ].
-			encounter := CIGearTalentEncounter talent: talent mode: mode.
-			talent id = 'slotted'
-				ifTrue: [ encounter
-						slottedMinorIdentifiers: (item rolledAttributes collect: #attributeIdentifier) ].
-			encounter ]
+		critical: [ self
+				gearTalentEncounterFor: itemId
+				inRows: (readStore allRowsForOwner: identity)
+				mode: mode ]
+]
+
+{ #category : 'private' }
+CIInventoryService >> gearTalentEncounterFor: itemId inRows: rows mode: mode [
+	| item talent slot encounter |
+	item := rows
+			detect: [ :row | row itemIdentifier = itemId ]
+			ifNone: [ self error: 'Gear item is not owned' ].
+	(item isKindOf: CIInventoryGearSummary)
+		ifFalse: [ self error: 'Expected a gear item' ].
+	slot := item equippedSlotIdentifier.
+	(#('Chest' 'Backpack' 'Mask' 'Gloves' 'Knees') includes: slot)
+		ifFalse: [ self error: 'Eligible gear must be equipped' ].
+	talent := item talentIdentifier
+			ifNil: [ self error: 'The gear item has no talent' ]
+			ifNotNil: [ :id | itemTypeCatalog talentAt: id ].
+	talent eligibility = slot asSymbol
+		ifFalse: [ self error: 'Talent is ineligible for this gear slot' ].
+	encounter := CIGearTalentEncounter talent: talent mode: mode.
+	talent id = 'slotted'
+		ifTrue: [ encounter
+				slottedMinorIdentifiers: (item rolledAttributes collect: #attributeIdentifier) ].
+	^ encounter
 ]
 
 { #category : 'writing' }

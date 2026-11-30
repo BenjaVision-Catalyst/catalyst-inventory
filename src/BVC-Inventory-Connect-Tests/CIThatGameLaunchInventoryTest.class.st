@@ -19333,6 +19333,129 @@ CIThatGameLaunchInventoryTest >> testTempestRestrainedAfterReload [
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testTinkererAppliesSecondaryTalentToPrimaryAfterReload [
+	| owner catalog store runner maskType mask make primary secondary shotgun named swapping rows grant own |
+	owner := 'abridged-loadout'.
+	catalog := CIGameItemTypes buildCatalog.
+	store := CIInventoryReadStore new.
+	runner := CIGearCatalogRunner new.
+	maskType := catalog typeAt: 'gear.mask.exotic.Tinkerer'.
+	mask := store
+			grantItem: 'mask'
+			type: maskType id
+			values: (runner
+					generationValuesFor: maskType generationLayout
+					layoutBoundary: #maximum)
+			from: catalog
+			forOwner: owner.
+	mask equippedSlotIdentifier: 'Mask'.
+	make := [ :id :typeId :sample | 
+		| row |
+		row := store
+				grantItem: id
+				type: typeId
+				values: {'weaponDamage' -> 0.10} asDictionary
+				from: catalog
+				forOwner: owner
+				using: [ sample ].
+		row equippedSlotIdentifier: 'RangedWeapon'.
+		row ].
+	primary := make
+			value: 'primary'
+			value: 'weapon.rifle.M16A2'
+			value: 0.
+	secondary := make
+			value: 'secondary'
+			value: 'weapon.rifle.PoliceMK17'
+			value: 0.04.
+	shotgun := make
+			value: 'shotgun'
+			value: 'weapon.shotgun.SPAS12Replica'
+			value: 0.
+	named := make
+			value: 'named'
+			value: (catalog weaponReferenceAt: 'Weapons Named + Exotics!C3')
+					itemDefinitionIdentifier
+			value: 0.
+	swapping := make
+			value: 'swap'
+			value: 'weapon.rifle.PoliceMK17'
+			value: 0.99.
+	self assert: primary talentIdentifier equals: 'optimist'.
+	self assert: secondary talentIdentifier equals: 'ranger'.
+	self assert: swapping talentIdentifier equals: 'backAndForth'.
+	rows := {mask.
+			primary.
+			secondary.
+			shotgun.
+			named.
+			swapping}.
+	self startInventory.
+	service replaceReadRows: rows forOwner: owner.
+	service stop.
+	service := nil.
+	self startInventory.
+	grant := [ :primaryId :secondaryId :swap | 
+		service
+			abridgedWeaponTalentEncounterForPrimary: primaryId
+			secondary: secondaryId
+			tinkerer: 'mask'
+			secondaryTalentRequiresSwap: swap
+			forVerifiedUser: owner ].
+	own := service weaponTalentEncounterFor: 'primary' forVerifiedUser: owner.
+	self assert: (own weaponDamageMultiplierAtDistance: 8) equals: 1.
+	self
+		assert: ((grant
+				value: 'primary'
+				value: 'secondary'
+				value: false) weaponDamageMultiplierAtDistance: 3.99)
+		equals: 1.
+	self
+		assert: ((grant
+				value: 'primary'
+				value: 'secondary'
+				value: false) weaponDamageMultiplierAtDistance: 8)
+		closeTo: 1.04.
+	self
+		deny: ((grant
+				value: 'secondary'
+				value: 'primary'
+				value: false) weaponDamageMultiplierAtDistance: 8) = 1.04.
+	self
+		assert: (grant
+				value: 'primary'
+				value: 'primary'
+				value: false) isNil.
+	self
+		assert: (grant
+				value: 'shotgun'
+				value: 'secondary'
+				value: false) isNil.
+	self
+		assert: (grant
+				value: 'primary'
+				value: 'named'
+				value: false) isNil.
+	self
+		assert: (grant
+				value: 'primary'
+				value: 'secondary'
+				value: true) isNil.
+	self
+		assert: (grant
+				value: 'primary'
+				value: 'swap'
+				value: false) isNil.
+	secondary equippedSlotIdentifier: nil.
+	service replaceReadRows: rows forOwner: owner.
+	self
+		assert: (grant
+				value: 'primary'
+				value: 'secondary'
+				value: false) isNil
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testTransferenceOverclockUsesRecipientLockout [
 	| reference rule effects |
 	reference := CIGameItemTypes buildCatalog

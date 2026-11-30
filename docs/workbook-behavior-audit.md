@@ -2827,3 +2827,11 @@ The workbook PvE values for Catalyst remain 2% Weapon Damage and 2% Status Effec
 The workbook leaves Harrier Pride's reset after the first cap and the next threshold cycle unspecified. GT exposes the first threshold bonuses and preserves that snapshot. Tinkerer duplicate talents, modifier ordering and separate PvP values for Tinkerer and Harrier Pride remain unspecified.
 
 `CIThatGameLaunchInventoryTest>>testNamedGearFinalTalentsAfterReload` generates, equips, and reloads all three items and checks the documented events and eligibility through the Inventory service. The catalog runner checks all three mechanics.
+
+### Abridged weapon encounter
+
+Gear Named + Exotics F76:G76 applies the secondary weapon's talent to the primary when both are ordinary weapons of the same type and the talent does not involve swapping. Batch 6 verified the eligibility rule. Live GT used a shared RangedWeapon slot for the two rifles and had no way to infer their roles.
+
+The Inventory service now takes explicit primary and secondary item IDs and the equipped Tinkerer ID. It reads the three items from one owner snapshot, checks the equipment and workbook weapon definitions, and builds the granted weapon talent encounter for the primary. The primary's own encounter is still available through the existing service entry point. The caller supplies swap classification, and the service also excludes Back and Forth using its registered mechanic. Duplicate effects, modifier ordering, and a separate PvP profile remain unspecified.
+
+`CIThatGameLaunchInventoryTest>>testTinkererAppliesSecondaryTalentToPrimaryAfterReload` generates, equips, and reloads Tinkerer and its weapons. It checks Ranger's distance boundary and damage on the primary, the direction of the grant, and guards for same-item, mismatched, named, swapped, and unequipped inputs.
