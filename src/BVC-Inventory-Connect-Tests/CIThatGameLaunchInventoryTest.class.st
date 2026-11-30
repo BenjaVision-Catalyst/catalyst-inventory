@@ -8770,8 +8770,9 @@ CIThatGameLaunchInventoryTest >> testImportedFixedWeaponTalentsAndAttachmentsSur
 					using: [ self error: 'Fixed talent must not consume a random sample' ].
 			self assert: row rolledWeaponTalent displayName equals: spec second.
 			self assert: row talentIdentifier equals: type id , '.talent'.
-			slots := catalog modCatalogue socketsFor: type id.
-			self assert: row modSlots size equals: slots size.
+			slots := (catalog modCatalogue socketsFor: type id)
+					select: [ :socket | socket fixedModIdentifier notNil ].
+			self assert: (row modSlots select: #isLocked) size equals: slots size.
 			slots
 				do: [ :socket | 
 					| installed |
@@ -8797,9 +8798,8 @@ CIThatGameLaunchInventoryTest >> testImportedFixedWeaponTalentsAndAttachmentsSur
 		do: [ :row | 
 			self
 				assert: {row rolledWeaponTalent displayName.
-						(row modSlots collect: #equippedModIdentifier) sorted}
-				equals: (expected at: row definitionIdentifier).
-			self assert: (row modSlots allSatisfy: #isLocked) ].
+						((row modSlots select: #isLocked) collect: #equippedModIdentifier) sorted}
+				equals: (expected at: row definitionIdentifier) ].
 	search := [ :id | loaded detect: [ :row | row definitionIdentifier = id ] ].
 	eagle := search value: 'weapon.assaultRifle.exotic.EagleBearer'.
 	evaluator := CIEquipmentModEvaluator new
@@ -9779,6 +9779,50 @@ CIThatGameLaunchInventoryTest >> testLengmoAndFutureInitiativeThresholdsAndUpgra
 						groundControlRepairAfterAllyRepair: 100
 						recipientDistanceMetres: 5.01)
 				equals: 0 ]
+]
+
+{ #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testLinkedLaserPointerFitsConfirmedWeaponsAfterReload [
+	| catalog owner path store unlock restored report pulse |
+	catalog := CIGameItemTypes buildCatalog.
+	#('weapon.assaultRifle.named.Kingbreaker' 'weapon.smg.named.DarkWinter')
+		doWithIndex: [ :typeId :index | 
+			owner := 'linked-laser-owner-' , index asString.
+			path := (directory / (owner , '.ston')) fullName.
+			store := CIInventorySnapshotStore at: path.
+			store
+				grantItem: 'weapon'
+				type: typeId
+				values: {'weaponDamage' -> 0.10} asDictionary
+				from: catalog
+				forOwner: owner
+				using: [ 0 ].
+			store
+				specialization: (CISpecializationSelection
+						specialization: 'Technician'
+						perks: #('universal.thisismyrifle' 'technician.linkedlaserpointer'))
+				forOwner: owner.
+			unlock := store
+					unlockWeaponMod: 'attachment.workbook87'
+					from: catalog
+					forOwner: owner.
+			store
+				installMod: unlock itemIdentifier
+				on: 'weapon'
+				socket: 'underbarrel'
+				from: catalog
+				forOwner: owner.
+			store := CIInventorySnapshotStore at: path.
+			restored := store allRowsForOwner: owner.
+			report := CIEquipmentModEvaluator new
+					evaluateEquipment: (restored
+							select: [ :row | row itemIdentifier = 'weapon' ])
+					owned: restored
+					catalogue: catalog modCatalogue.
+			self assertEmpty: report unresolved.
+			pulse := report pulseApplicationOnAimFrom: 'weapon' target: 'enemy'.
+			self assert: pulse statusIdentifier equals: #pulse.
+			self assert: pulse targetIdentifier equals: 'enemy' ]
 ]
 
 { #category : 'tests' }

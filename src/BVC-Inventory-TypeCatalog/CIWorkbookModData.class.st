@@ -83,7 +83,15 @@ CIWorkbookModData class >> registerIn: catalogue [
 								id: attachment first
 								interface: nil
 								fixedMod: identifier)
-						forItem: weapon first ] ]
+						forItem: weapon first ] ].
+	#('weapon.assaultRifle.named.Kingbreaker' 'weapon.smg.named.DarkWinter')
+		do: [ :identifier | 
+			catalogue
+				registerSocket: (CIWeaponSocket
+						id: 'underbarrel'
+						mountKind: #underbarrel
+						interface: #longUnderbarrelRail)
+				forItem: identifier ]
 ]
 
 { #category : 'workbook data' }
