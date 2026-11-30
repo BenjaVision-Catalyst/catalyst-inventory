@@ -1094,6 +1094,14 @@ CIWorkbookNamedGearData class >> registerFixedTalentChestsIn: catalog [
 				#cookInput -> #holdFire.
 				#bonusArmorWhileAimingGrenade -> 0.15} asDictionary
 		in: catalog.
+	(catalog talentAt: 'perfectlyMadBomber')
+		modeProfile: (CITalentModeProfile
+				status: #documented
+				parameters: Dictionary new
+				sources: {'Gear Talents!K19'
+							-> ((catalog talentReferenceAt: 'Gear Talents!D19') fieldAt: #dzPvpDescription)}
+						asDictionary)
+		for: #pvp.
 	self
 		registerFixedTalentGear: (catalog namedGearReferenceAt: 'Bober')
 		minors: minors

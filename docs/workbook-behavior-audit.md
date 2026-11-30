@@ -2503,3 +2503,11 @@ The linked balance workbook and retained snapshot agree at `Gear Talents!D18:K18
 Ordinary workbook brand chests can roll Efficient. Everyday Carrier retains its fixed Perfect talent and typed layout. The shared equipped encounter starts the arming timer on an equip event and clears it on unequip. An armed Armor Kit use compares a deterministic roll against the retention chance and returns the specialization bonus multiplier independently of kit retention. The caller applies the result to kit consumption and applicable specialization bonuses. The workbook does not specify another arming delay after use, scaling of nonnumeric effects, or stacking with other kit modifiers. GT keeps the talent armed until unequip.
 
 `CIThatGameLaunchInventoryTest>>testEfficientAfterReload` generates, equips and reloads both variants and checks both modes, the exact arming and roll boundaries, specialization bonus multipliers, continued use while armed, and reset and rearming after unequip. The shared catalog runner now checks Everyday Carrier.
+
+### Mad Bomber and Perfectly Mad Bomber
+
+The linked balance workbook and retained snapshot agree at `Gear Talents!D19:G19`, `K19` and `Gear Named + Exotics!D41:G41`. F19 gives 50% and 75% grenade radius increases for standard and Perfect. Both grant 15% Bonus Armor while aiming a grenade, enable the in-game cooking state on hold-fire and refund a grenade that kills an enemy. Carpenter's row confirms the Perfect profile. K19 explicitly keeps both profiles unchanged in PvP.
+
+Ordinary workbook brand chests can roll Mad Bomber. Carpenter retains its fixed Perfect talent and typed layout. Both use one equipped encounter rule. Aim effects apply only while aiming a grenade. The caller reports one resolution per owned grenade with its enemy kills considered together. GT returns one refund for a lethal grenade and zero otherwise. The caller applies the radius multiplier, aim effects and refund. Exact in-game fuse changes, inventory limits and composition with other grenade or Bonus Armor modifiers remain unspecified.
+
+`CIThatGameLaunchInventoryTest>>testMadBomberAfterReload` generates, equips and reloads both variants. It checks both modes, radius, aiming eligibility, hold-fire and tap-fire behavior, aim exit, and lethal and nonlethal grenade resolutions. The shared catalog runner now checks Carpenter.

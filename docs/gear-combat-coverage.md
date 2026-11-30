@@ -2,7 +2,7 @@
 
 The sweep covers 85 non-holster workbook pieces. The runner executes shared GT checks by mechanic and reports coverage per item. Passes apply to the documented outcomes each check exercises. Unreal gameplay parity and undocumented behavior are outside these results.
 
-## Passed mechanic check (33)
+## Passed mechanic check (34)
 
 - One in the Hand… Two in the Bag — gear.backpack.exotic.AcostasGoBag
 - Perfectly Wicked — gear.backpack.named.AnarchistsCookbook
@@ -16,6 +16,7 @@ The sweep covers 85 non-holster workbook pieces. The runner executes shared GT c
 - Perfectly Explosive Delivery — gear.chest.named.Combustor
 - Perfect Empathic Resolve — gear.chest.named.Benefactor
 - Perfect Entrench — gear.chest.named.Bober
+- Perfectly Mad Bomber — gear.chest.named.Carpenter
 - Perfect Headhunter — gear.chest.named.Chainkiller
 - Perfect Spark — gear.chest.named.DoorKickersKnock (verified after generation and reload)
 - Perfect Obliterate — gear.chest.named.Equalizer (verified after generation and reload)
@@ -44,7 +45,7 @@ The sweep covers 85 non-holster workbook pieces. The runner executes shared GT c
 ## Executable rule awaiting a runner check (0)
 
 
-## Needs an executable rule (38)
+## Needs an executable rule (37)
 
 - Escape Plan — gear.kneepads.exotic.AcostaKneepads
 - Perfectly Unstoppable Force — gear.backpack.named.Backbone
@@ -52,7 +53,6 @@ The sweep covers 85 non-holster workbook pieces. The runner executes shared GT c
 - Ostracize — gear.kneepads.exotic.Blacklisters
 - Over the top — gear.gloves.exotic.BloodyKnuckles
 - Perfect Leadership — gear.backpack.named.Capn
-- Perfectly Mad Bomber — gear.chest.named.Carpenter
 - Chemical Agent — gear.mask.exotic.Catalyst
 - Vicious Cycle — gear.mask.exotic.Catharsis
 - Perfect Trauma — gear.chest.named.Cherished
