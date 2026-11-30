@@ -965,6 +965,18 @@ CIWorkbookNamedGearData class >> registerFixedTalentChestsIn: catalog [
 				#specializationArmorKitBonusIncrease -> 1.0.
 				#armingSeconds -> 10} asDictionary
 		in: catalog.
+	(catalog talentAt: 'perfectlyEfficient')
+		modeProfile: (CITalentModeProfile
+				status: #documented
+				parameters: {#armingSeconds -> 14.
+						#kitRetentionChance -> 0.50.
+						#specializationArmorKitBonusIncrease -> 0.40} asDictionary
+				sources: {'Gear Talents!H18'
+							-> ((catalog talentReferenceAt: 'Gear Talents!D18') fieldAt: #pvpModifier).
+						'Gear Talents!K18'
+							-> ((catalog talentReferenceAt: 'Gear Talents!D18') fieldAt: #dzPvpDescription)}
+						asDictionary)
+		for: #pvp.
 	self
 		registerFixedTalentGear: (catalog namedGearReferenceAt: 'Chainkiller')
 		minors: minors

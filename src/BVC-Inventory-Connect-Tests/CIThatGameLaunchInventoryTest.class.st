@@ -26,7 +26,8 @@ CIThatGameLaunchInventoryTest >> assertSignatureAmmo: grant personal: personal g
 { #category : 'tests' }
 CIThatGameLaunchInventoryTest >> catalogCombatCoverageReport [
 	| checks resultsBySelector |
-	checks := {#entrench -> #(testEntrenchAfterReload).
+	checks := {#efficient -> #(testEfficientAfterReload).
+			#entrench -> #(testEntrenchAfterReload).
 			#protectedReload -> #(testProtectedReloadAfterReload).
 			#vanguard -> #(testVanguardAfterReload).
 			#overwatch -> #(testOverwatchAfterReload).
@@ -2873,8 +2874,8 @@ CIThatGameLaunchInventoryTest >> testCatalogCombatCoverageReportsUnimplementedTa
 	counts := Bag new.
 	report do: [ :row | counts add: row third ].
 	self assert: report size equals: 85.
-	self assert: (counts occurrencesOf: #passed) equals: 32.
-	self assert: (counts occurrencesOf: #needsExecutableRule) equals: 39.
+	self assert: (counts occurrencesOf: #passed) equals: 33.
+	self assert: (counts occurrencesOf: #needsExecutableRule) equals: 38.
 	self assert: (counts occurrencesOf: #noTalent) equals: 14.
 	self assert: (counts occurrencesOf: #failed) equals: 0.
 	self
@@ -4431,6 +4432,89 @@ CIThatGameLaunchInventoryTest >> testEdelweissAndStrikersBattlegearThresholdsAnd
 				assert: encounter redLotusDamageMultiplier
 				closeTo: state damageMultiplier.
 			self assert: state decayTick equals: cap - decay ]
+]
+
+{ #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testEfficientAfterReload [
+	| catalog store runner standard specs |
+	catalog := CIGameItemTypes buildCatalog.
+	store := CIInventoryReadStore new.
+	runner := CIGearCatalogRunner new.
+	standard := catalog activeDefinitions
+			detect: [ :type | (catalog talentPoolFor: type id) includes: 'efficient' ].
+	specs := {{standard id.
+				'efficient'.
+				#(10 0.50 2).
+				#(14 0.35 1.30)}.
+			#('gear.chest.named.EverydayCarrier' 'perfectlyEfficient' #(10 0.75 2) #(14 0.50 1.40))}.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| id type pool item |
+			id := spec second.
+			type := catalog typeAt: spec first.
+			pool := catalog talentPoolFor: type id.
+			item := store
+					grantItem: id
+					type: type id
+					values: (runner
+							generationValuesFor: type generationLayout
+							layoutBoundary: #maximum)
+					from: catalog
+					forOwner: id
+					using: [ ((pool indexOf: id) - 0.5) / pool size ].
+			self assert: item talentIdentifier equals: id.
+			item equippedSlotIdentifier: 'Chest'.
+			service replaceReadRows: {item} forOwner: id ].
+	service stop.
+	service := nil.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			#(pve pvp)
+				do: [ :mode | 
+					| encounter profile delay chance multiplier result |
+					encounter := service
+							gearTalentEncounterFor: spec second
+							forVerifiedUser: spec second
+							mode: mode.
+					profile := mode = #pve ifTrue: [ spec third ] ifFalse: [ spec fourth ].
+					delay := profile first.
+					chance := profile second.
+					multiplier := profile third.
+					result := encounter recordEfficientArmorKitUseWithRoll: 0 at: 0.
+					self deny: (result at: #retainsArmorKit).
+					self assert: (result at: #specializationArmorKitBonusMultiplier) equals: 1.
+					encounter recordEfficientEquipped: true at: 1.
+					encounter recordEfficientEquipped: true at: 2.
+					result := encounter recordEfficientArmorKitUseWithRoll: 0 at: delay + 0.99.
+					self deny: (result at: #retainsArmorKit).
+					self assert: (result at: #specializationArmorKitBonusMultiplier) equals: 1.
+					result := encounter
+							recordEfficientArmorKitUseWithRoll: chance
+							at: delay + 1.
+					self deny: (result at: #retainsArmorKit).
+					self
+						assert: (result at: #specializationArmorKitBonusMultiplier)
+						closeTo: multiplier.
+					result := encounter
+							recordEfficientArmorKitUseWithRoll: chance - 0.001
+							at: delay + 2.
+					self assert: (result at: #retainsArmorKit).
+					self
+						assert: (result at: #specializationArmorKitBonusMultiplier)
+						closeTo: multiplier.
+					encounter recordEfficientEquipped: false at: delay + 3.
+					result := encounter recordEfficientArmorKitUseWithRoll: 0 at: delay + 3.
+					self deny: (result at: #retainsArmorKit).
+					self assert: (result at: #specializationArmorKitBonusMultiplier) equals: 1.
+					encounter recordEfficientEquipped: true at: delay + 4.
+					result := encounter
+							recordEfficientArmorKitUseWithRoll: 0
+							at: 2 * delay + 3.99.
+					self deny: (result at: #retainsArmorKit).
+					result := encounter recordEfficientArmorKitUseWithRoll: 0 at: 2 * delay + 4.
+					self assert: (result at: #retainsArmorKit) ] ]
 ]
 
 { #category : 'tests' }
@@ -12986,7 +13070,7 @@ CIThatGameLaunchInventoryTest >> testRegularFamilyGearGeneratesAndReloads [
 		replaceRows: (store allRowsForOwner: 'families')
 		forOwner: 'families'.
 	restored := (CIInventorySnapshotStore at: path) allRowsForOwner: 'families'.
-	self assert: restored size equals: 1250.
+	self assert: restored size equals: 1287.
 	restored
 		do: [ :row | 
 			self

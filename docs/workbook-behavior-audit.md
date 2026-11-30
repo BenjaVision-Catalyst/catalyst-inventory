@@ -2495,3 +2495,11 @@ The linked balance workbook and retained snapshot agree at `Gear Talents!D17:G17
 Ordinary workbook brand chests can roll Entrench, and Bober retains its fixed Perfect talent and typed layout. Both use one equipped encounter rule. An eligible headshot from cover returns the repair fraction and starts the cooldown. Exposed and cover-to-cover states, body hits, and Armor at or above the threshold do not trigger the rule. The caller reports current Armor and applies the repair. Composition with other repair effects remains unspecified.
 
 `CIThatGameLaunchInventoryTest>>testEntrenchAfterReload` generates, equips and reloads both variants. It covers mode profiles, cover and headshot eligibility, the strict Armor threshold, exact cooldown expiry and cooldown restart. The shared catalog runner now checks Bober.
+
+### Efficient and Perfectly Efficient
+
+The linked balance workbook and retained snapshot agree at `Gear Talents!D18:K18` and `Gear Named + Exotics!D30:G30`. F18 gives standard and Perfect Armor Kit retention chances of 50% and 75%, a 100% increase to specialization Armor Kit bonuses, and ten seconds to arm. Everyday Carrier's row confirms the Perfect PvE values. H18 lists a partial 50% PvP increase. K18 gives the full PvP profiles: 35% and 50% retention, 30% and 40% increases to specialization Armor Kit bonuses, and 14 seconds to arm. GT preserves H18 and uses K18 for the mode profile.
+
+Ordinary workbook brand chests can roll Efficient. Everyday Carrier retains its fixed Perfect talent and typed layout. The shared equipped encounter starts the arming timer on an equip event and clears it on unequip. An armed Armor Kit use compares a deterministic roll against the retention chance and returns the specialization bonus multiplier independently of kit retention. The caller applies the result to kit consumption and applicable specialization bonuses. The workbook does not specify another arming delay after use, scaling of nonnumeric effects, or stacking with other kit modifiers. GT keeps the talent armed until unequip.
+
+`CIThatGameLaunchInventoryTest>>testEfficientAfterReload` generates, equips and reloads both variants and checks both modes, the exact arming and roll boundaries, specialization bonus multipliers, continued use while armed, and reset and rearming after unequip. The shared catalog runner now checks Everyday Carrier.
