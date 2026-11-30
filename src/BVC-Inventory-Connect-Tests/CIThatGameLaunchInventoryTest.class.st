@@ -9813,6 +9813,13 @@ CIThatGameLaunchInventoryTest >> testLinkedLaserPointerPulsesAimedTargetAfterRel
 		from: catalog
 		forOwner: owner
 		using: [ 0 ].
+	store
+		grantItem: 'no-underbarrel'
+		type: 'weapon.launch.pp19'
+		values: {'weaponDamage' -> 0.10} asDictionary
+		from: catalog
+		forOwner: owner
+		using: [ 0 ].
 	self
 		should: [ store
 				unlockWeaponMod: 'attachment.workbook87'
@@ -9848,6 +9855,14 @@ CIThatGameLaunchInventoryTest >> testLinkedLaserPointerPulsesAimedTargetAfterRel
 				reject: [ :row | row itemIdentifier = weapon itemIdentifier ]) , {weapon}
 		forOwner: owner.
 	store := CIInventorySnapshotStore at: path.
+	self
+		should: [ store
+				installMod: unlock itemIdentifier
+				on: 'no-underbarrel'
+				socket: 'underbarrel'
+				from: catalog
+				forOwner: owner ]
+		raise: Error.
 	restored := store allRowsForOwner: owner.
 	weapon := restored detect: [ :row | row itemIdentifier = 'aiming-weapon' ].
 	self assert: weapon equippedSlotIdentifier equals: 'RangedWeapon'.
