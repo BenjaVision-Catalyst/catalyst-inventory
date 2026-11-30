@@ -14,7 +14,8 @@ Class {
 		'cooldownUntil',
 		'markedEnemyIdentifier',
 		'bankedGadgetReset',
-		'tamperProofReadyAt'
+		'tamperProofReadyAt',
+		'explosiveDeliveryNextByDeployment'
 	],
 	#category : 'BVC-Inventory-Core',
 	#package : 'BVC-Inventory-Core'
@@ -96,6 +97,35 @@ CIGearTalentEncounter >> evidence [
 	^ evidence copy
 ]
 
+{ #category : 'private' }
+CIGearTalentEncounter >> explosiveDeliveryAllows: variant [
+	| family |
+	family := variant familyName.
+	^ (#('Turret' 'Hive' 'Decoy' 'Trap') includes: family)
+		or: [ (family = 'Pulse' and: [ variant name = 'Remote' ])
+				or: [ family = 'Seeker'
+						and: [ #('Explosive' 'Cluster' 'Mender') includes: variant name ] ] ]
+]
+
+{ #category : 'combat' }
+CIGearTalentEncounter >> explosiveDeliveryPulsesFor: deploymentId through: seconds [
+	| next pulses |
+	self advanceTo: seconds.
+	mechanic = #explosiveDelivery ifFalse: [ ^ #() ].
+	next := explosiveDeliveryNextByDeployment at: deploymentId ifAbsent: [ ^ #() ].
+	pulses := OrderedCollection new.
+	[ next <= seconds ]
+		whileTrue: [ pulses
+				add: (CIExplosiveDeliveryPulse
+						deployment: deploymentId
+						scheduledAt: next
+						radiusMetres: (parameters at: #radiusMetres)
+						damageFractionRange: (parameters at: #damageFractionRange)).
+			next := next + (parameters at: #repeatSeconds) ].
+	explosiveDeliveryNextByDeployment at: deploymentId put: next.
+	^ pulses asArray
+]
+
 { #category : 'combat' }
 CIGearTalentEncounter >> gadgetCooldownOnStart: duration at: seconds [
 	"Apply a banked Skilled reset to the Gadget starting a cooldown."
@@ -134,7 +164,7 @@ CIGearTalentEncounter >> glassCannonTakenDamageMultiplier [
 { #category : 'initialization' }
 CIGearTalentEncounter >> initializeTalent: aTalent [
 	| rule |
-	rule := #(#(glassCannon 'glassCannon' 'perfectGlassCannon' 'Gear Talents!D12:F12') #(spotter 'spotter' 'perfectSpotter' 'Gear Talents!D13:F13') #(braced 'braced' 'perfectBraced' 'Gear Talents!D20:F20') #(obliterate 'obliterate' 'perfectObliterate' 'Gear Talents!D7:F7') #(unbreakable 'unbreakable' 'perfectUnbreakable' 'Gear Talents!D14:F14') #(overwatch 'overwatch' 'perfectOverwatch' 'Gear Talents!D11:F11') #(composure 'composure' 'perfectComposure' 'Gear Talents!D33:F33, Gear Named + Exotics!F25:G25') #(combinedArms 'combinedArms' 'perfectCombinedArms' 'Gear Talents!D26:F26') #(calculated 'calculated' 'perfectlyCalculated' 'Gear Talents!D45:F45, Gear Named + Exotics!F19:G19') #(techSupport 'techSupport' 'perfectTechSupport' 'Gear Talents!D27:F27, Gear Named + Exotics!F16:G16') #(overclock 'overclock' 'perfectOverclock' 'Gear Talents!D46:F46, Gear Named + Exotics!F8:G8') #(skilled 'skilled' 'perfectlySkilled' 'Gear Talents!D21:F21, Gear Named + Exotics!F38:G38') #(tamperProof 'tamperProof' 'perfectlyTamperProof' 'Gear Talents!D24:I24, Gear Named + Exotics!F22:G22') #(tagTeam 'tagTeam' 'tagTeam' 'Gear Talents!D22:F22') #(creepingDeath 'creepingDeath' 'perfectCreepingDeath' 'Gear Talents!D47:F47'))
+	rule := #(#(explosiveDelivery 'explosiveDelivery' 'perfectlyExplosiveDelivery' 'Gear Talents!D2:F2') #(glassCannon 'glassCannon' 'perfectGlassCannon' 'Gear Talents!D12:F12') #(spotter 'spotter' 'perfectSpotter' 'Gear Talents!D13:F13') #(braced 'braced' 'perfectBraced' 'Gear Talents!D20:F20') #(obliterate 'obliterate' 'perfectObliterate' 'Gear Talents!D7:F7') #(unbreakable 'unbreakable' 'perfectUnbreakable' 'Gear Talents!D14:F14') #(overwatch 'overwatch' 'perfectOverwatch' 'Gear Talents!D11:F11') #(composure 'composure' 'perfectComposure' 'Gear Talents!D33:F33, Gear Named + Exotics!F25:G25') #(combinedArms 'combinedArms' 'perfectCombinedArms' 'Gear Talents!D26:F26') #(calculated 'calculated' 'perfectlyCalculated' 'Gear Talents!D45:F45, Gear Named + Exotics!F19:G19') #(techSupport 'techSupport' 'perfectTechSupport' 'Gear Talents!D27:F27, Gear Named + Exotics!F16:G16') #(overclock 'overclock' 'perfectOverclock' 'Gear Talents!D46:F46, Gear Named + Exotics!F8:G8') #(skilled 'skilled' 'perfectlySkilled' 'Gear Talents!D21:F21, Gear Named + Exotics!F38:G38') #(tamperProof 'tamperProof' 'perfectlyTamperProof' 'Gear Talents!D24:I24, Gear Named + Exotics!F22:G22') #(tagTeam 'tagTeam' 'tagTeam' 'Gear Talents!D22:F22') #(creepingDeath 'creepingDeath' 'perfectCreepingDeath' 'Gear Talents!D47:F47'))
 			detect: [ :spec | aTalent id = spec second or: [ aTalent id = spec third ] ]
 			ifNone: [ self error: 'Unsupported gear talent' ].
 	mechanic := rule first.
@@ -145,6 +175,8 @@ CIGearTalentEncounter >> initializeTalent: aTalent [
 	overwatchPrimed := false.
 	bankedGadgetReset := false.
 	mechanic = #tamperProof ifTrue: [ tamperProofReadyAt := Dictionary new ].
+	mechanic = #explosiveDelivery
+		ifTrue: [ explosiveDeliveryNextByDeployment := Dictionary new ].
 	^ self
 ]
 
@@ -204,6 +236,21 @@ CIGearTalentEncounter >> recordEnemyShotCritical: isCritical at: seconds [
 ]
 
 { #category : 'combat' }
+CIGearTalentEncounter >> recordExplosiveDeliveryLanding: deploymentId variant: variant thrown: thrown at: seconds [
+	self advanceTo: seconds.
+	(mechanic = #explosiveDelivery
+		and: [ thrown
+				and: [ deploymentId notNil and: [ self explosiveDeliveryAllows: variant ] ] ])
+		ifFalse: [ ^ false ].
+	(explosiveDeliveryNextByDeployment includesKey: deploymentId)
+		ifTrue: [ ^ false ].
+	explosiveDeliveryNextByDeployment
+		at: deploymentId copy
+		put: seconds + (parameters at: #initialDelaySeconds).
+	^ true
+]
+
+{ #category : 'combat' }
 CIGearTalentEncounter >> recordGadgetDamageToEnemy: enemyIdentifier at: seconds [
 	self advanceTo: seconds.
 	mechanic = #tagTeam ifFalse: [ ^ self ].
@@ -232,7 +279,11 @@ CIGearTalentEncounter >> recordGadgetDeployment: deploymentIdentifier variant: a
 CIGearTalentEncounter >> recordGadgetDeploymentEnded: deploymentIdentifier at: seconds [
 	self advanceTo: seconds.
 	mechanic = #tamperProof
-		ifTrue: [ tamperProofReadyAt removeKey: deploymentIdentifier ifAbsent: [  ] ]
+		ifTrue: [ tamperProofReadyAt removeKey: deploymentIdentifier ifAbsent: [  ] ].
+	mechanic = #explosiveDelivery
+		ifTrue: [ explosiveDeliveryNextByDeployment
+				removeKey: deploymentIdentifier
+				ifAbsent: [  ] ]
 ]
 
 { #category : 'combat' }

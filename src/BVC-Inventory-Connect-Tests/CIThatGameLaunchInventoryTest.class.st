@@ -26,7 +26,8 @@ CIThatGameLaunchInventoryTest >> assertSignatureAmmo: grant personal: personal g
 { #category : 'tests' }
 CIThatGameLaunchInventoryTest >> catalogCombatCoverageReport [
 	| checks resultsBySelector |
-	checks := {#glassCannon -> #(testPositionAndDamageGearTalentsAfterReload).
+	checks := {#explosiveDelivery -> #(testExplosiveDeliveryAfterReload).
+			#glassCannon -> #(testPositionAndDamageGearTalentsAfterReload).
 			#spotter -> #(testPositionAndDamageGearTalentsAfterReload).
 			#braced -> #(testPositionAndDamageGearTalentsAfterReload).
 			#equippedEffects -> #(testCatalogRunnerReplaysMementoAndNinjaBike).
@@ -2860,8 +2861,8 @@ CIThatGameLaunchInventoryTest >> testCatalogCombatCoverageReportsUnimplementedTa
 	counts := Bag new.
 	report do: [ :row | counts add: row third ].
 	self assert: report size equals: 85.
-	self assert: (counts occurrencesOf: #passed) equals: 22.
-	self assert: (counts occurrencesOf: #needsExecutableRule) equals: 49.
+	self assert: (counts occurrencesOf: #passed) equals: 23.
+	self assert: (counts occurrencesOf: #needsExecutableRule) equals: 48.
 	self assert: (counts occurrencesOf: #noTalent) equals: 14.
 	self assert: (counts occurrencesOf: #failed) equals: 0.
 	self
@@ -5069,6 +5070,102 @@ CIThatGameLaunchInventoryTest >> testExpertiseProgressionRequiresProficiencyAndR
 				expertiseLevel: 30
 				proficiencyRank: 10 ]
 		raise: Error
+]
+
+{ #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testExplosiveDeliveryAfterReload [
+	| catalog store runner standard specs decoy airburst |
+	catalog := CIGameItemTypes buildCatalog.
+	store := CIInventoryReadStore new.
+	runner := CIGearCatalogRunner new.
+	decoy := (catalog gadgetFamilyNamed: 'Decoy') variants first.
+	airburst := (catalog gadgetFamilyNamed: 'Seeker') variantNamed: 'Airburst'.
+	standard := catalog activeDefinitions
+			detect: [ :type | (catalog talentPoolFor: type id) includes: 'explosiveDelivery' ].
+	specs := {{standard id.
+				'explosiveDelivery'}.
+			#('gear.chest.named.Combustor' 'perfectlyExplosiveDelivery')}.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| id type pool item |
+			id := spec second.
+			type := catalog typeAt: spec first.
+			pool := catalog talentPoolFor: type id.
+			item := store
+					grantItem: id
+					type: type id
+					values: (runner
+							generationValuesFor: type generationLayout
+							layoutBoundary: #maximum)
+					from: catalog
+					forOwner: id
+					using: [ ((pool indexOf: id) - 0.5) / pool size ].
+			self assert: item talentIdentifier equals: id.
+			item equippedSlotIdentifier: 'Chest'.
+			service replaceReadRows: {item} forOwner: id ].
+	service stop.
+	service := nil.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			#(#(pve 1.5 5 5 0.25 1.0) #(pvp 2.5 8 3 0.20 0.80))
+				do: [ :profile | 
+					| encounter delay interval pulses pulse |
+					encounter := service
+							gearTalentEncounterFor: spec second
+							forVerifiedUser: spec second
+							mode: profile first.
+					delay := profile second.
+					interval := profile third.
+					self
+						deny: (encounter
+								recordExplosiveDeliveryLanding: 'airburst'
+								variant: airburst
+								thrown: true
+								at: 0).
+					self
+						deny: (encounter
+								recordExplosiveDeliveryLanding: 'placed'
+								variant: decoy
+								thrown: false
+								at: 0).
+					self
+						assert: (encounter
+								recordExplosiveDeliveryLanding: 'decoy'
+								variant: decoy
+								thrown: true
+								at: 0).
+					self
+						deny: (encounter
+								recordExplosiveDeliveryLanding: 'decoy'
+								variant: decoy
+								thrown: true
+								at: 1).
+					self
+						assertEmpty: (encounter explosiveDeliveryPulsesFor: 'decoy' through: delay - 0.01).
+					pulses := encounter explosiveDeliveryPulsesFor: 'decoy' through: delay.
+					self assert: pulses size equals: 1.
+					pulse := pulses first.
+					self
+						assert: (pulse deploymentIdentifierDescription read: pulse)
+						equals: 'decoy'.
+					self assert: pulse scheduledAt equals: delay.
+					self assert: pulse radiusMetres equals: profile fourth.
+					self assert: pulse minimumDamageFraction equals: profile fifth.
+					self assert: pulse maximumDamageFraction equals: profile sixth.
+					self
+						assertEmpty: (encounter explosiveDeliveryPulsesFor: 'decoy' through: delay).
+					pulses := encounter
+							explosiveDeliveryPulsesFor: 'decoy'
+							through: delay + (2 * interval).
+					self
+						assert: (pulses collect: #scheduledAt)
+						equals: {delay + interval.
+								delay + (2 * interval)}.
+					encounter recordGadgetDeploymentEnded: 'decoy' at: delay + (2 * interval).
+					self
+						assertEmpty: (encounter explosiveDeliveryPulsesFor: 'decoy' through: delay + (3 * interval)) ] ]
 ]
 
 { #category : 'tests' }
@@ -11877,7 +11974,7 @@ CIThatGameLaunchInventoryTest >> testRegularFamilyGearGeneratesAndReloads [
 		replaceRows: (store allRowsForOwner: 'families')
 		forOwner: 'families'.
 	restored := (CIInventorySnapshotStore at: path) allRowsForOwner: 'families'.
-	self assert: restored size equals: 806.
+	self assert: restored size equals: 843.
 	restored
 		do: [ :row | 
 			self

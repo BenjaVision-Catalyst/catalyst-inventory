@@ -2,7 +2,7 @@
 
 The sweep covers 85 non-holster workbook pieces. The runner executes shared GT checks by mechanic and reports coverage per item. Passes apply to the documented outcomes each check exercises. Unreal gameplay parity and undocumented behavior are outside these results.
 
-## Passed mechanic check (22)
+## Passed mechanic check (23)
 
 - One in the Hand… Two in the Bag — gear.backpack.exotic.AcostasGoBag
 - Perfectly Wicked — gear.backpack.named.AnarchistsCookbook
@@ -13,6 +13,7 @@ The sweep covers 85 non-holster workbook pieces. The runner executes shared GT c
 - Perfect Composure — gear.backpack.named.Bulldog
 - Perfectly Skilled — gear.chest.named.CaesarsGuard
 - Perfect Spotter — gear.chest.named.Closer
+- Perfectly Explosive Delivery — gear.chest.named.Combustor
 - Perfect Spark — gear.chest.named.DoorKickersKnock
 - Perfect Obliterate — gear.chest.named.Equalizer
 - Perfect Overwatch — gear.chest.named.FerociousCalm
@@ -33,7 +34,7 @@ The sweep covers 85 non-holster workbook pieces. The runner executes shared GT c
 ## Executable rule awaiting a runner check (0)
 
 
-## Needs an executable rule (49)
+## Needs an executable rule (48)
 
 - Escape Plan — gear.kneepads.exotic.AcostaKneepads
 - Perfectly Unstoppable Force — gear.backpack.named.Backbone
@@ -49,7 +50,6 @@ The sweep covers 85 non-holster workbook pieces. The runner executes shared GT c
 - Perfect Headhunter — gear.chest.named.Chainkiller
 - Perfect Trauma — gear.chest.named.Cherished
 - Hoarder — gear.chest.exotic.Collector
-- Perfectly Explosive Delivery — gear.chest.named.Combustor
 - Pack Instincts — gear.mask.exotic.CoyotesMask
 - Perfect Clutch — gear.backpack.named.DevilsDue
 - Perfectly Efficient — gear.chest.named.EverydayCarrier

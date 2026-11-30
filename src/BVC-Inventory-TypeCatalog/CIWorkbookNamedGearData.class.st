@@ -1081,6 +1081,7 @@ CIWorkbookNamedGearData class >> registerFixedTalentChestsIn: catalog [
 		talentId: 'perfectlyExplosiveDelivery'
 		parameters: {#trigger -> #thrownGadgetLanded.
 				#initialDelaySeconds -> 1.5.
+				#repeatSeconds -> 5.
 				#radiusMetres -> 5.
 				#damageBasis -> #concussionGrenade.
 				#damageFractionRange -> #(0.25 1.0).
@@ -1105,6 +1106,7 @@ CIWorkbookNamedGearData class >> registerFixedTalentChestsIn: catalog [
 		modeProfile: (CITalentModeProfile
 				status: #documented
 				parameters: {#initialDelaySeconds -> 2.5.
+						#repeatSeconds -> 8.
 						#radiusMetres -> 3.
 						#damageFractionRange -> #(0.20 0.80)} asDictionary
 				sources: {'Gear Talents!K2'

@@ -2352,3 +2352,11 @@ This batch implements Glass Cannon (D12), Spotter (D13) and Braced (D20), with o
 `CIThatGameLaunchInventoryTest>>testPositionAndDamageGearTalentsAfterReload` generates six chests with deterministic rolls, equips the rows and reloads through the inventory service. It verifies both modes, both damage directions for Glass Cannon, pulse eligibility for Spotter and entering and leaving cover for Braced. The shared catalog runner now checks all three named chests.
 
 The remaining constructor-screen candidates are D2–D6, D8–D10, D15–D19, D23, D25, D28–D32 and D34–D44. These need reconciliation with other live paths and the workbook's mode values before implementation. D6, D35 and D44 already have the alternate paths noted above and need variant-level comparison. This checkpoint does not certify combat coverage for the remaining rows.
+
+### Explosive Delivery and Perfectly Explosive Delivery
+
+The fresh export matches the retained snapshot at `Gear Talents!D2:F2`, `K2` and `Gear Named + Exotics!F45:G45`. The standard chest talent and Combustor's fixed Perfect talent share one encounter rule. F2 and the Combustor row give a 1.5-second delay after landing, five-metre radius, five-second repeats and 25–100% of concussion grenade damage in PvE. K2 gives 2.5 seconds, three metres, eight-second repeats and 20–80% in PvP. Both variants use the printed values within each mode.
+
+The workbook says the explosions repeat and also says the effect occurs once per Gadget. GT interprets this as one repeating schedule per thrown deployment. The schedule stops when the deployment ends. Eligible variants are Remote Pulse, all Turrets, all Hives, Explosive, Cluster and Mender Seekers, Decoy and all Traps. The caller reports landing and deployment end and settles each returned pulse. The workbook states that damage scales with Utility and gives the bounds. The exact tier-to-damage mapping and detailed blast resolution remain unspecified.
+
+`CIThatGameLaunchInventoryTest>>testExplosiveDeliveryAfterReload` verifies a generated standard chest and Combustor after equip and reload in both modes, including delay and repeat boundaries, radius and damage bounds, excluded Airburst and placed Gadgets, duplicate landing and deployment end. The shared runner includes Combustor. Kinetic Momentum at D3 is the next candidate.
