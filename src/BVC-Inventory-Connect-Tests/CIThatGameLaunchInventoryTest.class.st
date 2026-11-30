@@ -26,7 +26,8 @@ CIThatGameLaunchInventoryTest >> assertSignatureAmmo: grant personal: personal g
 { #category : 'tests' }
 CIThatGameLaunchInventoryTest >> catalogCombatCoverageReport [
 	| checks resultsBySelector |
-	checks := {#kineticMomentum -> #(testKineticMomentumAfterReload).
+	checks := {#gunslinger -> #(testGunslingerAfterReload).
+			#kineticMomentum -> #(testKineticMomentumAfterReload).
 			#explosiveDelivery -> #(testExplosiveDeliveryAfterReload).
 			#glassCannon -> #(testPositionAndDamageGearTalentsAfterReload).
 			#spotter -> #(testPositionAndDamageGearTalentsAfterReload).
@@ -2862,8 +2863,8 @@ CIThatGameLaunchInventoryTest >> testCatalogCombatCoverageReportsUnimplementedTa
 	counts := Bag new.
 	report do: [ :row | counts add: row third ].
 	self assert: report size equals: 85.
-	self assert: (counts occurrencesOf: #passed) equals: 24.
-	self assert: (counts occurrencesOf: #needsExecutableRule) equals: 47.
+	self assert: (counts occurrencesOf: #passed) equals: 25.
+	self assert: (counts occurrencesOf: #needsExecutableRule) equals: 46.
 	self assert: (counts occurrencesOf: #noTalent) equals: 14.
 	self assert: (counts occurrencesOf: #failed) equals: 0.
 	self
@@ -6413,6 +6414,105 @@ CIThatGameLaunchInventoryTest >> testGunnerEncounterUsesSelectedPerksAndDocument
 	self assert: grant partyFraction equals: 0.05.
 	self assert: (encounter supplyLineGrantsThrough: 70) isNil.
 	self assert: (encounter supplyLineGrantsThrough: 190) ticks equals: 2
+]
+
+{ #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testGunslingerAfterReload [
+	| catalog store runner standard specs |
+	catalog := CIGameItemTypes buildCatalog.
+	store := CIInventoryReadStore new.
+	runner := CIGearCatalogRunner new.
+	standard := catalog activeDefinitions
+			detect: [ :type | (catalog talentPoolFor: type id) includes: 'gunslinger' ].
+	specs := {{standard id.
+				'gunslinger'.
+				0.23.
+				0.15}.
+			#('gear.chest.named.Robin' 'perfectGunslinger' 0.28 0.20)}.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| id type pool item |
+			id := spec second.
+			type := catalog typeAt: spec first.
+			pool := catalog talentPoolFor: type id.
+			item := store
+					grantItem: id
+					type: type id
+					values: (runner
+							generationValuesFor: type generationLayout
+							layoutBoundary: #maximum)
+					from: catalog
+					forOwner: id
+					using: [ ((pool indexOf: id) - 0.5) / pool size ].
+			self assert: item talentIdentifier equals: id.
+			item equippedSlotIdentifier: 'Chest'.
+			service replaceReadRows: {item} forOwner: id ].
+	service stop.
+	service := nil.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			#(#(pve 5) #(pvp 4))
+				do: [ :profile | 
+					| encounter duration bonus |
+					encounter := service
+							gearTalentEncounterFor: spec second
+							forVerifiedUser: spec second
+							mode: profile first.
+					duration := profile second.
+					bonus := profile first = #pve
+							ifTrue: [ spec third ]
+							ifFalse: [ spec fourth ].
+					self assert: (encounter totalWeaponDamageBonusAt: 0) equals: 0.
+					self
+						deny: (encounter
+								recordWeaponSwapFrom: nil
+								to: 'rifle'
+								at: 0).
+					self
+						deny: (encounter
+								recordWeaponSwapFrom: 'rifle'
+								to: 'rifle'
+								at: 0).
+					self assert: (encounter totalWeaponDamageBonusAt: 0) equals: 0.
+					self
+						assert: (encounter
+								recordWeaponSwapFrom: 'rifle'
+								to: 'pistol'
+								at: 0).
+					self assert: (encounter totalWeaponDamageBonusAt: 0) closeTo: bonus.
+					self
+						assert: (encounter totalWeaponDamageBonusAt: duration - 0.5)
+						closeTo: bonus.
+					self assert: (encounter totalWeaponDamageBonusAt: duration) equals: 0.
+					self
+						assert: (encounter
+								recordWeaponSwapFrom: 'pistol'
+								to: 'rifle'
+								at: duration).
+					self
+						deny: (encounter
+								recordWeaponSwapFrom: 'rifle'
+								to: 'pistol'
+								at: duration + 1).
+					self assert: (encounter totalWeaponDamageBonusAt: duration + 1) equals: 0.
+					self
+						deny: (encounter
+								recordWeaponSwapFrom: 'pistol'
+								to: 'rifle'
+								at: duration * 2 + 0.5).
+					self
+						assert: (encounter totalWeaponDamageBonusAt: duration * 2 + 1)
+						equals: 0.
+					self
+						assert: (encounter
+								recordWeaponSwapFrom: 'rifle'
+								to: 'pistol'
+								at: duration * 2 + 1).
+					self
+						assert: (encounter totalWeaponDamageBonusAt: duration * 2 + 1)
+						closeTo: bonus ] ]
 ]
 
 { #category : 'tests' }
@@ -12088,7 +12188,7 @@ CIThatGameLaunchInventoryTest >> testRegularFamilyGearGeneratesAndReloads [
 		replaceRows: (store allRowsForOwner: 'families')
 		forOwner: 'families'.
 	restored := (CIInventorySnapshotStore at: path) allRowsForOwner: 'families'.
-	self assert: restored size equals: 880.
+	self assert: restored size equals: 917.
 	restored
 		do: [ :row | 
 			self

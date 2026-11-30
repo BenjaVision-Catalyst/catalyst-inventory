@@ -2368,3 +2368,11 @@ The fresh workbook export matches the retained snapshot at `Gear Talents!D3:F3` 
 Both variants use one encounter rule. The caller supplies each stack opportunity and reports when a Gadget goes on cooldown. The cooldown clears that Gadget's stacks only. Leaving combat stops stack gain. GT retains existing stacks until their Gadget goes on cooldown. The workbook leaves stack cadence, combat-exit persistence and composition with other bonuses unspecified.
 
 `CIThatGameLaunchInventoryTest>>testKineticMomentumAfterReload` generates and equips a standard chest and Impetus, reloads both through the inventory service and verifies combat eligibility, independent caps, both mode profiles, cooldown resets and renewed stacking. The shared catalog runner checks Impetus. Gunslinger at D4 is the next candidate.
+
+### Gunslinger and Perfect Gunslinger
+
+The linked balance workbook export matches the retained migration snapshot at `Gear Talents!D4:G4` and `K4` and `Gear Named + Exotics!D47:G47`. The other workbook linked in the migration guide opens a different sheet set and has no applicable Robin or Gunslinger row. F4 gives 23% standard and 30% Perfect total Weapon Damage for five seconds in PvE. G47 gives Robin 28% for five seconds. Both figures remain in the source references. With no dated evidence that supersedes the item-specific value, GT retains Robin's existing 28% PvE profile. K4 gives 15% standard and 20% Perfect in PvP for four seconds.
+
+The standard talent can roll on ordinary workbook brand chests. Robin keeps its fixed Perfect talent and existing generation layout. One encounter rule starts the buff on an observed swap between distinct weapons. Swapping again during the buff clears it and suppresses reactivation for five seconds in PvE or four seconds in PvP. An event during suppression does not extend the timer. Both timers expire at their exact boundaries. The workbook leaves special weapon eligibility and composition with other damage bonuses unspecified.
+
+`CIThatGameLaunchInventoryTest>>testGunslingerAfterReload` generates and equips a standard chest and Robin, reloads both through the service and drives swaps in both modes. It checks invalid swaps, activation, expiry, early loss, suppression and reactivation at the boundary. The shared catalog runner checks Robin.

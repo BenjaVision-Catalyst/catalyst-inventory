@@ -165,7 +165,7 @@ CIGearTalentEncounter >> glassCannonTakenDamageMultiplier [
 { #category : 'initialization' }
 CIGearTalentEncounter >> initializeTalent: aTalent [
 	| rule |
-	rule := #(#(kineticMomentum 'kineticMomentum' 'perfectKineticMomentum' 'Gear Talents!D3:F3') #(explosiveDelivery 'explosiveDelivery' 'perfectlyExplosiveDelivery' 'Gear Talents!D2:F2') #(glassCannon 'glassCannon' 'perfectGlassCannon' 'Gear Talents!D12:F12') #(spotter 'spotter' 'perfectSpotter' 'Gear Talents!D13:F13') #(braced 'braced' 'perfectBraced' 'Gear Talents!D20:F20') #(obliterate 'obliterate' 'perfectObliterate' 'Gear Talents!D7:F7') #(unbreakable 'unbreakable' 'perfectUnbreakable' 'Gear Talents!D14:F14') #(overwatch 'overwatch' 'perfectOverwatch' 'Gear Talents!D11:F11') #(composure 'composure' 'perfectComposure' 'Gear Talents!D33:F33, Gear Named + Exotics!F25:G25') #(combinedArms 'combinedArms' 'perfectCombinedArms' 'Gear Talents!D26:F26') #(calculated 'calculated' 'perfectlyCalculated' 'Gear Talents!D45:F45, Gear Named + Exotics!F19:G19') #(techSupport 'techSupport' 'perfectTechSupport' 'Gear Talents!D27:F27, Gear Named + Exotics!F16:G16') #(overclock 'overclock' 'perfectOverclock' 'Gear Talents!D46:F46, Gear Named + Exotics!F8:G8') #(skilled 'skilled' 'perfectlySkilled' 'Gear Talents!D21:F21, Gear Named + Exotics!F38:G38') #(tamperProof 'tamperProof' 'perfectlyTamperProof' 'Gear Talents!D24:I24, Gear Named + Exotics!F22:G22') #(tagTeam 'tagTeam' 'tagTeam' 'Gear Talents!D22:F22') #(creepingDeath 'creepingDeath' 'perfectCreepingDeath' 'Gear Talents!D47:F47'))
+	rule := #(#(gunslinger 'gunslinger' 'perfectGunslinger' 'Gear Talents!D4:F4, Gear Named + Exotics!F47:G47') #(kineticMomentum 'kineticMomentum' 'perfectKineticMomentum' 'Gear Talents!D3:F3') #(explosiveDelivery 'explosiveDelivery' 'perfectlyExplosiveDelivery' 'Gear Talents!D2:F2') #(glassCannon 'glassCannon' 'perfectGlassCannon' 'Gear Talents!D12:F12') #(spotter 'spotter' 'perfectSpotter' 'Gear Talents!D13:F13') #(braced 'braced' 'perfectBraced' 'Gear Talents!D20:F20') #(obliterate 'obliterate' 'perfectObliterate' 'Gear Talents!D7:F7') #(unbreakable 'unbreakable' 'perfectUnbreakable' 'Gear Talents!D14:F14') #(overwatch 'overwatch' 'perfectOverwatch' 'Gear Talents!D11:F11') #(composure 'composure' 'perfectComposure' 'Gear Talents!D33:F33, Gear Named + Exotics!F25:G25') #(combinedArms 'combinedArms' 'perfectCombinedArms' 'Gear Talents!D26:F26') #(calculated 'calculated' 'perfectlyCalculated' 'Gear Talents!D45:F45, Gear Named + Exotics!F19:G19') #(techSupport 'techSupport' 'perfectTechSupport' 'Gear Talents!D27:F27, Gear Named + Exotics!F16:G16') #(overclock 'overclock' 'perfectOverclock' 'Gear Talents!D46:F46, Gear Named + Exotics!F8:G8') #(skilled 'skilled' 'perfectlySkilled' 'Gear Talents!D21:F21, Gear Named + Exotics!F38:G38') #(tamperProof 'tamperProof' 'perfectlyTamperProof' 'Gear Talents!D24:I24, Gear Named + Exotics!F22:G22') #(tagTeam 'tagTeam' 'tagTeam' 'Gear Talents!D22:F22') #(creepingDeath 'creepingDeath' 'perfectCreepingDeath' 'Gear Talents!D47:F47'))
 			detect: [ :spec | aTalent id = spec second or: [ aTalent id = spec third ] ]
 			ifNone: [ self error: 'Unsupported gear talent' ].
 	mechanic := rule first.
@@ -371,6 +371,22 @@ CIGearTalentEncounter >> recordWeaponDamageToEnemy: enemyIdentifier at: seconds 
 ]
 
 { #category : 'combat' }
+CIGearTalentEncounter >> recordWeaponSwapFrom: previousWeaponId to: nextWeaponId at: seconds [
+	self advanceTo: seconds.
+	(mechanic = #gunslinger
+		and: [ previousWeaponId notNil
+				and: [ nextWeaponId notNil and: [ previousWeaponId ~= nextWeaponId ] ] ])
+		ifFalse: [ ^ false ].
+	(cooldownUntil notNil and: [ seconds < cooldownUntil ]) ifTrue: [ ^ false ].
+	(buffUntil notNil and: [ seconds < buffUntil ])
+		ifTrue: [ buffUntil := nil.
+			cooldownUntil := seconds + (parameters at: #suppressionSeconds).
+			^ false ].
+	buffUntil := seconds + (parameters at: #durationSeconds).
+	^ true
+]
+
+{ #category : 'combat' }
 CIGearTalentEncounter >> spotterWeaponAndGadgetDamageMultiplierAgainstPulsed: pulsed [
 	^ (mechanic = #spotter and: [ pulsed ])
 		ifTrue: [ 1 + (parameters at: #totalWeaponDamageAmplification) ]
@@ -442,6 +458,8 @@ CIGearTalentEncounter >> totalSkillDamageBonusAt: seconds [
 { #category : 'accessing' }
 CIGearTalentEncounter >> totalWeaponDamageBonusAt: seconds [
 	self advanceTo: seconds.
+	(mechanic = #gunslinger and: [ buffUntil notNil and: [ seconds < buffUntil ] ])
+		ifTrue: [ ^ parameters at: #totalWeaponDamage ].
 	mechanic = #obliterate
 		ifTrue: [ ^ criticalExpiries size * (parameters at: #weaponDamagePerCriticalHit) ].
 	(mechanic = #composure and: [ coverState = #inCover ])
