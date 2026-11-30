@@ -26,7 +26,8 @@ CIThatGameLaunchInventoryTest >> assertSignatureAmmo: grant personal: personal g
 { #category : 'tests' }
 CIThatGameLaunchInventoryTest >> catalogCombatCoverageReport [
 	| checks resultsBySelector |
-	checks := {#wicked -> #(testWickedAfterReload).
+	checks := {#opportunistic -> #(testOpportunisticAfterReload).
+			#wicked -> #(testWickedAfterReload).
 			#companion -> #(testCompanionAfterReload).
 			#unstoppableForce -> #(testUnstoppableForceAfterReload).
 			#versatile -> #(testVersatileAfterReload).
@@ -2882,8 +2883,8 @@ CIThatGameLaunchInventoryTest >> testCatalogCombatCoverageReportsUnimplementedTa
 	counts := Bag new.
 	report do: [ :row | counts add: row third ].
 	self assert: report size equals: 85.
-	self assert: (counts occurrencesOf: #passed) equals: 40.
-	self assert: (counts occurrencesOf: #needsExecutableRule) equals: 31.
+	self assert: (counts occurrencesOf: #passed) equals: 41.
+	self assert: (counts occurrencesOf: #needsExecutableRule) equals: 30.
 	self assert: (counts occurrencesOf: #noTalent) equals: 14.
 	self assert: (counts occurrencesOf: #failed) equals: 0.
 	self
@@ -10275,6 +10276,83 @@ CIThatGameLaunchInventoryTest >> testOnEmptyCombatEventsForBothVariants [
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testOpportunisticAfterReload [
+	| catalog store runner standard specs |
+	catalog := CIGameItemTypes buildCatalog.
+	store := CIInventoryReadStore new.
+	runner := CIGearCatalogRunner new.
+	standard := catalog activeDefinitions
+			detect: [ :type | (catalog talentPoolFor: type id) includes: 'opportunistic' ].
+	specs := {{standard id.
+				'opportunistic'.
+				1.10}.
+			#('gear.backpack.named.TheSetup' 'perfectlyOpportunistic' 1.15)}.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| id type pool item |
+			id := spec second.
+			type := catalog typeAt: spec first.
+			pool := catalog talentPoolFor: type id.
+			item := store
+					grantItem: id
+					type: type id
+					values: (runner
+							generationValuesFor: type generationLayout
+							layoutBoundary: #maximum)
+					from: catalog
+					forOwner: id
+					using: [ ((pool indexOf: id) - 0.5) / pool size ].
+			self assert: item talentIdentifier equals: id.
+			item equippedSlotIdentifier: 'Backpack'.
+			service replaceReadRows: {item} forOwner: id ].
+	service stop.
+	service := nil.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| encounter multiplier |
+			self assert: ((catalog talentAt: spec second) parametersForMode: #pvp) isNil.
+			encounter := service
+					pveGearTalentEncounterFor: spec second
+					forVerifiedUser: spec second.
+			multiplier := [ :enemy :time | encounter opportunisticDamageTakenMultiplierForEnemy: enemy at: time ].
+			self
+				deny: (encounter
+						recordOpportunisticEnemyHit: 'first'
+						weaponClass: #rifle
+						at: 0).
+			self
+				deny: (encounter
+						recordOpportunisticEnemyHit: nil
+						weaponClass: #shotgun
+						at: 0).
+			self assert: (multiplier value: 'first' value: 0) equals: 1.
+			self
+				assert: (encounter
+						recordOpportunisticEnemyHit: 'first'
+						weaponClass: #shotgun
+						at: 1).
+			self assert: (multiplier value: 'first' value: 1) closeTo: spec third.
+			self assert: (multiplier value: 'second' value: 1) equals: 1.
+			self
+				assert: (encounter
+						recordOpportunisticEnemyHit: 'second'
+						weaponClass: #marksmanRifle
+						at: 2).
+			self assert: (multiplier value: 'second' value: 2) closeTo: spec third.
+			self
+				assert: (encounter
+						recordOpportunisticEnemyHit: 'second'
+						weaponClass: #shotgun
+						at: 3).
+			self assert: (multiplier value: 'first' value: 5.99) closeTo: spec third.
+			self assert: (multiplier value: 'first' value: 6) equals: 1.
+			self assert: (multiplier value: 'second' value: 7.99) closeTo: spec third.
+			self assert: (multiplier value: 'second' value: 8) equals: 1 ]
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testOptimizedCombatEventsForBothVariants [
 	| catalog store specs |
 	catalog := CIGameItemTypes buildCatalog.
@@ -13445,7 +13523,7 @@ CIThatGameLaunchInventoryTest >> testRegularFamilyGearGeneratesAndReloads [
 		replaceRows: (store allRowsForOwner: 'families')
 		forOwner: 'families'.
 	restored := (CIInventorySnapshotStore at: path) allRowsForOwner: 'families'.
-	self assert: restored size equals: 1657.
+	self assert: restored size equals: 1694.
 	restored
 		do: [ :row | 
 			self

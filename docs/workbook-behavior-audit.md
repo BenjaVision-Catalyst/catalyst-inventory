@@ -2641,3 +2641,11 @@ The linked balance workbook and retained snapshot agree at `Gear Talents!D35:G35
 Live GT already held the fixed Perfect profile and verified it with a single-activation catalog simulation. Standard Wicked now rolls on eligible workbook brand backpacks. Both use one equipped encounter rule triggered on a confirmed status application. GT refreshes the window when another status is applied and grants one bonus while active. The workbook leaves overlapping activations, eligible status exceptions and composition with other modifiers unspecified.
 
 `CIThatGameLaunchInventoryTest>>testWickedAfterReload` generates, equips and reloads both variants, then verifies a nontriggering weapon hit, activation, exact expiry and refresh. The shared catalog runner prefers this explicit encounter check and retains its timed simulation for callers that supply no mechanic result.
+
+### Opportunistic and Perfectly Opportunistic
+
+`Gear Talents!D36:G36` gives 10% standard and 15% Perfect amplification to damage taken from all sources for five seconds after an enemy is hit with a Shotgun or Marksman Rifle. `Gear Named + Exotics!D20:G20` confirms the Perfect profile on The Setup. H36 and K36 are blank, so PvP remains unspecified.
+
+GT already held The Setup's fixed Perfect profile. Standard Opportunistic now rolls on eligible workbook brand backpacks. Both use one equipped encounter rule, with a separate expiry per affected enemy and a damage-taken multiplier independent of incoming damage source. GT refreshes the target's timer on another eligible hit. The workbook leaves repeat-hit behavior, stacking among wearers and modifier ordering unspecified.
+
+`CIThatGameLaunchInventoryTest>>testOpportunisticAfterReload` generates, equips and reloads both variants, then checks both eligible weapon classes, rejection of other classes, independent targets, refresh and exact expiry. The shared catalog runner now checks The Setup.
