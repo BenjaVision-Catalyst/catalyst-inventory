@@ -23,7 +23,7 @@ The sweep covers 85 non-holster workbook pieces. The runner executes shared GT c
 - Perfect Obliterate — gear.chest.named.Equalizer (verified after generation and reload)
 - Perfectly Efficient — gear.chest.named.EverydayCarrier
 - Perfect Overwatch — gear.chest.named.FerociousCalm (verified after generation and reload)
-- Perfect Combined Arms — gear.backpack.named.ForceMultiplier
+- Perfect Combined Arms — gear.backpack.named.ForceMultiplier (verified after generation and reload)
 - Perfect Overclock — gear.backpack.named.Hermano
 - Perfect Intimidate — gear.chest.named.HunterKiller
 - Perfect Kinetic Momentum — gear.chest.named.Impetus

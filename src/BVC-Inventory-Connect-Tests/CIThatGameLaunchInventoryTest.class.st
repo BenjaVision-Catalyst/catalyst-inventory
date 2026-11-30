@@ -57,7 +57,7 @@ CIThatGameLaunchInventoryTest >> catalogCombatCoverageReport [
 			#cooldownReset
 				-> #(testSkilledGearTalentResetsActiveCooldownsAtDocumentedChances testSkilledGearTalentBanksOnlyOneResetForTheNextGadget testSkilledAfterReload).
 			#damageLifecycle
-				-> #(testGearTalentTimersAndThresholds testTechSupportUsesWorkbookDamageDurationsAndFixedNamedTalent).
+				-> #(testGearTalentTimersAndThresholds testTechSupportUsesWorkbookDamageDurationsAndFixedNamedTalent testCombinedArmsAfterReload).
 			#armorBreak -> #(testUnbreakableAfterReload).
 			#deploymentArming -> #(testTamperProofArmsAndCoolsDownPerDeployment).
 			#statusSpread -> #(testEquippedCreepingDeathSpreadsWithCooldown)}
@@ -3563,6 +3563,59 @@ CIThatGameLaunchInventoryTest >> testCombatMedicResolvesReviveProtectionAndOverc
 		assert: ((rule effectsOnSuccessfulReviveAtGadgetTier: 6) at: #overchargeSeconds)
 		equals: 15.
 	self assert: (rule effectsOnSuccessfulReviveAtGadgetTier: #overcharge) isNil
+]
+
+{ #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testCombinedArmsAfterReload [
+	| catalog store runner standard specs |
+	catalog := CIGameItemTypes buildCatalog.
+	store := CIInventoryReadStore new.
+	runner := CIGearCatalogRunner new.
+	standard := catalog activeDefinitions
+			detect: [ :type | (catalog talentPoolFor: type id) includes: 'combinedArms' ].
+	specs := {{standard id.
+				'combinedArms'.
+				0.25}.
+			#('gear.backpack.named.ForceMultiplier' 'perfectCombinedArms' 0.30)}.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| id type pool item |
+			id := spec second.
+			type := catalog typeAt: spec first.
+			pool := catalog talentPoolFor: type id.
+			item := store
+					grantItem: id
+					type: type id
+					values: (runner
+							generationValuesFor: type generationLayout
+							layoutBoundary: #maximum)
+					from: catalog
+					forOwner: id
+					using: [ ((pool indexOf: id) - 0.5) / pool size ].
+			self assert: item talentIdentifier equals: id.
+			item equippedSlotIdentifier: 'Backpack'.
+			service replaceReadRows: {item} forOwner: id ].
+	service stop.
+	service := nil.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| encounter talent |
+			talent := catalog talentAt: spec second.
+			self assert: (talent modeProfileFor: #pvp) status equals: #unspecified.
+			encounter := service
+					pveGearTalentEncounterFor: spec second
+					forVerifiedUser: spec second.
+			self assert: (encounter totalSkillDamageBonusAt: 0) equals: 0.
+			encounter recordEnemyShotCritical: false at: 1.
+			self assert: (encounter totalSkillDamageBonusAt: 1) closeTo: spec third.
+			self assert: (encounter totalSkillDamageBonusAt: 3.99) closeTo: spec third.
+			self assert: (encounter totalSkillDamageBonusAt: 4) equals: 0.
+			encounter recordEnemyShotCritical: true at: 5.
+			encounter recordEnemyShotCritical: false at: 7.
+			self assert: (encounter totalSkillDamageBonusAt: 9.99) closeTo: spec third.
+			self assert: (encounter totalSkillDamageBonusAt: 10) equals: 0 ]
 ]
 
 { #category : 'tests' }

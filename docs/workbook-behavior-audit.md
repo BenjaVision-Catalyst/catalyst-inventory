@@ -2559,3 +2559,11 @@ The linked balance workbook and retained snapshot agree at `Gear Talents!D25:G25
 Live GT had the workbook reference but lacked a rollable talent and encounter rule. Standard Reassigned now rolls on eligible workbook brand chests. The encounter accepts an enemy-kill event with a sidearm identifier and asks the caller's chooser for one special-ammo type when eligible. It returns the grant for that sidearm and starts the cooldown only once an ammo type has been selected. The caller resolves eligible ammo types and applies the grant. The workbook leaves the ammo pool, random distribution, magazine and reserve placement, and capacity interactions unspecified.
 
 `CIThatGameLaunchInventoryTest>>testReassignedAfterReload` generates, equips and reloads a standard chest. It tests both modes, sidearm eligibility, selected ammo identity and round counts, one chooser call per grant, and the exact cooldown boundary. There is no named item for the shared named-gear runner.
+
+### Combined Arms and Perfect Combined Arms
+
+The linked balance workbook and retained snapshot agree at `Gear Talents!D26:G26` and `Gear Named + Exotics!D21:G21`. F26 gives 25% standard and 30% Perfect total Gadget Damage for three seconds after shooting an enemy. The named row confirms Force Multiplier's 30%. H26 and K26 are blank. GT retains the unspecified PvP profiles.
+
+Live GT already has the documented standard roll, Force Multiplier's fixed Perfect talent, and one shared encounter rule. Any eligible weapon hit starts the window, and a subsequent hit refreshes its expiry without stacking. The workbook leaves overlapping hits and interactions with other damage modifiers unspecified.
+
+`CIThatGameLaunchInventoryTest>>testCombinedArmsAfterReload` generates, equips and reloads both variants and verifies their PvE bonuses, critical and noncritical hits, exact expiry and refresh while active. The shared catalog runner now includes this check for Force Multiplier. The gameplay rule needed no changes.
