@@ -12907,6 +12907,69 @@ CIThatGameLaunchInventoryTest >> testRavenousCombatEventsAfterReload [
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testReassignedAfterReload [
+	| catalog store runner type pool item reference |
+	catalog := CIGameItemTypes buildCatalog.
+	store := CIInventoryReadStore new.
+	runner := CIGearCatalogRunner new.
+	type := catalog activeDefinitions
+			detect: [ :each | 
+				(each isKindOf: CIWorkbookFamilyGearType)
+					and: [ (catalog talentPoolFor: each id) includes: 'reassigned' ] ].
+	reference := catalog talentReferenceAt: 'Gear Talents!D25'.
+	self assert: reference talentIdentifier equals: 'reassigned'.
+	self assert: reference perfectTalentIdentifier isNil.
+	pool := catalog talentPoolFor: type id.
+	item := store
+			grantItem: 'reassigned-chest'
+			type: type id
+			values: (runner
+					generationValuesFor: type generationLayout
+					layoutBoundary: #maximum)
+			from: catalog
+			forOwner: 'reassigned-owner'
+			using: [ ((pool indexOf: 'reassigned') - 0.5) / pool size ].
+	self assert: item talentIdentifier equals: 'reassigned'.
+	item equippedSlotIdentifier: 'Chest'.
+	self startInventory.
+	service replaceReadRows: {item} forOwner: 'reassigned-owner'.
+	service stop.
+	service := nil.
+	self startInventory.
+	#(#(pve 15 1) #(pvp 8 2))
+		do: [ :profile | 
+			| encounter cooldown choiceCount grant |
+			encounter := service
+					gearTalentEncounterFor: 'reassigned-chest'
+					forVerifiedUser: 'reassigned-owner'
+					mode: profile first.
+			cooldown := profile second.
+			choiceCount := 0.
+			grant := [ :sidearm :time | 
+				encounter
+					reassignedAmmoOnEnemyKillForSidearm: sidearm
+					choosingSpecialAmmo: [ choiceCount := choiceCount + 1.
+						choiceCount = 1 ifTrue: [ #firstSpecial ] ifFalse: [ #secondSpecial ] ]
+					at: time ].
+			self assertEmpty: (grant value: nil value: 0).
+			self assert: choiceCount equals: 0.
+			self
+				assert: (grant value: 'sidearm' value: 1)
+				equals: {#sidearmIdentifier -> 'sidearm'.
+						#specialAmmoIdentifier -> #firstSpecial.
+						#rounds -> profile third} asDictionary.
+			self assertEmpty: (grant value: 'sidearm' value: cooldown + 0.99).
+			self assert: choiceCount equals: 1.
+			self
+				assert: (grant value: 'sidearm' value: cooldown + 1)
+				equals: {#sidearmIdentifier -> 'sidearm'.
+						#specialAmmoIdentifier -> #secondSpecial.
+						#rounds -> profile third} asDictionary.
+			self assertEmpty: (grant value: 'sidearm' value: cooldown + 1).
+			self assert: choiceCount equals: 2 ]
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testRedLotusCombatStacksDecayAndRefreshWithLoadout [
 	| owner catalog rows encounter |
 	self startInventory.
@@ -13138,7 +13201,7 @@ CIThatGameLaunchInventoryTest >> testRegularFamilyGearGeneratesAndReloads [
 		replaceRows: (store allRowsForOwner: 'families')
 		forOwner: 'families'.
 	restored := (CIInventorySnapshotStore at: path) allRowsForOwner: 'families'.
-	self assert: restored size equals: 1361.
+	self assert: restored size equals: 1398.
 	restored
 		do: [ :row | 
 			self

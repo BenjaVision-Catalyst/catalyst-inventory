@@ -2551,3 +2551,11 @@ The linked balance workbook and retained snapshot agree at `Gear Talents!D24:K24
 Live GT already has a two-second arm time in both modes, a three-metre radius and 10- and 8-second per-deployment cooldowns in PvE, and a four-metre radius and 15- and 10-second cooldowns in PvP. H24 and K24 list conflicting PvP arm times of five and three seconds. The existing profile retains both and follows the revised Ubisoft values. Shock duration remains unspecified. [Ubisoft TUY8S3.2 PvP rebalance, page 5](https://canopy.ubisoft.com/AssetLink/7nldd32j3808dc3253uf1lt2l685om77.pdf#page=5)
 
 The extended `CIThatGameLaunchInventoryTest>>testTamperProofArmsAndCoolsDownPerDeployment` generates, equips and reloads a standard chest and Proxy before exercising both modes. It checks eligible and ineligible deployments, arming, range and per-deployment cooldown boundaries. The shared catalog runner uses this check for Proxy. The gameplay rule needed no changes.
+
+### Reassigned
+
+The linked balance workbook and retained snapshot agree at `Gear Talents!D25:G25` and `K25`. F25 gives one random special-ammo round to the sidearm on an enemy kill with a 15-second cooldown. K25 gives two rounds and an eight-second cooldown in PvP. E25 lists no Perfect variant, and the named gear sheet has no associated item.
+
+Live GT had the workbook reference but lacked a rollable talent and encounter rule. Standard Reassigned now rolls on eligible workbook brand chests. The encounter accepts an enemy-kill event with a sidearm identifier and asks the caller's chooser for one special-ammo type when eligible. It returns the grant for that sidearm and starts the cooldown only once an ammo type has been selected. The caller resolves eligible ammo types and applies the grant. The workbook leaves the ammo pool, random distribution, magazine and reserve placement, and capacity interactions unspecified.
+
+`CIThatGameLaunchInventoryTest>>testReassignedAfterReload` generates, equips and reloads a standard chest. It tests both modes, sidearm eligibility, selected ammo identity and round counts, one chooser call per grant, and the exact cooldown boundary. There is no named item for the shared named-gear runner.
