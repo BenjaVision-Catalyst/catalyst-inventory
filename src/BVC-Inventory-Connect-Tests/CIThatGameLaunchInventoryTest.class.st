@@ -3680,6 +3680,116 @@ CIThatGameLaunchInventoryTest >> testDeterminedCombatEventsForBothVariants [
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testDiamondbackCombatEventsAfterReload [
+	| catalog type store id item encounter select shot choice distances outcome |
+	catalog := CIGameItemTypes buildCatalog.
+	type := catalog typeAt: 'weapon.rifle.exotic.Diamondback'.
+	store := CIInventoryReadStore new.
+	id := 'generated-diamondback'.
+	self startInventory.
+	item := store
+			grantItem: id
+			type: type id
+			values: {'weaponDamage' -> 0.10} asDictionary
+			from: catalog
+			forOwner: id
+			using: [ 0.5 ].
+	self assert: item talentIdentifier equals: type id , '.talent'.
+	service replaceReadRows: {item} forOwner: id.
+	service
+		equipWeapon: id
+		inSlot: type slotIdentifier
+		forVerifiedUser: id.
+	service stop.
+	service := nil.
+	self startInventory.
+	encounter := service exoticWeaponEncounterFor: id forVerifiedUser: id.
+	self assert: encounter evidence equals: 'Weapons Named + Exotics!E154'.
+	select := [ :ranges :reload :chooser :time | 
+		encounter
+			selectDiamondbackMarkFrom: id
+			enemyDistances: ranges
+			reloading: reload
+			choose: chooser
+			at: time ].
+	shot := [ :target :time | 
+		encounter
+			diamondbackShotFrom: id
+			target: target
+			at: time ].
+	distances := {'edge' -> 20.
+			'near' -> 8.
+			'outside' -> 20.01} asDictionary.
+	choice := [ :candidates | 
+		self assert: candidates asArray equals: #('edge' 'near').
+		candidates first ].
+	self
+		assert: (select
+				value: Dictionary new
+				value: false
+				value: choice
+				value: 0) isNil.
+	self
+		assert: (select
+				value: distances
+				value: false
+				value: choice
+				value: 0)
+		equals: 'edge'.
+	self
+		assert: (encounter diamondbackMarkedTargetDescription read: encounter)
+		equals: 'edge'.
+	self
+		assert: (encounter
+				diamondbackShotFrom: 'other'
+				target: 'edge'
+				at: 0) isNil.
+	self deny: (shot value: nil value: 0) guaranteedCritical.
+	self deny: (shot value: 'near' value: 0) guaranteedCritical.
+	outcome := shot value: 'edge' value: 1.
+	self assert: (outcome guaranteedCriticalDescription read: outcome).
+	self assert: outcome damageMultiplier equals: 6 / 5.
+	self assert: encounter diamondbackMarkedTarget isNil.
+	self assert: (shot value: 'near' value: 2) guaranteedCritical.
+	self assert: (shot value: 'near' value: 2) damageMultiplier equals: 1.
+	self
+		assert: (select
+				value: distances
+				value: false
+				value: choice
+				value: 5.99) isNil.
+	self assert: (shot value: 'edge' value: 5.99) guaranteedCritical.
+	self deny: (shot value: 'edge' value: 6) guaranteedCritical.
+	self
+		assert: (select
+				value: distances
+				value: false
+				value: [ :ids | ids last ]
+				value: 6)
+		equals: 'near'.
+	self
+		assert: (select
+				value: {'far' -> 35.
+						'nearest' -> 21} asDictionary
+				value: true
+				value: choice
+				value: 7)
+		equals: 'nearest'.
+	self assert: (shot value: 'nearest' value: 7) damageMultiplier equals: 6 / 5.
+	self
+		assert: (select
+				value: distances
+				value: true
+				value: choice
+				value: 8)
+		equals: 'edge'.
+	self assert: (shot value: 'near' value: 8) guaranteedCritical.
+	encounter := service exoticWeaponEncounterFor: id forVerifiedUser: id.
+	self assert: encounter diamondbackMarkedTarget isNil.
+	self deny: (shot value: 'edge' value: 0) guaranteedCritical
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testDistanceCombatEventsForBothVariants [
 	| catalog store specs |
 	catalog := CIGameItemTypes buildCatalog.

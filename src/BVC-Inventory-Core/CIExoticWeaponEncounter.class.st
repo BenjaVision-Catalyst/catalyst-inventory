@@ -37,7 +37,9 @@ Class {
 		'sandmanReadyAt',
 		'capitulatePelletsByTarget',
 		'binaryTriggerPulled',
-		'binaryTriggerPullTarget'
+		'binaryTriggerPullTarget',
+		'diamondbackMarkedTarget',
+		'diamondbackCriticalUntil'
 	],
 	#category : 'BVC-Inventory-Core',
 	#package : 'BVC-Inventory-Core'
@@ -449,6 +451,52 @@ CIExoticWeaponEncounter >> damageMultiplierForResolvedNemesisCharge: aDamageFrac
 	^ aDamageFraction
 ]
 
+{ #category : 'accessing' }
+CIExoticWeaponEncounter >> diamondbackCriticalUntil [
+	^ diamondbackCriticalUntil
+]
+
+{ #category : 'descriptions' }
+CIExoticWeaponEncounter >> diamondbackCriticalUntilDescription [
+	<magritteDescription>
+	^ MANumberDescription new
+		accessor: #diamondbackCriticalUntil;
+		label: 'Diamondback critical window expiry (seconds)';
+		beReadOnly;
+		yourself
+]
+
+{ #category : 'accessing' }
+CIExoticWeaponEncounter >> diamondbackMarkedTarget [
+	^ diamondbackMarkedTarget copy
+]
+
+{ #category : 'descriptions' }
+CIExoticWeaponEncounter >> diamondbackMarkedTargetDescription [
+	<magritteDescription>
+	^ MAStringDescription new
+		accessor: #diamondbackMarkedTarget;
+		label: 'Diamondback marked target';
+		beReadOnly;
+		yourself
+]
+
+{ #category : 'combat' }
+CIExoticWeaponEncounter >> diamondbackShotFrom: itemId target: targetId at: seconds [
+	self advanceTo: seconds.
+	(mechanic = #agonizingBite and: [ itemId = weaponIdentifier ])
+		ifFalse: [ ^ nil ].
+	(targetId notNil and: [ targetId = diamondbackMarkedTarget ])
+		ifTrue: [ diamondbackMarkedTarget := nil.
+			diamondbackCriticalUntil := seconds + (parameters at: #criticalWindowSeconds).
+			^ CIDiamondbackShot
+				guaranteedCritical: true
+				damageMultiplier: (parameters at: #markedDamageMultiplier) ].
+	^ CIDiamondbackShot
+		guaranteedCritical: (diamondbackCriticalUntil notNil and: [ seconds < diamondbackCriticalUntil ])
+		damageMultiplier: 1
+]
+
 { #category : 'private' }
 CIExoticWeaponEncounter >> dischargeBluescreenNear: distances excluding: defeatedId [
 	| statuses targets result |
@@ -545,7 +593,7 @@ CIExoticWeaponEncounter >> ganglandHitFrom: itemId agent: agentId target: target
 { #category : 'initialization' }
 CIExoticWeaponEncounter >> initializeWeapon: itemId talent: talent magazineCapacity: capacity [
 	| rule |
-	rule := #(#(binaryTrigger 'weapon.rifle.exotic.Ruthless.talent' 'Weapons Named + Exotics!E150') #(binaryTrigger 'weapon.rifle.exotic.Merciless.talent' 'Weapons Named + Exotics!E152') #(capitulate 'weapon.shotgun.exotic.Overlord.talent' 'Weapons Named + Exotics!E144') #(sandman 'weapon.shotgun.exotic.Lullaby.talent' 'Weapons Named + Exotics!E140') #(sandman 'weapon.shotgun.exotic.SweetDreams.talent' 'Weapons Named + Exotics!E142') #(symbiosis 'weapon.smg.exotic.Oxpecker.talent' 'Weapons Named + Exotics!E138') #(ganglandHit 'weapon.smg.exotic.UnderbossPTS.talent' 'Weapons Named + Exotics!E136') #(ruleThemAll 'weapon.smg.exotic.Ouroboros.talent' 'Weapons Named + Exotics!E134') #(breatheFree 'weapon.smg.exotic.LadyDeath.talent' 'Weapons Named + Exotics!E132') #(paymentInKind 'weapon.smg.exotic.Backfire.talent' 'Weapons Named + Exotics!E128') #(plagueOfTheOutcasts 'weapon.lmg.exotic.Pestilence.talent' 'Weapons Named + Exotics!E126') #(pakhan 'weapon.lmg.exotic.Pakhan.talent' 'Weapons Named + Exotics!E124') #(ardent 'weapon.lmg.exotic.IronLung.talent' 'Weapons Named + Exotics!E122') #(coverShooter 'weapon.lmg.exotic.BigAlejandro.talent' 'Weapons Named + Exotics!E118') #(bulletHell 'weapon.lmg.exotic.BulletKing.talent' 'Weapons Named + Exotics!E116') #(perturb 'weapon.assaultRifle.exotic.Agitator.talent' 'Weapons Named + Exotics!E114') #(unnerve 'weapon.assaultRifle.exotic.Strega.talent' 'Weapons Named + Exotics!E110') #(bigGameHunter 'weapon.assaultRifle.exotic.TheBighorn.talent' 'Weapons Named + Exotics!E108') #(actumEst 'weapon.assaultRifle.exotic.StElmosEngine.talent' 'Weapons Named + Exotics!E106') #(eagleStrike 'weapon.assaultRifle.exotic.EagleBearer.talent' 'Weapons Named + Exotics!E104') #(caduceus 'weapon.assaultRifle.exotic.CaduceusPTS.talent' 'Weapons Named + Exotics!E102') #(adaptiveInstincts 'weapon.assaultRifle.exotic.Chameleon.talent' 'Weapons Named + Exotics!E100') #(chatterbox 'incessantChatter' 'Weapons Named + Exotics!E130') #(capacitor 'capacitance' 'Weapons Named + Exotics!E112') #(liberty 'libertyOrDeath' 'Weapons Named + Exotics!E173') #(doctorHome 'doctorHome' 'Weapons Named + Exotics!E156') #(nemesis 'electromagneticAccelerator' 'Weapons Named + Exotics!E167') #(scorpio 'septicShock' 'Weapons Named + Exotics!E148') #(bluescreen 'disruptorRounds' 'Weapons Named + Exotics!E120'))
+	rule := #(#(agonizingBite 'weapon.rifle.exotic.Diamondback.talent' 'Weapons Named + Exotics!E154') #(binaryTrigger 'weapon.rifle.exotic.Ruthless.talent' 'Weapons Named + Exotics!E150') #(binaryTrigger 'weapon.rifle.exotic.Merciless.talent' 'Weapons Named + Exotics!E152') #(capitulate 'weapon.shotgun.exotic.Overlord.talent' 'Weapons Named + Exotics!E144') #(sandman 'weapon.shotgun.exotic.Lullaby.talent' 'Weapons Named + Exotics!E140') #(sandman 'weapon.shotgun.exotic.SweetDreams.talent' 'Weapons Named + Exotics!E142') #(symbiosis 'weapon.smg.exotic.Oxpecker.talent' 'Weapons Named + Exotics!E138') #(ganglandHit 'weapon.smg.exotic.UnderbossPTS.talent' 'Weapons Named + Exotics!E136') #(ruleThemAll 'weapon.smg.exotic.Ouroboros.talent' 'Weapons Named + Exotics!E134') #(breatheFree 'weapon.smg.exotic.LadyDeath.talent' 'Weapons Named + Exotics!E132') #(paymentInKind 'weapon.smg.exotic.Backfire.talent' 'Weapons Named + Exotics!E128') #(plagueOfTheOutcasts 'weapon.lmg.exotic.Pestilence.talent' 'Weapons Named + Exotics!E126') #(pakhan 'weapon.lmg.exotic.Pakhan.talent' 'Weapons Named + Exotics!E124') #(ardent 'weapon.lmg.exotic.IronLung.talent' 'Weapons Named + Exotics!E122') #(coverShooter 'weapon.lmg.exotic.BigAlejandro.talent' 'Weapons Named + Exotics!E118') #(bulletHell 'weapon.lmg.exotic.BulletKing.talent' 'Weapons Named + Exotics!E116') #(perturb 'weapon.assaultRifle.exotic.Agitator.talent' 'Weapons Named + Exotics!E114') #(unnerve 'weapon.assaultRifle.exotic.Strega.talent' 'Weapons Named + Exotics!E110') #(bigGameHunter 'weapon.assaultRifle.exotic.TheBighorn.talent' 'Weapons Named + Exotics!E108') #(actumEst 'weapon.assaultRifle.exotic.StElmosEngine.talent' 'Weapons Named + Exotics!E106') #(eagleStrike 'weapon.assaultRifle.exotic.EagleBearer.talent' 'Weapons Named + Exotics!E104') #(caduceus 'weapon.assaultRifle.exotic.CaduceusPTS.talent' 'Weapons Named + Exotics!E102') #(adaptiveInstincts 'weapon.assaultRifle.exotic.Chameleon.talent' 'Weapons Named + Exotics!E100') #(chatterbox 'incessantChatter' 'Weapons Named + Exotics!E130') #(capacitor 'capacitance' 'Weapons Named + Exotics!E112') #(liberty 'libertyOrDeath' 'Weapons Named + Exotics!E173') #(doctorHome 'doctorHome' 'Weapons Named + Exotics!E156') #(nemesis 'electromagneticAccelerator' 'Weapons Named + Exotics!E167') #(scorpio 'septicShock' 'Weapons Named + Exotics!E148') #(bluescreen 'disruptorRounds' 'Weapons Named + Exotics!E120'))
 			detect: [ :spec | spec second = talent id ]
 			ifNone: [ self error: 'Unsupported exotic weapon talent' ].
 	weaponIdentifier := itemId copy.
@@ -1197,6 +1245,38 @@ CIExoticWeaponEncounter >> sandmanReadyAtDescription [
 		label: 'Sandman ready at (seconds)';
 		beReadOnly;
 		yourself
+]
+
+{ #category : 'combat' }
+CIExoticWeaponEncounter >> selectDiamondbackMarkFrom: itemId enemyDistances: distances reloading: reloading choose: choose at: seconds [
+	"Select on initial acquisition, after the critical window, or on reload."
+
+	| candidates nearby selected |
+	self advanceTo: seconds.
+	(mechanic = #agonizingBite and: [ itemId = weaponIdentifier ])
+		ifFalse: [ ^ nil ].
+	(reloading not
+		and: [ diamondbackMarkedTarget notNil
+				or: [ diamondbackCriticalUntil notNil and: [ seconds < diamondbackCriticalUntil ] ] ])
+		ifTrue: [ ^ self diamondbackMarkedTarget ].
+	distances
+		valuesDo: [ :distance | 
+			(distance isNumber and: [ distance >= 0 ])
+				ifFalse: [ self error: 'Invalid enemy distance' ] ].
+	candidates := distances keys sorted.
+	nearby := candidates
+			select: [ :enemy | (distances at: enemy) <= (parameters at: #markRangeMetres) ].
+	selected := nearby
+			ifEmpty: [ candidates
+					ifEmpty: [ nil ]
+					ifNotEmpty: [ candidates detectMin: [ :enemy | distances at: enemy ] ] ]
+			ifNotEmpty: [ | choice |
+				choice := choose value: nearby.
+				(nearby includes: choice)
+					ifFalse: [ self error: 'Invalid Diamondback mark choice' ].
+				choice ].
+	diamondbackMarkedTarget := selected copy.
+	^ self diamondbackMarkedTarget
 ]
 
 { #category : 'private' }
