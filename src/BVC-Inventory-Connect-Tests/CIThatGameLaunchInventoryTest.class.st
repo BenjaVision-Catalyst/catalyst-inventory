@@ -10739,6 +10739,69 @@ CIThatGameLaunchInventoryTest >> testPerfectlyStrainedFiringEventsForBothImporte
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testPerpetuationCombatEventsAfterReload [
+	| catalog store ordinary specs |
+	catalog := CIGameItemTypes buildCatalog.
+	store := CIInventoryReadStore new.
+	ordinary := catalog activeDefinitions
+			detect: [ :type | (catalog talentPoolFor: type id) includes: 'perpetuation' ].
+	specs := {{ordinary id.
+				'perpetuation'.
+				20}.
+			{'weapon.rifle.named.EverlastingGaze'.
+				'weapon.rifle.named.EverlastingGaze.talent'.
+				16}}.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| id pool roll item |
+			id := spec first.
+			pool := catalog talentPoolFor: id.
+			roll := ((pool indexOf: spec second) - 0.5) / pool size.
+			item := store
+					grantItem: id
+					type: id
+					values: {'weaponDamage' -> 0.10} asDictionary
+					from: catalog
+					forOwner: id
+					using: [ roll ].
+			self assert: item talentIdentifier equals: spec second.
+			service replaceReadRows: {item} forOwner: id.
+			service
+				equipWeapon: id
+				inSlot: (catalog typeAt: id) slotIdentifier
+				forVerifiedUser: id ].
+	service stop.
+	service := nil.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| id cooldown encounter |
+			id := spec first.
+			cooldown := spec third.
+			encounter := service weaponTalentEncounterFor: id forVerifiedUser: id.
+			self assert: (encounter perpetuationBonusOnOwnerStatusAppliedAt: 0) equals: 0.
+			self deny: (encounter recordPerpetuationHeadshotFrom: 'other' at: 0).
+			self assert: (encounter recordPerpetuationHeadshotFrom: id at: 1).
+			self
+				assert: (encounter perpetuationReadyAtDescription read: encounter)
+				equals: 1 + cooldown.
+			self
+				assert: (encounter perpetuationBonusOnOwnerStatusAppliedAt: 2)
+				equals: 0.75.
+			self assert: (encounter perpetuationBonusOnOwnerStatusAppliedAt: 2) equals: 0.
+			self deny: (encounter recordPerpetuationHeadshotFrom: id at: cooldown).
+			self assert: (encounter recordPerpetuationHeadshotFrom: id at: 1 + cooldown).
+			self
+				deny: (encounter recordPerpetuationHeadshotFrom: id at: 2 + (2 * cooldown)).
+			self
+				assert: (encounter perpetuationBonusOnOwnerStatusAppliedAt: 2 + (2 * cooldown))
+				equals: 0.75.
+			self
+				assert: (encounter recordPerpetuationHeadshotFrom: id at: 2 + (2 * cooldown)) ]
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testPerturbCombatEvents [
 	| catalog store specs |
 	catalog := CIGameItemTypes buildCatalog.
@@ -17505,8 +17568,17 @@ CIThatGameLaunchInventoryTest >> testWorkbookTalentReferencesPreserveScopesAndEx
 	self
 		assert: ((reference fieldAt: #eligibilityNotes) includesSubstring: 'backpack').
 	reference := (catalog talentReferencesNamed: 'Perpetuation') first.
-	self assert: reference talentIdentifier isNil.
-	self assert: (catalog talentAt: 'perpetuation' ifAbsent: [ nil ]) isNil
+	self assert: reference talentIdentifier equals: 'perpetuation'.
+	self
+		assert: reference perfectTalentIdentifier
+		equals: 'weapon.rifle.named.EverlastingGaze.talent'.
+	self
+		assert: ((catalog talentAt: reference talentIdentifier) parameters at: #cooldownSeconds)
+		equals: 20.
+	self
+		assert: ((catalog talentAt: reference perfectTalentIdentifier) parameters
+				at: #cooldownSeconds)
+		equals: 16
 ]
 
 { #category : 'tests' }

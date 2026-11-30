@@ -38,7 +38,9 @@ Class {
 		'steadyHandedStacks',
 		'gadgetRepairUntil',
 		'hiddenRockReadyAt',
-		'refreshingByAlly'
+		'refreshingByAlly',
+		'perpetuationPending',
+		'perpetuationReadyAt'
 	],
 	#category : 'BVC-Inventory-Core',
 	#package : 'BVC-Inventory-Core'
@@ -325,6 +327,46 @@ CIWeaponTalentEncounter >> outsiderBonusesAt: seconds [
 ]
 
 { #category : 'combat' }
+CIWeaponTalentEncounter >> perpetuationBonusOnOwnerStatusAppliedAt: seconds [
+	"Return the common Damage and Duration bonus on an applied status."
+
+	self advanceTo: seconds.
+	(mechanic = #perpetuation and: [ self perpetuationPending ]) ifFalse: [ ^ 0 ].
+	perpetuationPending := false.
+	^ parameters at: #statusEffectBonus
+]
+
+{ #category : 'accessing' }
+CIWeaponTalentEncounter >> perpetuationPending [
+	^ perpetuationPending == true
+]
+
+{ #category : 'descriptions' }
+CIWeaponTalentEncounter >> perpetuationPendingDescription [
+	<magritteDescription>
+	^ MABooleanDescription new
+		accessor: #perpetuationPending;
+		label: 'Perpetuation status bonus pending';
+		beReadOnly;
+		yourself
+]
+
+{ #category : 'accessing' }
+CIWeaponTalentEncounter >> perpetuationReadyAt [
+	^ perpetuationReadyAt
+]
+
+{ #category : 'descriptions' }
+CIWeaponTalentEncounter >> perpetuationReadyAtDescription [
+	<magritteDescription>
+	^ MANumberDescription new
+		accessor: #perpetuationReadyAt;
+		label: 'Perpetuation ready at (seconds)';
+		beReadOnly;
+		yourself
+]
+
+{ #category : 'combat' }
 CIWeaponTalentEncounter >> precisionStrikeDamageMultiplierAgainstEnemyAtMetres: distance at: seconds [
 	self advanceTo: seconds.
 	(mechanic = #precisionStrike
@@ -551,6 +593,19 @@ CIWeaponTalentEncounter >> recordGrenadeDamage: damage toEnemy: target from: ite
 		at: #durationSeconds
 		ifPresent: [ :secondsToExpire | mark at: #durationSeconds put: secondsToExpire ].
 	^ mark
+]
+
+{ #category : 'combat' }
+CIWeaponTalentEncounter >> recordPerpetuationHeadshotFrom: itemId at: seconds [
+	self advanceTo: seconds.
+	(mechanic = #perpetuation and: [ itemId = weaponIdentifier ])
+		ifFalse: [ ^ false ].
+	(self perpetuationPending
+		or: [ perpetuationReadyAt notNil and: [ seconds < perpetuationReadyAt ] ])
+		ifTrue: [ ^ false ].
+	perpetuationPending := true.
+	perpetuationReadyAt := seconds + (parameters at: #cooldownSeconds).
+	^ true
 ]
 
 { #category : 'private' }

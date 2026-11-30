@@ -2312,3 +2312,17 @@ The current workbook export agrees with the retained snapshot at `Weapons Named 
 GT expires each pending stack five seconds after its hit. Activation consumes the triggering stacks and clears pending stacks on other enemies. The resulting armor and plating multiplier uses the same five-second window as forced targeting. E183 leaves the precise decay schedule, the separate amplifier duration, repeat activation during an active window and interactions with other effects unspecified. The caller supplies agent identity and one shared combat state for the participating weapon encounters.
 
 `CIThatGameLaunchInventoryTest>>testMosquitoSongAfterReload` generates, equips and reloads Mosquitos for two owners. It checks shared hits, exact stack expiry, the fifth-hit player, cross-target reset, armor, plating and health multipliers, and effect expiry.
+
+### Weapons Named + Exotics full-sheet reconciliation
+
+After Mosquito Song, a fresh workbook export matched the retained name, talent and notes cells. The live catalog resolved all 141 detail rows. The sweep inspected each linked definition's talent pool and tried the weapon and exotic encounter constructors per talent, then checked exceptions against the owning paths and existing audit. Constructor acceptance establishes a coverage screen. Individual rule branches require separate combat tests.
+
+Before this change, 42 rows resolved to an exotic encounter and 84 more resolved to a weapon encounter. Two of the four remaining rows with fixed talents, Mechanical Animal and Scalpel, use the separate Future Perfection Gadget encounter. Rock n' Roll's Perfectly Extra is already included in its 30-round capacity. The fourth, Everlasting Gaze, had Perfect Perpetuation text and a fixed talent without a combat rule.
+
+The eleven empty pools correspond to unique attributes or presentation. First Sight, Slingshot, Backup Boomstick, The Mop, Oh Carol, TDI Kard Custom and The Sheriff have the modeled values or policies recorded above. Lexington, Handbasket and The Harvest use their linked weapon-stat rows. Bellringer's Christmas music at E32 and Oh Carol's Twinkling Lights at E77 remain presentation text. E77 supplies no additional quantified combat effect beyond the modeled 137% Headshot Damage. Audio and visual behavior remain outside this GT combat batch.
+
+### Perpetuation and Perfect Perpetuation
+
+`Weapon Talents!D16` gives 75% additional Status Effect Damage and Duration, with a 20-second standard cooldown and 16 seconds for Perfect. `Weapons Named + Exotics!E71` confirms the Perfect value on Everlasting Gaze. Both now use one weapon encounter rule. An eligible headshot starts the cooldown and reserves one bonus for the owner's next applied status. The status event consumes the bonus and returns the common fraction for both Damage and Duration. GT keeps a pending bonus until use and accepts a new headshot after the cooldown and consumption. The workbook leaves pending expiry, rearming while a bonus is pending, swap handling and interaction with other status modifiers unspecified.
+
+`CIThatGameLaunchInventoryTest>>testPerpetuationCombatEventsAfterReload` generates, equips and reloads a standard roll and Everlasting Gaze. It verifies source eligibility, one-time status consumption, both cooldown boundaries and retention until use. The reference-link test also checks both cooldown values.
