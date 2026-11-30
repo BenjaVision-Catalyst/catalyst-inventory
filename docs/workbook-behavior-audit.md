@@ -2737,3 +2737,18 @@ The extended `CIThatGameLaunchInventoryTest>>testEquippedCreepingDeathSpreadsWit
 D47 is the final populated Gear Talents row. This follow-up closes the Combined Arms PvP gap identified during D31. `Gear Talents!H26` and `K26` are still blank. Page 5 of Ubisoft's TUY8S3.2 balance table gives the revised profiles as 12% standard and 16% Perfect total Gadget Damage for four seconds after shooting an enemy. The previous column gives 10% and 15% for three seconds. GT uses the revised profiles and retains the earlier audit record of the workbook blanks. [TUY8S3.2 PvP balance table, page 5](https://canopy.ubisoft.com/AssetLink/7nldd32j3808dc3253uf1lt2l685om77.pdf#page=5)
 
 Both PvP profiles reuse the existing Combined Arms encounter rule. The extended `CIThatGameLaunchInventoryTest>>testCombinedArmsAfterReload` verifies generated and reloaded standard and Force Multiplier items in both modes, including critical and noncritical hits, the exact expiry and refresh without stacking. F26 and Force Multiplier's named row still provide the PvE values.
+
+### Named and exotic gear batch 1
+
+Live GT had catalog values for all six fixed talents below. The behaviors now run through the equipped Inventory encounter. Supported gear slots include masks, gloves and kneepads alongside chests and backpacks, with ownership and talent-slot checks. The existing generation layouts and fixed talents supply each item.
+
+| Item | Workbook evidence | Verified behavior |
+| --- | --- | --- |
+| Coyote’s Mask | Gear Named + Exotics F72:K72 and D73 | The last enemy hit sets one Critical Hit bonus profile: +25% damage below 15 m, +10% chance and damage from 15 to below 25 m, +25% chance from 25 m. GT uses the higher-distance band at overlapping endpoints and retains the last-hit profile until replaced. |
+| Beacon | Gear Named + Exotics F93:K93 and D94 | An ally within 10 m enables the stronger Bond group for the wearer and allies. A nearby owned Gadget enables the weaker wearer-only group. The stronger group takes priority. |
+| Investor | Gear Named + Exotics F78:I78 | Slotted reads the persisted minor rolls. Each red minor adds 10% Critical Hit Damage, yellow adds 5% Gadget Efficiency, and blue adds 1% Armor Regeneration in PvE or 0.5% in PvP. |
+| Provocator | Gear Named + Exotics F91:K91 and D92 | Challenger grants 25% resistance to enemy damage within 20 m. |
+| Rugged Gauntlets | Gear Named + Exotics F107:K108 | Iron Grip reduces the recoil penalty by 50% for hip-fire or blind-fire from cover in PvE. The revised PvP profile grants +20% Weapon Handling. |
+| Nurse’s Kneepads | Gear Named + Exotics F127:K127 | Impervious grants +40% Hazard Protection to the wearer and allies within 10 m in PvE or 30 m in PvP. |
+
+`CIThatGameLaunchInventoryTest>>testNamedGearPassivesAfterReload` generates and equips all six items, restarts Inventory, and verifies triggering and neutral effects, boundaries, recipients and the documented PvP profiles for Investor, Rugged Gauntlets and Nurse's Kneepads. The shared runner checks all six. Other PvP profiles, Coyote's Mask duration and interaction with modifiers from other sources remain unspecified. [TUY8S3.1 PvP balance table, p. 6](https://ubi.li/xhDwf) · [TUY8S3.2 PvP balance table, p. 3](https://canopy.ubisoft.com/AssetLink/7nldd32j3808dc3253uf1lt2l685om77.pdf#page=3)

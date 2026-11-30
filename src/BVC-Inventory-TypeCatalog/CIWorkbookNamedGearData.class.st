@@ -1539,7 +1539,15 @@ CIWorkbookNamedGearData class >> registerNursesKneepadsIn: catalog [
 		parameters: {#wearerReceivesBonus -> true.
 				#allyRadiusMetres -> 10.
 				#hazardProtectionBonus -> 0.40} asDictionary
-		in: catalog
+		in: catalog.
+	(catalog talentAt: 'impervious')
+		modeProfile: (CITalentModeProfile
+				status: #documented
+				parameters: {#allyRadiusMetres -> 30} asDictionary
+				sources: {'Ubisoft TUY8S3.1 PvP breakdown p. 6'
+							-> 'Revised Impervious: 40% Hazard Protection within 30 metres. https://ubi.li/xhDwf'}
+						asDictionary)
+		for: #pvp
 ]
 
 { #category : 'registration' }
@@ -1728,7 +1736,16 @@ CIWorkbookNamedGearData class >> registerRuggedGauntletsIn: catalog [
 		talentId: 'ironGrip'
 		parameters: {#hipFireRecoilPenaltyReduction -> 0.50.
 				#blindFireFromCoverRecoilPenaltyReduction -> 0.50} asDictionary
-		in: catalog
+		in: catalog.
+	(catalog talentAt: 'ironGrip')
+		modeProfile: (CITalentModeProfile
+				status: #documented
+				parameters: {#hipFireRecoilPenaltyReduction -> 0.
+						#blindFireFromCoverRecoilPenaltyReduction -> 0.
+						#weaponHandlingBonus -> 0.20} asDictionary
+				sources: {'Ubisoft TUY8S3.2 PvP rebalance p. 3'
+							-> 'Revised Iron Grip: 20% Weapon Handling.'} asDictionary)
+		for: #pvp
 ]
 
 { #category : 'registration' }

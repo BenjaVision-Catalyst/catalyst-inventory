@@ -31,7 +31,9 @@ Class {
 		'concussionKillBonusUntil',
 		'opportunisticExpiryByEnemy',
 		'bloodsuckerStacks',
-		'adrenalineRushByEnemy'
+		'adrenalineRushByEnemy',
+		'packInstinctsLastHitDistance',
+		'slottedMinorIdentifiers'
 	],
 	#category : 'BVC-Inventory-Core',
 	#package : 'BVC-Inventory-Core'
@@ -98,11 +100,41 @@ CIGearTalentEncounter >> bloodsuckerBonusArmorFractionAt: seconds [
 ]
 
 { #category : 'combat' }
+CIGearTalentEncounter >> bondBonusesFor: recipient allyDistanceMetres: allyDistance ownedGadgetDistanceMetres: gadgetDistance [
+	(mechanic = #bond and: [ #(self ally) includes: recipient ])
+		ifFalse: [ ^ Dictionary new ].
+	(allyDistance isNumber
+		and: [ allyDistance between: 0 and: (parameters at: #allyRadiusMetres) ])
+		ifTrue: [ ^ {#criticalHitDamage -> (parameters at: #allyGroupCriticalHitDamage).
+				#gadgetEfficiency -> (parameters at: #allyGroupGadgetEfficiency).
+				#armorRegeneration -> (parameters at: #allyGroupArmorRegeneration)}
+				asDictionary ].
+	(recipient = #self
+		and: [ gadgetDistance isNumber
+				and: [ gadgetDistance between: 0 and: (parameters at: #ownedGadgetRadiusMetres) ] ])
+		ifTrue: [ ^ {#criticalHitDamage -> (parameters at: #gadgetGroupCriticalHitDamage).
+				#gadgetEfficiency -> (parameters at: #gadgetGroupGadgetEfficiency).
+				#armorRegeneration -> (parameters at: #gadgetGroupArmorRegeneration)}
+				asDictionary ].
+	^ Dictionary new
+]
+
+{ #category : 'combat' }
 CIGearTalentEncounter >> bracedWeaponHandlingBonusAt: seconds [
 	self advanceTo: seconds.
 	^ (mechanic = #braced and: [ coverState = #inCover ])
 		ifTrue: [ parameters at: #weaponHandlingIncrease ]
 		ifFalse: [ 0 ]
+]
+
+{ #category : 'combat' }
+CIGearTalentEncounter >> challengerDamageTakenMultiplierFromEnemy: enemy distanceMetres: distance [
+	^ (mechanic = #challenger
+		and: [ enemy
+				and: [ distance isNumber
+						and: [ distance between: 0 and: (parameters at: #enemyRadiusMetres) ] ] ])
+		ifTrue: [ 1 - (parameters at: #damageResistance) ]
+		ifFalse: [ 1 ]
 ]
 
 { #category : 'combat' }
@@ -280,10 +312,21 @@ CIGearTalentEncounter >> headhunterBonusOnWeaponHitWithWeaponDamage: weaponDamag
 	^ bonus
 ]
 
+{ #category : 'combat' }
+CIGearTalentEncounter >> imperviousHazardProtectionBonusFor: recipient distanceMetres: distance [
+	^ (mechanic = #impervious
+		and: [ recipient = #self
+				or: [ recipient = #ally
+						and: [ distance isNumber
+								and: [ distance between: 0 and: (parameters at: #allyRadiusMetres) ] ] ] ])
+		ifTrue: [ parameters at: #hazardProtectionBonus ]
+		ifFalse: [ 0 ]
+]
+
 { #category : 'initialization' }
 CIGearTalentEncounter >> initializeTalent: aTalent [
 	| rule |
-	rule := #(#(galvanize 'galvanize' 'perfectGalvanize' 'Gear Talents!D43:F43') #(adrenalineRush 'adrenalineRush' 'perfectAdrenalineRush' 'Gear Talents!D42:F42') #(protector 'protector' 'protector' 'Gear Talents!D41:F41') #(leadership 'leadership' 'perfectLeadership' 'Gear Talents!D40:F40') #(bloodsucker 'bloodsucker' 'perfectBloodsucker' 'Gear Talents!D39:F39') #(safeguard 'safeguard' 'perfectSafeguard' 'Gear Talents!D38:F38') #(clutch 'clutch' 'perfectClutch' 'Gear Talents!D37:F37') #(opportunistic 'opportunistic' 'perfectlyOpportunistic' 'Gear Talents!D36:F36') #(wicked 'wicked' 'perfectlyWicked' 'Gear Talents!D35:F35') #(concussion 'concussion' 'perfectConcussion' 'Gear Talents!D34:F34') #(companion 'companion' 'perfectCompanion' 'Gear Talents!D32:F32') #(unstoppableForce 'unstoppableForce' 'perfectlyUnstoppableForce' 'Gear Talents!D31:F31') #(versatile 'versatile' 'perfectVersatile' 'Gear Talents!D30:F30') #(vigilance 'vigilance' 'perfectVigilance' 'Gear Talents!D29:F29') #(shockAndAwe 'shockAndAwe' 'perfectShockAndAwe' 'Gear Talents!D28:F28') #(reassigned 'reassigned' 'reassigned' 'Gear Talents!D25:F25') #(trauma 'trauma' 'perfectTrauma' 'Gear Talents!D23:F23') #(madBomber 'madBomber' 'perfectlyMadBomber' 'Gear Talents!D19:F19') #(efficient 'efficient' 'perfectlyEfficient' 'Gear Talents!D18:F18') #(entrench 'entrench' 'perfectEntrench' 'Gear Talents!D17:F17') #(protectedReload 'protectedReload' 'perfectProtectedReload' 'Gear Talents!D16:F16') #(vanguard 'vanguard' 'perfectVanguard' 'Gear Talents!D15:F15') #(empathicResolve 'empathicResolve' 'perfectEmpathicResolve' 'Gear Talents!D10:G10') #(headhunter 'headhunter' 'perfectHeadhunter' 'Gear Talents!D9:F9') #(intimidate 'intimidate' 'perfectIntimidate' 'Gear Talents!D8:G8') #(spark 'spark' 'perfectSpark' 'Gear Talents!D6:F6') #(energize 'energize' 'perfectEnergize' 'Gear Talents!D44:F44') #(focus 'focus' 'perfectFocus' 'Gear Talents!D5:F5') #(gunslinger 'gunslinger' 'perfectGunslinger' 'Gear Talents!D4:F4, Gear Named + Exotics!F47:G47') #(kineticMomentum 'kineticMomentum' 'perfectKineticMomentum' 'Gear Talents!D3:F3') #(explosiveDelivery 'explosiveDelivery' 'perfectlyExplosiveDelivery' 'Gear Talents!D2:F2') #(glassCannon 'glassCannon' 'perfectGlassCannon' 'Gear Talents!D12:F12') #(spotter 'spotter' 'perfectSpotter' 'Gear Talents!D13:F13') #(braced 'braced' 'perfectBraced' 'Gear Talents!D20:F20') #(obliterate 'obliterate' 'perfectObliterate' 'Gear Talents!D7:F7') #(unbreakable 'unbreakable' 'perfectUnbreakable' 'Gear Talents!D14:F14') #(overwatch 'overwatch' 'perfectOverwatch' 'Gear Talents!D11:F11') #(composure 'composure' 'perfectComposure' 'Gear Talents!D33:F33, Gear Named + Exotics!F25:G25') #(combinedArms 'combinedArms' 'perfectCombinedArms' 'Gear Talents!D26:F26') #(calculated 'calculated' 'perfectlyCalculated' 'Gear Talents!D45:F45, Gear Named + Exotics!F19:G19') #(techSupport 'techSupport' 'perfectTechSupport' 'Gear Talents!D27:F27, Gear Named + Exotics!F16:G16') #(overclock 'overclock' 'perfectOverclock' 'Gear Talents!D46:F46, Gear Named + Exotics!F8:G8') #(skilled 'skilled' 'perfectlySkilled' 'Gear Talents!D21:F21, Gear Named + Exotics!F38:G38') #(tamperProof 'tamperProof' 'perfectlyTamperProof' 'Gear Talents!D24:I24, Gear Named + Exotics!F22:G22') #(tagTeam 'tagTeam' 'tagTeam' 'Gear Talents!D22:F22') #(creepingDeath 'creepingDeath' 'perfectCreepingDeath' 'Gear Talents!D47:F47'))
+	rule := #(#(packInstincts 'packInstincts' 'packInstincts' 'Gear Named + Exotics!F72:K72') #(bond 'bond' 'bond' 'Gear Named + Exotics!F93:K93') #(slotted 'slotted' 'slotted' 'Gear Named + Exotics!F78:I78') #(challenger 'challenger' 'challenger' 'Gear Named + Exotics!F91:K91') #(ironGrip 'ironGrip' 'ironGrip' 'Gear Named + Exotics!F107:K107') #(impervious 'impervious' 'impervious' 'Gear Named + Exotics!F127:K127') #(galvanize 'galvanize' 'perfectGalvanize' 'Gear Talents!D43:F43') #(adrenalineRush 'adrenalineRush' 'perfectAdrenalineRush' 'Gear Talents!D42:F42') #(protector 'protector' 'protector' 'Gear Talents!D41:F41') #(leadership 'leadership' 'perfectLeadership' 'Gear Talents!D40:F40') #(bloodsucker 'bloodsucker' 'perfectBloodsucker' 'Gear Talents!D39:F39') #(safeguard 'safeguard' 'perfectSafeguard' 'Gear Talents!D38:F38') #(clutch 'clutch' 'perfectClutch' 'Gear Talents!D37:F37') #(opportunistic 'opportunistic' 'perfectlyOpportunistic' 'Gear Talents!D36:F36') #(wicked 'wicked' 'perfectlyWicked' 'Gear Talents!D35:F35') #(concussion 'concussion' 'perfectConcussion' 'Gear Talents!D34:F34') #(companion 'companion' 'perfectCompanion' 'Gear Talents!D32:F32') #(unstoppableForce 'unstoppableForce' 'perfectlyUnstoppableForce' 'Gear Talents!D31:F31') #(versatile 'versatile' 'perfectVersatile' 'Gear Talents!D30:F30') #(vigilance 'vigilance' 'perfectVigilance' 'Gear Talents!D29:F29') #(shockAndAwe 'shockAndAwe' 'perfectShockAndAwe' 'Gear Talents!D28:F28') #(reassigned 'reassigned' 'reassigned' 'Gear Talents!D25:F25') #(trauma 'trauma' 'perfectTrauma' 'Gear Talents!D23:F23') #(madBomber 'madBomber' 'perfectlyMadBomber' 'Gear Talents!D19:F19') #(efficient 'efficient' 'perfectlyEfficient' 'Gear Talents!D18:F18') #(entrench 'entrench' 'perfectEntrench' 'Gear Talents!D17:F17') #(protectedReload 'protectedReload' 'perfectProtectedReload' 'Gear Talents!D16:F16') #(vanguard 'vanguard' 'perfectVanguard' 'Gear Talents!D15:F15') #(empathicResolve 'empathicResolve' 'perfectEmpathicResolve' 'Gear Talents!D10:G10') #(headhunter 'headhunter' 'perfectHeadhunter' 'Gear Talents!D9:F9') #(intimidate 'intimidate' 'perfectIntimidate' 'Gear Talents!D8:G8') #(spark 'spark' 'perfectSpark' 'Gear Talents!D6:F6') #(energize 'energize' 'perfectEnergize' 'Gear Talents!D44:F44') #(focus 'focus' 'perfectFocus' 'Gear Talents!D5:F5') #(gunslinger 'gunslinger' 'perfectGunslinger' 'Gear Talents!D4:F4, Gear Named + Exotics!F47:G47') #(kineticMomentum 'kineticMomentum' 'perfectKineticMomentum' 'Gear Talents!D3:F3') #(explosiveDelivery 'explosiveDelivery' 'perfectlyExplosiveDelivery' 'Gear Talents!D2:F2') #(glassCannon 'glassCannon' 'perfectGlassCannon' 'Gear Talents!D12:F12') #(spotter 'spotter' 'perfectSpotter' 'Gear Talents!D13:F13') #(braced 'braced' 'perfectBraced' 'Gear Talents!D20:F20') #(obliterate 'obliterate' 'perfectObliterate' 'Gear Talents!D7:F7') #(unbreakable 'unbreakable' 'perfectUnbreakable' 'Gear Talents!D14:F14') #(overwatch 'overwatch' 'perfectOverwatch' 'Gear Talents!D11:F11') #(composure 'composure' 'perfectComposure' 'Gear Talents!D33:F33, Gear Named + Exotics!F25:G25') #(combinedArms 'combinedArms' 'perfectCombinedArms' 'Gear Talents!D26:F26') #(calculated 'calculated' 'perfectlyCalculated' 'Gear Talents!D45:F45, Gear Named + Exotics!F19:G19') #(techSupport 'techSupport' 'perfectTechSupport' 'Gear Talents!D27:F27, Gear Named + Exotics!F16:G16') #(overclock 'overclock' 'perfectOverclock' 'Gear Talents!D46:F46, Gear Named + Exotics!F8:G8') #(skilled 'skilled' 'perfectlySkilled' 'Gear Talents!D21:F21, Gear Named + Exotics!F38:G38') #(tamperProof 'tamperProof' 'perfectlyTamperProof' 'Gear Talents!D24:I24, Gear Named + Exotics!F22:G22') #(tagTeam 'tagTeam' 'tagTeam' 'Gear Talents!D22:F22') #(creepingDeath 'creepingDeath' 'perfectCreepingDeath' 'Gear Talents!D47:F47'))
 			detect: [ :spec | aTalent id = spec second or: [ aTalent id = spec third ] ]
 			ifNone: [ self error: 'Unsupported gear talent' ].
 	mechanic := rule first.
@@ -325,6 +368,23 @@ CIGearTalentEncounter >> intimidateWeaponDamageMultiplierAgainstEnemyAtDistanceM
 			* (parameters at: #stacksPerSecond) min: (parameters at: #maximumStacks).
 	^ 1 + (parameters at: #weaponDamageAmplificationPerStack)
 		raisedToInteger: stacks
+]
+
+{ #category : 'combat' }
+CIGearTalentEncounter >> ironGripRecoilPenaltyMultiplierFor: fireMode inCover: inCover [
+	mechanic = #ironGrip ifFalse: [ ^ 1 ].
+	fireMode = #hipFire
+		ifTrue: [ ^ 1 - (parameters at: #hipFireRecoilPenaltyReduction) ].
+	(fireMode = #blindFire and: [ inCover ])
+		ifTrue: [ ^ 1 - (parameters at: #blindFireFromCoverRecoilPenaltyReduction) ].
+	^ 1
+]
+
+{ #category : 'combat' }
+CIGearTalentEncounter >> ironGripWeaponHandlingBonus [
+	^ mechanic = #ironGrip
+		ifTrue: [ parameters at: #weaponHandlingBonus ifAbsent: [ 0 ] ]
+		ifFalse: [ 0 ]
 ]
 
 { #category : 'combat' }
@@ -427,6 +487,20 @@ CIGearTalentEncounter >> overwatchActiveAtCurrentTime [
 	^ overwatchPrimed
 		or: [ coverState = #inCover
 				and: [ lastTime - coverSince >= (parameters at: #coverSeconds) ] ]
+]
+
+{ #category : 'combat' }
+CIGearTalentEncounter >> packInstinctsBonusesFor: recipient [
+	(mechanic = #packInstincts
+		and: [ packInstinctsLastHitDistance notNil and: [ #(self ally) includes: recipient ] ])
+		ifFalse: [ ^ Dictionary new ].
+	packInstinctsLastHitDistance < (parameters at: #closeDistanceMetres) last
+		ifTrue: [ ^ {#criticalHitDamage -> (parameters at: #closeCriticalHitDamage)}
+				asDictionary ].
+	packInstinctsLastHitDistance < (parameters at: #farDistanceMetres)
+		ifTrue: [ ^ {#criticalHitChance -> (parameters at: #midCriticalHitChance).
+				#criticalHitDamage -> (parameters at: #midCriticalHitDamage)} asDictionary ].
+	^ {#criticalHitChance -> (parameters at: #farCriticalHitChance)} asDictionary
 ]
 
 { #category : 'combat' }
@@ -800,6 +874,15 @@ CIGearTalentEncounter >> recordOpportunisticEnemyHit: enemyId weaponClass: weapo
 ]
 
 { #category : 'combat' }
+CIGearTalentEncounter >> recordPackInstinctsEnemyHitAtDistanceMetres: distance at: seconds [
+	self advanceTo: seconds.
+	mechanic = #packInstincts ifFalse: [ ^ self ].
+	(distance isNumber and: [ distance >= 0 ])
+		ifFalse: [ self error: 'Invalid enemy distance' ].
+	packInstinctsLastHitDistance := distance
+]
+
+{ #category : 'combat' }
 CIGearTalentEncounter >> recordProtectorShieldDamage: damage wearerArmor: wearerArmor at: seconds [
 	self advanceTo: seconds.
 	mechanic = #protector ifFalse: [ ^ Dictionary new ].
@@ -945,6 +1028,30 @@ CIGearTalentEncounter >> shockAndAweGadgetRepairBonusAt: seconds [
 		and: [ buffUntil notNil and: [ seconds < buffUntil ] ])
 		ifTrue: [ parameters at: #totalGadgetRepair ]
 		ifFalse: [ 0 ]
+]
+
+{ #category : 'combat' }
+CIGearTalentEncounter >> slottedBonuses [
+	| minors |
+	mechanic = #slotted ifFalse: [ ^ Dictionary new ].
+	minors := slottedMinorIdentifiers ifNil: [ #() ].
+	^ {#criticalHitDamage
+			-> ((minors
+					count: [ :id | #('criticalHitChance' 'criticalHitDamage' 'weaponHandling') includes: id ])
+					* (parameters at: #redCriticalHitDamage)).
+		#gadgetEfficiency
+			-> ((minors
+					count: [ :id | #('skillDamage' 'skillHaste' 'statusEffects') includes: id ])
+					* (parameters at: #yellowGadgetEfficiency)).
+		#armorRegeneration
+			-> ((minors
+					count: [ :id | #('armorRegeneration' 'explosiveResistance' 'hazardProtection') includes: id ])
+					* (parameters at: #blueArmorRegeneration))} asDictionary
+]
+
+{ #category : 'initialization' }
+CIGearTalentEncounter >> slottedMinorIdentifiers: identifiers [
+	slottedMinorIdentifiers := identifiers copy
 ]
 
 { #category : 'combat' }

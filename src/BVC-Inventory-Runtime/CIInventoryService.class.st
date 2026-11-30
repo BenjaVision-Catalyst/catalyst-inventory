@@ -244,21 +244,25 @@ CIInventoryService >> gadgetStatsForFamily: familyName variant: variantName tier
 { #category : 'reading' }
 CIInventoryService >> gearTalentEncounterFor: itemId forVerifiedUser: identity mode: mode [
 	^ savedSetsLock
-		critical: [ | item talent slot |
+		critical: [ | item talent slot encounter |
 			item := (readStore allRowsForOwner: identity)
 					detect: [ :row | row itemIdentifier = itemId ]
 					ifNone: [ self error: 'Gear item is not owned' ].
 			(item isKindOf: CIInventoryGearSummary)
 				ifFalse: [ self error: 'Expected a gear item' ].
 			slot := item equippedSlotIdentifier.
-			(#('Chest' 'Backpack') includes: slot)
-				ifFalse: [ self error: 'A vest or backpack must be equipped' ].
+			(#('Chest' 'Backpack' 'Mask' 'Gloves' 'Knees') includes: slot)
+				ifFalse: [ self error: 'Eligible gear must be equipped' ].
 			talent := item talentIdentifier
 					ifNil: [ self error: 'The gear item has no talent' ]
 					ifNotNil: [ :id | itemTypeCatalog talentAt: id ].
 			talent eligibility = slot asSymbol
 				ifFalse: [ self error: 'Talent is ineligible for this gear slot' ].
-			CIGearTalentEncounter talent: talent mode: mode ]
+			encounter := CIGearTalentEncounter talent: talent mode: mode.
+			talent id = 'slotted'
+				ifTrue: [ encounter
+						slottedMinorIdentifiers: (item rolledAttributes collect: #attributeIdentifier) ].
+			encounter ]
 ]
 
 { #category : 'writing' }

@@ -26,7 +26,13 @@ CIThatGameLaunchInventoryTest >> assertSignatureAmmo: grant personal: personal g
 { #category : 'tests' }
 CIThatGameLaunchInventoryTest >> catalogCombatCoverageReport [
 	| checks resultsBySelector |
-	checks := {#galvanize -> #(testGalvanizeAfterReload).
+	checks := {#packInstincts -> #(testNamedGearPassivesAfterReload).
+			#bond -> #(testNamedGearPassivesAfterReload).
+			#slotted -> #(testNamedGearPassivesAfterReload).
+			#challenger -> #(testNamedGearPassivesAfterReload).
+			#ironGrip -> #(testNamedGearPassivesAfterReload).
+			#impervious -> #(testNamedGearPassivesAfterReload).
+			#galvanize -> #(testGalvanizeAfterReload).
 			#adrenalineRush -> #(testAdrenalineRushAfterReload).
 			#leadership -> #(testLeadershipAfterReload).
 			#bloodsucker -> #(testBloodsuckerAfterReload).
@@ -3097,15 +3103,15 @@ CIThatGameLaunchInventoryTest >> testCatalogCombatCoverageReportsUnimplementedTa
 	counts := Bag new.
 	report do: [ :row | counts add: row third ].
 	self assert: report size equals: 85.
-	self assert: (counts occurrencesOf: #passed) equals: 47.
-	self assert: (counts occurrencesOf: #needsExecutableRule) equals: 24.
+	self assert: (counts occurrencesOf: #passed) equals: 53.
+	self assert: (counts occurrencesOf: #needsExecutableRule) equals: 18.
 	self assert: (counts occurrencesOf: #noTalent) equals: 14.
 	self assert: (counts occurrencesOf: #failed) equals: 0.
 	self
 		assert: (report detect: [ :row | row second = 'Combat Medic' ]) third
 		equals: #passed.
 	self
-		assert: (report detect: [ :row | row second = 'Challenger' ]) third
+		assert: (report detect: [ :row | row second = 'Vicious Cycle' ]) third
 		equals: #needsExecutableRule
 ]
 
@@ -10488,6 +10494,177 @@ CIThatGameLaunchInventoryTest >> testNamedGearLayoutsEnforceFixedRollsExclusions
 	self
 		assert: snapshot second primaryAttribute generationSlotIdentifier
 		equals: 'core'
+]
+
+{ #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testNamedGearPassivesAfterReload [
+	| catalog runner store lookup encounter ids |
+	catalog := CIGameItemTypes buildCatalog.
+	runner := CIGearCatalogRunner new.
+	store := CIInventoryReadStore new.
+	ids := #('gear.mask.exotic.CoyotesMask' 'gear.chest.exotic.Beacon' 'gear.mask.exotic.Investor' 'gear.chest.exotic.Provocator' 'gear.gloves.exotic.RuggedGauntlets' 'gear.kneepads.exotic.NursesKneepads').
+	self startInventory.
+	ids
+		do: [ :id | 
+			| type values item |
+			type := catalog typeAt: id.
+			values := runner
+					generationValuesFor: type generationLayout
+					layoutBoundary: #maximum.
+			id = ids third
+				ifTrue: [ values
+						at: 'minor1'
+						put: (CIGearAttributeRoll attribute: 'gear.minor.criticalHitChance' value: 0.05).
+					values
+						at: 'minor2'
+						put: (CIGearAttributeRoll attribute: 'gear.minor.hazardProtection' value: 0.08).
+					values
+						at: 'minor3'
+						put: (CIGearAttributeRoll attribute: 'gear.minor.statusEffects' value: 0.08) ].
+			item := store
+					grantItem: id
+					type: id
+					values: values
+					from: catalog
+					forOwner: id.
+			self assert: item talentIdentifier equals: type fixedTalent id.
+			service replaceReadRows: {item} forOwner: id.
+			self
+				should: [ service pveGearTalentEncounterFor: id forVerifiedUser: id ]
+				raise: Error.
+			item equippedSlotIdentifier: item gearSlotIdentifier.
+			service replaceReadRows: {item} forOwner: id ].
+	service stop.
+	service := nil.
+	self startInventory.
+	lookup := [ :index | 
+		service
+			pveGearTalentEncounterFor: (ids at: index)
+			forVerifiedUser: (ids at: index) ].
+
+	encounter := lookup value: 1.
+	self assertEmpty: (encounter packInstinctsBonusesFor: #self).
+	encounter recordPackInstinctsEnemyHitAtDistanceMetres: 14.99 at: 1.
+	self
+		assert: (encounter packInstinctsBonusesFor: #self)
+		equals: {#criticalHitDamage -> 0.25} asDictionary.
+	encounter recordPackInstinctsEnemyHitAtDistanceMetres: 15 at: 2.
+	self
+		assert: (encounter packInstinctsBonusesFor: #ally)
+		equals: {#criticalHitDamage -> 0.10.
+				#criticalHitChance -> 0.10} asDictionary.
+	encounter recordPackInstinctsEnemyHitAtDistanceMetres: 25 at: 3.
+	self
+		assert: (encounter packInstinctsBonusesFor: #self)
+		equals: {#criticalHitChance -> 0.25} asDictionary.
+	self assertEmpty: (encounter packInstinctsBonusesFor: #enemy).
+
+	encounter := lookup value: 2.
+	self
+		assert: (encounter
+				bondBonusesFor: #self
+				allyDistanceMetres: 10
+				ownedGadgetDistanceMetres: 10)
+		equals: {#criticalHitDamage -> 0.30.
+				#gadgetEfficiency -> 0.15.
+				#armorRegeneration -> 0.02} asDictionary.
+	self
+		assert: ((encounter
+				bondBonusesFor: #ally
+				allyDistanceMetres: 10
+				ownedGadgetDistanceMetres: nil) at: #gadgetEfficiency)
+		equals: 0.15.
+	self
+		assert: (encounter
+				bondBonusesFor: #self
+				allyDistanceMetres: 10.01
+				ownedGadgetDistanceMetres: 10)
+		equals: {#criticalHitDamage -> 0.15.
+				#gadgetEfficiency -> 0.075.
+				#armorRegeneration -> 0.01} asDictionary.
+	self
+		assertEmpty: (encounter
+				bondBonusesFor: #ally
+				allyDistanceMetres: nil
+				ownedGadgetDistanceMetres: 10).
+	self
+		assertEmpty: (encounter
+				bondBonusesFor: #self
+				allyDistanceMetres: nil
+				ownedGadgetDistanceMetres: 10.01).
+
+	encounter := lookup value: 3.
+	self
+		assert: encounter slottedBonuses
+		equals: {#criticalHitDamage -> 0.10.
+				#gadgetEfficiency -> 0.05.
+				#armorRegeneration -> 0.01} asDictionary.
+	encounter := service
+			gearTalentEncounterFor: ids third
+			forVerifiedUser: ids third
+			mode: #pvp.
+	self
+		assert: encounter slottedBonuses
+		equals: {#criticalHitDamage -> 0.10.
+				#gadgetEfficiency -> 0.05.
+				#armorRegeneration -> 0.005} asDictionary.
+
+	encounter := lookup value: 4.
+	self
+		assert: (encounter challengerDamageTakenMultiplierFromEnemy: true distanceMetres: 20)
+		equals: 0.75.
+	self
+		assert: (encounter challengerDamageTakenMultiplierFromEnemy: true distanceMetres: 20.01)
+		equals: 1.
+	self
+		assert: (encounter challengerDamageTakenMultiplierFromEnemy: false distanceMetres: 1)
+		equals: 1.
+
+	encounter := lookup value: 5.
+	self
+		assert: (encounter ironGripRecoilPenaltyMultiplierFor: #hipFire inCover: false)
+		equals: 0.50.
+	self
+		assert: (encounter ironGripRecoilPenaltyMultiplierFor: #blindFire inCover: true)
+		equals: 0.50.
+	self
+		assert: (encounter ironGripRecoilPenaltyMultiplierFor: #blindFire inCover: false)
+		equals: 1.
+	self
+		assert: (encounter ironGripRecoilPenaltyMultiplierFor: #aimed inCover: true)
+		equals: 1.
+
+	encounter := lookup value: 6.
+	self
+		assert: (encounter imperviousHazardProtectionBonusFor: #self distanceMetres: nil)
+		equals: 0.40.
+	self
+		assert: (encounter imperviousHazardProtectionBonusFor: #ally distanceMetres: 10)
+		equals: 0.40.
+	self
+		assert: (encounter imperviousHazardProtectionBonusFor: #ally distanceMetres: 10.01)
+		equals: 0.
+	self
+		assert: (encounter imperviousHazardProtectionBonusFor: #enemy distanceMetres: 1)
+		equals: 0.
+	encounter := service
+			gearTalentEncounterFor: (ids at: 5)
+			forVerifiedUser: (ids at: 5)
+			mode: #pvp.
+	self assert: encounter ironGripWeaponHandlingBonus closeTo: 0.20.
+	self
+		assert: (encounter ironGripRecoilPenaltyMultiplierFor: #hipFire inCover: false)
+		equals: 1.
+	encounter := service
+			gearTalentEncounterFor: ids sixth
+			forVerifiedUser: ids sixth
+			mode: #pvp.
+	self
+		assert: (encounter imperviousHazardProtectionBonusFor: #ally distanceMetres: 30)
+		equals: 0.40.
+	self
+		assert: (encounter imperviousHazardProtectionBonusFor: #ally distanceMetres: 30.01)
+		equals: 0
 ]
 
 { #category : 'tests' }

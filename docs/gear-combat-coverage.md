@@ -2,7 +2,7 @@
 
 The sweep covers 85 non-holster workbook pieces. The runner executes shared GT checks by mechanic and reports coverage per item. Passes apply to the documented outcomes each check exercises. Unreal gameplay parity and undocumented behavior are outside these results.
 
-## Passed mechanic check (47)
+## Passed mechanic check (53)
 
 - One in the Hand… Two in the Bag — gear.backpack.exotic.AcostasGoBag
 - Perfectly Wicked — gear.backpack.named.AnarchistsCookbook (verified after generation and reload)
@@ -54,30 +54,30 @@ The sweep covers 85 non-holster workbook pieces. The runner executes shared GT c
 
 ## Failed mechanic check (0)
 
+- Bond — gear.chest.exotic.Beacon
+- Pack Instincts — gear.mask.exotic.CoyotesMask
+- Slotted — gear.mask.exotic.Investor
+- Impervious — gear.kneepads.exotic.NursesKneepads
+- Challenger — gear.chest.exotic.Provocator
+- Iron Grip — gear.gloves.exotic.RuggedGauntlets
 
 ## Executable rule awaiting a runner check (0)
 
 
-## Needs an executable rule (24)
+## Needs an executable rule (18)
 
 - Escape Plan — gear.kneepads.exotic.AcostaKneepads
-- Bond — gear.chest.exotic.Beacon
 - Ostracize — gear.kneepads.exotic.Blacklisters
 - Over the top — gear.gloves.exotic.BloodyKnuckles
 - Chemical Agent — gear.mask.exotic.Catalyst
 - Vicious Cycle — gear.mask.exotic.Catharsis
 - Hoarder — gear.chest.exotic.Collector
-- Pack Instincts — gear.mask.exotic.CoyotesMask
 - Smoke Screen — gear.gloves.exotic.ExodusGloves
 - Fireworks Show — gear.backpack.named.FestiveDelivery
 - Harrier Pride — gear.backpack.exotic.HarrierPride
-- Slotted — gear.mask.exotic.Investor
 - Parkour! — gear.kneepads.exotic.NinjaBikeMessengerKneepads
-- Impervious — gear.kneepads.exotic.NursesKneepads
 - Weakest Link — gear.gloves.exotic.Overdogs
-- Challenger — gear.chest.exotic.Provocator
 - Bleeding Edge — gear.chest.exotic.RidgewaysPride
-- Iron Grip — gear.gloves.exotic.RuggedGauntlets
 - Stand Your Ground — gear.kneepads.exotic.SawyersKneepads
 - Flurry — gear.kneepads.named.SnowMachine
 - Ablative Nano-Plating — gear.chest.exotic.TardigradeArmorSystem
