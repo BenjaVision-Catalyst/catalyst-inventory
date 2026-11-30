@@ -2649,3 +2649,13 @@ Live GT already held the fixed Perfect profile and verified it with a single-act
 GT already held The Setup's fixed Perfect profile. Standard Opportunistic now rolls on eligible workbook brand backpacks. Both use one equipped encounter rule, with a separate expiry per affected enemy and a damage-taken multiplier independent of incoming damage source. GT refreshes the target's timer on another eligible hit. The workbook leaves repeat-hit behavior, stacking among wearers and modifier ordering unspecified.
 
 `CIThatGameLaunchInventoryTest>>testOpportunisticAfterReload` generates, equips and reloads both variants, then checks both eligible weapon classes, rejection of other classes, independent targets, refresh and exact expiry. The shared catalog runner now checks The Setup.
+
+### Clutch and Perfect Clutch
+
+The linked balance workbook and retained snapshot agree at `Gear Talents!D37:G37` and `Gear Named + Exotics!D18:G18`. F37 gives critical-hit repair of 2.5% of missing Armor below 15% standard or 20% Perfect. An enemy kill opens a four-second window for critical-hit repairs above the normal threshold, plus one second per red core up to ten seconds. Devil's Due confirms the Perfect PvE values.
+
+H37 and K37 are blank. Ubisoft's TUY8S3.1 table gives the revised PvP thresholds of 15% standard and 25% Perfect, 4% missing Armor repair, and post-kill windows of eight and six seconds. The PvP table gives no separate red-core progression, so GT uses the printed fixed windows. TUY8S3.2 lists no Clutch change. [TUY8S3.1 PvP balance table, page 4](https://ubi.li/xhDwf) · [TUY8S3.2 PvP balance table](https://canopy.ubisoft.com/AssetLink/7nldd32j3808dc3253uf1lt2l685om77.pdf)
+
+GT already held Devil's Due's fixed PvE profile. Standard Clutch now rolls on eligible workbook brand backpacks. Both variants use one encounter rule. A new kill replaces the post-kill window. The rule returns a fraction of maximum Armor calculated from the missing Armor, and returns zero at full Armor. The caller supplies the current Armor, critical-hit status and red-core count. Modifier ordering and interaction with other repairs remain unspecified.
+
+`CIThatGameLaunchInventoryTest>>testClutchAfterReload` generates, equips and reloads both variants, then checks both modes, the strict low-Armor threshold, critical-hit eligibility, missing-Armor scaling, zero and six red cores, full Armor and exact expiry. The shared catalog runner now checks Devil's Due.

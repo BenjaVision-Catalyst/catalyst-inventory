@@ -874,6 +874,18 @@ CIWorkbookNamedGearData class >> registerFixedTalentBackpacksIn: catalog [
 				#secondsPerRedCore -> 1.
 				#maximumDurationSeconds -> 10} asDictionary
 		in: catalog.
+	(catalog talentAt: 'perfectClutch')
+		modeProfile: (CITalentModeProfile
+				status: #documented
+				parameters: {#armorFractionBelow -> 0.25.
+						#missingArmorRepairFraction -> 0.04.
+						#baseDurationSeconds -> 6.
+						#secondsPerRedCore -> 0.
+						#maximumDurationSeconds -> 6} asDictionary
+				sources: {'Ubisoft TUY8S3.1 PvP breakdown p. 4'
+							-> 'New PvP Changes: below 15% standard or 25% Perfect, critical hits repair 4% of missing armor. Post-kill windows are 8 and 6 seconds. https://ubi.li/xhDwf'}
+						asDictionary)
+		for: #pvp.
 	self
 		registerFixedTalentGear: (catalog namedGearReferenceAt: 'Battery Pack')
 		minors: minors
