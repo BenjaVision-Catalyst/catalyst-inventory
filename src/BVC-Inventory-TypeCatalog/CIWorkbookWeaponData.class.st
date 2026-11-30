@@ -1114,7 +1114,9 @@ CIWorkbookWeaponData class >> registerWeaponStatistics: stats detail: detail kin
 						, ((self standardCombatTalentRows
 								select: [ :row | row third isEmpty or: [ row third includes: weaponClass ] ])
 								collect: #first)
-				for: identifier ]
+				for: identifier.
+			(self documentedFixedMountsFor: weapon statistics: stats)
+				do: [ :attachment | attachment registerIn: catalog modCatalogue forWeapon: identifier ] ]
 		ifFalse: [ detail
 				ifNotNil: [ self
 						configureImportedNamedWeapon: weapon

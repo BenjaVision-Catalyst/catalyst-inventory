@@ -21904,6 +21904,78 @@ CIThatGameLaunchInventoryTest >> testWickedAfterReload [
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testWorkbookBaseWeaponFixedMountsSurviveReload [
+	| catalog mods store owner path specs rows report sight |
+	catalog := CIGameItemTypes buildCatalog.
+	mods := catalog modCatalogue.
+	owner := 'base-fixed-mounts'.
+	path := (directory / 'base-fixed-mounts.ston') fullName.
+	store := CIInventorySnapshotStore at: path.
+	specs := #(#('weapon.lmg.StonerLAMG' 'muzzle' stability 0.30 'Weapons!P63' 'attachment.workbook66') #('weapon.lmg.HKGR9' 'optics' criticalHitChance 0.05 'Weapons!P70' 'attachment.lowReflexSight')).
+	specs
+		do: [ :spec | 
+			| item unlock |
+			item := store
+					grantItem: spec first
+					type: spec first
+					values: {'weaponDamage' -> 0.10} asDictionary
+					from: catalog
+					forOwner: owner
+					using: [ 0 ].
+			self assert: item modSlots size equals: 1.
+			unlock := store
+					unlockWeaponMod: spec sixth
+					from: catalog
+					forOwner: owner.
+			self
+				should: [ store
+						installMod: unlock itemIdentifier
+						on: spec first
+						socket: spec second
+						from: catalog
+						forOwner: owner ]
+				raise: Error ].
+	store := CIInventorySnapshotStore at: path.
+	rows := store allRowsForOwner: owner.
+	report := CIEquipmentModEvaluator new
+			evaluateEquipment: (rows
+					select: [ :row | row isKindOf: CIInventoryWeaponToolSummary ])
+			owned: rows
+			catalogue: mods.
+	self assertEmpty: report unresolved.
+	specs
+		do: [ :spec | 
+			| item slot effects attachedMod |
+			item := rows detect: [ :row | row itemIdentifier = spec first ].
+			slot := item modSlots first.
+			self assert: slot slotIdentifier equals: spec second.
+			self assert: slot isLocked.
+			self assertEmpty: (mods compatibleModsFor: spec first socket: spec second).
+			attachedMod := mods definitionAt: slot equippedModIdentifier.
+			self assert: attachedMod evidence equals: spec fifth.
+			effects := report contributionsFor: spec third on: item itemIdentifier.
+			self assert: effects size equals: 1.
+			self assert: effects first operation equals: #percent.
+			self assert: effects first value equals: spec fourth ].
+	sight := mods definitionAt: 'attachment.lowReflexSight'.
+	self
+		assert: (sight
+				fitsSocket: (CIItemSocket id: 'optic' interface: #shortOpticsRail)
+				on: 'test').
+	self
+		deny: (sight
+				fitsSocket: (CIItemSocket id: 'optic' interface: #longOpticsRail)
+				on: 'test').
+	self
+		deny: (sight
+				fitsSocket: (CIItemSocket
+						id: 'optic'
+						interface: #shortOpticsRail
+						fixedMod: 'factory')
+				on: 'test')
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testWorkbookBrandThresholdsInBothModesAfterReload [
 	| catalog runner store path references slots revisedPvP |
 	self timeLimit: 60 seconds.

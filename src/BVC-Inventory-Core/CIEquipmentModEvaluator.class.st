@@ -77,8 +77,7 @@ CIEquipmentModEvaluator >> resolve: slot owned: owned on: item catalogue: catalo
 	definition := catalogue
 			definitionAt: owned definitionIdentifier
 			ifAbsent: [ ^ nil ].
-	(socket fixedModIdentifier isNil
-		and: [ definition fitsSocket: socket on: item definitionIdentifier ])
+	(definition fitsSocket: socket on: item definitionIdentifier)
 		ifFalse: [ ^ nil ].
 	^ definition
 ]

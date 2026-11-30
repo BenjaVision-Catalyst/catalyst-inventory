@@ -51,8 +51,9 @@ CIModDefinition >> evidence [
 
 { #category : 'compatibility' }
 CIModDefinition >> fitsSocket: socket on: itemDefinitionId [
-	^ (interfaces includes: socket interface)
-		and: [ models isEmpty or: [ models includes: itemDefinitionId ] ]
+	^ socket fixedModIdentifier isNil
+		and: [ (interfaces includes: socket interface)
+				and: [ models isEmpty or: [ models includes: itemDefinitionId ] ] ]
 ]
 
 { #category : 'accessing' }
