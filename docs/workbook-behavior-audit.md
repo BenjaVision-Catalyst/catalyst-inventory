@@ -2242,3 +2242,9 @@ The current workbook export matches the retained snapshot at `Weapons Named + Ex
 The encounter returns the number of rounds needed to refill and the fraction and duration of temporary armor from a reload. E165 leaves reserve accounting, armor stacking and limits, and swap behavior unspecified. The caller reports the hits and settles the returned effects.
 
 `CIThatGameLaunchInventoryTest>>testFullStopCombatEventsAfterReload` verifies the generated, equipped and reloaded weapon, including hit and kill eligibility, both damage bonuses, the cap, refill without stack consumption, reload conversion and a fresh encounter. Nemesis's Electromagnetic Accelerator at `E167` follows in workbook order.
+
+### Nemesis — Electromagnetic Accelerator
+
+The current workbook export matches the retained snapshot at `Weapons Named + Exotics!E167:F167`, `J167` and `C168`. E167 gives a 0–100% Weapon Damage range based on the time the trigger is held before release. The existing `weapon.launch.nemesis` entry pins Electromagnetic Accelerator. The encounter accepts a resolved damage fraction within those bounds. Hold time to reach full charge and the time-to-damage curve remain unspecified.
+
+`CIThatGameLaunchInventoryTest>>testDoctorHomeMarksExpireAndNemesisKeepsItsDocumentedBounds` now generates, equips and reloads Nemesis through the inventory service. It verifies both inclusive endpoints, an intermediate value, rejection outside the bounds, and eligibility. Shroud's High Priority Target at `E169` follows in workbook order.

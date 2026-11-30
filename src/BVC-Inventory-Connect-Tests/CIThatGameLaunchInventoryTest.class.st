@@ -3870,6 +3870,20 @@ CIThatGameLaunchInventoryTest >> testDoctorHomeMarksExpireAndNemesisKeepsItsDocu
 		equipWeapon: id
 		inSlot: type slotIdentifier
 		forVerifiedUser: id.
+	type := catalog typeAt: 'weapon.launch.nemesis'.
+	item := store
+			grantItem: 'generated-nemesis'
+			type: type id
+			values: {'weaponDamage' -> 0.10} asDictionary
+			from: catalog
+			forOwner: 'nemesis-owner'
+			using: [ 0.5 ].
+	self assert: item talentIdentifier equals: 'electromagneticAccelerator'.
+	service replaceReadRows: {item} forOwner: 'nemesis-owner'.
+	service
+		equipWeapon: 'generated-nemesis'
+		inSlot: type slotIdentifier
+		forVerifiedUser: 'nemesis-owner'.
 	service stop.
 	service := nil.
 	self startInventory.
@@ -3905,16 +3919,25 @@ CIThatGameLaunchInventoryTest >> testDoctorHomeMarksExpireAndNemesisKeepsItsDocu
 				at: 7).
 	doctor := service exoticWeaponEncounterFor: id forVerifiedUser: id.
 	self assert: (doctor doctorHomePickupOnKillOf: 'fresh' at: 0) isNil.
-	nemesis := CIExoticWeaponEncounter
-			weapon: 'nemesis'
-			talent: (catalog talentAt: 'electromagneticAccelerator')
-			magazineCapacity: nil.
+	nemesis := service
+			exoticWeaponEncounterFor: 'generated-nemesis'
+			forVerifiedUser: 'nemesis-owner'.
+	self assert: nemesis evidence equals: 'Weapons Named + Exotics!E167'.
 	self assert: nemesis nemesisChargeDamageBounds equals: #(0 1).
+	#(0 0.5 1)
+		do: [ :fraction | 
+			self
+				assert: (nemesis damageMultiplierForResolvedNemesisCharge: fraction)
+				equals: fraction ].
+	self assert: (doctor damageMultiplierForResolvedNemesisCharge: 0.5) isNil.
 	self
-		assert: (nemesis damageMultiplierForResolvedNemesisCharge: 0.5)
-		equals: 0.5.
+		should: [ nemesis damageMultiplierForResolvedNemesisCharge: -0.01 ]
+		raise: Error.
 	self
-		should: [ nemesis damageMultiplierForResolvedNemesisCharge: 1.1 ]
+		should: [ nemesis damageMultiplierForResolvedNemesisCharge: 1.01 ]
+		raise: Error.
+	self
+		should: [ nemesis damageMultiplierForResolvedNemesisCharge: nil ]
 		raise: Error
 ]
 
