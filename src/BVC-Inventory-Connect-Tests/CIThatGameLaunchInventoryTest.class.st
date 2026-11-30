@@ -26,7 +26,8 @@ CIThatGameLaunchInventoryTest >> assertSignatureAmmo: grant personal: personal g
 { #category : 'tests' }
 CIThatGameLaunchInventoryTest >> catalogCombatCoverageReport [
 	| checks resultsBySelector |
-	checks := {#vanguard -> #(testVanguardAfterReload).
+	checks := {#protectedReload -> #(testProtectedReloadAfterReload).
+			#vanguard -> #(testVanguardAfterReload).
 			#overwatch -> #(testOverwatchAfterReload).
 			#empathicResolve -> #(testEmpathicResolveAfterReload).
 			#headhunter -> #(testHeadhunterAfterReload).
@@ -2871,8 +2872,8 @@ CIThatGameLaunchInventoryTest >> testCatalogCombatCoverageReportsUnimplementedTa
 	counts := Bag new.
 	report do: [ :row | counts add: row third ].
 	self assert: report size equals: 85.
-	self assert: (counts occurrencesOf: #passed) equals: 30.
-	self assert: (counts occurrencesOf: #needsExecutableRule) equals: 41.
+	self assert: (counts occurrencesOf: #passed) equals: 31.
+	self assert: (counts occurrencesOf: #needsExecutableRule) equals: 40.
 	self assert: (counts occurrencesOf: #noTalent) equals: 14.
 	self assert: (counts occurrencesOf: #failed) equals: 0.
 	self
@@ -12141,6 +12142,109 @@ CIThatGameLaunchInventoryTest >> testPositionAndDamageGearTalentsAfterReload [
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testProtectedReloadAfterReload [
+	| catalog store runner standard specs |
+	catalog := CIGameItemTypes buildCatalog.
+	store := CIInventoryReadStore new.
+	runner := CIGearCatalogRunner new.
+	standard := catalog activeDefinitions
+			detect: [ :type | (catalog talentPoolFor: type id) includes: 'protectedReload' ].
+	specs := {{standard id.
+				'protectedReload'.
+				#(20 18 9).
+				#(10 12 0)}.
+			#('gear.chest.named.Sleight' 'perfectProtectedReload' #(40 30 0) #(15 12 0))}.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| id type pool item |
+			id := spec second.
+			type := catalog typeAt: spec first.
+			pool := catalog talentPoolFor: type id.
+			item := store
+					grantItem: id
+					type: type id
+					values: (runner
+							generationValuesFor: type generationLayout
+							layoutBoundary: #maximum)
+					from: catalog
+					forOwner: id
+					using: [ ((pool indexOf: id) - 0.5) / pool size ].
+			self assert: item talentIdentifier equals: id.
+			item equippedSlotIdentifier: 'Chest'.
+			service replaceReadRows: {item} forOwner: id ].
+	service stop.
+	service := nil.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			#(pve pvp)
+				do: [ :mode | 
+					| encounter profile bonus range |
+					encounter := service
+							gearTalentEncounterFor: spec second
+							forVerifiedUser: spec second
+							mode: mode.
+					profile := mode = #pve ifTrue: [ spec third ] ifFalse: [ spec fourth ].
+					bonus := [ :role :reloading :cores | 
+						encounter
+							protectedReloadBonusArmorRangeFor: role
+							reloading: reloading
+							wearerArmor: 100
+							armorCoreCount: cores ].
+					self
+						assert: (bonus
+								value: #self
+								value: false
+								value: 6)
+						equals: #(0 0).
+					self
+						assert: (bonus
+								value: #enemy
+								value: true
+								value: 6)
+						equals: #(0 0).
+					range := bonus
+							value: #self
+							value: true
+							value: 0.
+					self assert: range first closeTo: profile first.
+					self assert: range last closeTo: profile first.
+					self
+						assert: (bonus
+								value: #ally
+								value: true
+								value: 0)
+						equals: #(0 0).
+					range := bonus
+							value: #ally
+							value: true
+							value: 3.
+					self assert: range first closeTo: profile third.
+					self
+						assert: range last
+						closeTo: (profile third = 0 ifTrue: [ profile second ] ifFalse: [ profile third ]).
+					range := bonus
+							value: #ally
+							value: true
+							value: 6.
+					self assert: range first closeTo: profile second.
+					self assert: range last closeTo: profile second.
+					self
+						assert: (bonus
+								value: #ally
+								value: false
+								value: 6)
+						equals: #(0 0).
+					self
+						assert: (bonus
+								value: #self
+								value: false
+								value: 0)
+						equals: #(0 0) ] ]
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testPrototypeConversionRequiresEligibleQualityLevelAndGrade [
 	| catalog rule capacitor |
 	catalog := CIGameItemTypes buildCatalog.
@@ -12776,7 +12880,7 @@ CIThatGameLaunchInventoryTest >> testRegularFamilyGearGeneratesAndReloads [
 		replaceRows: (store allRowsForOwner: 'families')
 		forOwner: 'families'.
 	restored := (CIInventorySnapshotStore at: path) allRowsForOwner: 'families'.
-	self assert: restored size equals: 1176.
+	self assert: restored size equals: 1213.
 	restored
 		do: [ :row | 
 			self

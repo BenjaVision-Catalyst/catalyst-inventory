@@ -1122,6 +1122,19 @@ CIWorkbookNamedGearData class >> registerFixedTalentChestsIn: catalog [
 				#allyBonusArmorBasis -> #wearerArmor.
 				#allyBonusArmorScalingCore -> #armor} asDictionary
 		in: catalog.
+	(catalog talentAt: 'perfectProtectedReload')
+		modeProfile: (CITalentModeProfile
+				status: #documented
+				parameters: {#selfBonusArmorFraction -> 0.15.
+						#allyBonusArmorFractionRange -> #(0 0.12)} asDictionary
+				sources: {'Gear Talents!H16'
+							-> ((catalog talentReferenceAt: 'Gear Talents!D16') fieldAt: #pvpModifier).
+						'Gear Talents!K16'
+							-> ((catalog talentReferenceAt: 'Gear Talents!D16') fieldAt: #dzPvpDescription).
+						'Ubisoft TUY8S3.1 PvP breakdown p. 4'
+							-> '15% self, 0-12% ally based on Armor cores. https://ubi.li/xhDwf'}
+						asDictionary)
+		for: #pvp.
 	self
 		registerFixedTalentGear: (catalog namedGearReferenceAt: 'Combustor')
 		minors: minors

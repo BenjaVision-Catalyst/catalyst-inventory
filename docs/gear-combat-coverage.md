@@ -2,7 +2,7 @@
 
 The sweep covers 85 non-holster workbook pieces. The runner executes shared GT checks by mechanic and reports coverage per item. Passes apply to the documented outcomes each check exercises. Unreal gameplay parity and undocumented behavior are outside these results.
 
-## Passed mechanic check (30)
+## Passed mechanic check (31)
 
 - One in the Hand… Two in the Bag — gear.backpack.exotic.AcostasGoBag
 - Perfectly Wicked — gear.backpack.named.AnarchistsCookbook
@@ -28,6 +28,7 @@ The sweep covers 85 non-holster workbook pieces. The runner executes shared GT c
 - Perfect Tech Support — gear.backpack.named.PercussiveMaintenance
 - Perfectly Tamper Proof — gear.backpack.named.Proxy
 - Perfect Creeping Death — gear.backpack.named.TheCourier
+- Perfect Protected Reload — gear.chest.named.Sleight
 - Perfect Glass Cannon — gear.chest.named.TheSacrifice
 - Perfect Unbreakable — gear.chest.named.ZeroFs
 - Perfect Braced — gear.chest.named.VedmedytsyaVest
@@ -41,7 +42,7 @@ The sweep covers 85 non-holster workbook pieces. The runner executes shared GT c
 ## Executable rule awaiting a runner check (0)
 
 
-## Needs an executable rule (41)
+## Needs an executable rule (40)
 
 - Escape Plan — gear.kneepads.exotic.AcostaKneepads
 - Perfectly Unstoppable Force — gear.backpack.named.Backbone
@@ -74,7 +75,6 @@ The sweep covers 85 non-holster workbook pieces. The runner executes shared GT c
 - Bleeding Edge — gear.chest.exotic.RidgewaysPride
 - Iron Grip — gear.gloves.exotic.RuggedGauntlets
 - Stand Your Ground — gear.kneepads.exotic.SawyersKneepads
-- Perfect Protected Reload — gear.chest.named.Sleight
 - Flurry — gear.kneepads.named.SnowMachine
 - Perfect Shock and Awe — gear.backpack.named.StrategicAlignment
 - Ablative Nano-Plating — gear.chest.exotic.TardigradeArmorSystem
