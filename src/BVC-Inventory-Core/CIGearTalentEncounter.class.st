@@ -967,10 +967,13 @@ CIGearTalentEncounter >> spreadStatus: application targetsAtDistances: distanceB
 				ifFalse: [ self error: 'Invalid target distance' ].
 			(target ~= application targetIdentifier and: [ distance <= radius ])
 				ifTrue: [ result
-						add: (CICombatStatusApplication
-								status: application statusIdentifier
-								target: target
-								durationSeconds: application durationSeconds) ] ].
+						add: (application durationSeconds
+								ifNil: [ CICombatStatusApplication status: application statusIdentifier target: target ]
+								ifNotNil: [ :duration | 
+									CICombatStatusApplication
+										status: application statusIdentifier
+										target: target
+										durationSeconds: duration ]) ] ].
 	(self beginCooldownAt: seconds) ifFalse: [ ^ #() ].
 	^ result asArray
 ]

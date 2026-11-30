@@ -5657,48 +5657,84 @@ CIThatGameLaunchInventoryTest >> testEquipmentExpertiseContributesOnePercentOfIt
 
 { #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testEquippedCreepingDeathSpreadsWithCooldown [
-	| owner catalog row encounter application distances targets |
+	| catalog store runner standard specs |
+	catalog := CIGameItemTypes buildCatalog.
+	store := CIInventoryReadStore new.
+	runner := CIGearCatalogRunner new.
+	standard := catalog activeDefinitions
+			detect: [ :type | (catalog talentPoolFor: type id) includes: 'creepingDeath' ].
+	specs := {{standard id.
+				'creepingDeath'.
+				8.
+				15}.
+			#('gear.backpack.named.TheCourier' 'perfectCreepingDeath' 10 10)}.
 	self startInventory.
-	owner := 'gear-talent-owner'.
-	catalog := self catalogWithPrototypeGearFixtures.
-	row := (catalog typeAt: 'gear.launch.morrowWorks.backpack')
-			inventoryItem: 'pack'
-			values: (Dictionary new
-					at: 'skillTier' put: 1;
-					yourself)
-			talentIdentifier: 'perfectCreepingDeath'.
-	service replaceReadRows: {row} forOwner: owner.
-	self
-		should: [ service pveGearTalentEncounterFor: 'pack' forVerifiedUser: owner ]
-		raise: Error.
-	row := row copy.
-	row equippedSlotIdentifier: 'Backpack'.
-	service replaceReadRows: {row} forOwner: owner.
-	encounter := service pveGearTalentEncounterFor: 'pack' forVerifiedUser: owner.
-	application := CICombatStatusApplication
-			status: 'burn'
-			target: 'primary'
-			durationSeconds: 5.
-	distances := {'primary' -> 0.
-			'edge' -> 10.
-			'outside' -> 11} asDictionary.
-	targets := encounter
-			spreadStatus: application
-			targetsAtDistances: distances
-			at: 0.
-	self assert: (targets collect: #targetIdentifier) equals: #('edge').
-	self assert: targets first durationSeconds equals: 5.
-	self
-		assertEmpty: (encounter
-				spreadStatus: application
-				targetsAtDistances: distances
-				at: 9).
-	self
-		assert: (encounter
-				spreadStatus: application
-				targetsAtDistances: distances
-				at: 10) size
-		equals: 1
+	specs
+		do: [ :spec | 
+			| id type pool item |
+			id := spec second.
+			type := catalog typeAt: spec first.
+			pool := catalog talentPoolFor: type id.
+			item := store
+					grantItem: id
+					type: type id
+					values: (runner
+							generationValuesFor: type generationLayout
+							layoutBoundary: #maximum)
+					from: catalog
+					forOwner: id
+					using: [ ((pool indexOf: id) - 0.5) / pool size ].
+			self assert: item talentIdentifier equals: id.
+			service replaceReadRows: {item} forOwner: id.
+			self
+				should: [ service pveGearTalentEncounterFor: id forVerifiedUser: id ]
+				raise: Error.
+			item equippedSlotIdentifier: 'Backpack'.
+			service replaceReadRows: {item} forOwner: id ].
+	service stop.
+	service := nil.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| encounter radius cooldown application distances targets |
+			self assert: ((catalog talentAt: spec second) parametersForMode: #pvp) isNil.
+			encounter := service
+					pveGearTalentEncounterFor: spec second
+					forVerifiedUser: spec second.
+			radius := spec third.
+			cooldown := spec fourth.
+			application := CICombatStatusApplication
+					status: #burn
+					target: 'primary'
+					durationSeconds: 5.
+			distances := {'primary' -> 0.
+					'edge' -> radius.
+					'outside' -> (radius + 0.01)} asDictionary.
+			targets := encounter
+					spreadStatus: application
+					targetsAtDistances: distances
+					at: 0.
+			self assert: (targets collect: #targetIdentifier) equals: #('edge').
+			self assert: targets first statusIdentifier equals: #burn.
+			self assert: targets first durationSeconds equals: 5.
+			self
+				assertEmpty: (encounter
+						spreadStatus: application
+						targetsAtDistances: distances
+						at: cooldown - 0.01).
+			application := CICombatStatusApplication status: #blind target: 'primary'.
+			targets := encounter
+					spreadStatus: application
+					targetsAtDistances: distances
+					at: cooldown.
+			self assert: (targets collect: #targetIdentifier) equals: #('edge').
+			self assert: targets first statusIdentifier equals: #blind.
+			self assert: targets first durationSeconds isNil.
+			self
+				assertEmpty: (encounter
+						spreadStatus: application
+						targetsAtDistances: distances
+						at: cooldown) ]
 ]
 
 { #category : 'tests' }

@@ -2723,3 +2723,11 @@ The extended `CIThatGameLaunchInventoryTest>>testCalculatedVariantsReportCooldow
 Live GT already has both profiles and one encounter rule. An eligible tick reduces positive remaining cooldowns and floors them at zero. The caller supplies distance and each tick. Simultaneous sources from multiple deployed Gadgets or wearers remain unspecified.
 
 The extended `CIThatGameLaunchInventoryTest>>testOverclockUsesWorkbookRangeAndReducesOnlyActiveCooldowns` generates, equips and reloads both variants, then checks reload speed, the inclusive range, eligible recipients, cooldown reduction and the zero boundary. It also verifies Hermano's fixed talent without drawing a roll. The shared catalog runner uses the extended check. The gameplay rule needed no changes.
+
+### Creeping Death and Perfect Creeping Death
+
+`Gear Talents!D47:G47` gives an eight-metre radius and fifteen-second cooldown for standard, and ten metres and ten seconds for Perfect. `Gear Named + Exotics!D9:G9` confirms the Perfect profile on The Courier. H47 and K47 are blank, so PvP remains unspecified.
+
+Live GT already had both profiles, the standard roll, The Courier's fixed Perfect talent, and one spread rule. That rule copied a duration through a constructor that rejected unspecified durations. GT now spreads statuses with either a supplied duration or an unspecified duration, preserving the incoming application in both cases. The caller supplies eligible enemies and distances from the original target. GT excludes that target and includes the exact radius. The workbook leaves status-specific exceptions and interactions with other effects unspecified.
+
+The extended `CIThatGameLaunchInventoryTest>>testEquippedCreepingDeathSpreadsWithCooldown` generates, equips and reloads both variants and checks unequipped rejection, radius, the original target, known and unspecified status duration, and exact cooldown expiry. The shared catalog runner uses the extended check for The Courier.
