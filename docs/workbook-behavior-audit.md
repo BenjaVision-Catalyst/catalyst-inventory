@@ -2752,3 +2752,18 @@ Live GT had catalog values for all six fixed talents below. The behaviors now ru
 | Nurse’s Kneepads | Gear Named + Exotics F127:K127 | Impervious grants +40% Hazard Protection to the wearer and allies within 10 m in PvE or 30 m in PvP. |
 
 `CIThatGameLaunchInventoryTest>>testNamedGearPassivesAfterReload` generates and equips all six items, restarts Inventory, and verifies triggering and neutral effects, boundaries, recipients and the documented PvP profiles for Investor, Rugged Gauntlets and Nurse's Kneepads. The shared runner checks all six. Other PvP profiles, Coyote's Mask duration and interaction with modifiers from other sources remain unspecified. [TUY8S3.1 PvP balance table, p. 6](https://ubi.li/xhDwf) · [TUY8S3.2 PvP balance table, p. 3](https://canopy.ubisoft.com/AssetLink/7nldd32j3808dc3253uf1lt2l685om77.pdf#page=3)
+
+### Named and exotic gear batch 2
+
+Live GT had the four fixed catalog profiles but lacked equipped encounter behavior. The shared Inventory path now resolves these rules after generation, equip and reload.
+
+| Item | Workbook evidence | Verified behavior |
+| --- | --- | --- |
+| Tardigrade Armor System | Gear Named + Exotics F95:K95 and D96 | Ablative Nano-Plating grants the wearer or ally whose Armor broke 80% of wearer Armor for 10 seconds in PvE, with a separate 45-second cooldown per recipient. PvP uses 30% for five seconds with a 30-second cooldown. A specialization weapon kill clears all recipient cooldowns. |
+| Exodus Gloves | Gear Named + Exotics F103:K103 and D104 | Smoke Screen emits a smoke grant at the wearer's feet on Armor break. PvE conceals from enemies for three seconds with a 40-second cooldown. PvP grants 100% Pulse Resistance and nameplate hiding for five seconds with a 35-second cooldown. |
+| Catharsis | Gear Named + Exotics F70:K70 and D71 | Vicious Cycle adds 1.5% Weapon Damage per damage event up to 30 stacks. The next positive damage event clears the stacks and emits the status purge and allied healing cloud, with the workbook's 5% Max Armor value and ten-second duration. |
+| Ridgeway’s Pride | Gear Named + Exotics F97:K97 and D98 | Bleeding Edge applies Bleed within 15 m and uses the printed 3%, 6%, 12%, 24%, 48% repair steps for one through five nearby bleeding enemies. PvP uses 12 m and 2%, 4%, 8%, 16%, 32%. |
+
+The PvP profiles come from Ubisoft's revised tables. GT uses inclusive ranges and starts Armor-break cooldowns on the accepted event. Catharsis PvP, cloud radius and healing cadence, Bleed duration, repair for more than five bleeding enemies, and interactions with other effects remain unspecified. GT reports the cloud specification to the caller and leaves an unlisted repair count unresolved. [TUY8S3.1 PvP balance table, pp. 6 and 8](https://ubi.li/xhDwf) · [TUY8S3.2 PvP balance table, p. 7](https://canopy.ubisoft.com/AssetLink/7nldd32j3808dc3253uf1lt2l685om77.pdf#page=7)
+
+`CIThatGameLaunchInventoryTest>>testNamedGearArmorAndRepairAfterReload` checks all four restored items, including independent cooldowns, reset eligibility, purge beyond the stack cap, Smoke Screen mode effects, the exact Bleed boundary and every documented repair step. The shared catalog runner checks all four.

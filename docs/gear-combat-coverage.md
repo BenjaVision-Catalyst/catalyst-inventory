@@ -2,7 +2,7 @@
 
 The sweep covers 85 non-holster workbook pieces. The runner executes shared GT checks by mechanic and reports coverage per item. Passes apply to the documented outcomes each check exercises. Unreal gameplay parity and undocumented behavior are outside these results.
 
-## Passed mechanic check (53)
+## Passed mechanic check (57)
 
 - One in the Hand… Two in the Bag — gear.backpack.exotic.AcostasGoBag
 - Perfectly Wicked — gear.backpack.named.AnarchistsCookbook (verified after generation and reload)
@@ -60,27 +60,27 @@ The sweep covers 85 non-holster workbook pieces. The runner executes shared GT c
 - Impervious — gear.kneepads.exotic.NursesKneepads
 - Challenger — gear.chest.exotic.Provocator
 - Iron Grip — gear.gloves.exotic.RuggedGauntlets
+- Vicious Cycle — gear.mask.exotic.Catharsis
+- Smoke Screen — gear.gloves.exotic.ExodusGloves
+- Bleeding Edge — gear.chest.exotic.RidgewaysPride
+- Ablative Nano-Plating — gear.chest.exotic.TardigradeArmorSystem
 
 ## Executable rule awaiting a runner check (0)
 
 
-## Needs an executable rule (18)
+## Needs an executable rule (14)
 
 - Escape Plan — gear.kneepads.exotic.AcostaKneepads
 - Ostracize — gear.kneepads.exotic.Blacklisters
 - Over the top — gear.gloves.exotic.BloodyKnuckles
 - Chemical Agent — gear.mask.exotic.Catalyst
-- Vicious Cycle — gear.mask.exotic.Catharsis
 - Hoarder — gear.chest.exotic.Collector
-- Smoke Screen — gear.gloves.exotic.ExodusGloves
 - Fireworks Show — gear.backpack.named.FestiveDelivery
 - Harrier Pride — gear.backpack.exotic.HarrierPride
 - Parkour! — gear.kneepads.exotic.NinjaBikeMessengerKneepads
 - Weakest Link — gear.gloves.exotic.Overdogs
-- Bleeding Edge — gear.chest.exotic.RidgewaysPride
 - Stand Your Ground — gear.kneepads.exotic.SawyersKneepads
 - Flurry — gear.kneepads.named.SnowMachine
-- Ablative Nano-Plating — gear.chest.exotic.TardigradeArmorSystem
 - Abridged — gear.mask.exotic.Tinkerer
 - Bewildered — gear.kneepads.named.Turmoil
 - Toxic Delivery — gear.mask.exotic.Vile

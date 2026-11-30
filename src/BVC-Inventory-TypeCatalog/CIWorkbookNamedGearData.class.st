@@ -475,7 +475,17 @@ CIWorkbookNamedGearData class >> registerExodusGlovesIn: catalog [
 				#concealsFrom -> #enemies.
 				#concealmentDurationSeconds -> 3.
 				#cooldownSeconds -> 40} asDictionary
-		in: catalog
+		in: catalog.
+	(catalog talentAt: 'smokeScreen')
+		modeProfile: (CITalentModeProfile
+				status: #documented
+				parameters: {#pulseResistance -> 1.
+						#concealmentDurationSeconds -> 5.
+						#cooldownSeconds -> 35} asDictionary
+				sources: {'Ubisoft TUY8S3.1 PvP breakdown p. 8'
+							-> 'Revised Smoke Screen: 100% Pulse Resistance and hidden nameplate for five seconds, 35-second cooldown. https://ubi.li/xhDwf'}
+						asDictionary)
+		for: #pvp
 ]
 
 { #category : 'registration' }
@@ -1709,7 +1719,22 @@ CIWorkbookNamedGearData class >> registerRidgewaysPrideIn: catalog [
 							3 -> 0.12.
 							4 -> 0.24.
 							5 -> 0.48} asDictionary} asDictionary
-		in: catalog
+		in: catalog.
+	(catalog talentAt: 'bleedingEdge')
+		modeProfile: (CITalentModeProfile
+				status: #documented
+				parameters: {#bleedRadiusMetres -> 12.
+						#repairRadiusMetres -> 12.
+						#repairArmorFractionPerSecondByBleedingEnemyCount
+							-> {1 -> 0.02.
+									2 -> 0.04.
+									3 -> 0.08.
+									4 -> 0.16.
+									5 -> 0.32} asDictionary} asDictionary
+				sources: {'Ubisoft TUY8S3.2 PvP rebalance p. 7'
+							-> 'Revised Bleeding Edge: twelve metres, 2% to 32% repair per second.'}
+						asDictionary)
+		for: #pvp
 ]
 
 { #category : 'registration' }
@@ -1810,7 +1835,17 @@ CIWorkbookNamedGearData class >> registerTardigradeArmorSystemIn: catalog [
 				#cooldownPerAllySeconds -> 45.
 				#cooldownResetTrigger -> #specializationWeaponKill.
 				#cooldownResetRecipients -> #allAllies} asDictionary
-		in: catalog
+		in: catalog.
+	(catalog talentAt: 'ablativeNanoPlating')
+		modeProfile: (CITalentModeProfile
+				status: #documented
+				parameters: {#bonusArmorFractionOfWearerArmor -> 0.30.
+						#durationSeconds -> 5.
+						#cooldownPerAllySeconds -> 30} asDictionary
+				sources: {'Ubisoft TUY8S3.1 PvP breakdown p. 6'
+							-> 'Revised Ablative Nano-Plating: 30% for five seconds, 30-second per-ally cooldown. https://ubi.li/xhDwf'}
+						asDictionary)
+		for: #pvp
 ]
 
 { #category : 'registration' }

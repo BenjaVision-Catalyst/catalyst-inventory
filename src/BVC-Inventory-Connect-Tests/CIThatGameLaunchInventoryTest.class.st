@@ -26,7 +26,11 @@ CIThatGameLaunchInventoryTest >> assertSignatureAmmo: grant personal: personal g
 { #category : 'tests' }
 CIThatGameLaunchInventoryTest >> catalogCombatCoverageReport [
 	| checks resultsBySelector |
-	checks := {#packInstincts -> #(testNamedGearPassivesAfterReload).
+	checks := {#ablativeNanoPlating -> #(testNamedGearArmorAndRepairAfterReload).
+			#smokeScreen -> #(testNamedGearArmorAndRepairAfterReload).
+			#viciousCycle -> #(testNamedGearArmorAndRepairAfterReload).
+			#bleedingEdge -> #(testNamedGearArmorAndRepairAfterReload).
+			#packInstincts -> #(testNamedGearPassivesAfterReload).
 			#bond -> #(testNamedGearPassivesAfterReload).
 			#slotted -> #(testNamedGearPassivesAfterReload).
 			#challenger -> #(testNamedGearPassivesAfterReload).
@@ -3103,15 +3107,15 @@ CIThatGameLaunchInventoryTest >> testCatalogCombatCoverageReportsUnimplementedTa
 	counts := Bag new.
 	report do: [ :row | counts add: row third ].
 	self assert: report size equals: 85.
-	self assert: (counts occurrencesOf: #passed) equals: 53.
-	self assert: (counts occurrencesOf: #needsExecutableRule) equals: 18.
+	self assert: (counts occurrencesOf: #passed) equals: 57.
+	self assert: (counts occurrencesOf: #needsExecutableRule) equals: 14.
 	self assert: (counts occurrencesOf: #noTalent) equals: 14.
 	self assert: (counts occurrencesOf: #failed) equals: 0.
 	self
 		assert: (report detect: [ :row | row second = 'Combat Medic' ]) third
 		equals: #passed.
 	self
-		assert: (report detect: [ :row | row second = 'Vicious Cycle' ]) third
+		assert: (report detect: [ :row | row second = 'Hoarder' ]) third
 		equals: #needsExecutableRule
 ]
 
@@ -10376,6 +10380,153 @@ CIThatGameLaunchInventoryTest >> testNamedFixedMinorMasksKeepTypedRollsAndModSoc
 				assert: (restored rolledAttributes collect: #value)
 				equals: {spec third.
 						0.05} ]
+]
+
+{ #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testNamedGearArmorAndRepairAfterReload [
+	| catalog runner store lookup ids encounter cloud |
+	catalog := CIGameItemTypes buildCatalog.
+	runner := CIGearCatalogRunner new.
+	store := CIInventoryReadStore new.
+	ids := #('gear.chest.exotic.TardigradeArmorSystem' 'gear.gloves.exotic.ExodusGloves' 'gear.mask.exotic.Catharsis' 'gear.chest.exotic.RidgewaysPride').
+	self startInventory.
+	ids
+		do: [ :id | 
+			| type item |
+			type := catalog typeAt: id.
+			item := store
+					grantItem: id
+					type: id
+					values: (runner
+							generationValuesFor: type generationLayout
+							layoutBoundary: #maximum)
+					from: catalog
+					forOwner: id.
+			self assert: item talentIdentifier equals: type fixedTalent id.
+			item equippedSlotIdentifier: item gearSlotIdentifier.
+			service replaceReadRows: {item} forOwner: id ].
+	service stop.
+	service := nil.
+	self startInventory.
+	lookup := [ :index :mode | 
+		service
+			gearTalentEncounterFor: (ids at: index)
+			forVerifiedUser: (ids at: index)
+			mode: mode ].
+	#(#(pve 80 10 45) #(pvp 30 5 30))
+		do: [ :profile | 
+			| grant cooldown |
+			encounter := lookup value: 1 value: profile first.
+			cooldown := profile fourth.
+			self
+				assertEmpty: (encounter
+						recordAblativeArmorBreakFor: nil
+						wearerArmor: 100
+						at: 0).
+			grant := encounter
+					recordAblativeArmorBreakFor: 'owner'
+					wearerArmor: 100
+					at: 0.
+			self assert: (grant at: #recipient) equals: 'owner'.
+			self assert: (grant at: #bonusArmor) closeTo: profile second.
+			self assert: (grant at: #durationSeconds) equals: profile third.
+			grant := encounter
+					recordAblativeArmorBreakFor: 'ally'
+					wearerArmor: 100
+					at: 1.
+			self assert: (grant at: #recipient) equals: 'ally'.
+			encounter recordAblativeEnemyKillWithSpecializationWeapon: false at: 2.
+			self
+				assertEmpty: (encounter
+						recordAblativeArmorBreakFor: 'owner'
+						wearerArmor: 100
+						at: cooldown - 0.01).
+			self
+				assert: ((encounter
+						recordAblativeArmorBreakFor: 'owner'
+						wearerArmor: 100
+						at: cooldown) at: #bonusArmor)
+				closeTo: profile second.
+			self
+				assertEmpty: (encounter
+						recordAblativeArmorBreakFor: 'ally'
+						wearerArmor: 100
+						at: cooldown).
+			encounter recordAblativeEnemyKillWithSpecializationWeapon: true at: cooldown.
+			self
+				deny: (encounter
+						recordAblativeArmorBreakFor: 'owner'
+						wearerArmor: 100
+						at: cooldown) isEmpty.
+			self
+				deny: (encounter
+						recordAblativeArmorBreakFor: 'ally'
+						wearerArmor: 100
+						at: cooldown) isEmpty ].
+
+	#(#(pve 3 40) #(pvp 5 35))
+		do: [ :profile | 
+			| effects cooldown |
+			encounter := lookup value: 2 value: profile first.
+			cooldown := profile third.
+			effects := encounter recordSmokeScreenWearerArmorBreakAt: 0.
+			self assert: (effects at: #effect) equals: #smokeBomb.
+			self assert: (effects at: #placement) equals: #wearerFeet.
+			self assert: (effects at: #durationSeconds) equals: profile second.
+			profile first = #pve
+				ifTrue: [ self assert: (effects at: #concealsFrom) equals: #enemies ]
+				ifFalse: [ self assert: (effects at: #pulseResistance) equals: 1.
+					self assert: (effects at: #hideNameplate).
+					self deny: (effects includesKey: #concealsFrom) ].
+			self
+				assertEmpty: (encounter recordSmokeScreenWearerArmorBreakAt: cooldown - 0.01).
+			self deny: (encounter recordSmokeScreenWearerArmorBreakAt: cooldown) isEmpty ].
+
+	encounter := lookup value: 3 value: #pve.
+	self assertEmpty: (encounter recordViciousCycleDamageTaken: 0 at: 0).
+	self assert: encounter viciousCycleWeaponDamageBonus equals: 0.
+	1
+		to: 30
+		do: [ :count | self assertEmpty: (encounter recordViciousCycleDamageTaken: 1 at: count) ].
+	self assert: encounter viciousCycleWeaponDamageBonus closeTo: 0.45.
+	cloud := encounter recordViciousCycleDamageTaken: 1 at: 31.
+	self assert: (cloud at: #purgesStatusEffects).
+	self assert: (cloud at: #healingCloudMaxArmorFraction) equals: 0.05.
+	self assert: (cloud at: #healingCloudDurationSeconds) equals: 10.
+	self assert: (cloud at: #healingCloudRecipients) equals: #alliesInCloud.
+	self assert: encounter viciousCycleWeaponDamageBonus equals: 0.
+	self assertEmpty: (encounter recordViciousCycleDamageTaken: 1 at: 32).
+	self assert: encounter viciousCycleWeaponDamageBonus closeTo: 0.015.
+
+	#(#(pve 15 #(0.03 0.06 0.12 0.24 0.48)) #(pvp 12 #(0.02 0.04 0.08 0.16 0.32)))
+		do: [ :profile | 
+			| radius status |
+			encounter := lookup value: 4 value: profile first.
+			radius := profile second.
+			self
+				assert: (encounter
+						bleedingEdgeStatusOnEnemyWeaponHit: 'enemy'
+						distanceMetres: radius + 0.01) isNil.
+			status := encounter
+					bleedingEdgeStatusOnEnemyWeaponHit: 'enemy'
+					distanceMetres: radius.
+			self assert: status statusIdentifier equals: #bleed.
+			self assert: status targetIdentifier equals: 'enemy'.
+			self assert: status durationSeconds isNil.
+			self
+				assert: (encounter
+						bleedingEdgeRepairArmorFractionPerSecondForBleedingEnemyDistances: {radius + 0.01})
+				equals: 0.
+			profile third
+				withIndexDo: [ :expected :count | 
+					self
+						assert: (encounter
+								bleedingEdgeRepairArmorFractionPerSecondForBleedingEnemyDistances: (Array new: count withAll: radius))
+						closeTo: expected ].
+			self
+				assert: (encounter
+						bleedingEdgeRepairArmorFractionPerSecondForBleedingEnemyDistances: (Array new: 6 withAll: radius))
+						isNil ]
 ]
 
 { #category : 'tests' }
