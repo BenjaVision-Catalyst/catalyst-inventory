@@ -26,7 +26,8 @@ CIThatGameLaunchInventoryTest >> assertSignatureAmmo: grant personal: personal g
 { #category : 'tests' }
 CIThatGameLaunchInventoryTest >> catalogCombatCoverageReport [
 	| checks resultsBySelector |
-	checks := {#spark -> #(testSparkAfterReload).
+	checks := {#obliterate -> #(testObliterateAfterReload).
+			#spark -> #(testSparkAfterReload).
 			#focus -> #(testFocusAfterReload).
 			#gunslinger -> #(testGunslingerAfterReload).
 			#kineticMomentum -> #(testKineticMomentumAfterReload).
@@ -9366,6 +9367,68 @@ CIThatGameLaunchInventoryTest >> testNursesKneepadsGeneratesAndReloads [
 	self assert: item talentIdentifier equals: talent id.
 	self assert: (item rolledAttributes collect: #value) equals: #(0.012 0.12).
 	self assertEmpty: item modSlots
+]
+
+{ #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testObliterateAfterReload [
+	| catalog store runner standard specs |
+	catalog := CIGameItemTypes buildCatalog.
+	store := CIInventoryReadStore new.
+	runner := CIGearCatalogRunner new.
+	standard := catalog activeDefinitions
+			detect: [ :type | (catalog talentPoolFor: type id) includes: 'obliterate' ].
+	specs := {{standard id.
+				'obliterate'.
+				20.
+				16}.
+			#('gear.chest.named.Equalizer' 'perfectObliterate' 24 20)}.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| id type pool item |
+			id := spec second.
+			type := catalog typeAt: spec first.
+			pool := catalog talentPoolFor: type id.
+			item := store
+					grantItem: id
+					type: type id
+					values: (runner
+							generationValuesFor: type generationLayout
+							layoutBoundary: #maximum)
+					from: catalog
+					forOwner: id
+					using: [ ((pool indexOf: id) - 0.5) / pool size ].
+			self assert: item talentIdentifier equals: id.
+			item equippedSlotIdentifier: 'Chest'.
+			service replaceReadRows: {item} forOwner: id ].
+	service stop.
+	service := nil.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			#(pve pvp)
+				do: [ :mode | 
+					| encounter cap |
+					encounter := service
+							gearTalentEncounterFor: spec second
+							forVerifiedUser: spec second
+							mode: mode.
+					cap := mode = #pve ifTrue: [ spec third ] ifFalse: [ spec fourth ].
+					encounter recordEnemyShotCritical: false at: 0.
+					self assert: (encounter totalWeaponDamageBonusAt: 0) equals: 0.
+					encounter recordEnemyShotCritical: true at: 1.
+					self assert: (encounter totalWeaponDamageBonusAt: 1) closeTo: 0.01.
+					cap - 2 timesRepeat: [ encounter recordEnemyShotCritical: true at: 1 ].
+					encounter recordEnemyShotCritical: true at: 2.
+					encounter recordEnemyShotCritical: true at: 3.
+					self
+						assert: (encounter totalWeaponDamageBonusAt: 10.99)
+						closeTo: cap * 0.01.
+					self assert: (encounter totalWeaponDamageBonusAt: 11) closeTo: 0.01.
+					encounter recordEnemyShotCritical: true at: 11.
+					self assert: (encounter totalWeaponDamageBonusAt: 11) closeTo: 0.02.
+					self assert: (encounter totalWeaponDamageBonusAt: 12) closeTo: 0.01.
+					self assert: (encounter totalWeaponDamageBonusAt: 21) equals: 0 ] ]
 ]
 
 { #category : 'tests' }

@@ -2400,3 +2400,11 @@ The retained migration snapshot and linked balance workbook agree at `Gear Talen
 Ordinary workbook brand chests can roll Spark. Door-Kicker’s Knock retains its fixed Perfect talent and typed generation layout. Both variants use one equipped encounter rule triggered by an owner Gadget damage event with an enemy identifier. The workbook leaves repeat hits during the buff and composition with other bonuses unspecified. GT keeps the current window on a repeat hit and accepts a new activation at expiry.
 
 `CIThatGameLaunchInventoryTest>>testSparkAfterReload` generates, equips and reloads a standard chest and Door-Kicker’s Knock. It verifies both mode profiles, trigger eligibility, expiry, repeat-hit handling and clean encounter state. The shared runner now uses this encounter check for Spark in place of its single-activation simulation.
+
+### Obliterate and Perfect Obliterate
+
+The linked balance workbook and retained migration snapshot agree at `Gear Talents!D7:F7`, `K7` and `Gear Named + Exotics!D49:G49`. F7 gives +1% total Weapon Damage per critical hit for 10 seconds, with standard and Perfect PvE caps of 20 and 24 stacks. G49 confirms the 24-stack PvE cap for Equalizer. K7 retains the per-hit value and duration and sets PvP caps of 16 and 20.
+
+Live GT already matches those values through one shared encounter rule. Standard Obliterate can roll on ordinary workbook brand chests, and Equalizer has fixed Perfect Obliterate. The existing rule expires stacks individually and discards hits at cap without refreshing existing stacks. The workbook leaves at-cap refresh and composition with other bonuses unspecified. This reconciliation adds verification without changing the rule.
+
+`CIThatGameLaunchInventoryTest>>testObliterateAfterReload` generates, equips and reloads a standard chest and Equalizer. It verifies noncritical hits, the per-hit bonus, both mode caps, staggered expiry, hits at cap and restacking at the exact expiry boundary. Equalizer now uses this check in the shared catalog runner.
