@@ -2248,3 +2248,11 @@ The encounter returns the number of rounds needed to refill and the fraction and
 The current workbook export matches the retained snapshot at `Weapons Named + Exotics!E167:F167`, `J167` and `C168`. E167 gives a 0–100% Weapon Damage range based on the time the trigger is held before release. The existing `weapon.launch.nemesis` entry pins Electromagnetic Accelerator. The encounter accepts a resolved damage fraction within those bounds. Hold time to reach full charge and the time-to-damage curve remain unspecified.
 
 `CIThatGameLaunchInventoryTest>>testDoctorHomeMarksExpireAndNemesisKeepsItsDocumentedBounds` now generates, equips and reloads Nemesis through the inventory service. It verifies both inclusive endpoints, an intermediate value, rejection outside the bounds, and eligibility. Shroud's High Priority Target at `E169` follows in workbook order.
+
+### Shroud — High Priority Target
+
+The current workbook export matches the retained snapshot at `Weapons Named + Exotics!E169:F169` and `J169`. The existing Shroud pins High Priority Target. E169 lists Tier 1 and Tier 2 roles explicitly and puts other hostile enemies and Gadget proxies in Tier 3. J169 confirms that Tier 1 ranks highest. GT applies +125% Weapon Damage amplification to every target tied at the highest tier among the hostiles currently in combat.
+
+The E169 editor's note explicitly includes the Headhunter bonus in the 2.25× amplification. The linked [Headhunter guide](https://docs.google.com/document/d/1EvwDhb9A70ZsCyK1gLYWFg3OFX_-VAT76Eu23Doav9Y/edit) discusses analogous tier-based amplification under Overdogs. E169 supplies the weapon-specific rule. The encounter applies 2.25× once to the supplied shot damage plus Headhunter bonus. Hostile membership, role classification and upstream Headhunter calculation come from the caller. Composition with other amplifiers remains unspecified.
+
+`CIThatGameLaunchInventoryTest>>testShroudCombatEventsAfterReload` generates, equips and reloads Shroud through the inventory service. It checks all three tier levels, ties, promotion as higher tiers leave combat, absent targets, weapon eligibility and the combined Headhunter example. Mantis's In Plain Sight at `E171` follows in workbook order.

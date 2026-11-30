@@ -12635,6 +12635,84 @@ CIThatGameLaunchInventoryTest >> testShinyMonkeyAndRiggerThresholdsAndUpgrades [
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testShroudCombatEventsAfterReload [
+	| catalog type store id item encounter roles multiplier |
+	catalog := CIGameItemTypes buildCatalog.
+	type := catalog typeAt: 'weapon.marksmanRifle.exotic.Shroud'.
+	store := CIInventoryReadStore new.
+	id := 'generated-shroud'.
+	self startInventory.
+	item := store
+			grantItem: id
+			type: type id
+			values: {'weaponDamage' -> 0.10} asDictionary
+			from: catalog
+			forOwner: id
+			using: [ 0.5 ].
+	self assert: item talentIdentifier equals: type id , '.talent'.
+	service replaceReadRows: {item} forOwner: id.
+	service
+		equipWeapon: id
+		inSlot: type slotIdentifier
+		forVerifiedUser: id.
+	service stop.
+	service := nil.
+	self startInventory.
+	encounter := service exoticWeaponEncounterFor: id forVerifiedUser: id.
+	self assert: encounter evidence equals: 'Weapons Named + Exotics!E169'.
+	multiplier := [ :target | 
+		encounter
+			shroudDamageMultiplierFrom: id
+			target: target
+			hostilesInCombat: roles ].
+	roles := Dictionary new.
+	self assert: (multiplier value: 'absent') equals: 1.
+	roles at: 'proxy' put: #gadgetProxy.
+	roles at: 'ordinary' put: #ordinary.
+	self assert: (multiplier value: 'proxy') equals: 9 / 4.
+	self assert: (multiplier value: 'ordinary') equals: 9 / 4.
+	roles at: 'support' put: #support.
+	self assert: (multiplier value: 'support') equals: 9 / 4.
+	self assert: (multiplier value: 'proxy') equals: 1.
+	roles at: 'medic' put: #medic.
+	roles at: 'tank' put: #miniTank.
+	roles at: 'hound' put: #warhound.
+	self assert: (multiplier value: 'medic') equals: 9 / 4.
+	self assert: (multiplier value: 'hound') equals: 9 / 4.
+	self assert: (multiplier value: 'support') equals: 1.
+	self assert: (multiplier value: 'tank') equals: 1.
+	self
+		assert: (encounter
+				shroudDamageMultiplierFrom: 'other'
+				target: 'medic'
+				hostilesInCombat: roles)
+		equals: 1.
+	self
+		assert: (encounter
+				shroudDamageFrom: id
+				target: 'medic'
+				hostilesInCombat: roles
+				shotDamage: 100
+				headhunterBonus: 20)
+		equals: 270.
+	self
+		assert: (encounter
+				shroudDamageFrom: id
+				target: 'support'
+				hostilesInCombat: roles
+				shotDamage: 100
+				headhunterBonus: 20)
+		equals: 120.
+	roles removeKey: 'medic'.
+	roles removeKey: 'hound'.
+	self assert: (multiplier value: 'medic') equals: 1.
+	self assert: (multiplier value: 'tank') equals: 9 / 4.
+	roles removeKey: 'support'.
+	roles removeKey: 'tank'.
+	self assert: (multiplier value: 'proxy') equals: 9 / 4
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testSignatureAmmoDeviceDestructionAndMultikillsUseDistinctEvents [
 	| technician gunner demolitionist |
 	technician := self
