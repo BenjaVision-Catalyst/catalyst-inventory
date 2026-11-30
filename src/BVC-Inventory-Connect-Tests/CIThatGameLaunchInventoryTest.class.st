@@ -26,7 +26,11 @@ CIThatGameLaunchInventoryTest >> assertSignatureAmmo: grant personal: personal g
 { #category : 'tests' }
 CIThatGameLaunchInventoryTest >> catalogCombatCoverageReport [
 	| checks resultsBySelector |
-	checks := {#ablativeNanoPlating -> #(testNamedGearArmorAndRepairAfterReload).
+	checks := {#hoarder -> #(testNamedGearGrenadesAndStatusesAfterReload).
+			#fireworksShow -> #(testNamedGearGrenadesAndStatusesAfterReload).
+			#overTheTop -> #(testNamedGearGrenadesAndStatusesAfterReload).
+			#toxicDelivery -> #(testNamedGearGrenadesAndStatusesAfterReload).
+			#ablativeNanoPlating -> #(testNamedGearArmorAndRepairAfterReload).
 			#smokeScreen -> #(testNamedGearArmorAndRepairAfterReload).
 			#viciousCycle -> #(testNamedGearArmorAndRepairAfterReload).
 			#bleedingEdge -> #(testNamedGearArmorAndRepairAfterReload).
@@ -3107,15 +3111,15 @@ CIThatGameLaunchInventoryTest >> testCatalogCombatCoverageReportsUnimplementedTa
 	counts := Bag new.
 	report do: [ :row | counts add: row third ].
 	self assert: report size equals: 85.
-	self assert: (counts occurrencesOf: #passed) equals: 57.
-	self assert: (counts occurrencesOf: #needsExecutableRule) equals: 14.
+	self assert: (counts occurrencesOf: #passed) equals: 61.
+	self assert: (counts occurrencesOf: #needsExecutableRule) equals: 10.
 	self assert: (counts occurrencesOf: #noTalent) equals: 14.
 	self assert: (counts occurrencesOf: #failed) equals: 0.
 	self
 		assert: (report detect: [ :row | row second = 'Combat Medic' ]) third
 		equals: #passed.
 	self
-		assert: (report detect: [ :row | row second = 'Hoarder' ]) third
+		assert: (report detect: [ :row | row second = 'Escape Plan' ]) third
 		equals: #needsExecutableRule
 ]
 
@@ -10527,6 +10531,139 @@ CIThatGameLaunchInventoryTest >> testNamedGearArmorAndRepairAfterReload [
 				assert: (encounter
 						bleedingEdgeRepairArmorFractionPerSecondForBleedingEnemyDistances: (Array new: 6 withAll: radius))
 						isNil ]
+]
+
+{ #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testNamedGearGrenadesAndStatusesAfterReload [
+	| catalog runner store lookup ids encounter effects |
+	catalog := CIGameItemTypes buildCatalog.
+	runner := CIGearCatalogRunner new.
+	store := CIInventoryReadStore new.
+	ids := #('gear.chest.exotic.Collector' 'gear.backpack.named.FestiveDelivery' 'gear.gloves.exotic.BloodyKnuckles' 'gear.mask.exotic.Vile').
+	self startInventory.
+	ids
+		do: [ :id | 
+			| type item |
+			type := catalog typeAt: id.
+			item := store
+					grantItem: id
+					type: id
+					values: (runner
+							generationValuesFor: type generationLayout
+							layoutBoundary: #maximum)
+					from: catalog
+					forOwner: id.
+			self assert: item talentIdentifier equals: type fixedTalent id.
+			item equippedSlotIdentifier: item gearSlotIdentifier.
+			service replaceReadRows: {item} forOwner: id ].
+	service stop.
+	service := nil.
+	self startInventory.
+	lookup := [ :index :mode | 
+		service
+			gearTalentEncounterFor: (ids at: index)
+			forVerifiedUser: (ids at: index)
+			mode: mode ].
+
+	encounter := lookup value: 1 value: #pve.
+	effects := encounter hoarderGrenadeBonusesForExtraEnemyCount: 2.
+	self assert: (effects at: #capacityBonus) equals: 3.
+	self assert: (effects at: #radiusMultiplier) closeTo: 1.50.
+	self assert: (effects at: #damageMultiplier) closeTo: 1.85.
+	self
+		assert: (encounter hoarderGrenadesRegeneratedForInventoryCount: 2 at: 0)
+		equals: 0.
+	self
+		assert: (encounter hoarderGrenadesRegeneratedForInventoryCount: 0 at: 1)
+		equals: 0.
+	self
+		assert: (encounter hoarderGrenadesRegeneratedForInventoryCount: 0 at: 30.99)
+		equals: 0.
+	self
+		assert: (encounter hoarderGrenadesRegeneratedForInventoryCount: 0 at: 31)
+		equals: 1.
+	self
+		assert: (encounter hoarderGrenadesRegeneratedForInventoryCount: 1 at: 31)
+		equals: 0.
+	self
+		assert: (encounter hoarderGrenadesRegeneratedForInventoryCount: 1 at: 61)
+		equals: 1.
+	self
+		assert: (encounter hoarderGrenadesRegeneratedForInventoryCount: 2 at: 62)
+		equals: 0.
+	self
+		assert: (encounter hoarderGrenadesRegeneratedForInventoryCount: 1 at: 92)
+		equals: 0.
+
+	#(#(pve 20) #(pvp 10))
+		do: [ :profile | 
+			| radius targets |
+			encounter := lookup value: 2 value: profile first.
+			radius := profile second.
+			self
+				assert: (encounter fireworksShowGrenadeFor: #concussionGrenade)
+				equals: #festiveGrenade.
+			self
+				assert: (encounter fireworksShowGrenadeFor: #otherGrenade)
+				equals: #otherGrenade.
+			targets := {'original' -> 0.
+					'outside' -> (radius + 0.01).
+					'first' -> radius.
+					'first' -> 0.
+					'second' -> 1.
+					'third' -> 1}.
+			self
+				assertEmpty: (encounter
+						fireworksShowExplosionsOnGrenade: #otherGrenade
+						hitEnemy: 'original'
+						orderedOtherEnemiesAtDistances: targets).
+			effects := encounter
+					fireworksShowExplosionsOnGrenade: #festiveGrenade
+					hitEnemy: 'original'
+					orderedOtherEnemiesAtDistances: targets.
+			self assert: (effects at: #otherEnemyIdentifiers) equals: #('first' 'second').
+			profile first = #pvp
+				ifTrue: [ self assert: (effects at: #explosionDamageFraction) equals: 0.15 ]
+				ifFalse: [ self deny: (effects includesKey: #explosionDamageFraction) ] ].
+
+	#(#(pve 0.25 1.0 20 60 meleeDamageToEnemy) #(pvp 0.20 0.60 10 40 meleeHitOnEnemy))
+		do: [ :profile | 
+			| expiry available |
+			encounter := lookup value: 3 value: profile first.
+			expiry := profile fourth + 1.
+			available := expiry + profile fifth.
+			self deny: (encounter recordOverTheTopEvent: #other at: 0).
+			self assert: (encounter recordOverTheTopEvent: #grenadeDamageToEnemy at: 1).
+			self
+				assert: (encounter totalWeaponDamageBonusAt: expiry - 0.01)
+				closeTo: profile second.
+			self
+				assert: (encounter overTheTopMeleeDamageBonusAt: expiry - 0.01)
+				closeTo: profile third.
+			self assert: (encounter totalWeaponDamageBonusAt: expiry) equals: 0.
+			self
+				deny: (encounter recordOverTheTopEvent: #grenadeDamageToEnemy at: available - 0.01).
+			self
+				assert: (encounter recordOverTheTopEvent: #grenadeDamageToEnemy at: available).
+			expiry := available + profile fourth.
+			self deny: (encounter recordOverTheTopEvent: profile sixth at: expiry).
+			self assert: (encounter recordOverTheTopEvent: #meleeHitOnEnemy at: expiry).
+			self
+				assert: (encounter totalWeaponDamageBonusAt: expiry)
+				closeTo: profile second ].
+
+	encounter := lookup value: 4 value: #pve.
+	self
+		assertEmpty: (encounter
+				toxicDeliveryDebuffOnStatusAppliedTo: nil
+				concussionGrenadeDamage: 100).
+	effects := encounter
+			toxicDeliveryDebuffOnStatusAppliedTo: 'enemy'
+			concussionGrenadeDamage: 100.
+	self assert: (effects at: #targetIdentifier) equals: 'enemy'.
+	self assert: (effects at: #durationSeconds) equals: 10.
+	self assert: (effects at: #baseTotalDamage) equals: 50.
+	self assert: (effects at: #scalesWithStatusEffects)
 ]
 
 { #category : 'tests' }

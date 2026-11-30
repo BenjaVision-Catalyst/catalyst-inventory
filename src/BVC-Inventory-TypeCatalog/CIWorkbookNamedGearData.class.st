@@ -333,7 +333,20 @@ CIWorkbookNamedGearData class >> registerBloodyKnucklesIn: catalog [
 				#cooldownStartsOn -> #buffExpired.
 				#cooldownEndTriggers -> #(meleeDamageToEnemy grenadeEffectHitOnEnemy)}
 				asDictionary
-		in: catalog
+		in: catalog.
+	(catalog talentAt: 'overTheTop')
+		modeProfile: (CITalentModeProfile
+				status: #documented
+				parameters: {#totalWeaponDamage -> 0.20.
+						#meleeDamage -> 0.60.
+						#durationSeconds -> 10.
+						#cooldownSeconds -> 40.
+						#cooldownEndTriggers -> #(meleeHitOnEnemy grenadeEffectHitOnEnemy)}
+						asDictionary
+				sources: {'Ubisoft TUY8S3.1 PvP breakdown p. 7'
+							-> 'Revised Seeing Red: 20% total Weapon Damage, 60% melee damage, ten-second buff and 40-second cooldown. https://ubi.li/xhDwf'}
+						asDictionary)
+		for: #pvp
 ]
 
 { #category : 'registration' }
@@ -994,7 +1007,15 @@ CIWorkbookNamedGearData class >> registerFixedTalentBackpacksIn: catalog [
 				#radiusMetres -> 20.
 				#pvpRadiusMetres -> 10.
 				#pvpDamageFraction -> 0.15} asDictionary
-		in: catalog
+		in: catalog.
+	(catalog talentAt: 'fireworksShow')
+		modeProfile: (CITalentModeProfile
+				status: #documented
+				parameters: {#radiusMetres -> 10.
+						#explosionDamageFraction -> 0.15} asDictionary
+				sources: {'Gear Named + Exotics!G27'
+							-> 'PvP radius ten metres and 15% explosion damage.'} asDictionary)
+		for: #pvp
 ]
 
 { #category : 'registration' }

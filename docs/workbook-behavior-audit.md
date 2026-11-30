@@ -2767,3 +2767,18 @@ Live GT had the four fixed catalog profiles but lacked equipped encounter behavi
 The PvP profiles come from Ubisoft's revised tables. GT uses inclusive ranges and starts Armor-break cooldowns on the accepted event. Catharsis PvP, cloud radius and healing cadence, Bleed duration, repair for more than five bleeding enemies, and interactions with other effects remain unspecified. GT reports the cloud specification to the caller and leaves an unlisted repair count unresolved. [TUY8S3.1 PvP balance table, pp. 6 and 8](https://ubi.li/xhDwf) · [TUY8S3.2 PvP balance table, p. 7](https://canopy.ubisoft.com/AssetLink/7nldd32j3808dc3253uf1lt2l685om77.pdf#page=7)
 
 `CIThatGameLaunchInventoryTest>>testNamedGearArmorAndRepairAfterReload` checks all four restored items, including independent cooldowns, reset eligibility, purge beyond the stack cap, Smoke Screen mode effects, the exact Bleed boundary and every documented repair step. The shared catalog runner checks all four.
+
+### Named and exotic gear batch 3
+
+Live GT had the four fixed catalog profiles but lacked equipped encounter behavior. The rules return documented gameplay results for the caller to apply.
+
+| Item | Workbook evidence | Verified behavior |
+| --- | --- | --- |
+| Collector | Gear Named + Exotics F89:K89 and D90 | Hoarder gives +3 grenade capacity, +50% radius, and +35% damage plus 25 percentage points per extra enemy in the blast. GT starts a 30-second interval on observing fewer than two grenades, grants one at each eligible observed tick, and resets the interval at two or more. |
+| Festive Delivery | Gear Named + Exotics D27:G27 | Fireworks Show replaces Concussion Grenades and emits explosions for up to two other distinct eligible enemies within 20 m in PvE or 10 m in PvP. PvP reports the printed 15% damage fraction. GT takes eligible targets in caller-supplied order. |
+| Bloody Knuckles | Gear Named + Exotics F99:K99 and D100 | Over the Top grants Seeing Red with +25% total Weapon Damage and +100% melee damage for 20 seconds in PvE, followed by a 60-second cooldown. Revised PvP gives +20% and +60% for ten seconds, followed by 40 seconds. A documented reset event ends the cooldown. GT allows the next qualifying event to rearm. |
+| Vile | Gear Named + Exotics F68:K68 and D69 | Toxic Delivery emits a ten-second debuff on a confirmed status application. The base damage is 50% of Concussion Grenade damage and the result indicates Status Effects scaling. |
+
+The workbook leaves Hoarder timer reset, Fireworks Show target priority and PvE damage, Over the Top same-event rearming, and Toxic Delivery scaling formula and tick cadence unspecified. GT uses the stated timer and target-order conventions without deriving the missing damage values. Hoarder and Toxic Delivery PvP remain unspecified. [TUY8S3.1 PvP balance table, p. 7](https://ubi.li/xhDwf)
+
+`CIThatGameLaunchInventoryTest>>testNamedGearGrenadesAndStatusesAfterReload` checks all four generated and reloaded items, including grant eligibility, timer boundaries, target uniqueness, distinct Fireworks Show and Seeing Red mode values, and the Toxic Delivery damage basis. The shared catalog runner checks all four.
