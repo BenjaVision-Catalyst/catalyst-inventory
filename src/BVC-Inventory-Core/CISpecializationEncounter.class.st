@@ -177,8 +177,7 @@ CISpecializationEncounter >> fieryResponseBurnTargetsOnArmorBreak: enemyDistance
 
 { #category : 'combat' }
 CISpecializationEncounter >> gadgetHasteBonusWhileInCover: inCover [
-	inCover ifFalse: [ ^ 0 ].
-	^ self numericParameter: #gadgetHaste forPerk: 'survivalist.crunchtime'
+	^ inCover ifTrue: [ loadout gadgetHasteInCover ] ifFalse: [ 0 ]
 ]
 
 { #category : 'combat' }

@@ -28,6 +28,15 @@ CISpecializationLoadout >> equipmentRewardPerks [
 ]
 
 { #category : 'accessing' }
+CISpecializationLoadout >> gadgetHasteInCover [
+	| perk |
+	perk := selectedPerks
+			detect: [ :each | each id = 'survivalist.crunchtime' ]
+			ifNone: [ ^ 0 ].
+	^ perk eventParameters at: #gadgetHaste
+]
+
+{ #category : 'accessing' }
 CISpecializationLoadout >> gadgetUpgradePerksForType: typeIdentifier [
 	^ (selectedPerks
 		select: [ :perk | 
@@ -77,4 +86,19 @@ CISpecializationLoadout >> rewardIdentifiers [
 { #category : 'accessing' }
 CISpecializationLoadout >> selectedPerks [
 	^ selectedPerks copy
+]
+
+{ #category : 'evaluating' }
+CISpecializationLoadout >> signatureWeaponDamageMultiplierForType: typeId [
+	| perk |
+	(self equipmentRewardPerks
+		anySatisfy: [ :reward | 
+			reward rewardIdentifier = typeId
+				and: [ reward equipmentReward kind = #signatureWeapon ] ]) ifFalse: [ ^ 1 ].
+	perk := selectedPerks
+			detect: [ :each | each id = 'universal.signatureweapondamage' ]
+			ifNone: [ ^ 1 ].
+	^ 1
+		+ (perk modifiers detect: [ :modifier | modifier stat = #signatureWeaponDamage ])
+				magnitude
 ]

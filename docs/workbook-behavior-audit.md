@@ -2918,3 +2918,13 @@ D56 supplies Shrapnel Trap's comma-formatted damage base. D231, D263 and D264 su
 Missing bases, unclear units, and unresolved conversions stay open. Examples include Incinerator cone angle at E99:K99, Sniper Turret rate of fire at K106, Banshee charge speed in K80's cooldown row, Bombardier's unitless radius increment at K250, and the Striker Shield Buff Strength conversion in E277:K277. Percentage-point interpretation for the remaining ambiguous fractional tracks and stacking with Expertise or external modifiers also remain open.
 
 `testWorkbookGadgetUtilityAndOverchargeAfterReload` generates and reloads all 43 Gadgets. It derives Utility 5 from the restored equipment, reaches Utility 6 and Overcharge through Future Perfect, and checks return to Utility 5 at expiry. It verifies representative calculations from each changed family and activation of the nine named Overcharge rules only during Overcharge.
+
+### Specializations perk and reward reconciliation
+
+The Specializations sheet matched the descriptions and names of all 100 live perks across Universal and the six trees. All six signature weapons already resolve to claimable ownership entries. The sheet gives their names and the shared C5:D5 damage perk. It supplies no weapon base stats, equip behavior, or World Tier damage table. The 12 Gadget upgrades retain their documented prerequisites and target variants. Carbon Fiber Frame and Magnetic Disc retain their conflicting evidence and unresolved applied values.
+
+Live GT exposed Crunch Time's 10% Skill Haste as a conditional perk value. The equipped Gadget encounter now also applies it to resolved cooldown and refill timing when the caller reports cover. A documented Utility-tier haste bonus adds to the 10% before the cooldown conversion. The rule requires a selected perk and a known timing track. It does not reschedule previously started cooldowns.
+
+The Inventory service now resolves the C5:D5 Signature Weapon Damage multiplier for an owned signature weapon whose reward belongs to the active selection. The selected perk returns 1.40. Ordinary weapons, inactive rewards and selections without the perk return 1. The caller applies the multiplier to the supplied weapon damage. Ammo, equip behavior and World Tier scaling remain independent and unspecified by this change.
+
+`testSurvivalistPerksAndSignatureDamageAfterReload` generates and reloads the equipped Gadgets and weapon, the selected perks, and the claimed Crossbow. It checks Crunch Time at Utility 0 and 1 in and out of cover, the Mender healing upgrade, and signature multiplier eligibility after a perk removal and a Specialization change.

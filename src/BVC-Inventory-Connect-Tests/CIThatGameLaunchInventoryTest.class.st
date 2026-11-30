@@ -18751,6 +18751,111 @@ CIThatGameLaunchInventoryTest >> testStrikerShieldUsesWorkbookBuffRangeForAllies
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testSurvivalistPerksAndSignatureDamageAfterReload [
+	| owner catalog store sticky mender weapon pool crossbow perks encounter covered exposed |
+	owner := 'workbook-survivalist-reload'.
+	catalog := CIGameItemTypes buildCatalog.
+	store := CIInventoryReadStore new.
+	sticky := store
+			grantItem: 'sticky'
+			type: 'gadget.workbook.stickybomb.burn'
+			values: Dictionary new
+			from: catalog
+			forOwner: owner.
+	sticky equippedSlotIdentifier: 'GadgetLeft'.
+	mender := store
+			grantItem: 'mender'
+			type: 'gadget.workbook.seeker.mender'
+			values: Dictionary new
+			from: catalog
+			forOwner: owner.
+	mender equippedSlotIdentifier: 'GadgetRight'.
+	pool := catalog talentPoolFor: 'weapon.assaultRifle.ACR'.
+	weapon := store
+			grantItem: 'weapon'
+			type: 'weapon.assaultRifle.ACR'
+			values: {'weaponDamage' -> 0.10} asDictionary
+			from: catalog
+			forOwner: owner
+			using: [ ((pool indexOf: 'futurePerfect') - 0.5) / pool size ].
+	weapon equippedSlotIdentifier: 'RangedWeapon'.
+	self startInventory.
+	service
+		replaceReadRows: {sticky.
+				mender.
+				weapon}
+		forOwner: owner.
+	perks := #('survivalist.mender' 'survivalist.magneticdisc' 'survivalist.larreatridentatainfusion' 'survivalist.crossbow' 'survivalist.crunchtime' 'universal.signatureweapondamage').
+	service
+		selectSpecialization: 'Survivalist'
+		perks: perks
+		forVerifiedUser: owner.
+	crossbow := service
+			claimSpecializationSignatureWeaponForPerk: 'survivalist.crossbow'
+			forVerifiedUser: owner.
+	service stop.
+	service := nil.
+	self startInventory.
+	self
+		assert: (service
+				signatureWeaponDamageMultiplierFor: crossbow itemIdentifier
+				forVerifiedUser: owner)
+		closeTo: 1.40.
+	self
+		assert: (service signatureWeaponDamageMultiplierFor: 'weapon' forVerifiedUser: owner)
+		equals: 1.
+	self
+		should: [ service
+				signatureWeaponDamageMultiplierFor: crossbow itemIdentifier
+				forVerifiedUser: 'other' ]
+		raise: Error.
+	encounter := service
+			gadgetEncounterFor: 'sticky'
+			weapon: 'weapon'
+			forVerifiedUser: owner.
+	self assert: ((encounter statsAt: 0 inCover: false) at: 'Cooldown') equals: 60.
+	self
+		assert: ((encounter statsAt: 0 inCover: true) at: 'Cooldown')
+		closeTo: 60 / 1.10.
+	self assert: (encounter recordWeaponKillFrom: 'weapon' at: 1).
+	covered := encounter statsAt: 1 inCover: true.
+	exposed := encounter statsAt: 1 inCover: false.
+	self assert: (covered at: 'Cooldown') equals: 48.
+	self assert: (exposed at: 'Cooldown') closeTo: 60 / 1.15.
+	self
+		assert: (covered at: 'Burn duration')
+		equals: (exposed at: 'Burn duration').
+	encounter := service
+			gadgetEncounterFor: 'mender'
+			weapon: 'weapon'
+			forVerifiedUser: owner.
+	self assert: ((encounter statsAt: 0) at: 'Healing') closeTo: 17918 * 1.15.
+	service
+		selectSpecialization: 'Survivalist'
+		perks: #('survivalist.crossbow')
+		forVerifiedUser: owner.
+	self
+		assert: (service
+				signatureWeaponDamageMultiplierFor: crossbow itemIdentifier
+				forVerifiedUser: owner)
+		equals: 1.
+	encounter := service
+			gadgetEncounterFor: 'sticky'
+			weapon: 'weapon'
+			forVerifiedUser: owner.
+	self assert: ((encounter statsAt: 0 inCover: true) at: 'Cooldown') equals: 60.
+	service
+		selectSpecialization: 'Gunner'
+		perks: #('gunner.minigun' 'universal.signatureweapondamage')
+		forVerifiedUser: owner.
+	self
+		assert: (service
+				signatureWeaponDamageMultiplierFor: crossbow itemIdentifier
+				forVerifiedUser: owner)
+		equals: 1
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testSwapChainGeneratesWithPerfectUnwaveringAndSharesLockout [
 	| catalog weapon item swapChain standard state |
 	catalog := CIGameItemTypes buildCatalog.

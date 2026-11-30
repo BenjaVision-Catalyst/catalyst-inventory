@@ -29,6 +29,21 @@ CIGadgetStatTrack >> baseText [
 	^ baseText ifNotNil: #copy
 ]
 
+{ #category : 'evaluating' }
+CIGadgetStatTrack >> cooldownSecondsAtTier: tier additionalHaste: haste [
+	| duration operation |
+	duration := self magnitudeAtTier: tier.
+	duration ifNil: [ ^ nil ].
+	operation := tier = 0
+			ifTrue: [ nil ]
+			ifFalse: [ operations at: (self indexForTier: tier) ].
+	(operation notNil and: [ operation first = #haste ])
+		ifTrue: [ ^ CISkillHasteRule
+				secondsFromBase: baseMagnitude
+				withHaste: operation second + haste ].
+	^ CISkillHasteRule secondsFromBase: duration withHaste: haste
+]
+
 { #category : 'accessing' }
 CIGadgetStatTrack >> evidence [
 	^ evidence ifNotNil: #copy

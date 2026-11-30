@@ -10,7 +10,8 @@ Class {
 		'overchargeUntil',
 		'cooldownUntil',
 		'lastTime',
-		'specializationUpgrades'
+		'specializationUpgrades',
+		'coverGadgetHaste'
 	],
 	#category : 'BVC-Inventory-Core',
 	#package : 'BVC-Inventory-Core'
@@ -48,6 +49,11 @@ CIGadgetEncounter >> advanceTo: seconds [
 		ifFalse: [ self error: 'Gadget encounter time must advance monotonically' ].
 	lastTime := seconds.
 	stackExpiries := stackExpiries select: [ :expiry | expiry > seconds ]
+]
+
+{ #category : 'initialization' }
+CIGadgetEncounter >> coverGadgetHaste: fraction [
+	coverGadgetHaste := fraction
 ]
 
 { #category : 'combat' }
@@ -107,7 +113,23 @@ CIGadgetEncounter >> specializationUpgrades: upgrades [
 
 { #category : 'accessing' }
 CIGadgetEncounter >> statsAt: seconds [
-	^ variant
-		knownStatsAtTier: (self effectiveTierAt: seconds)
-		withSpecializationUpgrades: (specializationUpgrades ifNil: [ #() ])
+	^ self statsAt: seconds inCover: false
+]
+
+{ #category : 'combat' }
+CIGadgetEncounter >> statsAt: seconds inCover: inCover [
+	| tier stats haste |
+	tier := self effectiveTierAt: seconds.
+	stats := variant
+			knownStatsAtTier: tier
+			withSpecializationUpgrades: (specializationUpgrades ifNil: [ #() ]).
+	haste := coverGadgetHaste ifNil: [ 0 ].
+	(inCover and: [ haste > 0 ])
+		ifTrue: [ #('Cooldown' 'Refill Speed')
+				do: [ :label | 
+					(stats includesKey: label)
+						ifTrue: [ stats
+								at: label
+								put: ((variant trackNamed: label) cooldownSecondsAtTier: tier additionalHaste: haste) ] ] ].
+	^ stats
 ]

@@ -271,12 +271,14 @@ CIInventoryService >> gadgetEncounterFor: gadgetId weapon: weaponId forVerifiedU
 			upgrades := specialization
 					ifNil: [ #() ]
 					ifNotNil: [ specialization resolvedGadgetUpgradesForType: gadget definitionIdentifier ].
-			CIGadgetEncounter
+			(CIGadgetEncounter
 				variant: type workbookVariantDefinition
 				baseTier: tier
 				weapon: weapon itemIdentifier
 				talent: activeTalent
-				specializationUpgrades: upgrades ]
+				specializationUpgrades: upgrades)
+				coverGadgetHaste: (specialization ifNil: [ 0 ] ifNotNil: #gadgetHasteInCover);
+				yourself ]
 ]
 
 { #category : 'reading' }
@@ -576,6 +578,18 @@ CIInventoryService >> selectSpecialization: label perks: identifiers forVerified
 			loadout := selection resolveIn: itemTypeCatalog.
 			readStore specialization: selection forOwner: identity.
 			loadout ]
+]
+
+{ #category : 'specializations' }
+CIInventoryService >> signatureWeaponDamageMultiplierFor: weaponId forVerifiedUser: identity [
+	^ savedSetsLock
+		critical: [ | owned loadout |
+			owned := (readStore allRowsForOwner: identity)
+					detect: [ :row | row itemIdentifier = weaponId ]
+					ifNone: [ self error: 'Weapon is not owned' ].
+			loadout := self resolvedSpecializationFor: identity.
+			loadout ifNil: [ ^ 1 ].
+			loadout signatureWeaponDamageMultiplierForType: owned definitionIdentifier ]
 ]
 
 { #category : 'reading' }
