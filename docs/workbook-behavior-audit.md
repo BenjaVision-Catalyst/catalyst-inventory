@@ -2855,3 +2855,9 @@ Live GT already implements the unambiguous case, so this pass extends verificati
 Gear Named + Exotics G62 describes snowfall on the target of a status application. The N62 note is flavor text. Ubisoft's TUY8S2.2 notes list Snow Machine in event caches but give no snowfall duration or combat effect. Duration, refresh rules, and downstream combat effects remain unspecified. [TUY8S2.2 patch notes](https://www.ubisoft.com/en-gb/game/the-division/the-division-2/news-updates/Wd7cKG6DS4JlRFzbrsYfv)
 
 Live GT already returns a snowfall event and the target identifier for a confirmed application. The encounter rule stays as implemented. The shared `testNamedGearMovementAfterReload` now verifies that a generated, equipped, and reloaded Snow Machine emits a target-specific event on consecutive applications, including repeat applications to the same target. A missing target or an encounter for other gear yields no snowfall event.
+
+### Toxic Delivery scaling follow-up
+
+Gear Named + Exotics G68 gives Toxic Delivery a ten-second debuff, a base total of 50% of Concussion Grenade damage, and an increase from Status Effects attributes. I68 records the range of Vile's rolled Status Effects attribute, which does not specify the damage formula. The reviewed Ubisoft balance tables through Y8S4 yielded no exact scaling formula. Tick cadence, modifier order, and a separate PvP profile remain unspecified.
+
+Live GT already returns the target, ten-second duration, 50% base total, and the Status Effects scaling marker. The shared `testNamedGearGrenadesAndStatusesAfterReload` now verifies that full event on generated, equipped, and reloaded Vile at zero, whole, and fractional base totals. It also checks missing-target suppression and rejection of a negative grenade damage basis. The returned base total remains separate from scaled damage.

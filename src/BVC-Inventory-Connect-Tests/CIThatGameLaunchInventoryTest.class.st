@@ -10925,13 +10925,22 @@ CIThatGameLaunchInventoryTest >> testNamedGearGrenadesAndStatusesAfterReload [
 		assertEmpty: (encounter
 				toxicDeliveryDebuffOnStatusAppliedTo: nil
 				concussionGrenadeDamage: 100).
-	effects := encounter
-			toxicDeliveryDebuffOnStatusAppliedTo: 'enemy'
-			concussionGrenadeDamage: 100.
-	self assert: (effects at: #targetIdentifier) equals: 'enemy'.
-	self assert: (effects at: #durationSeconds) equals: 10.
-	self assert: (effects at: #baseTotalDamage) equals: 50.
-	self assert: (effects at: #scalesWithStatusEffects)
+	#(0 100 201)
+		do: [ :damage | 
+			effects := encounter
+					toxicDeliveryDebuffOnStatusAppliedTo: 'enemy'
+					concussionGrenadeDamage: damage.
+			self
+				assert: effects
+				equals: {#targetIdentifier -> 'enemy'.
+						#durationSeconds -> 10.
+						#baseTotalDamage -> (damage / 2).
+						#scalesWithStatusEffects -> true} asDictionary ].
+	self
+		should: [ encounter
+				toxicDeliveryDebuffOnStatusAppliedTo: 'enemy'
+				concussionGrenadeDamage: -1 ]
+		raise: Error
 ]
 
 { #category : 'tests' }
