@@ -14647,6 +14647,90 @@ CIThatGameLaunchInventoryTest >> testTransferenceOverclockUsesRecipientLockout [
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testTransfusionCombatEventsAfterReload [
+	| catalog type store id item encounter headshot repair outcome |
+	catalog := CIGameItemTypes buildCatalog.
+	type := catalog typeAt: 'weapon.rifle.exotic.Bittersweet'.
+	store := CIInventoryReadStore new.
+	id := 'generated-bittersweet'.
+	self startInventory.
+	item := store
+			grantItem: id
+			type: type id
+			values: {'weaponDamage' -> 0.10} asDictionary
+			from: catalog
+			forOwner: id
+			using: [ 0.5 ].
+	self assert: item talentIdentifier equals: type id , '.talent'.
+	service replaceReadRows: {item} forOwner: id.
+	service
+		equipWeapon: id
+		inSlot: type slotIdentifier
+		forVerifiedUser: id.
+	service stop.
+	service := nil.
+	self startInventory.
+	encounter := service exoticWeaponEncounterFor: id forVerifiedUser: id.
+	self assert: encounter evidence equals: 'Weapons Named + Exotics!E158'.
+	headshot := [ :time | encounter recordTransfusionHeadshotFrom: id at: time ].
+	repair := [ :kind :time | 
+		encounter
+			transfusionRepairFrom: id
+			targetKind: kind
+			shotDamage: 100
+			repairBonus: 1 / 10
+			at: time ].
+	self assert: (repair value: #ally value: 0) isNil.
+	self deny: (encounter recordTransfusionHeadshotFrom: 'other' at: 0).
+	self assert: (headshot value: 1).
+	outcome := repair value: #ally value: 1.
+	self assert: outcome repairAmount equals: 50.
+	self assert: outcome bonusArmorFraction equals: 1 / 5.
+	self assert: outcome bonusArmorDurationSeconds equals: 10.
+	6 timesRepeat: [ headshot value: 2 ].
+	self assert: (repair value: #gadget value: 2) repairAmount equals: 350.
+	self deny: (encounter transfusionGuaranteesHeadshotsFrom: id at: 2).
+	headshot value: 3.
+	headshot value: 3.
+	self assert: (encounter transfusionStacksDescription read: encounter) equals: 8.
+	self assert: (repair value: #enemy value: 3) isNil.
+	self
+		assert: (encounter
+				transfusionRepairFrom: 'other'
+				targetKind: #ally
+				shotDamage: 100
+				repairBonus: 1 / 10
+				at: 3) isNil.
+	self
+		assert: (encounter
+				transfusionRepairFrom: id
+				targetKind: #gadget
+				shotDamage: 0
+				repairBonus: nil
+				at: 3) isNil.
+	self deny: (encounter transfusionGuaranteesHeadshotsFrom: id at: 3).
+	outcome := repair value: #gadget value: 4.
+	self assert: outcome repairAmount equals: 400.
+	self assert: outcome bonusArmorFraction isNil.
+	self assert: outcome bonusArmorDurationSeconds isNil.
+	self assert: (encounter transfusionGuaranteesHeadshotsFrom: id at: 11.99).
+	self deny: (encounter transfusionGuaranteesHeadshotsFrom: id at: 12).
+	outcome := repair value: #ally value: 13.
+	self assert: outcome repairAmount equals: 400.
+	self
+		assert: (outcome bonusArmorFractionDescription read: outcome)
+		equals: 8 / 5.
+	self
+		assert: (encounter transfusionHeadshotsUntilDescription read: encounter)
+		equals: 21.
+	self deny: (encounter transfusionGuaranteesHeadshotsFrom: 'other' at: 13).
+	self assert: (encounter transfusionGuaranteesHeadshotsFrom: id at: 13).
+	encounter := service exoticWeaponEncounterFor: id forVerifiedUser: id.
+	self assert: encounter transfusionStacks equals: 0.
+	self deny: (encounter transfusionGuaranteesHeadshotsFrom: id at: 0)
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testUnderbossGanglandHitAfterReload [
 	| catalog type store agents encounters marks hit mark |
 	catalog := CIGameItemTypes buildCatalog.

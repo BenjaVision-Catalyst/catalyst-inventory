@@ -39,7 +39,8 @@ Class {
 		'binaryTriggerPulled',
 		'binaryTriggerPullTarget',
 		'diamondbackMarkedTarget',
-		'diamondbackCriticalUntil'
+		'diamondbackCriticalUntil',
+		'transfusionHeadshotsUntil'
 	],
 	#category : 'BVC-Inventory-Core',
 	#package : 'BVC-Inventory-Core'
@@ -593,7 +594,7 @@ CIExoticWeaponEncounter >> ganglandHitFrom: itemId agent: agentId target: target
 { #category : 'initialization' }
 CIExoticWeaponEncounter >> initializeWeapon: itemId talent: talent magazineCapacity: capacity [
 	| rule |
-	rule := #(#(agonizingBite 'weapon.rifle.exotic.Diamondback.talent' 'Weapons Named + Exotics!E154') #(binaryTrigger 'weapon.rifle.exotic.Ruthless.talent' 'Weapons Named + Exotics!E150') #(binaryTrigger 'weapon.rifle.exotic.Merciless.talent' 'Weapons Named + Exotics!E152') #(capitulate 'weapon.shotgun.exotic.Overlord.talent' 'Weapons Named + Exotics!E144') #(sandman 'weapon.shotgun.exotic.Lullaby.talent' 'Weapons Named + Exotics!E140') #(sandman 'weapon.shotgun.exotic.SweetDreams.talent' 'Weapons Named + Exotics!E142') #(symbiosis 'weapon.smg.exotic.Oxpecker.talent' 'Weapons Named + Exotics!E138') #(ganglandHit 'weapon.smg.exotic.UnderbossPTS.talent' 'Weapons Named + Exotics!E136') #(ruleThemAll 'weapon.smg.exotic.Ouroboros.talent' 'Weapons Named + Exotics!E134') #(breatheFree 'weapon.smg.exotic.LadyDeath.talent' 'Weapons Named + Exotics!E132') #(paymentInKind 'weapon.smg.exotic.Backfire.talent' 'Weapons Named + Exotics!E128') #(plagueOfTheOutcasts 'weapon.lmg.exotic.Pestilence.talent' 'Weapons Named + Exotics!E126') #(pakhan 'weapon.lmg.exotic.Pakhan.talent' 'Weapons Named + Exotics!E124') #(ardent 'weapon.lmg.exotic.IronLung.talent' 'Weapons Named + Exotics!E122') #(coverShooter 'weapon.lmg.exotic.BigAlejandro.talent' 'Weapons Named + Exotics!E118') #(bulletHell 'weapon.lmg.exotic.BulletKing.talent' 'Weapons Named + Exotics!E116') #(perturb 'weapon.assaultRifle.exotic.Agitator.talent' 'Weapons Named + Exotics!E114') #(unnerve 'weapon.assaultRifle.exotic.Strega.talent' 'Weapons Named + Exotics!E110') #(bigGameHunter 'weapon.assaultRifle.exotic.TheBighorn.talent' 'Weapons Named + Exotics!E108') #(actumEst 'weapon.assaultRifle.exotic.StElmosEngine.talent' 'Weapons Named + Exotics!E106') #(eagleStrike 'weapon.assaultRifle.exotic.EagleBearer.talent' 'Weapons Named + Exotics!E104') #(caduceus 'weapon.assaultRifle.exotic.CaduceusPTS.talent' 'Weapons Named + Exotics!E102') #(adaptiveInstincts 'weapon.assaultRifle.exotic.Chameleon.talent' 'Weapons Named + Exotics!E100') #(chatterbox 'incessantChatter' 'Weapons Named + Exotics!E130') #(capacitor 'capacitance' 'Weapons Named + Exotics!E112') #(liberty 'libertyOrDeath' 'Weapons Named + Exotics!E173') #(doctorHome 'doctorHome' 'Weapons Named + Exotics!E156') #(nemesis 'electromagneticAccelerator' 'Weapons Named + Exotics!E167') #(scorpio 'septicShock' 'Weapons Named + Exotics!E148') #(bluescreen 'disruptorRounds' 'Weapons Named + Exotics!E120'))
+	rule := #(#(transfusion 'weapon.rifle.exotic.Bittersweet.talent' 'Weapons Named + Exotics!E158') #(agonizingBite 'weapon.rifle.exotic.Diamondback.talent' 'Weapons Named + Exotics!E154') #(binaryTrigger 'weapon.rifle.exotic.Ruthless.talent' 'Weapons Named + Exotics!E150') #(binaryTrigger 'weapon.rifle.exotic.Merciless.talent' 'Weapons Named + Exotics!E152') #(capitulate 'weapon.shotgun.exotic.Overlord.talent' 'Weapons Named + Exotics!E144') #(sandman 'weapon.shotgun.exotic.Lullaby.talent' 'Weapons Named + Exotics!E140') #(sandman 'weapon.shotgun.exotic.SweetDreams.talent' 'Weapons Named + Exotics!E142') #(symbiosis 'weapon.smg.exotic.Oxpecker.talent' 'Weapons Named + Exotics!E138') #(ganglandHit 'weapon.smg.exotic.UnderbossPTS.talent' 'Weapons Named + Exotics!E136') #(ruleThemAll 'weapon.smg.exotic.Ouroboros.talent' 'Weapons Named + Exotics!E134') #(breatheFree 'weapon.smg.exotic.LadyDeath.talent' 'Weapons Named + Exotics!E132') #(paymentInKind 'weapon.smg.exotic.Backfire.talent' 'Weapons Named + Exotics!E128') #(plagueOfTheOutcasts 'weapon.lmg.exotic.Pestilence.talent' 'Weapons Named + Exotics!E126') #(pakhan 'weapon.lmg.exotic.Pakhan.talent' 'Weapons Named + Exotics!E124') #(ardent 'weapon.lmg.exotic.IronLung.talent' 'Weapons Named + Exotics!E122') #(coverShooter 'weapon.lmg.exotic.BigAlejandro.talent' 'Weapons Named + Exotics!E118') #(bulletHell 'weapon.lmg.exotic.BulletKing.talent' 'Weapons Named + Exotics!E116') #(perturb 'weapon.assaultRifle.exotic.Agitator.talent' 'Weapons Named + Exotics!E114') #(unnerve 'weapon.assaultRifle.exotic.Strega.talent' 'Weapons Named + Exotics!E110') #(bigGameHunter 'weapon.assaultRifle.exotic.TheBighorn.talent' 'Weapons Named + Exotics!E108') #(actumEst 'weapon.assaultRifle.exotic.StElmosEngine.talent' 'Weapons Named + Exotics!E106') #(eagleStrike 'weapon.assaultRifle.exotic.EagleBearer.talent' 'Weapons Named + Exotics!E104') #(caduceus 'weapon.assaultRifle.exotic.CaduceusPTS.talent' 'Weapons Named + Exotics!E102') #(adaptiveInstincts 'weapon.assaultRifle.exotic.Chameleon.talent' 'Weapons Named + Exotics!E100') #(chatterbox 'incessantChatter' 'Weapons Named + Exotics!E130') #(capacitor 'capacitance' 'Weapons Named + Exotics!E112') #(liberty 'libertyOrDeath' 'Weapons Named + Exotics!E173') #(doctorHome 'doctorHome' 'Weapons Named + Exotics!E156') #(nemesis 'electromagneticAccelerator' 'Weapons Named + Exotics!E167') #(scorpio 'septicShock' 'Weapons Named + Exotics!E148') #(bluescreen 'disruptorRounds' 'Weapons Named + Exotics!E120'))
 			detect: [ :spec | spec second = talent id ]
 			ifNone: [ self error: 'Unsupported exotic weapon talent' ].
 	weaponIdentifier := itemId copy.
@@ -1180,6 +1181,15 @@ CIExoticWeaponEncounter >> recordScorpioHitFrom: itemId on: targetId venomStacks
 ]
 
 { #category : 'combat' }
+CIExoticWeaponEncounter >> recordTransfusionHeadshotFrom: itemId at: seconds [
+	self advanceTo: seconds.
+	(mechanic = #transfusion and: [ itemId = weaponIdentifier ])
+		ifFalse: [ ^ false ].
+	hitStacks := hitStacks + 1 min: (parameters at: #maxStacks).
+	^ true
+]
+
+{ #category : 'combat' }
 CIExoticWeaponEncounter >> recordUnnerveKillFrom: itemId defeated: defeated enemyDistances: distances at: seconds [
 	self advanceTo: seconds.
 	(mechanic = #unnerve and: [ itemId = weaponIdentifier ]) ifFalse: [ ^ self ].
@@ -1322,6 +1332,71 @@ CIExoticWeaponEncounter >> takeEagleStrikeSettlementsAt: seconds [
 	settlements := tenacitySettlements asArray.
 	tenacitySettlements removeAll.
 	^ settlements
+]
+
+{ #category : 'combat' }
+CIExoticWeaponEncounter >> transfusionGuaranteesHeadshotsFrom: itemId at: seconds [
+	self advanceTo: seconds.
+	^ mechanic = #transfusion
+		and: [ itemId = weaponIdentifier
+				and: [ transfusionHeadshotsUntil notNil and: [ seconds < transfusionHeadshotsUntil ] ] ]
+]
+
+{ #category : 'accessing' }
+CIExoticWeaponEncounter >> transfusionHeadshotsUntil [
+	^ transfusionHeadshotsUntil
+]
+
+{ #category : 'descriptions' }
+CIExoticWeaponEncounter >> transfusionHeadshotsUntilDescription [
+	<magritteDescription>
+	^ MANumberDescription new
+		accessor: #transfusionHeadshotsUntil;
+		label: 'Guaranteed headshots expiry (seconds)';
+		beReadOnly;
+		yourself
+]
+
+{ #category : 'combat' }
+CIExoticWeaponEncounter >> transfusionRepairFrom: itemId targetKind: kind shotDamage: damage repairBonus: bonus at: seconds [
+	| amount fraction duration |
+	self advanceTo: seconds.
+	(mechanic = #transfusion
+		and: [ itemId = weaponIdentifier
+				and: [ hitStacks > 0 and: [ #(ally gadget) includes: kind ] ] ])
+		ifFalse: [ ^ nil ].
+	(damage isNumber and: [ damage >= 0 ])
+		ifFalse: [ self error: 'Invalid Transfusion shot damage' ].
+	damage = 0 ifTrue: [ ^ nil ].
+	amount := damage * hitStacks * (parameters at: #repairFractionPerStack).
+	kind = #ally
+		ifTrue: [ (bonus isNumber and: [ bonus >= 0 ])
+				ifFalse: [ self error: 'Invalid Gadget Repair bonus' ].
+			fraction := bonus * hitStacks
+					* (parameters at: #repairBonusMultiplierPerStack).
+			duration := parameters at: #bonusArmorDurationSeconds ].
+	hitStacks = (parameters at: #maxStacks)
+		ifTrue: [ transfusionHeadshotsUntil := seconds
+					+ (parameters at: #guaranteedHeadshotSeconds) ].
+	^ CITransfusionRepair
+		amount: amount
+		bonusArmorFraction: fraction
+		durationSeconds: duration
+]
+
+{ #category : 'accessing' }
+CIExoticWeaponEncounter >> transfusionStacks [
+	^ mechanic = #transfusion ifTrue: [ hitStacks ] ifFalse: [ 0 ]
+]
+
+{ #category : 'descriptions' }
+CIExoticWeaponEncounter >> transfusionStacksDescription [
+	<magritteDescription>
+	^ MANumberDescription new
+		accessor: #transfusionStacks;
+		label: 'Transfusion stacks';
+		beReadOnly;
+		yourself
 ]
 
 { #category : 'combat' }

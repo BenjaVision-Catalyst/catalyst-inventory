@@ -2202,3 +2202,11 @@ The encounter caller supplies current eligible enemy distances and a chooser for
 The current workbook export matches the retained snapshot for `Weapons Named + Exotics!E156:F156`, `J156` and `C157`. The existing `weapon.launch.doctorHome` entry pins the Doctor Home talent. Its encounter marks enemies shot with the weapon for five seconds. A marked target's death during that interval consumes its mark and returns a party armor-repair pickup for 10%, with no bonus armor. E156 leaves repeated-hit refresh, pickup lifetime and the detailed armor basis unspecified. The encounter returns the pickup for the caller to apply to the party.
 
 `CIThatGameLaunchInventoryTest>>testDoctorHomeMarksExpireAndNemesisKeepsItsDocumentedBounds` now generates, equips and reloads Doctor Home through the service. It verifies source and target eligibility, one pickup per mark, the 10% fraction, the no-bonus-armor flag, exact mark expiry, and a fresh encounter. Bittersweet's Transfusion at `E158` follows in workbook order.
+
+### Bittersweet — Transfusion
+
+The current workbook export matches the retained snapshot at `Weapons Named + Exotics!E158:F158`. The existing Bittersweet pins Transfusion. Headshots grant up to eight stacks. An ally or Gadget hit requests repair equal to 50% of the shot's damage per stack. An ally also receives Bonus Armor equal to twice the supplied Gadget Repair bonus per stack for ten seconds. At eight stacks, qualifying repair opens an eight-second guaranteed-headshot window.
+
+GT retains stacks on repair, refreshes the headshot window on qualifying repair at cap, and treats a positive repair request as the trigger. The workbook leaves stack consumption or expiry, armor basis and caps, overheal handling, and swap behavior unspecified. The caller supplies shot damage and the Gadget Repair bonus and settles the requested repair and armor.
+
+`CIThatGameLaunchInventoryTest>>testTransfusionCombatEventsAfterReload` verifies the generated, equipped and reloaded weapon, including ally and Gadget eligibility, the stack cap, repair scaling, ally-only Bonus Armor and exact headshot-window expiry. The Ravenous's Geri and Freki at `E159` follows in workbook order.
