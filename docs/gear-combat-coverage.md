@@ -30,7 +30,7 @@ The sweep covers 85 non-holster workbook pieces. The runner executes shared GT c
 - Kill Confirmed — gear.backpack.exotic.Memento
 - Resourceful — gear.backpack.exotic.NinjaBikeMessengerBackpack
 - Perfect Tech Support — gear.backpack.named.PercussiveMaintenance
-- Perfectly Tamper Proof — gear.backpack.named.Proxy
+- Perfectly Tamper Proof — gear.backpack.named.Proxy (verified after generation and reload)
 - Perfect Creeping Death — gear.backpack.named.TheCourier
 - Perfect Protected Reload — gear.chest.named.Sleight
 - Perfect Glass Cannon — gear.chest.named.TheSacrifice

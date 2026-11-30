@@ -16931,8 +16931,38 @@ CIThatGameLaunchInventoryTest >> testTagTeamConsumesLatestMarkOnlyToReduceActive
 
 { #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testTamperProofArmsAndCoolsDownPerDeployment [
-	| catalog reference pulse remote hive turret decoy scanner |
+	| catalog store runner standard specs reference pulse remote hive turret decoy scanner |
 	catalog := CIGameItemTypes buildCatalog.
+	store := CIInventoryReadStore new.
+	runner := CIGearCatalogRunner new.
+	standard := catalog activeDefinitions
+			detect: [ :type | (catalog talentPoolFor: type id) includes: 'tamperProof' ].
+	specs := {{standard id.
+				'tamperProof'.
+				'Chest'}.
+			#('gear.backpack.named.Proxy' 'perfectlyTamperProof' 'Backpack')}.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| id type pool item |
+			id := spec second.
+			type := catalog typeAt: spec first.
+			pool := catalog talentPoolFor: type id.
+			item := store
+					grantItem: id
+					type: type id
+					values: (runner
+							generationValuesFor: type generationLayout
+							layoutBoundary: #maximum)
+					from: catalog
+					forOwner: id
+					using: [ ((pool indexOf: id) - 0.5) / pool size ].
+			self assert: item talentIdentifier equals: id.
+			item equippedSlotIdentifier: spec third.
+			service replaceReadRows: {item} forOwner: id ].
+	service stop.
+	service := nil.
+	self startInventory.
 	reference := catalog talentReferenceAt: 'Gear Talents!D24'.
 	pulse := catalog gadgetFamilyNamed: 'Pulse'.
 	remote := pulse variantNamed: 'Remote'.
@@ -16962,8 +16992,9 @@ CIThatGameLaunchInventoryTest >> testTamperProofArmsAndCoolsDownPerDeployment [
 			true}}
 		do: [ :row | 
 			| encounter radius readyAt shockOn |
-			encounter := CIGearTalentEncounter
-					talent: (catalog talentAt: row first)
+			encounter := service
+					gearTalentEncounterFor: row first
+					forVerifiedUser: row first
 					mode: row second.
 			radius := row third.
 			readyAt := 2 + row fourth.

@@ -2543,3 +2543,11 @@ The linked balance workbook and retained snapshot agree at `Gear Talents!D23:G23
 Ordinary workbook brand chests can roll Trauma. Cherished retains its fixed Perfect talent and typed layout. Both use one equipped encounter rule that returns a status application to the hit enemy. GT interprets the separate cooldown statements as independent timers for Blind and Bleed, shared across targets within the encounter. Other hit regions leave both timers alone. Status duration, Bleed damage and composition with other status effects remain unspecified.
 
 `CIThatGameLaunchInventoryTest>>testTraumaAfterReload` generates, equips and reloads both variants and verifies both modes, region and target eligibility, independent cooldowns, exact expiry and restart, and status applications without inferred durations. The shared catalog runner now checks Cherished.
+
+### Tamper Proof and Perfectly Tamper Proof
+
+The linked balance workbook and retained snapshot agree at `Gear Talents!D24:K24` and `Gear Named + Exotics!D22:G22`. Standard rolls on eligible chests. I24 and Proxy's named row place the fixed Perfect talent on the backpack. F24 groups Decoy with the other eligible Gadgets. The item-specific row and Ubisoft's variant profiles identify Decoy as Perfect-only, and GT retains that distinction. Both variants support Hive, Turret and Remote Pulse.
+
+Live GT already has a two-second arm time in both modes, a three-metre radius and 10- and 8-second per-deployment cooldowns in PvE, and a four-metre radius and 15- and 10-second cooldowns in PvP. H24 and K24 list conflicting PvP arm times of five and three seconds. The existing profile retains both and follows the revised Ubisoft values. Shock duration remains unspecified. [Ubisoft TUY8S3.2 PvP rebalance, page 5](https://canopy.ubisoft.com/AssetLink/7nldd32j3808dc3253uf1lt2l685om77.pdf#page=5)
+
+The extended `CIThatGameLaunchInventoryTest>>testTamperProofArmsAndCoolsDownPerDeployment` generates, equips and reloads a standard chest and Proxy before exercising both modes. It checks eligible and ineligible deployments, arming, range and per-deployment cooldown boundaries. The shared catalog runner uses this check for Proxy. The gameplay rule needed no changes.
