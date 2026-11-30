@@ -2567,3 +2567,11 @@ The linked balance workbook and retained snapshot agree at `Gear Talents!D26:G26
 Live GT already has the documented standard roll, Force Multiplier's fixed Perfect talent, and one shared encounter rule. Any eligible weapon hit starts the window, and a subsequent hit refreshes its expiry without stacking. The workbook leaves overlapping hits and interactions with other damage modifiers unspecified.
 
 `CIThatGameLaunchInventoryTest>>testCombinedArmsAfterReload` generates, equips and reloads both variants and verifies their PvE bonuses, critical and noncritical hits, exact expiry and refresh while active. The shared catalog runner now includes this check for Force Multiplier. The gameplay rule needed no changes.
+
+### Tech Support and Perfect Tech Support
+
+The balance workbook and retained snapshot give 25% total Gadget Damage after a Gadget kill for 25 seconds standard or 27 seconds Perfect at `Gear Talents!D27:G27`. `Gear Named + Exotics!D16:G16` confirms the Perfect profile for Percussive Maintenance. H27 and K27 are blank. Ubisoft's TUY8S3.1 PvP balance table lists the new values as 12% for eight seconds standard and 16% for 12 seconds Perfect. GT now uses those documented PvP values. The later TUY8S3.2 table lists no Tech Support change. [TUY8S3.1 PvP balance table](https://ubi.li/xhDwf) · [TUY8S3.2 PvP balance table](https://canopy.ubisoft.com/AssetLink/7nldd32j3808dc3253uf1lt2l685om77.pdf)
+
+The existing standard roll, fixed Perfect talent and shared encounter rule already match the PvE evidence. A qualifying Gadget kill starts or refreshes the window. Repeated kills do not stack the bonus. Composition with other damage bonuses remains unspecified.
+
+`CIThatGameLaunchInventoryTest>>testTechSupportAfterReload` generates, equips and reloads both variants, then checks both mode profiles, weapon-hit rejection, exact expiry and refresh without stacking. The shared catalog runner now includes this check for Percussive Maintenance.

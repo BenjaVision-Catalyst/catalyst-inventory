@@ -163,16 +163,26 @@ CIWorkbookTalentData class >> registerTamperProofIn: catalog [
 
 { #category : 'registration' }
 CIWorkbookTalentData class >> registerTechSupportIn: catalog [
-	#(#('techSupport' 'Tech Support' 25 'Gadget kills increase total Gadget damage by 25% for 25 seconds.') #('perfectTechSupport' 'Perfect Tech Support' 27 'Gadget kills increase total Gadget damage by 25% for 27 seconds.'))
+	#(#('techSupport' 'Tech Support' 25 8 0.12 'Gadget kills increase total Gadget damage by 25% for 25 seconds.') #('perfectTechSupport' 'Perfect Tech Support' 27 12 0.16 'Gadget kills increase total Gadget damage by 25% for 27 seconds.'))
 		do: [ :row | 
-			catalog
-				registerTalent: (CIItemTalent
-						id: row first
-						name: row second
-						eligibility: #Backpack
-						parameters: {#skillDamageOnGadgetKill -> 0.25.
-								#durationSeconds -> row third} asDictionary
-						comment: row fourth) ]
+			| talent |
+			talent := CIItemTalent
+					id: row first
+					name: row second
+					eligibility: #Backpack
+					parameters: {#skillDamageOnGadgetKill -> 0.25.
+							#durationSeconds -> row third} asDictionary
+					comment: row sixth.
+			talent
+				modeProfile: (CITalentModeProfile
+						status: #documented
+						parameters: {#durationSeconds -> row fourth.
+								#skillDamageOnGadgetKill -> row fifth} asDictionary
+						sources: {'Ubisoft TUY8S3.1 PvP breakdown p. 4'
+									-> 'New PvP Changes: 12% for 8 seconds standard and 16% for 12 seconds Perfect. https://ubi.li/xhDwf'}
+								asDictionary)
+				for: #pvp.
+			catalog registerTalent: talent ]
 ]
 
 { #category : 'workbook data' }

@@ -29,7 +29,7 @@ The sweep covers 85 non-holster workbook pieces. The runner executes shared GT c
 - Perfect Kinetic Momentum — gear.chest.named.Impetus
 - Kill Confirmed — gear.backpack.exotic.Memento
 - Resourceful — gear.backpack.exotic.NinjaBikeMessengerBackpack
-- Perfect Tech Support — gear.backpack.named.PercussiveMaintenance
+- Perfect Tech Support — gear.backpack.named.PercussiveMaintenance (verified after generation and reload)
 - Perfectly Tamper Proof — gear.backpack.named.Proxy (verified after generation and reload)
 - Perfect Creeping Death — gear.backpack.named.TheCourier
 - Perfect Protected Reload — gear.chest.named.Sleight

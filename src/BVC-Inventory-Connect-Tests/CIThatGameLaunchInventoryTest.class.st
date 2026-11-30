@@ -57,7 +57,7 @@ CIThatGameLaunchInventoryTest >> catalogCombatCoverageReport [
 			#cooldownReset
 				-> #(testSkilledGearTalentResetsActiveCooldownsAtDocumentedChances testSkilledGearTalentBanksOnlyOneResetForTheNextGadget testSkilledAfterReload).
 			#damageLifecycle
-				-> #(testGearTalentTimersAndThresholds testTechSupportUsesWorkbookDamageDurationsAndFixedNamedTalent testCombinedArmsAfterReload).
+				-> #(testGearTalentTimersAndThresholds testTechSupportUsesWorkbookDamageDurationsAndFixedNamedTalent testTechSupportAfterReload testCombinedArmsAfterReload).
 			#armorBreak -> #(testUnbreakableAfterReload).
 			#deploymentArming -> #(testTamperProofArmsAndCoolsDownPerDeployment).
 			#statusSpread -> #(testEquippedCreepingDeathSpreadsWithCooldown)}
@@ -17232,6 +17232,72 @@ CIThatGameLaunchInventoryTest >> testTardigradeArmorSystemGeneratesAndReloads [
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testTechSupportAfterReload [
+	| catalog store runner standard specs |
+	catalog := CIGameItemTypes buildCatalog.
+	store := CIInventoryReadStore new.
+	runner := CIGearCatalogRunner new.
+	standard := catalog activeDefinitions
+			detect: [ :type | (catalog talentPoolFor: type id) includes: 'techSupport' ].
+	specs := {{standard id.
+				'techSupport'.
+				#(25 0.25).
+				#(8 0.12)}.
+			#('gear.backpack.named.PercussiveMaintenance' 'perfectTechSupport' #(27 0.25) #(12 0.16))}.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| id type pool item |
+			id := spec second.
+			type := catalog typeAt: spec first.
+			pool := catalog talentPoolFor: type id.
+			item := store
+					grantItem: id
+					type: type id
+					values: (runner
+							generationValuesFor: type generationLayout
+							layoutBoundary: #maximum)
+					from: catalog
+					forOwner: id
+					using: [ ((pool indexOf: id) - 0.5) / pool size ].
+			self assert: item talentIdentifier equals: id.
+			item equippedSlotIdentifier: 'Backpack'.
+			service replaceReadRows: {item} forOwner: id ].
+	service stop.
+	service := nil.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			#(pve pvp)
+				do: [ :mode | 
+					| encounter profile duration bonus |
+					encounter := service
+							gearTalentEncounterFor: spec second
+							forVerifiedUser: spec second
+							mode: mode.
+					profile := mode = #pve ifTrue: [ spec third ] ifFalse: [ spec fourth ].
+					duration := profile first.
+					bonus := profile second.
+					self assert: (encounter totalSkillDamageBonusAt: 0) equals: 0.
+					encounter recordEnemyShotCritical: true at: 0.
+					self assert: (encounter totalSkillDamageBonusAt: 0) equals: 0.
+					encounter recordGadgetKillAt: 1.
+					self assert: (encounter totalSkillDamageBonusAt: 1) closeTo: bonus.
+					self
+						assert: (encounter totalSkillDamageBonusAt: duration + 0.99)
+						closeTo: bonus.
+					self assert: (encounter totalSkillDamageBonusAt: duration + 1) equals: 0.
+					encounter recordGadgetKillAt: duration + 1.
+					encounter recordGadgetKillAt: duration + 2.
+					self
+						assert: (encounter totalSkillDamageBonusAt: duration * 2 + 1)
+						closeTo: bonus.
+					self
+						assert: (encounter totalSkillDamageBonusAt: duration * 2 + 2)
+						equals: 0 ] ]
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testTechSupportUsesWorkbookDamageDurationsAndFixedNamedTalent [
 	| catalog reference named values item |
 	catalog := CIGameItemTypes buildCatalog.
@@ -17254,7 +17320,9 @@ CIThatGameLaunchInventoryTest >> testTechSupportUsesWorkbookDamageDurationsAndFi
 				assert: (encounter totalSkillDamageBonusAt: 40 + row second)
 				equals: 0.25.
 			self assert: (encounter totalSkillDamageBonusAt: 41 + row second) equals: 0.
-			self assert: (talent parametersForMode: #pvp) isNil ].
+			self
+				assert: ((talent modeProfileFor: #pvp) sources
+						includesKey: 'Ubisoft TUY8S3.1 PvP breakdown p. 4') ].
 	named := catalog namedGearReferenceAt: 'Percussive Maintenance'.
 	values := {'minor1'
 				-> (CIGearAttributeRoll attribute: 'gear.minor.criticalHitChance' value: 0.05).
