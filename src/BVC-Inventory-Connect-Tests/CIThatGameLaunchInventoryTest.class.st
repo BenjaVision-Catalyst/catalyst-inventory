@@ -26,7 +26,8 @@ CIThatGameLaunchInventoryTest >> assertSignatureAmmo: grant personal: personal g
 { #category : 'tests' }
 CIThatGameLaunchInventoryTest >> catalogCombatCoverageReport [
 	| checks resultsBySelector |
-	checks := {#obliterate -> #(testObliterateAfterReload).
+	checks := {#intimidate -> #(testIntimidateAfterReload).
+			#obliterate -> #(testObliterateAfterReload).
 			#spark -> #(testSparkAfterReload).
 			#focus -> #(testFocusAfterReload).
 			#gunslinger -> #(testGunslingerAfterReload).
@@ -2866,8 +2867,8 @@ CIThatGameLaunchInventoryTest >> testCatalogCombatCoverageReportsUnimplementedTa
 	counts := Bag new.
 	report do: [ :row | counts add: row third ].
 	self assert: report size equals: 85.
-	self assert: (counts occurrencesOf: #passed) equals: 26.
-	self assert: (counts occurrencesOf: #needsExecutableRule) equals: 45.
+	self assert: (counts occurrencesOf: #passed) equals: 27.
+	self assert: (counts occurrencesOf: #needsExecutableRule) equals: 44.
 	self assert: (counts occurrencesOf: #noTalent) equals: 14.
 	self assert: (counts occurrencesOf: #failed) equals: 0.
 	self
@@ -5791,7 +5792,7 @@ CIThatGameLaunchInventoryTest >> testFixedTalentGearGeneratesAndReloads [
 			'minor2'
 				-> (CIGearAttributeRoll attribute: 'gear.minor.criticalHitDamage' value: 0.10)}
 			asDictionary.
-	cases := #(#('gear.backpack.named.LiquidEngineer' 'perfectBloodsucker' bonusArmorPerStack 0.12 10) #('gear.backpack.named.Backbone' 'perfectlyUnstoppableForce' totalWeaponDamagePerStack 0.07 15) #('gear.backpack.named.AnarchistsCookbook' 'perfectlyWicked' totalWeaponDamage 0.18 27) #('gear.backpack.named.StrategicAlignment' 'perfectShockAndAwe' totalGadgetDamage 0.20 27) #('gear.backpack.named.Lavoisier' 'perfectGalvanize' bonusArmorFractionOfWearerArmor 0.50 10) #('gear.backpack.named.Matador' 'perfectAdrenalineRush' bonusArmorPerStack 0.23 5) #('gear.backpack.named.TheGift' 'perfectVigilance' totalWeaponDamage 0.25 nil) #('gear.backpack.named.Vigil' 'perfectVersatile' closeAmplification 0.45 10) #('gear.backpack.named.DevilsDue' 'perfectClutch' missingArmorRepairFraction 0.025 nil) #('gear.backpack.named.BatteryPack' 'perfectlyCalculated' cooldownReductionFraction 0.15 nil) #('gear.backpack.named.TheSetup' 'perfectlyOpportunistic' damageTakenAmplification 0.15 5) #('gear.backpack.named.Axel' 'perfectEnergize' gadgetTierIncrease 1 15) #('gear.backpack.named.Capn' 'perfectLeadership' bonusArmorFractionOfWearerArmor 0.20 10) #('gear.backpack.named.MommaBadger' 'perfectSafeguard' totalGadgetRepairIncrease 1.60 nil) #('gear.backpack.named.FestiveDelivery' 'fireworksShow' pvpDamageFraction 0.15 nil) #('gear.chest.named.Henri' 'perfectCompanion' totalWeaponDamage 0.20 nil) #('gear.chest.named.HunterKiller' 'perfectIntimidate' totalWeaponDamagePerStack 0.04 nil) #('gear.chest.named.EverydayCarrier' 'perfectlyEfficient' kitRetentionChance 0.75 nil) #('gear.chest.named.Chainkiller' 'perfectHeadhunter' highHeadshotWeaponDamageCapMultiplier 12.50 nil) #('gear.chest.named.Pointman' 'perfectVanguard' shieldInvulnerabilitySeconds 5 nil) #('gear.chest.named.VedmedytsyaVest' 'perfectBraced' weaponHandlingIncrease 0.50 nil) #('gear.chest.named.TheSacrifice' 'perfectGlassCannon' allDamageTakenAmplification 0.60 nil) #('gear.chest.named.DoorKickersKnock' 'perfectSpark' totalWeaponDamage 0.18 20) #('gear.chest.named.CaesarsGuard' 'perfectlySkilled' gadgetCooldownResetChance 0.30 nil) #('gear.chest.named.Closer' 'perfectSpotter' totalGadgetDamageAmplification 0.20 nil) #('gear.chest.named.Cherished' 'perfectTrauma' chestHitCooldownSeconds 20 nil) #('gear.chest.named.Carpenter' 'perfectlyMadBomber' grenadeRadiusIncrease 0.75 nil) #('gear.chest.named.Bober' 'perfectEntrench' armorRepairFraction 0.30 nil) #('gear.chest.named.PristineExample' 'perfectFocus' totalWeaponDamagePerSecond 0.06 nil) #('gear.chest.named.Sleight' 'perfectProtectedReload' selfBonusArmorFraction 0.40 nil) #('gear.chest.named.Combustor' 'perfectlyExplosiveDelivery' initialDelaySeconds 1.5 nil) #('gear.chest.named.Impetus' 'perfectKineticMomentum' maximumStacksPerGadget 18 nil) #('gear.chest.named.Robin' 'perfectGunslinger' totalWeaponDamage 0.28 5) #('gear.chest.named.Benefactor' 'perfectEmpathicResolve' allyDamageBonusRange #(0.03 0.20) 10)).
+	cases := #(#('gear.backpack.named.LiquidEngineer' 'perfectBloodsucker' bonusArmorPerStack 0.12 10) #('gear.backpack.named.Backbone' 'perfectlyUnstoppableForce' totalWeaponDamagePerStack 0.07 15) #('gear.backpack.named.AnarchistsCookbook' 'perfectlyWicked' totalWeaponDamage 0.18 27) #('gear.backpack.named.StrategicAlignment' 'perfectShockAndAwe' totalGadgetDamage 0.20 27) #('gear.backpack.named.Lavoisier' 'perfectGalvanize' bonusArmorFractionOfWearerArmor 0.50 10) #('gear.backpack.named.Matador' 'perfectAdrenalineRush' bonusArmorPerStack 0.23 5) #('gear.backpack.named.TheGift' 'perfectVigilance' totalWeaponDamage 0.25 nil) #('gear.backpack.named.Vigil' 'perfectVersatile' closeAmplification 0.45 10) #('gear.backpack.named.DevilsDue' 'perfectClutch' missingArmorRepairFraction 0.025 nil) #('gear.backpack.named.BatteryPack' 'perfectlyCalculated' cooldownReductionFraction 0.15 nil) #('gear.backpack.named.TheSetup' 'perfectlyOpportunistic' damageTakenAmplification 0.15 5) #('gear.backpack.named.Axel' 'perfectEnergize' gadgetTierIncrease 1 15) #('gear.backpack.named.Capn' 'perfectLeadership' bonusArmorFractionOfWearerArmor 0.20 10) #('gear.backpack.named.MommaBadger' 'perfectSafeguard' totalGadgetRepairIncrease 1.60 nil) #('gear.backpack.named.FestiveDelivery' 'fireworksShow' pvpDamageFraction 0.15 nil) #('gear.chest.named.Henri' 'perfectCompanion' totalWeaponDamage 0.20 nil) #('gear.chest.named.HunterKiller' 'perfectIntimidate' weaponDamageAmplificationPerStack 0.04 nil) #('gear.chest.named.EverydayCarrier' 'perfectlyEfficient' kitRetentionChance 0.75 nil) #('gear.chest.named.Chainkiller' 'perfectHeadhunter' highHeadshotWeaponDamageCapMultiplier 12.50 nil) #('gear.chest.named.Pointman' 'perfectVanguard' shieldInvulnerabilitySeconds 5 nil) #('gear.chest.named.VedmedytsyaVest' 'perfectBraced' weaponHandlingIncrease 0.50 nil) #('gear.chest.named.TheSacrifice' 'perfectGlassCannon' allDamageTakenAmplification 0.60 nil) #('gear.chest.named.DoorKickersKnock' 'perfectSpark' totalWeaponDamage 0.18 20) #('gear.chest.named.CaesarsGuard' 'perfectlySkilled' gadgetCooldownResetChance 0.30 nil) #('gear.chest.named.Closer' 'perfectSpotter' totalGadgetDamageAmplification 0.20 nil) #('gear.chest.named.Cherished' 'perfectTrauma' chestHitCooldownSeconds 20 nil) #('gear.chest.named.Carpenter' 'perfectlyMadBomber' grenadeRadiusIncrease 0.75 nil) #('gear.chest.named.Bober' 'perfectEntrench' armorRepairFraction 0.30 nil) #('gear.chest.named.PristineExample' 'perfectFocus' totalWeaponDamagePerSecond 0.06 nil) #('gear.chest.named.Sleight' 'perfectProtectedReload' selfBonusArmorFraction 0.40 nil) #('gear.chest.named.Combustor' 'perfectlyExplosiveDelivery' initialDelaySeconds 1.5 nil) #('gear.chest.named.Impetus' 'perfectKineticMomentum' maximumStacksPerGadget 18 nil) #('gear.chest.named.Robin' 'perfectGunslinger' totalWeaponDamage 0.28 5) #('gear.chest.named.Benefactor' 'perfectEmpathicResolve' allyDamageBonusRange #(0.03 0.20) 10)).
 	self
 		assert: (((catalog talentAt: 'perfectGunslinger') parametersForMode: #pvp)
 				at: #totalWeaponDamage)
@@ -7650,6 +7651,86 @@ CIThatGameLaunchInventoryTest >> testInstalledModEffectsUseWorkbookMagazineAndOw
 			catalogue: catalog modCatalogue.
 	self assertEmpty: report contributions.
 	self assert: report unresolved equals: #(#('vest' 'gearMod' 'missing-mod'))
+]
+
+{ #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testIntimidateAfterReload [
+	| catalog store runner standard specs |
+	catalog := CIGameItemTypes buildCatalog.
+	store := CIInventoryReadStore new.
+	runner := CIGearCatalogRunner new.
+	standard := catalog activeDefinitions
+			detect: [ :type | (catalog talentPoolFor: type id) includes: 'intimidate' ].
+	specs := {{standard id.
+				'intimidate'.
+				9.
+				9}.
+			#('gear.chest.named.HunterKiller' 'perfectIntimidate' 10 12)}.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| id type pool item |
+			id := spec second.
+			type := catalog typeAt: spec first.
+			pool := catalog talentPoolFor: type id.
+			item := store
+					grantItem: id
+					type: type id
+					values: (runner
+							generationValuesFor: type generationLayout
+							layoutBoundary: #maximum)
+					from: catalog
+					forOwner: id
+					using: [ ((pool indexOf: id) - 0.5) / pool size ].
+			self assert: item talentIdentifier equals: id.
+			item equippedSlotIdentifier: 'Chest'.
+			service replaceReadRows: {item} forOwner: id ].
+	service stop.
+	service := nil.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			#(pve pvp)
+				do: [ :mode | 
+					| encounter cap step multiplier |
+					encounter := service
+							gearTalentEncounterFor: spec second
+							forVerifiedUser: spec second
+							mode: mode.
+					cap := mode = #pve ifTrue: [ spec third ] ifFalse: [ spec fourth ].
+					step := mode = #pve ifTrue: [ 1.04 ] ifFalse: [ 1.02 ].
+					multiplier := [ :distance :time | 
+						encounter
+							intimidateWeaponDamageMultiplierAgainstEnemyAtDistanceMetres: distance
+							at: time ].
+					self assert: (multiplier value: 5 value: 0) equals: 1.
+					encounter recordIntimidateBonusArmorPresent: true at: 1.
+					self assert: (multiplier value: 10 value: 1.99) equals: 1.
+					self
+						assert: (multiplier value: 10 value: 2)
+						closeTo: (step raisedToInteger: 3).
+					self assert: (multiplier value: 10.01 value: 2) equals: 1.
+					self assert: (multiplier value: nil value: 2) equals: 1.
+					encounter recordIntimidateBonusArmorPresent: true at: 2.5.
+					self
+						assert: (multiplier value: 0 value: 3)
+						closeTo: (step raisedToInteger: 6).
+					self
+						assert: (multiplier value: 10 value: 4)
+						closeTo: (step raisedToInteger: 9).
+					self
+						assert: (multiplier value: 10 value: 5)
+						closeTo: (step raisedToInteger: cap).
+					self
+						assert: (multiplier value: 10 value: 10)
+						closeTo: (step raisedToInteger: cap).
+					encounter recordIntimidateBonusArmorPresent: false at: 10.
+					self assert: (multiplier value: 10 value: 10) equals: 1.
+					encounter recordIntimidateBonusArmorPresent: true at: 10.
+					self assert: (multiplier value: 10 value: 10.99) equals: 1.
+					self
+						assert: (multiplier value: 10 value: 11)
+						closeTo: (step raisedToInteger: 3) ] ]
 ]
 
 { #category : 'tests' }
@@ -12407,7 +12488,7 @@ CIThatGameLaunchInventoryTest >> testRegularFamilyGearGeneratesAndReloads [
 		replaceRows: (store allRowsForOwner: 'families')
 		forOwner: 'families'.
 	restored := (CIInventorySnapshotStore at: path) allRowsForOwner: 'families'.
-	self assert: restored size equals: 1028.
+	self assert: restored size equals: 1065.
 	restored
 		do: [ :row | 
 			self

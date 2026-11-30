@@ -2408,3 +2408,11 @@ The linked balance workbook and retained migration snapshot agree at `Gear Talen
 Live GT already matches those values through one shared encounter rule. Standard Obliterate can roll on ordinary workbook brand chests, and Equalizer has fixed Perfect Obliterate. The existing rule expires stacks individually and discards hits at cap without refreshing existing stacks. The workbook leaves at-cap refresh and composition with other bonuses unspecified. This reconciliation adds verification without changing the rule.
 
 `CIThatGameLaunchInventoryTest>>testObliterateAfterReload` generates, equips and reloads a standard chest and Equalizer. It verifies noncritical hits, the per-hit bonus, both mode caps, staggered expiry, hits at cap and restacking at the exact expiry boundary. Equalizer now uses this check in the shared catalog runner.
+
+### Intimidate and Perfect Intimidate
+
+The linked balance workbook matches the retained snapshot at `Gear Talents!D8:G8`, `K8` and Hunter-Killer's row at `Gear Named + Exotics!D29:G29`. F8, K8 and G29 call the effect total Weapon Damage. G8 explicitly corrects the classification and gives exponential examples. GT uses that correction in both modes and preserves the original source text. The multiplier is 1.04 per stack in PvE and 1.02 per stack in PvP. Standard and Perfect cap at nine and ten stacks in PvE, and nine and twelve in PvP. G29 agrees with the Perfect PvE values.
+
+Ordinary workbook brand chests can roll Intimidate. Hunter-Killer retains its fixed Perfect talent and typed layout. Both use one encounter rule that gains three stacks per full second of continuous Bonus Armor and applies the multiplier to enemies at distances up to and including ten metres. Losing Bonus Armor clears all stacks. The caller reports Bonus Armor presence and enemy distance. The workbook leaves composition with other damage modifiers unspecified.
+
+`CIThatGameLaunchInventoryTest>>testIntimidateAfterReload` generates, equips and reloads both variants. It verifies both modes, full-second accrual, the inclusive distance boundary, exponential scaling, caps, loss of Bonus Armor and fresh accrual after it returns. The shared catalog runner now checks Hunter-Killer.

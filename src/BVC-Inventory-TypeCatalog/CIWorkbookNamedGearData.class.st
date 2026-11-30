@@ -942,10 +942,19 @@ CIWorkbookNamedGearData class >> registerFixedTalentChestsIn: catalog [
 		parameters: {#condition -> #hasBonusArmor.
 				#stacksPerSecond -> 3.
 				#maximumStacks -> 10.
-				#totalWeaponDamagePerStack -> 0.04.
+				#weaponDamageAmplificationPerStack -> 0.04.
 				#enemyRadiusMetres -> 10.
 				#clearStacksOnBonusArmorLoss -> true} asDictionary
 		in: catalog.
+	(catalog talentAt: 'perfectIntimidate')
+		modeProfile: (CITalentModeProfile
+				status: #documented
+				parameters: {#weaponDamageAmplificationPerStack -> 0.02.
+						#maximumStacks -> 12} asDictionary
+				sources: {'Gear Talents!K8'
+							-> ((catalog talentReferenceAt: 'Gear Talents!D8') fieldAt: #dzPvpDescription)}
+						asDictionary)
+		for: #pvp.
 	self
 		registerFixedTalentGear: (catalog namedGearReferenceAt: 'Everyday Carrier')
 		minors: minors
