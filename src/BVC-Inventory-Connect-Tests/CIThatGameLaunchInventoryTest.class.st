@@ -7197,9 +7197,12 @@ CIThatGameLaunchInventoryTest >> testGadgetUpgradeAddsCountAndPreservesUnspecifi
 	stats := type workbookVariantDefinition
 			knownStatsAtTier: 6
 			withSpecializationUpgrades: upgrades.
-	self deny: (stats includesKey: 'Ammo').
-	self deny: (stats includesKey: 'Damage').
-	self assert: stats equals: (type statsAtUtilityTier: 6)
+	self assert: (stats at: 'Ammo') equals: 10.
+	self assert: (stats at: 'Damage') closeTo: 729985 * 1.90 * 1.10.
+	self assert: (stats at: 'PvP Damage') equals: (base at: 'PvP Damage').
+	self
+		assert: ((((catalog gadgetFamilyNamed: 'Chem Launcher') variantNamed: 'Reinforcer')
+				trackNamed: 'Repair Over Time') magnitudeAtTier: 1) isNil
 ]
 
 { #category : 'tests' }
@@ -22106,6 +22109,84 @@ CIThatGameLaunchInventoryTest >> testWorkbookGadgetTiersKeepMissingAndOvercharge
 	self assert: (repair rawValueAtTier: 1) isNil.
 	self assert: (repair magnitudeAtTier: 1) isNil.
 	self should: [ scanner knownStatsAtTier: 7 ] raise: Error
+]
+
+{ #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testWorkbookGadgetUtilityAndOverchargeAfterReload [
+	| catalog variants owner path store gadgets gear weapon pool restored tier specs ruleCount |
+	self timeLimit: 60 seconds.
+	catalog := self catalogWithPrototypeGearFixtures.
+	variants := catalog gadgetFamilies flatCollect: #variants.
+	self assert: variants size equals: 43.
+	owner := 'gadget-tier-sweep'.
+	path := (directory / 'gadget-tier-sweep.ston') fullName.
+	store := CIInventorySnapshotStore at: path.
+	gadgets := variants
+			collect: [ :variant | 
+				| id |
+				id := CIWorkbookGadgetData identifierFor: variant.
+				store
+					grantItem: id
+					type: id
+					values: Dictionary new
+					from: catalog
+					forOwner: owner ].
+	gear := self
+			gearRowsForFamily: 'morrowWorks'
+			slots: #('Mask' 'Chest' 'Backpack' 'Gloves' 'KneePads')
+			catalogue: catalog.
+	pool := catalog talentPoolFor: 'weapon.assaultRifle.ACR'.
+	weapon := store
+			grantItem: 'weapon'
+			type: 'weapon.assaultRifle.ACR'
+			values: {'weaponDamage' -> 0.10} asDictionary
+			from: catalog
+			forOwner: owner
+			using: [ ((pool indexOf: 'futurePerfect') - 0.5) / pool size ].
+	weapon equippedSlotIdentifier: 'RangedWeapon'.
+	store replaceRows: gadgets , gear , {weapon} forOwner: owner.
+	restored := (CIInventorySnapshotStore at: path) allRowsForOwner: owner.
+	tier := CIInventoryProfileGraph workbookGadgetTierForRows: restored.
+	self assert: tier equals: 5.
+	weapon := restored detect: [ :row | row itemIdentifier = 'weapon' ].
+	self assert: weapon talentIdentifier equals: 'futurePerfect'.
+	specs := #(#('Smart Cover' 'Precision' 'Radius' 6 9 9.6 12) #('Sticky Bomb' 'Burn' 'Burn duration' 4.5 9 9.9 13.5) #('Trap' 'Shock' 'Traps' 6 14 16 18) #('Trap' 'Shrapnel' 'Damage' 663623 995434.5 1061796.8 1327246) #('Decoy' 'Holographic Distraction' 'Duration' 15 26.25 28.5 28.5) #('Turret' 'Sniper' 'Ammo' 3 13 15 18) #('Hive' 'Artificer' 'Skill Refresh' 3 13 15 25) #('Chem Launcher' 'Reinforcer' 'Cloud Duration' 5 5 5 10) #('Firefly' 'Blinder' 'Max Targets' 3 8 9 13) #('Seeker' 'Mender' 'Healing' 17918 35836 39419.6 46586.8) #('Shield' 'Bulwark' 'Active / Regeneration' 79635 159270 175197 477810)).
+	ruleCount := 0.
+	variants
+		do: [ :definition | 
+			| id gadget variant encounter snapshots |
+			id := CIWorkbookGadgetData identifierFor: definition.
+			gadget := restored detect: [ :row | row itemIdentifier = id ].
+			variant := (catalog typeAt: gadget definitionIdentifier)
+					workbookVariantDefinition.
+			self assert: variant identicalTo: definition.
+			encounter := CIGadgetEncounter
+					variant: variant
+					baseTier: tier
+					weapon: weapon itemIdentifier
+					talent: (catalog talentAt: weapon talentIdentifier).
+			self assert: (encounter activeOverchargeRuleAt: 0) isNil.
+			snapshots := OrderedCollection with: (encounter statsAt: 0).
+			self assert: (encounter recordWeaponKillFrom: 'weapon' at: 0).
+			self assert: (encounter effectiveTierAt: 0) equals: 6.
+			self assert: (encounter activeOverchargeRuleAt: 0) isNil.
+			snapshots add: (encounter statsAt: 0).
+			self assert: (encounter recordWeaponKillFrom: 'weapon' at: 1).
+			self assert: (encounter effectiveTierAt: 1) equals: #overcharge.
+			(encounter activeOverchargeRuleAt: 1)
+				ifNotNil: [ ruleCount := ruleCount + 1 ].
+			snapshots add: (encounter statsAt: 1).
+			self assert: (encounter effectiveTierAt: 16) equals: tier.
+			self assert: (encounter activeOverchargeRuleAt: 16) isNil.
+			(specs
+				select: [ :spec | spec first = variant familyName and: [ spec second = variant name ] ])
+				do: [ :spec | 
+					self
+						assert: ((variant trackNamed: spec third) magnitudeAtTier: 0)
+						closeTo: spec fourth.
+					snapshots
+						withIndexDo: [ :stats :index | self assert: (stats at: spec third) closeTo: (spec at: index + 4) ] ] ].
+	self assert: ruleCount equals: 9
 ]
 
 { #category : 'tests' }

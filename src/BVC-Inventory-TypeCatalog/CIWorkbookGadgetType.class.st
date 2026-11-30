@@ -36,6 +36,7 @@ CIWorkbookGadgetType >> displayValue: value unit: unit [
 	unit = #metres ifTrue: [ ^ number , ' m' ].
 	unit = #multiplier ifTrue: [ ^ number , 'x' ].
 	unit = #fraction ifTrue: [ ^ (value * 100) asString , '%' ].
+	unit = #hitPointsPerSecond ifTrue: [ ^ number , ' HP/s' ].
 	^ number
 ]
 

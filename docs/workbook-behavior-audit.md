@@ -2903,3 +2903,18 @@ The retained Brandsets sheet has 37 rows and 222 one-, two-, and three-piece bon
 | Zwiadowka Sp. z o.o. | K38 15% → 10%, L38 24% → 14% | TUY8S3.2 p. 2 |
 
 The shared `testWorkbookBrandThresholdsInBothModesAfterReload` generates and equips three non-holster pieces per brand, reloads them from an Inventory snapshot, and checks zero through three pieces in both modes. It verifies the active modifier counts, values and units, including flat Utility tiers and Electrique's revised PvP Hazard Protection label.
+
+### Skill List Utility and Overcharge reconciliation
+
+The retained and linked Skill List snapshots agree across the populated A:M cells. The main table covers 43 variants across 12 Gadget families. Its Decoy values at C61:K64 also match the repeated block at C413:K416. Live GT preserved all 270 stat track labels, bases and tier cells, including blank cells, in the C15:K284 comparison. The gap was in evaluation. Numeric values present in the source text were unresolved at runtime for 94 tracks.
+
+GT now resolves 519 explicit percentage increases relative to their dimensional base and 133 flat additions to counts or seconds. The operations preserve the workbook text and keep Overcharge separate from Utility 6. An independent live GT comparison checked all 652 calculated cells against the workbook. The rows below record the scope.
+
+- Relative increases at rows 15, 20–21, 27, 31–32, 35, 37, 39–40, 45–46, 50, 56, 62–64, 87–88, 91–93, 95, 102–103, 109–110, 112, 119, 121–122, 127, 129–130, 138, 140, 145, 147, 149, 153, 155, 163–165, 171, 174–175, 180–182, 186–188, 193–194, 199–200, 204–205, 209–210, 217–219, 225, 231–232, 263–264, 268–269, 273–275, 282.
+- Flat additions at rows 44, 51, 57, 104, 111, 118, 126, 137, 144, 152, 159, 161, 169, 178, 184, 191, 197, 202, 226.
+
+D56 supplies Shrapnel Trap's comma-formatted damage base. D231, D263 and D264 supply Mender healing and Bulwark regeneration in HP/s. GT now retains the rate unit in the inspector. The existing nine named Overcharge rules and the Skill Haste conversion remain in place.
+
+Missing bases, unclear units, and unresolved conversions stay open. Examples include Incinerator cone angle at E99:K99, Sniper Turret rate of fire at K106, Banshee charge speed in K80's cooldown row, Bombardier's unitless radius increment at K250, and the Striker Shield Buff Strength conversion in E277:K277. Percentage-point interpretation for the remaining ambiguous fractional tracks and stacking with Expertise or external modifiers also remain open.
+
+`testWorkbookGadgetUtilityAndOverchargeAfterReload` generates and reloads all 43 Gadgets. It derives Utility 5 from the restored equipment, reaches Utility 6 and Overcharge through Future Perfect, and checks return to Utility 5 at expiry. It verifies representative calculations from each changed family and activation of the nine named Overcharge rules only during Overcharge.
