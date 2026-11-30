@@ -2797,3 +2797,17 @@ Live GT had the four fixed catalog profiles below but lacked equipped encounter 
 The caller supplies movement and status events and applies the returned effects. PvP remains unspecified for Sawyer's Kneepads, NinjaBike Messenger Kneepads and Snow Machine. The workbook leaves Sawyer's interrupted-movement timing, Escape Plan internal priority, Parkour refresh and other modifier interactions unspecified. [TUY8S3.2 PvP balance table, p. 3](https://canopy.ubisoft.com/AssetLink/7nldd32j3808dc3253uf1lt2l685om77.pdf#page=3)
 
 `CIThatGameLaunchInventoryTest>>testNamedGearMovementAfterReload` checks all four generated and reloaded items. It verifies stationary accrual, cap and expiry, Escape Plan's timed and flat profiles, the Parkour reload marker and the documented Snow Machine trigger. The shared catalog runner checks all four.
+
+### Named and exotic gear batch 5
+
+Live GT had fixed catalog profiles for these talents. The equipped encounter rejected all three as unsupported.
+
+| Item | Workbook evidence | Verified behavior |
+| --- | --- | --- |
+| Overdogs | Gear Named + Exotics F105:K105 | Weakest Link amplifies Weapon Damage by 30% against members of the lowest-ranked tier in the current combat snapshot. The workbook lists tiers one and two and gives other enemies or Gadget proxies the tier-three fallback. |
+| Blacklisters | Gear Named + Exotics D125:G125 | Ostracize marks one shot enemy for 15 seconds. While marked, that enemy deals 600% additional damage to the wearer, and the wearer deals 20% additional damage to other active enemies. Expiry, marked enemy death, or a single remaining hostile clears the mark. |
+| Turmoil | Gear Named + Exotics D63:G63 | Bewildered redirects half of weapon damage to one distinct enemy within 30 metres. Armor Plates and the absence of an eligible recipient leave the full damage on the original target. |
+
+The caller supplies active hostiles, roles, or an ordered recipient list. GT retains an active Ostracize mark when the wearer shoots another enemy. For Bewildered it uses the first eligible recipient in caller order. The workbook leaves recipient priority, separate PvP values, and cross-talent modifier ordering unspecified.
+
+`CIThatGameLaunchInventoryTest>>testNamedGearTargetingAfterReload` generates, equips, and reloads all three items, then exercises their eligibility and boundary conditions through the Inventory service's gear encounters. The catalog runner checks the three mechanics.

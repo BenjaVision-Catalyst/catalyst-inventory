@@ -26,7 +26,10 @@ CIThatGameLaunchInventoryTest >> assertSignatureAmmo: grant personal: personal g
 { #category : 'tests' }
 CIThatGameLaunchInventoryTest >> catalogCombatCoverageReport [
 	| checks resultsBySelector |
-	checks := {#standYourGround -> #(testNamedGearMovementAfterReload).
+	checks := {#weakestLink -> #(testNamedGearTargetingAfterReload).
+			#ostracize -> #(testNamedGearTargetingAfterReload).
+			#bewildered -> #(testNamedGearTargetingAfterReload).
+			#standYourGround -> #(testNamedGearMovementAfterReload).
 			#escapePlan -> #(testNamedGearMovementAfterReload).
 			#parkour -> #(testNamedGearMovementAfterReload).
 			#flurry -> #(testNamedGearMovementAfterReload).
@@ -3115,15 +3118,15 @@ CIThatGameLaunchInventoryTest >> testCatalogCombatCoverageReportsUnimplementedTa
 	counts := Bag new.
 	report do: [ :row | counts add: row third ].
 	self assert: report size equals: 85.
-	self assert: (counts occurrencesOf: #passed) equals: 65.
-	self assert: (counts occurrencesOf: #needsExecutableRule) equals: 6.
+	self assert: (counts occurrencesOf: #passed) equals: 68.
+	self assert: (counts occurrencesOf: #needsExecutableRule) equals: 3.
 	self assert: (counts occurrencesOf: #noTalent) equals: 14.
 	self assert: (counts occurrencesOf: #failed) equals: 0.
 	self
 		assert: (report detect: [ :row | row second = 'Combat Medic' ]) third
 		equals: #passed.
 	self
-		assert: (report detect: [ :row | row second = 'Weakest Link' ]) third
+		assert: (report detect: [ :row | row second = 'Chemical Agent' ]) third
 		equals: #needsExecutableRule
 ]
 
@@ -11104,6 +11107,179 @@ CIThatGameLaunchInventoryTest >> testNamedGearReferencesPreserveSplitRowsAndExpo
 	self assert: gloves gearSlotIdentifier equals: 'Gloves'.
 	self assert: gloves rolledAttributes first value equals: 0.16.
 	self assertEmpty: gloves modSlots
+]
+
+{ #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testNamedGearTargetingAfterReload [
+	| catalog runner store lookup ids encounter roles hostiles |
+	catalog := CIGameItemTypes buildCatalog.
+	runner := CIGearCatalogRunner new.
+	store := CIInventoryReadStore new.
+	ids := #('gear.gloves.exotic.Overdogs' 'gear.kneepads.exotic.Blacklisters' 'gear.kneepads.named.Turmoil').
+	self startInventory.
+	ids
+		do: [ :id | 
+			| type item |
+			type := catalog typeAt: id.
+			item := store
+					grantItem: id
+					type: id
+					values: (runner
+							generationValuesFor: type generationLayout
+							layoutBoundary: #maximum)
+					from: catalog
+					forOwner: id.
+			self assert: item talentIdentifier equals: type fixedTalent id.
+			item equippedSlotIdentifier: item gearSlotIdentifier.
+			service replaceReadRows: {item} forOwner: id ].
+	service stop.
+	service := nil.
+	self startInventory.
+	lookup := [ :index :mode | 
+		service
+			gearTalentEncounterFor: (ids at: index)
+			forVerifiedUser: (ids at: index)
+			mode: mode ].
+
+	encounter := lookup value: 1 value: #pve.
+	roles := {'a' -> #hunter.
+			'b' -> #engineer.
+			'c' -> #other.
+			'd' -> #other} asDictionary.
+	self
+		assert: (encounter weakestLinkWeaponDamageMultiplierFor: 'a' hostilesInCombat: roles)
+		equals: 1.
+	self
+		assert: (encounter weakestLinkWeaponDamageMultiplierFor: 'b' hostilesInCombat: roles)
+		equals: 1.
+	self
+		assert: (encounter weakestLinkWeaponDamageMultiplierFor: 'c' hostilesInCombat: roles)
+		closeTo: 1.3.
+	self
+		assert: (encounter weakestLinkWeaponDamageMultiplierFor: 'd' hostilesInCombat: roles)
+		closeTo: 1.3.
+	self
+		assert: (encounter
+				weakestLinkWeaponDamageMultiplierFor: 'missing'
+				hostilesInCombat: roles)
+		equals: 1.
+	roles
+		removeKey: 'c';
+		removeKey: 'd'.
+	self
+		assert: (encounter weakestLinkWeaponDamageMultiplierFor: 'b' hostilesInCombat: roles)
+		closeTo: 1.3.
+	roles removeKey: 'b'.
+	self
+		assert: (encounter weakestLinkWeaponDamageMultiplierFor: 'a' hostilesInCombat: roles)
+		closeTo: 1.3.
+
+	encounter := lookup value: 2 value: #pve.
+	hostiles := #('a' 'b' 'c').
+	self
+		deny: (encounter
+				recordOstracizeEnemyShot: 'missing'
+				hostilesInCombat: hostiles
+				at: 0).
+	self
+		assert: (encounter
+				recordOstracizeEnemyShot: 'a'
+				hostilesInCombat: hostiles
+				at: 0).
+	self
+		deny: (encounter
+				recordOstracizeEnemyShot: 'b'
+				hostilesInCombat: hostiles
+				at: 1).
+	self
+		assert: (encounter
+				ostracizeDamageTakenMultiplierFrom: 'a'
+				hostilesInCombat: hostiles
+				at: 1)
+		equals: 7.
+	self
+		assert: (encounter
+				ostracizeDamageTakenMultiplierFrom: 'b'
+				hostilesInCombat: hostiles
+				at: 1)
+		equals: 1.
+	self
+		assert: (encounter
+				ostracizeDamageDealtMultiplierTo: 'a'
+				hostilesInCombat: hostiles
+				at: 1)
+		equals: 1.
+	self
+		assert: (encounter
+				ostracizeDamageDealtMultiplierTo: 'b'
+				hostilesInCombat: hostiles
+				at: 14.99)
+		closeTo: 1.2.
+	self
+		assert: (encounter
+				ostracizeDamageDealtMultiplierTo: 'b'
+				hostilesInCombat: hostiles
+				at: 15)
+		equals: 1.
+	self
+		assert: (encounter
+				recordOstracizeEnemyShot: 'a'
+				hostilesInCombat: hostiles
+				at: 15).
+	hostiles := #('b' 'c').
+	self
+		assert: (encounter
+				ostracizeDamageDealtMultiplierTo: 'b'
+				hostilesInCombat: hostiles
+				at: 16)
+		equals: 1.
+	self
+		assert: (encounter
+				recordOstracizeEnemyShot: 'b'
+				hostilesInCombat: hostiles
+				at: 16).
+	self
+		deny: (encounter
+				recordOstracizeEnemyShot: 'b'
+				hostilesInCombat: #('b')
+				at: 17).
+	self
+		assert: (encounter
+				ostracizeDamageTakenMultiplierFrom: 'b'
+				hostilesInCombat: #('b')
+				at: 17)
+		equals: 1.
+	self
+		assert: (encounter
+				recordOstracizeEnemyShot: 'c'
+				hostilesInCombat: hostiles
+				at: 17).
+
+	encounter := lookup value: 3 value: #pve.
+	self
+		assert: (encounter
+				bewilderedWeaponDamage: 100
+				to: 'a'
+				armorPlates: false
+				orderedOtherEnemiesAtDistances: {'b' -> 30.01})
+		equals: {'a' -> 100} asDictionary.
+	self
+		assert: (encounter
+				bewilderedWeaponDamage: 100
+				to: 'a'
+				armorPlates: true
+				orderedOtherEnemiesAtDistances: {'b' -> 10})
+		equals: {'a' -> 100} asDictionary.
+	self
+		assert: (encounter
+				bewilderedWeaponDamage: 100
+				to: 'a'
+				armorPlates: false
+				orderedOtherEnemiesAtDistances: {'a' -> 0.
+						'b' -> 30.
+						'c' -> 10})
+		equals: {'a' -> 50.
+				'b' -> 50} asDictionary
 ]
 
 { #category : 'tests' }
