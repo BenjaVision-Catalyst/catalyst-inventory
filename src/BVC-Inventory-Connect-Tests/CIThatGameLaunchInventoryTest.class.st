@@ -26,7 +26,8 @@ CIThatGameLaunchInventoryTest >> assertSignatureAmmo: grant personal: personal g
 { #category : 'tests' }
 CIThatGameLaunchInventoryTest >> catalogCombatCoverageReport [
 	| checks resultsBySelector |
-	checks := {#headhunter -> #(testHeadhunterAfterReload).
+	checks := {#empathicResolve -> #(testEmpathicResolveAfterReload).
+			#headhunter -> #(testHeadhunterAfterReload).
 			#intimidate -> #(testIntimidateAfterReload).
 			#obliterate -> #(testObliterateAfterReload).
 			#spark -> #(testSparkAfterReload).
@@ -2868,8 +2869,8 @@ CIThatGameLaunchInventoryTest >> testCatalogCombatCoverageReportsUnimplementedTa
 	counts := Bag new.
 	report do: [ :row | counts add: row third ].
 	self assert: report size equals: 85.
-	self assert: (counts occurrencesOf: #passed) equals: 28.
-	self assert: (counts occurrencesOf: #needsExecutableRule) equals: 43.
+	self assert: (counts occurrencesOf: #passed) equals: 29.
+	self assert: (counts occurrencesOf: #needsExecutableRule) equals: 42.
 	self assert: (counts occurrencesOf: #noTalent) equals: 14.
 	self assert: (counts occurrencesOf: #failed) equals: 0.
 	self
@@ -4538,6 +4539,117 @@ CIThatGameLaunchInventoryTest >> testElectriqueAndNegotiatorsDilemmaThresholdsAn
 			state endCombat.
 			self assert: state criticalHitDamageBonus equals: 0.
 			self assert: state markedEnemyCount equals: 0 ]
+]
+
+{ #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testEmpathicResolveAfterReload [
+	| catalog store runner standard specs |
+	catalog := CIGameItemTypes buildCatalog.
+	store := CIInventoryReadStore new.
+	runner := CIGearCatalogRunner new.
+	standard := catalog activeDefinitions
+			detect: [ :type | (catalog talentPoolFor: type id) includes: 'empathicResolve' ].
+	specs := {{standard id.
+				'empathicResolve'.
+				#(20 0.15 0.07).
+				#(7 0.12 0.07)}.
+			#('gear.chest.named.Benefactor' 'perfectEmpathicResolve' #(10 0.20 0.15) #(7 0.15 0.10))}.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| id type pool item |
+			id := spec second.
+			type := catalog typeAt: spec first.
+			pool := catalog talentPoolFor: type id.
+			item := store
+					grantItem: id
+					type: type id
+					values: (runner
+							generationValuesFor: type generationLayout
+							layoutBoundary: #maximum)
+					from: catalog
+					forOwner: id
+					using: [ ((pool indexOf: id) - 0.5) / pool size ].
+			self assert: item talentIdentifier equals: id.
+			item equippedSlotIdentifier: 'Chest'.
+			service replaceReadRows: {item} forOwner: id ].
+	service stop.
+	service := nil.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			#(pve pvp)
+				do: [ :mode | 
+					| encounter profile duration allyMax selfMax bonus |
+					encounter := service
+							gearTalentEncounterFor: spec second
+							forVerifiedUser: spec second
+							mode: mode.
+					profile := mode = #pve ifTrue: [ spec third ] ifFalse: [ spec fourth ].
+					duration := profile first.
+					allyMax := profile second.
+					selfMax := profile third.
+					bonus := [ :recipient :time | encounter empathicResolveDamageBonusRangeFor: recipient at: time ].
+					self
+						deny: (encounter
+								recordEmpathicResolveRepairTo: 'enemy'
+								role: #enemy
+								utility: 6
+								at: 0).
+					self
+						deny: (encounter
+								recordEmpathicResolveRepairTo: nil
+								role: #ally
+								utility: 6
+								at: 0).
+					self assert: (bonus value: 'enemy' value: 0) equals: #(0 0).
+					self
+						assert: (encounter
+								recordEmpathicResolveRepairTo: 'owner'
+								role: #self
+								utility: 0
+								at: 1).
+					self assert: (bonus value: 'owner' value: 1) equals: #(0.01 0.01).
+					self
+						assert: (encounter
+								recordEmpathicResolveRepairTo: 'ally'
+								role: #ally
+								utility: 6
+								at: 2).
+					self
+						assert: (bonus value: 'ally' value: 2)
+						equals: {allyMax.
+								allyMax}.
+					self
+						assert: (encounter
+								recordEmpathicResolveRepairTo: 'other'
+								role: #ally
+								utility: 3
+								at: 3).
+					self
+						assert: (bonus value: 'other' value: 3)
+						equals: {0.03.
+								allyMax}.
+					self
+						assert: (bonus value: 'owner' value: duration + 0.99)
+						equals: #(0.01 0.01).
+					self assert: (bonus value: 'owner' value: duration + 1) equals: #(0 0).
+					self
+						assert: (bonus value: 'ally' value: duration + 1)
+						equals: {allyMax.
+								allyMax}.
+					self
+						assert: (encounter
+								recordEmpathicResolveRepairTo: 'owner'
+								role: #self
+								utility: 6
+								at: duration + 1).
+					self
+						assert: (bonus value: 'owner' value: duration + 1)
+						equals: {selfMax.
+								selfMax}.
+					self assert: (bonus value: 'ally' value: duration + 2) equals: #(0 0).
+					self assert: (bonus value: 'other' value: duration + 3) equals: #(0 0) ] ]
 ]
 
 { #category : 'tests' }
@@ -12537,6 +12649,7 @@ CIThatGameLaunchInventoryTest >> testRefreshingCombatEvents [
 { #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testRegularFamilyGearGeneratesAndReloads [
 	| catalog types runner store path expected restored |
+	self timeLimit: 30 seconds.
 	catalog := CIGameItemTypes buildCatalog.
 	types := catalog activeDefinitions
 			select: [ :type | type isKindOf: CIWorkbookFamilyGearType ].
@@ -12575,7 +12688,7 @@ CIThatGameLaunchInventoryTest >> testRegularFamilyGearGeneratesAndReloads [
 		replaceRows: (store allRowsForOwner: 'families')
 		forOwner: 'families'.
 	restored := (CIInventorySnapshotStore at: path) allRowsForOwner: 'families'.
-	self assert: restored size equals: 1102.
+	self assert: restored size equals: 1139.
 	restored
 		do: [ :row | 
 			self

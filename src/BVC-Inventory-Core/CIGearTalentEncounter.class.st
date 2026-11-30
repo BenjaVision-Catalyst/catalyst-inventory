@@ -21,7 +21,8 @@ Class {
 		'energizeRule',
 		'energizeLastActivation',
 		'intimidateBonusArmorSince',
-		'headhunterPendingDamage'
+		'headhunterPendingDamage',
+		'empathicResolveByRecipient'
 	],
 	#category : 'BVC-Inventory-Core',
 	#package : 'BVC-Inventory-Core'
@@ -96,6 +97,20 @@ CIGearTalentEncounter >> coverState: state at: seconds [
 			and: [ state ~= #exposed and: [ self overwatchActiveAtCurrentTime ] ].
 	coverSince := state = #inCover ifTrue: [ seconds ].
 	coverState := state
+]
+
+{ #category : 'combat' }
+CIGearTalentEncounter >> empathicResolveDamageBonusRangeFor: recipientId at: seconds [
+	"Fractional bounds apply to both total Weapon Damage and total Gadget Damage."
+
+	| active |
+	self advanceTo: seconds.
+	mechanic = #empathicResolve ifFalse: [ ^ #(0 0) ].
+	active := empathicResolveByRecipient at: recipientId ifAbsent: [ ^ #(0 0) ].
+	seconds >= active key
+		ifTrue: [ empathicResolveByRecipient removeKey: recipientId.
+			^ #(0 0) ].
+	^ active value copy
 ]
 
 { #category : 'combat' }
@@ -196,7 +211,7 @@ CIGearTalentEncounter >> headhunterBonusOnWeaponHitWithWeaponDamage: weaponDamag
 { #category : 'initialization' }
 CIGearTalentEncounter >> initializeTalent: aTalent [
 	| rule |
-	rule := #(#(headhunter 'headhunter' 'perfectHeadhunter' 'Gear Talents!D9:F9') #(intimidate 'intimidate' 'perfectIntimidate' 'Gear Talents!D8:G8') #(spark 'spark' 'perfectSpark' 'Gear Talents!D6:F6') #(energize 'energize' 'perfectEnergize' 'Gear Talents!D44:F44') #(focus 'focus' 'perfectFocus' 'Gear Talents!D5:F5') #(gunslinger 'gunslinger' 'perfectGunslinger' 'Gear Talents!D4:F4, Gear Named + Exotics!F47:G47') #(kineticMomentum 'kineticMomentum' 'perfectKineticMomentum' 'Gear Talents!D3:F3') #(explosiveDelivery 'explosiveDelivery' 'perfectlyExplosiveDelivery' 'Gear Talents!D2:F2') #(glassCannon 'glassCannon' 'perfectGlassCannon' 'Gear Talents!D12:F12') #(spotter 'spotter' 'perfectSpotter' 'Gear Talents!D13:F13') #(braced 'braced' 'perfectBraced' 'Gear Talents!D20:F20') #(obliterate 'obliterate' 'perfectObliterate' 'Gear Talents!D7:F7') #(unbreakable 'unbreakable' 'perfectUnbreakable' 'Gear Talents!D14:F14') #(overwatch 'overwatch' 'perfectOverwatch' 'Gear Talents!D11:F11') #(composure 'composure' 'perfectComposure' 'Gear Talents!D33:F33, Gear Named + Exotics!F25:G25') #(combinedArms 'combinedArms' 'perfectCombinedArms' 'Gear Talents!D26:F26') #(calculated 'calculated' 'perfectlyCalculated' 'Gear Talents!D45:F45, Gear Named + Exotics!F19:G19') #(techSupport 'techSupport' 'perfectTechSupport' 'Gear Talents!D27:F27, Gear Named + Exotics!F16:G16') #(overclock 'overclock' 'perfectOverclock' 'Gear Talents!D46:F46, Gear Named + Exotics!F8:G8') #(skilled 'skilled' 'perfectlySkilled' 'Gear Talents!D21:F21, Gear Named + Exotics!F38:G38') #(tamperProof 'tamperProof' 'perfectlyTamperProof' 'Gear Talents!D24:I24, Gear Named + Exotics!F22:G22') #(tagTeam 'tagTeam' 'tagTeam' 'Gear Talents!D22:F22') #(creepingDeath 'creepingDeath' 'perfectCreepingDeath' 'Gear Talents!D47:F47'))
+	rule := #(#(empathicResolve 'empathicResolve' 'perfectEmpathicResolve' 'Gear Talents!D10:G10') #(headhunter 'headhunter' 'perfectHeadhunter' 'Gear Talents!D9:F9') #(intimidate 'intimidate' 'perfectIntimidate' 'Gear Talents!D8:G8') #(spark 'spark' 'perfectSpark' 'Gear Talents!D6:F6') #(energize 'energize' 'perfectEnergize' 'Gear Talents!D44:F44') #(focus 'focus' 'perfectFocus' 'Gear Talents!D5:F5') #(gunslinger 'gunslinger' 'perfectGunslinger' 'Gear Talents!D4:F4, Gear Named + Exotics!F47:G47') #(kineticMomentum 'kineticMomentum' 'perfectKineticMomentum' 'Gear Talents!D3:F3') #(explosiveDelivery 'explosiveDelivery' 'perfectlyExplosiveDelivery' 'Gear Talents!D2:F2') #(glassCannon 'glassCannon' 'perfectGlassCannon' 'Gear Talents!D12:F12') #(spotter 'spotter' 'perfectSpotter' 'Gear Talents!D13:F13') #(braced 'braced' 'perfectBraced' 'Gear Talents!D20:F20') #(obliterate 'obliterate' 'perfectObliterate' 'Gear Talents!D7:F7') #(unbreakable 'unbreakable' 'perfectUnbreakable' 'Gear Talents!D14:F14') #(overwatch 'overwatch' 'perfectOverwatch' 'Gear Talents!D11:F11') #(composure 'composure' 'perfectComposure' 'Gear Talents!D33:F33, Gear Named + Exotics!F25:G25') #(combinedArms 'combinedArms' 'perfectCombinedArms' 'Gear Talents!D26:F26') #(calculated 'calculated' 'perfectlyCalculated' 'Gear Talents!D45:F45, Gear Named + Exotics!F19:G19') #(techSupport 'techSupport' 'perfectTechSupport' 'Gear Talents!D27:F27, Gear Named + Exotics!F16:G16') #(overclock 'overclock' 'perfectOverclock' 'Gear Talents!D46:F46, Gear Named + Exotics!F8:G8') #(skilled 'skilled' 'perfectlySkilled' 'Gear Talents!D21:F21, Gear Named + Exotics!F38:G38') #(tamperProof 'tamperProof' 'perfectlyTamperProof' 'Gear Talents!D24:I24, Gear Named + Exotics!F22:G22') #(tagTeam 'tagTeam' 'tagTeam' 'Gear Talents!D22:F22') #(creepingDeath 'creepingDeath' 'perfectCreepingDeath' 'Gear Talents!D47:F47'))
 			detect: [ :spec | aTalent id = spec second or: [ aTalent id = spec third ] ]
 			ifNone: [ self error: 'Unsupported gear talent' ].
 	mechanic := rule first.
@@ -214,6 +229,8 @@ CIGearTalentEncounter >> initializeTalent: aTalent [
 		ifTrue: [ energizeRule := CIEnergizeRule
 					cooldownSeconds: (parameters at: #cooldownSeconds)
 					evidence: evidence ].
+	mechanic = #empathicResolve
+		ifTrue: [ empathicResolveByRecipient := Dictionary new ].
 	^ self
 ]
 
@@ -310,6 +327,31 @@ CIGearTalentEncounter >> recordArmorKitUseAtGadgetTier: tier at: seconds [
 	(effects includesKey: #gadgetTierBonusSeconds)
 		ifTrue: [ buffUntil := seconds + (effects at: #gadgetTierBonusSeconds) ].
 	^ effects
+]
+
+{ #category : 'combat' }
+CIGearTalentEncounter >> recordEmpathicResolveRepairTo: recipientId role: role utility: utility at: seconds [
+	| bounds |
+	self advanceTo: seconds.
+	(mechanic = #empathicResolve
+		and: [ recipientId notNil and: [ #(self ally) includes: role ] ])
+		ifFalse: [ ^ false ].
+	(utility isInteger and: [ utility between: 0 and: 6 ])
+		ifFalse: [ self error: 'Invalid Utility tier' ].
+	bounds := parameters
+			at: (role = #self
+					ifTrue: [ #selfDamageBonusRange ]
+					ifFalse: [ #allyDamageBonusRange ]).
+	utility = 0
+		ifTrue: [ bounds := {bounds first.
+					bounds first} ].
+	utility = 6
+		ifTrue: [ bounds := {bounds last.
+					bounds last} ].
+	empathicResolveByRecipient
+		at: recipientId copy
+		put: seconds + (parameters at: #durationSeconds) -> bounds.
+	^ true
 ]
 
 { #category : 'combat' }

@@ -2424,3 +2424,18 @@ The linked balance workbook and retained snapshot agree at `Gear Talents!D9:G9`,
 Ordinary workbook brand chests can roll Headhunter. Chainkiller retains its fixed Perfect talent and typed layout. The shared encounter records the damage of a confirmed headshot kill and returns the capped bonus once, on the next weapon hit before expiry. The caller supplies the resolved killing blow and the weapon damage and Headshot Damage inputs for the consuming hit. When a hit is also a qualifying kill, the caller consumes the pending bonus before recording that kill. Cross-weapon input resolution, damage-layer composition and talent-specific interactions remain outside this rule. The encounter does not derive a separate modifier formula from the guide.
 
 `CIThatGameLaunchInventoryTest>>testHeadhunterAfterReload` generates, equips and reloads both variants and verifies both modes, kill eligibility, single consumption, exact expiry, both caps, the strict threshold and rearming. The shared catalog runner now checks Chainkiller.
+
+### Empathic Resolve and Perfect Empathic Resolve
+
+The linked balance workbook and retained snapshot agree at `Gear Talents!D10:G10`, `K10` and `Gear Named + Exotics!D48:G48` plus L48. F10 gives a 20-second PvE duration. Benefactor's TU 28 entry gives its fixed Perfect talent 10 seconds. GT retains F10 for standard and the item-specific TU 28 value for Benefactor. Both sources agree on the Perfect PvE ranges. K10 gives seven seconds for both variants in PvP.
+
+| Mode and variant | Ally bonus | Self bonus | Duration |
+| --- | --- | --- | --- |
+| PvE standard | 3–15% | 1–7% | 20 seconds |
+| PvE Perfect on Benefactor | 3–20% | 1–15% | 10 seconds |
+| PvP standard | 3–12% | 1–7% | 7 seconds |
+| PvP Perfect on Benefactor | 3–15% | 1–10% | 7 seconds |
+
+Ordinary workbook brand chests can roll Empathic Resolve. Benefactor retains its fixed Perfect talent and typed layout. Both use one encounter rule with independent timers for repaired recipients. The bonus bounds apply to total Weapon Damage and total Gadget Damage. GT interprets the low and high bounds as Utility 0 and 6, and returns the documented interval at Utility 1–5 because the workbook gives no per-tier mapping. Another eligible repair replaces the recipient's active window. Overcharge, stacking among different repairers and composition with other damage bonuses remain unspecified.
+
+`CIThatGameLaunchInventoryTest>>testEmpathicResolveAfterReload` generates, equips and reloads both variants and verifies both modes, recipient eligibility, self and ally bounds, unresolved intermediate Utility, independent timers, expiry and a new activation. The shared catalog runner now checks Benefactor.
