@@ -5546,6 +5546,101 @@ CIThatGameLaunchInventoryTest >> testFullSpecializationSelectionsFitQualificatio
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testFullStopCombatEventsAfterReload [
+	| catalog type store id item encounter hit bonuses armor |
+	catalog := CIGameItemTypes buildCatalog.
+	type := catalog typeAt: 'weapon.marksmanRifle.exotic.DreadEdict'.
+	store := CIInventoryReadStore new.
+	id := 'generated-dread-edict'.
+	self startInventory.
+	item := store
+			grantItem: id
+			type: type id
+			values: {'weaponDamage' -> 0.10} asDictionary
+			from: catalog
+			forOwner: id
+			using: [ 0.5 ].
+	self assert: item talentIdentifier equals: type id , '.talent'.
+	service replaceReadRows: {item} forOwner: id.
+	service
+		equipWeapon: id
+		inSlot: type slotIdentifier
+		forVerifiedUser: id.
+	service stop.
+	service := nil.
+	self startInventory.
+	encounter := service exoticWeaponEncounterFor: id forVerifiedUser: id.
+	self assert: encounter evidence equals: 'Weapons Named + Exotics!E165'.
+	hit := [ :headshot :time | 
+		encounter
+			recordFullStopHitFrom: id
+			headshot: headshot
+			at: time ].
+	self
+		deny: (encounter
+				recordFullStopHitFrom: 'other'
+				headshot: true
+				at: 0).
+	self assert: (encounter reloadFullStopFrom: id at: 0) isNil.
+	self assert: (hit value: false value: 1).
+	self assert: encounter fullStopStacks equals: 1.
+	self assert: (hit value: true value: 2).
+	self assert: encounter fullStopStacks equals: 3.
+	bonuses := encounter fullStopDamageBonusesFrom: id.
+	self assert: (bonuses at: #weaponDamage) equals: 3 / 50.
+	self assert: (bonuses at: #headshotDamage) equals: 3 / 20.
+	self
+		assert: (encounter
+				fullStopRefillFrom: id
+				headshotKill: false
+				remaining: 3
+				at: 2)
+		equals: 0.
+	self
+		assert: (encounter
+				fullStopRefillFrom: 'other'
+				headshotKill: true
+				remaining: 3
+				at: 2)
+		equals: 0.
+	self
+		assert: (encounter
+				fullStopRefillFrom: id
+				headshotKill: true
+				remaining: 3
+				at: 2)
+		equals: 7.
+	self
+		assert: (encounter
+				fullStopRefillFrom: id
+				headshotKill: true
+				remaining: 10
+				at: 2)
+		equals: 0.
+	self assert: encounter fullStopStacks equals: 3.
+	self assert: (encounter reloadFullStopFrom: 'other' at: 2) isNil.
+	armor := encounter reloadFullStopFrom: id at: 3.
+	self assert: (armor maximumArmorFractionDescription read: armor) equals: 3 / 20.
+	self assert: armor durationSeconds equals: 10.
+	self assert: encounter fullStopStacks equals: 0.
+	self
+		assert: ((encounter fullStopDamageBonusesFrom: id) at: #headshotDamage)
+		equals: 0.
+	11 timesRepeat: [ hit value: true value: 4 ].
+	self assert: (encounter fullStopStacksDescription read: encounter) equals: 20.
+	bonuses := encounter fullStopDamageBonusesFrom: id.
+	self assert: (bonuses at: #weaponDamage) equals: 2 / 5.
+	self assert: (bonuses at: #headshotDamage) equals: 1.
+	armor := encounter reloadFullStopFrom: id at: 5.
+	self assert: armor maximumArmorFraction equals: 1.
+	self assert: armor durationSeconds equals: 10.
+	self assert: (encounter reloadFullStopFrom: id at: 6) isNil.
+	hit value: true value: 7.
+	encounter := service exoticWeaponEncounterFor: id forVerifiedUser: id.
+	self assert: encounter fullStopStacks equals: 0
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testFuturePerfectCombatEventsForBothVariants [
 	| catalog store specs gadget gear |
 	catalog := CIGameItemTypes buildCatalog.

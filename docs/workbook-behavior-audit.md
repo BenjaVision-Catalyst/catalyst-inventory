@@ -2234,3 +2234,11 @@ The current workbook export matches the retained snapshot at `Weapons Named + Ex
 The caller supplies uninterrupted crosshair time and reports owner kills. GT removes defeated targets, keeps living tags during cooldown, and treats a headshot kill that finishes the cooldown as the shortening event. The next eligible kill can trigger at that timestamp. E163 leaves tag lifetime, whether a proc clears surviving tags, Burn damage and composition with other movement effects unspecified.
 
 `CIThatGameLaunchInventoryTest>>testSacrumImperiumCombatEventsAfterReload` generates, equips and reloads the weapon, then verifies the scoped dwell and cap, kill eligibility, surviving recipients, both mode values, Burn duration, cooldown reduction and fresh encounter state. Dread Edict's Full Stop at `E165` follows in workbook order.
+
+### Dread Edict — Full Stop
+
+The current workbook export matches the retained snapshot at `Weapons Named + Exotics!E165:F165`, `J165` and `C166`. Dread Edict gains one stack per enemy hit or two per headshot, up to 20. Each stack adds 2% Weapon Damage and 5% Headshot Damage. A reload clears the stacks and grants temporary armor equal to 5% of maximum armor per stack removed. GT applies one ten-second duration to the resulting total. A qualifying headshot kill fills the fitted magazine without spending stacks or producing reload armor.
+
+The encounter returns the number of rounds needed to refill and the fraction and duration of temporary armor from a reload. E165 leaves reserve accounting, armor stacking and limits, and swap behavior unspecified. The caller reports the hits and settles the returned effects.
+
+`CIThatGameLaunchInventoryTest>>testFullStopCombatEventsAfterReload` verifies the generated, equipped and reloaded weapon, including hit and kill eligibility, both damage bonuses, the cap, refill without stack consumption, reload conversion and a fresh encounter. Nemesis's Electromagnetic Accelerator at `E167` follows in workbook order.
