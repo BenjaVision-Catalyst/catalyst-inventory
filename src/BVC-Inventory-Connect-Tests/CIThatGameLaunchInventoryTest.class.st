@@ -26,7 +26,10 @@ CIThatGameLaunchInventoryTest >> assertSignatureAmmo: grant personal: personal g
 { #category : 'tests' }
 CIThatGameLaunchInventoryTest >> catalogCombatCoverageReport [
 	| checks resultsBySelector |
-	checks := {#equippedEffects -> #(testCatalogRunnerReplaysMementoAndNinjaBike).
+	checks := {#glassCannon -> #(testPositionAndDamageGearTalentsAfterReload).
+			#spotter -> #(testPositionAndDamageGearTalentsAfterReload).
+			#braced -> #(testPositionAndDamageGearTalentsAfterReload).
+			#equippedEffects -> #(testCatalogRunnerReplaysMementoAndNinjaBike).
 			#grenadeRefund
 				-> #(testAcostaGoBagRefundsOnActivationAndGrantsTierOrOvercharge).
 			#armorKitUtility
@@ -2857,8 +2860,8 @@ CIThatGameLaunchInventoryTest >> testCatalogCombatCoverageReportsUnimplementedTa
 	counts := Bag new.
 	report do: [ :row | counts add: row third ].
 	self assert: report size equals: 85.
-	self assert: (counts occurrencesOf: #passed) equals: 19.
-	self assert: (counts occurrencesOf: #needsExecutableRule) equals: 52.
+	self assert: (counts occurrencesOf: #passed) equals: 22.
+	self assert: (counts occurrencesOf: #needsExecutableRule) equals: 49.
 	self assert: (counts occurrencesOf: #noTalent) equals: 14.
 	self assert: (counts occurrencesOf: #failed) equals: 0.
 	self
@@ -11155,6 +11158,93 @@ CIThatGameLaunchInventoryTest >> testPetrovThresholdsAndNamedLinks [
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testPositionAndDamageGearTalentsAfterReload [
+	| catalog store runner standard specs |
+	catalog := CIGameItemTypes buildCatalog.
+	store := CIInventoryReadStore new.
+	runner := CIGearCatalogRunner new.
+	standard := catalog activeDefinitions
+			detect: [ :type | (catalog talentPoolFor: type id) includes: 'glassCannon' ].
+	specs := {{standard id.
+				'glassCannon'.
+				#glassCannon.
+				#(1.25 1.50).
+				#(1.20 1.40)}.
+			#('gear.chest.named.TheSacrifice' 'perfectGlassCannon' glassCannon #(1.30 1.60) #(1.25 1.50)).
+			{standard id.
+				'spotter'.
+				#spotter.
+				#(1.15).
+				#(1.10)}.
+			#('gear.chest.named.Closer' 'perfectSpotter' spotter #(1.20) #(1.15)).
+			{standard id.
+				'braced'.
+				#braced.
+				#(0.45).
+				#(0.42)}.
+			#('gear.chest.named.VedmedytsyaVest' 'perfectBraced' braced #(0.50) #(0.58))}.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| type id pool roll item |
+			type := catalog typeAt: spec first.
+			id := spec second.
+			pool := catalog talentPoolFor: type id.
+			roll := ((pool indexOf: id) - 0.5) / pool size.
+			item := store
+					grantItem: id
+					type: type id
+					values: (runner
+							generationValuesFor: type generationLayout
+							layoutBoundary: #maximum)
+					from: catalog
+					forOwner: id
+					using: [ roll ].
+			self assert: item talentIdentifier equals: id.
+			item equippedSlotIdentifier: 'Chest'.
+			service replaceReadRows: {item} forOwner: id ].
+	service stop.
+	service := nil.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| id |
+			id := spec second.
+			#(pve pvp)
+				with: {spec fourth.
+						spec fifth}
+				do: [ :mode :expected | 
+					| encounter |
+					encounter := service
+							gearTalentEncounterFor: id
+							forVerifiedUser: id
+							mode: mode.
+					spec third
+						caseOf: {[ #glassCannon ]
+									-> [ self
+											assert: encounter glassCannonDealtDamageMultiplier
+											closeTo: expected first.
+										self
+											assert: encounter glassCannonTakenDamageMultiplier
+											closeTo: expected second ].
+								[ #spotter ]
+									-> [ self
+											assert: (encounter spotterWeaponAndGadgetDamageMultiplierAgainstPulsed: false)
+											equals: 1.
+										self
+											assert: (encounter spotterWeaponAndGadgetDamageMultiplierAgainstPulsed: true)
+											closeTo: expected first ].
+								[ #braced ]
+									-> [ self assert: (encounter bracedWeaponHandlingBonusAt: 0) equals: 0.
+										encounter coverState: #inCover at: 1.
+										self
+											assert: (encounter bracedWeaponHandlingBonusAt: 1)
+											closeTo: expected first.
+										encounter coverState: #exposed at: 2.
+										self assert: (encounter bracedWeaponHandlingBonusAt: 2) equals: 0 ]} ] ]
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testPrototypeConversionRequiresEligibleQualityLevelAndGrade [
 	| catalog rule capacitor |
 	catalog := CIGameItemTypes buildCatalog.
@@ -11787,7 +11877,7 @@ CIThatGameLaunchInventoryTest >> testRegularFamilyGearGeneratesAndReloads [
 		replaceRows: (store allRowsForOwner: 'families')
 		forOwner: 'families'.
 	restored := (CIInventorySnapshotStore at: path) allRowsForOwner: 'families'.
-	self assert: restored size equals: 695.
+	self assert: restored size equals: 806.
 	restored
 		do: [ :row | 
 			self

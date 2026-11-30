@@ -2,7 +2,7 @@
 
 The sweep covers 85 non-holster workbook pieces. The runner executes shared GT checks by mechanic and reports coverage per item. Passes apply to the documented outcomes each check exercises. Unreal gameplay parity and undocumented behavior are outside these results.
 
-## Passed mechanic check (19)
+## Passed mechanic check (22)
 
 - One in the Hand… Two in the Bag — gear.backpack.exotic.AcostasGoBag
 - Perfectly Wicked — gear.backpack.named.AnarchistsCookbook
@@ -12,6 +12,7 @@ The sweep covers 85 non-holster workbook pieces. The runner executes shared GT c
 - Combat Medic — gear.backpack.exotic.BirdiesQuickFixPack
 - Perfect Composure — gear.backpack.named.Bulldog
 - Perfectly Skilled — gear.chest.named.CaesarsGuard
+- Perfect Spotter — gear.chest.named.Closer
 - Perfect Spark — gear.chest.named.DoorKickersKnock
 - Perfect Obliterate — gear.chest.named.Equalizer
 - Perfect Overwatch — gear.chest.named.FerociousCalm
@@ -22,7 +23,9 @@ The sweep covers 85 non-holster workbook pieces. The runner executes shared GT c
 - Perfect Tech Support — gear.backpack.named.PercussiveMaintenance
 - Perfectly Tamper Proof — gear.backpack.named.Proxy
 - Perfect Creeping Death — gear.backpack.named.TheCourier
+- Perfect Glass Cannon — gear.chest.named.TheSacrifice
 - Perfect Unbreakable — gear.chest.named.ZeroFs
+- Perfect Braced — gear.chest.named.VedmedytsyaVest
 
 ## Failed mechanic check (0)
 
@@ -30,7 +33,7 @@ The sweep covers 85 non-holster workbook pieces. The runner executes shared GT c
 ## Executable rule awaiting a runner check (0)
 
 
-## Needs an executable rule (52)
+## Needs an executable rule (49)
 
 - Escape Plan — gear.kneepads.exotic.AcostaKneepads
 - Perfectly Unstoppable Force — gear.backpack.named.Backbone
@@ -45,7 +48,6 @@ The sweep covers 85 non-holster workbook pieces. The runner executes shared GT c
 - Vicious Cycle — gear.mask.exotic.Catharsis
 - Perfect Headhunter — gear.chest.named.Chainkiller
 - Perfect Trauma — gear.chest.named.Cherished
-- Perfect Spotter — gear.chest.named.Closer
 - Hoarder — gear.chest.exotic.Collector
 - Perfectly Explosive Delivery — gear.chest.named.Combustor
 - Pack Instincts — gear.mask.exotic.CoyotesMask
@@ -77,11 +79,9 @@ The sweep covers 85 non-holster workbook pieces. The runner executes shared GT c
 - Perfect Shock and Awe — gear.backpack.named.StrategicAlignment
 - Ablative Nano-Plating — gear.chest.exotic.TardigradeArmorSystem
 - Perfect Vigilance — gear.backpack.named.TheGift
-- Perfect Glass Cannon — gear.chest.named.TheSacrifice
 - Perfectly Opportunistic — gear.backpack.named.TheSetup
 - Abridged — gear.mask.exotic.Tinkerer
 - Bewildered — gear.kneepads.named.Turmoil
-- Perfect Braced — gear.chest.named.VedmedytsyaVest
 - Perfect Versatile — gear.backpack.named.Vigil
 - Toxic Delivery — gear.mask.exotic.Vile
 

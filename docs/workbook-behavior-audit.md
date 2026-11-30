@@ -2336,3 +2336,19 @@ The Sledgehammer mark already emitted a duration and armor multiplier, but the e
 D20 lists 15% standard and 20% Perfect armor amplification with 20% and 30% Movement Speed reductions. The item-specific E53 and E69 rows give Lefty and Stage Left 40% amplification and a 10% Movement Speed reduction. GT preserves these named values and uses D20 for the shared timed lifetime and source scope. The audit retains both printed profiles.
 
 `CIThatGameLaunchInventoryTest>>testPerfectSledgehammerCombatEventsForBothImportedWeapons` now generates, equips and reloads a standard roll along with Lefty and Stage Left. It verifies both profiles, grenade eligibility, armor and plating coverage, the neutral health multiplier, and exact ten-second expiry.
+
+### Gear Talents sheet inventory and chest-rule batch
+
+The current Gear Talents export matched all 241 text cells in the retained snapshot. Live GT resolves 46 source rows. A name, talent ID and generic encounter check exposed several gaps. Constructor acceptance screens rule registration. Separate paths must also be checked, including Armor Kit encounters for Energize and timed catalog-runner checks for Perfect Spark and Perfectly Wicked.
+
+This batch implements Glass Cannon (D12), Spotter (D13) and Braced (D20), with one rule per standard and Perfect pair. Ordinary workbook brand chests can roll the standard talents. The Sacrifice, Closer and Vedmedytsya Vest retain their fixed Perfect talent IDs. F12, F13 and F20 supply the PvE values. Their K-column cells give distinct PvP profiles.
+
+| Talent | PvE standard / Perfect | PvP standard / Perfect |
+| --- | --- | --- |
+| Glass Cannon | Damage dealt +25% / +30%, damage taken +50% / +60% | Damage dealt +20% / +25%, damage taken +40% / +50% |
+| Spotter | Weapon and Gadget damage to pulsed enemies +15% / +20% | +10% / +15% |
+| Braced | Weapon Handling in cover +45% / +50% | +42% / +58% |
+
+`CIThatGameLaunchInventoryTest>>testPositionAndDamageGearTalentsAfterReload` generates six chests with deterministic rolls, equips the rows and reloads through the inventory service. It verifies both modes, both damage directions for Glass Cannon, pulse eligibility for Spotter and entering and leaving cover for Braced. The shared catalog runner now checks all three named chests.
+
+The remaining constructor-screen candidates are D2–D6, D8–D10, D15–D19, D23, D25, D28–D32 and D34–D44. These need reconciliation with other live paths and the workbook's mode values before implementation. D6, D35 and D44 already have the alternate paths noted above and need variant-level comparison. This checkpoint does not certify combat coverage for the remaining rows.

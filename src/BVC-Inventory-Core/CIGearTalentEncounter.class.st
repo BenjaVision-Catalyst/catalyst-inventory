@@ -55,6 +55,14 @@ CIGearTalentEncounter >> beginCooldownAt: seconds [
 	^ true
 ]
 
+{ #category : 'combat' }
+CIGearTalentEncounter >> bracedWeaponHandlingBonusAt: seconds [
+	self advanceTo: seconds.
+	^ (mechanic = #braced and: [ coverState = #inCover ])
+		ifTrue: [ parameters at: #weaponHandlingIncrease ]
+		ifFalse: [ 0 ]
+]
+
 { #category : 'initialization' }
 CIGearTalentEncounter >> configureTalent: aTalent mode: mode [
 	| profile resolved |
@@ -109,10 +117,24 @@ CIGearTalentEncounter >> gadgetCooldownReductionFractionOnEnemyKillAt: seconds [
 		ifFalse: [ 0 ]
 ]
 
+{ #category : 'combat' }
+CIGearTalentEncounter >> glassCannonDealtDamageMultiplier [
+	^ mechanic = #glassCannon
+		ifTrue: [ 1 + (parameters at: #allDamageDealtAmplification) ]
+		ifFalse: [ 1 ]
+]
+
+{ #category : 'combat' }
+CIGearTalentEncounter >> glassCannonTakenDamageMultiplier [
+	^ mechanic = #glassCannon
+		ifTrue: [ 1 + (parameters at: #allDamageTakenAmplification) ]
+		ifFalse: [ 1 ]
+]
+
 { #category : 'initialization' }
 CIGearTalentEncounter >> initializeTalent: aTalent [
 	| rule |
-	rule := #(#(obliterate 'obliterate' 'perfectObliterate' 'Gear Talents!D7:F7') #(unbreakable 'unbreakable' 'perfectUnbreakable' 'Gear Talents!D14:F14') #(overwatch 'overwatch' 'perfectOverwatch' 'Gear Talents!D11:F11') #(composure 'composure' 'perfectComposure' 'Gear Talents!D33:F33, Gear Named + Exotics!F25:G25') #(combinedArms 'combinedArms' 'perfectCombinedArms' 'Gear Talents!D26:F26') #(calculated 'calculated' 'perfectlyCalculated' 'Gear Talents!D45:F45, Gear Named + Exotics!F19:G19') #(techSupport 'techSupport' 'perfectTechSupport' 'Gear Talents!D27:F27, Gear Named + Exotics!F16:G16') #(overclock 'overclock' 'perfectOverclock' 'Gear Talents!D46:F46, Gear Named + Exotics!F8:G8') #(skilled 'skilled' 'perfectlySkilled' 'Gear Talents!D21:F21, Gear Named + Exotics!F38:G38') #(tamperProof 'tamperProof' 'perfectlyTamperProof' 'Gear Talents!D24:I24, Gear Named + Exotics!F22:G22') #(tagTeam 'tagTeam' 'tagTeam' 'Gear Talents!D22:F22') #(creepingDeath 'creepingDeath' 'perfectCreepingDeath' 'Gear Talents!D47:F47'))
+	rule := #(#(glassCannon 'glassCannon' 'perfectGlassCannon' 'Gear Talents!D12:F12') #(spotter 'spotter' 'perfectSpotter' 'Gear Talents!D13:F13') #(braced 'braced' 'perfectBraced' 'Gear Talents!D20:F20') #(obliterate 'obliterate' 'perfectObliterate' 'Gear Talents!D7:F7') #(unbreakable 'unbreakable' 'perfectUnbreakable' 'Gear Talents!D14:F14') #(overwatch 'overwatch' 'perfectOverwatch' 'Gear Talents!D11:F11') #(composure 'composure' 'perfectComposure' 'Gear Talents!D33:F33, Gear Named + Exotics!F25:G25') #(combinedArms 'combinedArms' 'perfectCombinedArms' 'Gear Talents!D26:F26') #(calculated 'calculated' 'perfectlyCalculated' 'Gear Talents!D45:F45, Gear Named + Exotics!F19:G19') #(techSupport 'techSupport' 'perfectTechSupport' 'Gear Talents!D27:F27, Gear Named + Exotics!F16:G16') #(overclock 'overclock' 'perfectOverclock' 'Gear Talents!D46:F46, Gear Named + Exotics!F8:G8') #(skilled 'skilled' 'perfectlySkilled' 'Gear Talents!D21:F21, Gear Named + Exotics!F38:G38') #(tamperProof 'tamperProof' 'perfectlyTamperProof' 'Gear Talents!D24:I24, Gear Named + Exotics!F22:G22') #(tagTeam 'tagTeam' 'tagTeam' 'Gear Talents!D22:F22') #(creepingDeath 'creepingDeath' 'perfectCreepingDeath' 'Gear Talents!D47:F47'))
 			detect: [ :spec | aTalent id = spec second or: [ aTalent id = spec third ] ]
 			ifNone: [ self error: 'Unsupported gear talent' ].
 	mechanic := rule first.
@@ -255,6 +277,13 @@ CIGearTalentEncounter >> recordWeaponDamageToEnemy: enemyIdentifier at: seconds 
 	remaining
 		keysAndValuesDo: [ :gadget :duration | result at: gadget put: (duration - reduction max: 0) ].
 	^ result
+]
+
+{ #category : 'combat' }
+CIGearTalentEncounter >> spotterWeaponAndGadgetDamageMultiplierAgainstPulsed: pulsed [
+	^ (mechanic = #spotter and: [ pulsed ])
+		ifTrue: [ 1 + (parameters at: #totalWeaponDamageAmplification) ]
+		ifFalse: [ 1 ]
 ]
 
 { #category : 'combat' }
