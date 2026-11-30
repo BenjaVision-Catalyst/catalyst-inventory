@@ -13092,6 +13092,67 @@ CIThatGameLaunchInventoryTest >> testProtectedReloadAfterReload [
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testProtectorAfterReload [
+	| catalog store runner standard pool item encounter grant |
+	catalog := CIGameItemTypes buildCatalog.
+	store := CIInventoryReadStore new.
+	runner := CIGearCatalogRunner new.
+	standard := catalog activeDefinitions
+			detect: [ :type | (catalog talentPoolFor: type id) includes: 'protector' ].
+	self
+		assert: (catalog talentReferenceAt: 'Gear Talents!D41') perfectTalentIdentifier isNil.
+	self assert: ((catalog talentAt: 'protector') parametersForMode: #pvp) isNil.
+	pool := catalog talentPoolFor: standard id.
+	item := store
+			grantItem: 'protector-pack'
+			type: standard id
+			values: (runner
+					generationValuesFor: standard generationLayout
+					layoutBoundary: #maximum)
+			from: catalog
+			forOwner: 'protector-owner'
+			using: [ ((pool indexOf: 'protector') - 0.5) / pool size ].
+	self assert: item talentIdentifier equals: 'protector'.
+	item equippedSlotIdentifier: 'Backpack'.
+	self startInventory.
+	service replaceReadRows: {item} forOwner: 'protector-owner'.
+	service stop.
+	service := nil.
+	self startInventory.
+	encounter := service
+			pveGearTalentEncounterFor: 'protector-pack'
+			forVerifiedUser: 'protector-owner'.
+	self
+		assertEmpty: (encounter
+				recordProtectorShieldDamage: 0
+				wearerArmor: 100
+				at: 0).
+	grant := encounter
+			recordProtectorShieldDamage: 1
+			wearerArmor: 100
+			at: 0.
+	self assert: (grant at: #selfBonusArmor) closeTo: 5.
+	self assert: (grant at: #otherAllyBonusArmor) closeTo: 15.
+	self assert: (grant at: #durationSeconds) equals: 3.
+	self
+		assertEmpty: (encounter
+				recordProtectorShieldDamage: 1
+				wearerArmor: 100
+				at: 2.99).
+	grant := encounter
+			recordProtectorShieldDamage: 1
+			wearerArmor: 200
+			at: 3.
+	self assert: (grant at: #selfBonusArmor) closeTo: 10.
+	self assert: (grant at: #otherAllyBonusArmor) closeTo: 30.
+	self
+		assertEmpty: (encounter
+				recordProtectorShieldDamage: 1
+				wearerArmor: 200
+				at: 3)
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testPrototypeConversionRequiresEligibleQualityLevelAndGrade [
 	| catalog rule capacitor |
 	catalog := CIGameItemTypes buildCatalog.
@@ -13790,7 +13851,7 @@ CIThatGameLaunchInventoryTest >> testRegularFamilyGearGeneratesAndReloads [
 		replaceRows: (store allRowsForOwner: 'families')
 		forOwner: 'families'.
 	restored := (CIInventorySnapshotStore at: path) allRowsForOwner: 'families'.
-	self assert: restored size equals: 1842.
+	self assert: restored size equals: 1879.
 	restored
 		do: [ :row | 
 			self

@@ -2683,3 +2683,11 @@ The linked balance workbook and retained snapshot agree at `Gear Talents!D40:H40
 GT already held Cap'n's fixed Perfect PvE profile. Standard Leadership now rolls on eligible workbook brand backpacks. Both use one equipped rule. Only a completed move can activate it. The caller supplies wearer Armor and nearest enemy distance at the destination, then applies the returned grant and duration. GT includes the ten-metre boundary. Ally distance and composition with other Bonus Armor effects remain unspecified.
 
 `CIThatGameLaunchInventoryTest>>testLeadershipAfterReload` generates, equips and reloads both variants, then checks incomplete moves, normal and near-enemy grants, wearer and ally scope, duration and exact cooldown expiry. The shared catalog runner now checks Cap'n.
+
+### Protector
+
+The linked balance workbook and retained snapshot agree at `Gear Talents!D41:G41`. F41 grants Bonus Armor equal to 5% of the wearer's Armor to the wearer and 15% to each other ally when the wearer's Shield takes damage. The effect lasts three seconds and has a three-second cooldown. E41 lists no Perfect variant. H41 and K41 are blank, so PvP remains unspecified.
+
+GT lacked the rollable talent and encounter rule. Protector now rolls on eligible workbook brand backpacks. The encounter takes a confirmed Shield-damage event and returns distinct wearer and other-ally grants. Zero damage does not trigger the rule. The caller applies the grants and duration. Ally distance and composition with other Bonus Armor effects remain unspecified.
+
+`CIThatGameLaunchInventoryTest>>testProtectorAfterReload` generates, equips and reloads the standard backpack, then verifies eligibility, wearer Armor scaling, recipient amounts, duration, and the exact cooldown boundary. There is no named item for the named-gear runner.
