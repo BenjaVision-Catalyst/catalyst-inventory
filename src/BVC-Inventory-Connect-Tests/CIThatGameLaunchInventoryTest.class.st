@@ -11130,12 +11130,15 @@ CIThatGameLaunchInventoryTest >> testNamedGearMovementAfterReload [
 			self assert: (effects at: #bonusArmorFraction) closeTo: 0.25.
 			self assert: (effects at: #durationSeconds) equals: 5 ].
 
+	self assertEmpty: (encounter flurryEffectOnStatusAppliedTo: 'enemy').
 	encounter := lookup value: 4 value: #pve.
 	self assertEmpty: (encounter flurryEffectOnStatusAppliedTo: nil).
-	self
-		assert: (encounter flurryEffectOnStatusAppliedTo: 'enemy')
-		equals: {#effect -> #snowfall.
-				#targetIdentifier -> 'enemy'} asDictionary
+	#('enemy' 'other-enemy' 'enemy')
+		do: [ :target | 
+			self
+				assert: (encounter flurryEffectOnStatusAppliedTo: target)
+				equals: {#effect -> #snowfall.
+						#targetIdentifier -> target} asDictionary ]
 ]
 
 { #category : 'tests' }
