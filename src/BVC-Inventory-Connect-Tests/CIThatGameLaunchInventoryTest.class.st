@@ -26,7 +26,8 @@ CIThatGameLaunchInventoryTest >> assertSignatureAmmo: grant personal: personal g
 { #category : 'tests' }
 CIThatGameLaunchInventoryTest >> catalogCombatCoverageReport [
 	| checks resultsBySelector |
-	checks := {#shockAndAwe -> #(testShockAndAweAfterReload).
+	checks := {#vigilance -> #(testVigilanceAfterReload).
+			#shockAndAwe -> #(testShockAndAweAfterReload).
 			#trauma -> #(testTraumaAfterReload).
 			#madBomber -> #(testMadBomberAfterReload).
 			#efficient -> #(testEfficientAfterReload).
@@ -2877,8 +2878,8 @@ CIThatGameLaunchInventoryTest >> testCatalogCombatCoverageReportsUnimplementedTa
 	counts := Bag new.
 	report do: [ :row | counts add: row third ].
 	self assert: report size equals: 85.
-	self assert: (counts occurrencesOf: #passed) equals: 36.
-	self assert: (counts occurrencesOf: #needsExecutableRule) equals: 35.
+	self assert: (counts occurrencesOf: #passed) equals: 37.
+	self assert: (counts occurrencesOf: #needsExecutableRule) equals: 34.
 	self assert: (counts occurrencesOf: #noTalent) equals: 14.
 	self assert: (counts occurrencesOf: #failed) equals: 0.
 	self
@@ -13255,7 +13256,7 @@ CIThatGameLaunchInventoryTest >> testRegularFamilyGearGeneratesAndReloads [
 		replaceRows: (store allRowsForOwner: 'families')
 		forOwner: 'families'.
 	restored := (CIInventorySnapshotStore at: path) allRowsForOwner: 'families'.
-	self assert: restored size equals: 1435.
+	self assert: restored size equals: 1472.
 	restored
 		do: [ :row | 
 			self
@@ -18530,6 +18531,69 @@ CIThatGameLaunchInventoryTest >> testVersionOneInventorySnapshotCanStoreSpeciali
 	self
 		assert: (new specializationForOwner: owner) perkIdentifiers
 		equals: #('technician.amped')
+]
+
+{ #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testVigilanceAfterReload [
+	| catalog store runner standard specs |
+	catalog := CIGameItemTypes buildCatalog.
+	store := CIInventoryReadStore new.
+	runner := CIGearCatalogRunner new.
+	standard := catalog activeDefinitions
+			detect: [ :type | (catalog talentPoolFor: type id) includes: 'vigilance' ].
+	specs := {{standard id.
+				'vigilance'.
+				4}.
+			#('gear.backpack.named.TheGift' 'perfectVigilance' 3)}.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| id type pool item |
+			id := spec second.
+			type := catalog typeAt: spec first.
+			pool := catalog talentPoolFor: type id.
+			item := store
+					grantItem: id
+					type: type id
+					values: (runner
+							generationValuesFor: type generationLayout
+							layoutBoundary: #maximum)
+					from: catalog
+					forOwner: id
+					using: [ ((pool indexOf: id) - 0.5) / pool size ].
+			self assert: item talentIdentifier equals: id.
+			item equippedSlotIdentifier: 'Backpack'.
+			service replaceReadRows: {item} forOwner: id ].
+	service stop.
+	service := nil.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| encounter suppression |
+			self assert: ((catalog talentAt: spec second) parametersForMode: #pvp) isNil.
+			encounter := service
+					pveGearTalentEncounterFor: spec second
+					forVerifiedUser: spec second.
+			suppression := spec third.
+			self assert: (encounter totalWeaponDamageBonusAt: 0) closeTo: 0.25.
+			encounter recordVigilanceDamageTaken: 0 at: 0.
+			self assert: (encounter totalWeaponDamageBonusAt: 0) closeTo: 0.25.
+			encounter recordVigilanceDamageTaken: 1 at: 1.
+			self assert: (encounter totalWeaponDamageBonusAt: 1) equals: 0.
+			self
+				assert: (encounter totalWeaponDamageBonusAt: suppression + 0.99)
+				equals: 0.
+			self
+				assert: (encounter totalWeaponDamageBonusAt: suppression + 1)
+				closeTo: 0.25.
+			encounter recordVigilanceDamageTaken: 1 at: suppression + 1.
+			encounter recordVigilanceDamageTaken: 1 at: suppression + 2.
+			self
+				assert: (encounter totalWeaponDamageBonusAt: suppression * 2 + 1)
+				equals: 0.
+			self
+				assert: (encounter totalWeaponDamageBonusAt: suppression * 2 + 2)
+				closeTo: 0.25 ]
 ]
 
 { #category : 'tests' }

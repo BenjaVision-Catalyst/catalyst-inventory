@@ -2583,3 +2583,11 @@ The linked balance workbook and retained snapshot agree at `Gear Talents!D28:G28
 GT already had Strategic Alignment's fixed Perfect PvE values. Standard Shock and Awe now rolls on eligible workbook brand backpacks. Both use one equipped encounter rule that starts the damage and repair window on a confirmed status application to an enemy. GT refreshes the window on another qualifying event. The workbook leaves refresh, stacking and composition with other bonuses unspecified.
 
 `CIThatGameLaunchInventoryTest>>testShockAndAweAfterReload` generates, equips and reloads both variants, then verifies both modes, eligibility, damage and repair values, exact expiry and refresh without stacking. The shared catalog runner now checks Strategic Alignment.
+
+### Vigilance and Perfect Vigilance
+
+The linked balance workbook and retained snapshot agree at `Gear Talents!D29:G29` and `Gear Named + Exotics!D15:G15`. F29 gives 25% total Weapon Damage for both variants and suppresses the bonus on damage taken for four seconds standard or three seconds Perfect. The Gift's named row confirms its Perfect profile. H29 and K29 are blank, so PvP remains unspecified.
+
+The Gift keeps its existing fixed Perfect talent and typed layout. Standard Vigilance now rolls on eligible workbook brand backpacks. Both use one equipped encounter rule. The caller reports actual damage taken. Positive damage starts or restarts suppression, and the bonus returns at expiry. The workbook leaves further hits during suppression, damage-source exceptions and composition with other modifiers unspecified. GT uses the most recent positive damage event to time the window.
+
+`CIThatGameLaunchInventoryTest>>testVigilanceAfterReload` generates, equips and reloads both variants, then verifies the passive bonus, zero damage, suppression, exact recovery and GT's restart behavior. The shared catalog runner now checks The Gift.

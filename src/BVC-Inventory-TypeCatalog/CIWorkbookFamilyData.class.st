@@ -1465,7 +1465,7 @@ CIWorkbookFamilyData class >> registerRegularPiecesFor: family classified: class
 					ifFalse: [ slot = 'Chest'
 							ifTrue: [ #('obliterate' 'unbreakable' 'overwatch' 'skilled' 'tamperProof' 'tagTeam' 'glassCannon' 'spotter' 'braced' 'explosiveDelivery' 'kineticMomentum' 'gunslinger' 'focus' 'spark' 'intimidate' 'headhunter' 'empathicResolve' 'vanguard' 'protectedReload' 'entrench' 'efficient' 'madBomber' 'trauma' 'reassigned') ]
 							ifFalse: [ slot = 'Backpack'
-									ifTrue: [ #('composure' 'combinedArms' 'creepingDeath' 'calculated' 'overclock' 'techSupport' 'energize' 'shockAndAwe') ]
+									ifTrue: [ #('composure' 'combinedArms' 'creepingDeath' 'calculated' 'overclock' 'techSupport' 'energize' 'shockAndAwe' 'vigilance') ]
 									ifFalse: [ #() ] ] ].
 			definition
 				eligibleTalents: (talentIds collect: [ :id | catalog talentAt: id ]).
