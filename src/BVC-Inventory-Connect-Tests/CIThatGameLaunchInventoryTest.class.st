@@ -3851,12 +3851,30 @@ CIThatGameLaunchInventoryTest >> testDistanceCombatEventsForBothVariants [
 
 { #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testDoctorHomeMarksExpireAndNemesisKeepsItsDocumentedBounds [
-	| catalog doctor nemesis pickup |
+	| catalog type store id item doctor nemesis pickup |
 	catalog := CIGameItemTypes buildCatalog.
-	doctor := CIExoticWeaponEncounter
-			weapon: 'doctor'
-			talent: (catalog talentAt: 'doctorHome')
-			magazineCapacity: 10.
+	type := catalog typeAt: 'weapon.launch.doctorHome'.
+	store := CIInventoryReadStore new.
+	id := 'generated-doctor-home'.
+	self startInventory.
+	item := store
+			grantItem: id
+			type: type id
+			values: {'weaponDamage' -> 0.10} asDictionary
+			from: catalog
+			forOwner: id
+			using: [ 0.5 ].
+	self assert: item talentIdentifier equals: 'doctorHome'.
+	service replaceReadRows: {item} forOwner: id.
+	service
+		equipWeapon: id
+		inSlot: type slotIdentifier
+		forVerifiedUser: id.
+	service stop.
+	service := nil.
+	self startInventory.
+	doctor := service exoticWeaponEncounterFor: id forVerifiedUser: id.
+	self assert: doctor evidence equals: 'Weapons Named + Exotics!E156'.
 	self
 		deny: (doctor
 				recordDoctorHomeHitFrom: 'other'
@@ -3865,18 +3883,28 @@ CIThatGameLaunchInventoryTest >> testDoctorHomeMarksExpireAndNemesisKeepsItsDocu
 	self assert: (doctor doctorHomePickupOnKillOf: 'target' at: 0) isNil.
 	self
 		assert: (doctor
-				recordDoctorHomeHitFrom: 'doctor'
+				recordDoctorHomeHitFrom: id
 				on: 'target'
 				at: 1).
-	pickup := doctor doctorHomePickupOnKillOf: 'target' at: 5.
+	self
+		assert: (doctor
+				recordDoctorHomeHitFrom: id
+				on: 'expired'
+				at: 1).
+	self assert: (doctor doctorHomePickupOnKillOf: 'unmarked' at: 2) isNil.
+	pickup := doctor doctorHomePickupOnKillOf: 'target' at: 5.99.
+	self assert: pickup class equals: CIPartyArmorRepairPickup.
 	self assert: pickup fraction equals: 0.10.
 	self deny: pickup grantsBonusArmor.
-	self assert: (doctor doctorHomePickupOnKillOf: 'target' at: 5) isNil.
-	doctor
-		recordDoctorHomeHitFrom: 'doctor'
-		on: 'expired'
-		at: 5.
-	self assert: (doctor doctorHomePickupOnKillOf: 'expired' at: 10) isNil.
+	self assert: (doctor doctorHomePickupOnKillOf: 'target' at: 5.99) isNil.
+	self assert: (doctor doctorHomePickupOnKillOf: 'expired' at: 6) isNil.
+	self
+		assert: (doctor
+				recordDoctorHomeHitFrom: id
+				on: 'fresh'
+				at: 7).
+	doctor := service exoticWeaponEncounterFor: id forVerifiedUser: id.
+	self assert: (doctor doctorHomePickupOnKillOf: 'fresh' at: 0) isNil.
 	nemesis := CIExoticWeaponEncounter
 			weapon: 'nemesis'
 			talent: (catalog talentAt: 'electromagneticAccelerator')

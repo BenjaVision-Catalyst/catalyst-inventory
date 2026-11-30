@@ -2196,3 +2196,9 @@ The current workbook export matches the retained snapshot at `Weapons Named + Ex
 The encounter caller supplies current eligible enemy distances and a chooser for random selection. The GT test uses deterministic choices. Empty candidates yield no mark. Reloads can select a mark during the critical window and preserve its remaining time. The workbook leaves distance ties, exclusion of a previously marked target, death or swap handling, and composition with other damage modifiers unspecified. GT selects again through an explicit observation with the current candidates.
 
 `CIThatGameLaunchInventoryTest>>testDiamondbackCombatEventsAfterReload` verifies the generated, equipped and reloaded weapon, including the 20-metre boundary, nearest fallback, eligibility, mark consumption, the exact critical window, selection on reload, and fresh encounter state. Doctor Home's talent at `E156` follows in workbook order and already has an encounter rule to reconcile.
+
+### Doctor Home — Doctor Home
+
+The current workbook export matches the retained snapshot for `Weapons Named + Exotics!E156:F156`, `J156` and `C157`. The existing `weapon.launch.doctorHome` entry pins the Doctor Home talent. Its encounter marks enemies shot with the weapon for five seconds. A marked target's death during that interval consumes its mark and returns a party armor-repair pickup for 10%, with no bonus armor. E156 leaves repeated-hit refresh, pickup lifetime and the detailed armor basis unspecified. The encounter returns the pickup for the caller to apply to the party.
+
+`CIThatGameLaunchInventoryTest>>testDoctorHomeMarksExpireAndNemesisKeepsItsDocumentedBounds` now generates, equips and reloads Doctor Home through the service. It verifies source and target eligibility, one pickup per mark, the 10% fraction, the no-bonus-armor flag, exact mark expiry, and a fresh encounter. Bittersweet's Transfusion at `E158` follows in workbook order.
