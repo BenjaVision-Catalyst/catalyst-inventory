@@ -2675,7 +2675,7 @@ CIThatGameLaunchInventoryTest >> testBreadbasketCombatEventsForBothVariants [
 
 { #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testBulletHellCombatEvents [
-	| catalog store definition id item encounter effect |
+	| catalog store definition id item encounter effect restored report |
 	catalog := CIGameItemTypes buildCatalog.
 	store := CIInventoryReadStore new.
 	definition := 'weapon.lmg.exotic.BulletKing'.
@@ -2707,6 +2707,15 @@ CIThatGameLaunchInventoryTest >> testBulletHellCombatEvents [
 		should: [ service exoticWeaponEncounterFor: id forVerifiedUser: 'other-owner' ]
 		raise: Error.
 	encounter := service exoticWeaponEncounterFor: id forVerifiedUser: id.
+	restored := ((CIInventorySnapshotStore
+			at: (directory / 'inventory.ston') fullName) allRowsForOwner: id)
+			detect: [ :row | row itemIdentifier = id ].
+	report := service modEvaluationFor: {id} forVerifiedUser: id.
+	self
+		assert: (report
+				magazineCapacityFor: restored
+				base: (catalog typeAt: definition) baseMagazineCapacity)
+		equals: 100.
 	self assert: encounter evidence equals: 'Weapons Named + Exotics!E116'.
 	self deny: (encounter canFireWithoutReloadFrom: 'other-weapon').
 	101
@@ -22837,7 +22846,7 @@ CIThatGameLaunchInventoryTest >> testWorkbookTalentReferencesPreserveScopesAndEx
 
 { #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testWorkbookWeaponsGenerateAndReload [
-	| catalog refs grouped store snapshot path signature expected restored base named exotic |
+	| catalog refs grouped store snapshot path signature expected restored base named exotic checkedBase |
 	catalog := CIGameItemTypes buildCatalog.
 	refs := catalog weaponReferences.
 	self assert: refs size equals: 457.
@@ -22906,11 +22915,47 @@ CIThatGameLaunchInventoryTest >> testWorkbookWeaponsGenerateAndReload [
 	restored := (CIInventorySnapshotStore at: path)
 			allRowsForOwner: 'workbook-weapons'.
 	self assert: restored size equals: 317.
+	checkedBase := 0.
 	restored
 		do: [ :row | 
+			| type source stats roll |
 			self
 				assert: (signature value: row)
-				equals: (expected at: row definitionIdentifier) ]
+				equals: (expected at: row definitionIdentifier).
+			type := catalog typeAt: row definitionIdentifier.
+			source := (grouped at: row definitionIdentifier)
+					detect: [ :reference | reference kind = #statistics ]
+					ifNone: [ nil ].
+			(source notNil
+				and: [ type exoticGenerationPolicy isNil
+						and: [ (type isKindOf: CIWorkbookNamedWeaponType)
+								ifTrue: [ type namedReference isNil and: [ (type id includesSubstring: '.named.') not ] ]
+								ifFalse: [ true ] ] ])
+				ifTrue: [ checkedBase := checkedBase + 1.
+					stats := ((type inspectorSectionsAtUtilityTier: 0 item: row) first third
+							collect: [ :entry | entry first -> entry second ]) asDictionary.
+					roll := row comparisonStats
+							detect: [ :stat | stat statIdentifier = 'weaponDamage' ].
+					self
+						assert: (stats at: 'Damage')
+						equals: ((source documentedNumberFor: #level40Damage) * (1 + roll value)
+								printShowingDecimalPlaces: 1).
+					self
+						assert: (stats at: 'Fire rate') substrings first asNumber
+						equals: (source documentedNumberFor: #rpm).
+					self
+						assert: type baseMagazineCapacity
+						equals: (source documentedNumberFor: #baseMagazine).
+					self
+						assert: type optimalRangeMetres
+						equals: (source documentedNumberFor: #optimalRangeMetres).
+					self
+						assert: (stats at: 'Reload time') substrings first asNumber
+						equals: (source documentedNumberFor: #emptyReloadSeconds).
+					self
+						assert: (catalog weaponMountLayoutForType: row definitionIdentifier) rawNotation
+						equals: (source fieldAt: #socketNotation) ] ].
+	self assert: checkedBase equals: 180
 ]
 
 { #category : 'tests' }

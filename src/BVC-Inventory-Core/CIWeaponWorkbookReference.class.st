@@ -31,6 +31,8 @@ CIWeaponWorkbookReference >> documentedNumberFor: field [
 	value := self fieldAt: field.
 	value ifNil: [ ^ nil ].
 	value := value trimBoth.
+	(field = #baseMagazine and: [ self id = 'Weapons!C97' and: [ value = '100*' ] ])
+		ifTrue: [ ^ 100 ].
 	(value matchesRegex: '[0-9]+(\.[0-9]+)?') ifFalse: [ ^ nil ].
 	^ value asNumber
 ]
