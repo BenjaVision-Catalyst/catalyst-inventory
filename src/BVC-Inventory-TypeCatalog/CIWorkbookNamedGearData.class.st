@@ -768,6 +768,16 @@ CIWorkbookNamedGearData class >> registerFixedTalentBackpacksIn: catalog [
 				#maximumStacks -> 5.
 				#stacksPerGrenadeKill -> 2} asDictionary
 		in: catalog.
+	(catalog talentAt: 'perfectlyUnstoppableForce')
+		modeProfile: (CITalentModeProfile
+				status: #documented
+				parameters: {#totalWeaponDamagePerStack -> 0.18.
+						#durationSeconds -> 10.
+						#maximumStacks -> 2} asDictionary
+				sources: {'Ubisoft TUY8S3.2 PvP rebalance p. 5'
+							-> 'Revised Perfect profile: 18% per stack for 10 seconds, two stacks. Grenade kills add two stacks.'}
+						asDictionary)
+		for: #pvp.
 	self
 		registerFixedTalentGear: (catalog
 				namedGearReferenceAt: 'Anarchist''s Cookbook')

@@ -2599,3 +2599,13 @@ The linked balance workbook and retained snapshot agree at `Gear Talents!D30:G30
 Standard Versatile now rolls on eligible workbook brand backpacks. Vigil retains its fixed Perfect talent and typed layout. Both use one equipped encounter rule. GT accepts a swap between different weapon instances in primary and secondary slots, keys the cooldown by the destination weapon class, and associates the active window with the destination weapon. GT treats 15 and 25 metres as inclusive for the middle band. The workbook does not detail same-class swaps, how a blocked swap affects a previous window, or composition with other amplifiers. GT allows distinct weapon instances of the same class subject to that class's cooldown and clears the active window on a swap to a different weapon before checking reactivation.
 
 `CIThatGameLaunchInventoryTest>>testVersatileAfterReload` generates, equips and reloads both variants, then checks slot and weapon eligibility, all range bands, the per-class cooldown boundary and ten-second expiry. The shared catalog runner now checks Vigil.
+
+### Unstoppable Force and Perfectly Unstoppable Force
+
+The linked balance workbook and retained snapshot agree at `Gear Talents!D31:G31` and `Gear Named + Exotics!D10:G10`. F31 gives 5% standard and 7% Perfect total Weapon Damage per stack for 15 seconds, up to five stacks. Grenade kills grant two stacks. Backbone's row confirms the Perfect PvE profile.
+
+H31 and K31 are blank. Ubisoft's TUY8S3.2 PvP table gives 14% standard for six seconds and 18% Perfect for ten seconds, capped at two stacks for both. It marks the two-stack grenade bonus as Perfect-only. The standard PvP grenade kill therefore earns the usual one stack. [TUY8S3.2 PvP balance table, page 5](https://canopy.ubisoft.com/AssetLink/7nldd32j3808dc3253uf1lt2l685om77.pdf#page=5)
+
+GT already held Backbone's fixed Perfect PvE profile. Standard Unstoppable Force now rolls on eligible workbook brand backpacks. Both use one equipped encounter rule. GT interprets the printed duration as one window refreshed by each qualifying kill, including a kill at cap. Expiry clears the bonus, and the next kill starts from zero stacks. Per-stack expiry and interactions with other damage bonuses remain unspecified by the sources.
+
+`CIThatGameLaunchInventoryTest>>testUnstoppableForceAfterReload` generates, equips and reloads both variants. It verifies both modes, ordinary and grenade kills, non-kill rejection, additive stacks, caps, expiry and a new window. The shared catalog runner now checks Backbone.

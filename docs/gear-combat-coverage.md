@@ -2,11 +2,12 @@
 
 The sweep covers 85 non-holster workbook pieces. The runner executes shared GT checks by mechanic and reports coverage per item. Passes apply to the documented outcomes each check exercises. Unreal gameplay parity and undocumented behavior are outside these results.
 
-## Passed mechanic check (38)
+## Passed mechanic check (39)
 
 - One in the Hand… Two in the Bag — gear.backpack.exotic.AcostasGoBag
 - Perfectly Wicked — gear.backpack.named.AnarchistsCookbook
 - Perfect Energize — gear.backpack.named.Axel (verified after generation and reload)
+- Perfectly Unstoppable Force — gear.backpack.named.Backbone
 - Transference Overclock — gear.gloves.exotic.BTSUDatagloves
 - Perfectly Calculated — gear.backpack.named.BatteryPack
 - Combat Medic — gear.backpack.exotic.BirdiesQuickFixPack
@@ -49,10 +50,9 @@ The sweep covers 85 non-holster workbook pieces. The runner executes shared GT c
 ## Executable rule awaiting a runner check (0)
 
 
-## Needs an executable rule (33)
+## Needs an executable rule (32)
 
 - Escape Plan — gear.kneepads.exotic.AcostaKneepads
-- Perfectly Unstoppable Force — gear.backpack.named.Backbone
 - Bond — gear.chest.exotic.Beacon
 - Ostracize — gear.kneepads.exotic.Blacklisters
 - Over the top — gear.gloves.exotic.BloodyKnuckles

@@ -26,7 +26,8 @@ CIThatGameLaunchInventoryTest >> assertSignatureAmmo: grant personal: personal g
 { #category : 'tests' }
 CIThatGameLaunchInventoryTest >> catalogCombatCoverageReport [
 	| checks resultsBySelector |
-	checks := {#versatile -> #(testVersatileAfterReload).
+	checks := {#unstoppableForce -> #(testUnstoppableForceAfterReload).
+			#versatile -> #(testVersatileAfterReload).
 			#vigilance -> #(testVigilanceAfterReload).
 			#shockAndAwe -> #(testShockAndAweAfterReload).
 			#trauma -> #(testTraumaAfterReload).
@@ -2879,8 +2880,8 @@ CIThatGameLaunchInventoryTest >> testCatalogCombatCoverageReportsUnimplementedTa
 	counts := Bag new.
 	report do: [ :row | counts add: row third ].
 	self assert: report size equals: 85.
-	self assert: (counts occurrencesOf: #passed) equals: 38.
-	self assert: (counts occurrencesOf: #needsExecutableRule) equals: 33.
+	self assert: (counts occurrencesOf: #passed) equals: 39.
+	self assert: (counts occurrencesOf: #needsExecutableRule) equals: 32.
 	self assert: (counts occurrencesOf: #noTalent) equals: 14.
 	self assert: (counts occurrencesOf: #failed) equals: 0.
 	self
@@ -13257,7 +13258,7 @@ CIThatGameLaunchInventoryTest >> testRegularFamilyGearGeneratesAndReloads [
 		replaceRows: (store allRowsForOwner: 'families')
 		forOwner: 'families'.
 	restored := (CIInventorySnapshotStore at: path) allRowsForOwner: 'families'.
-	self assert: restored size equals: 1509.
+	self assert: restored size equals: 1546.
 	restored
 		do: [ :row | 
 			self
@@ -18103,6 +18104,80 @@ CIThatGameLaunchInventoryTest >> testUnnerveCombatEvents [
 				value: 'edge'
 				value: 12
 				value: 0 ]
+]
+
+{ #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testUnstoppableForceAfterReload [
+	| catalog store runner standard specs |
+	catalog := CIGameItemTypes buildCatalog.
+	store := CIInventoryReadStore new.
+	runner := CIGearCatalogRunner new.
+	standard := catalog activeDefinitions
+			detect: [ :type | (catalog talentPoolFor: type id) includes: 'unstoppableForce' ].
+	specs := {{standard id.
+				'unstoppableForce'.
+				#(15 5 0.05 2).
+				#(6 2 0.14 1)}.
+			#('gear.backpack.named.Backbone' 'perfectlyUnstoppableForce' #(15 5 0.07 2) #(10 2 0.18 2))}.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| id type pool item |
+			id := spec second.
+			type := catalog typeAt: spec first.
+			pool := catalog talentPoolFor: type id.
+			item := store
+					grantItem: id
+					type: type id
+					values: (runner
+							generationValuesFor: type generationLayout
+							layoutBoundary: #maximum)
+					from: catalog
+					forOwner: id
+					using: [ ((pool indexOf: id) - 0.5) / pool size ].
+			self assert: item talentIdentifier equals: id.
+			item equippedSlotIdentifier: 'Backpack'.
+			service replaceReadRows: {item} forOwner: id ].
+	service stop.
+	service := nil.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			#(pve pvp)
+				do: [ :mode | 
+					| encounter profile duration cap bonus grenadeStacks |
+					encounter := service
+							gearTalentEncounterFor: spec second
+							forVerifiedUser: spec second
+							mode: mode.
+					profile := mode = #pve ifTrue: [ spec third ] ifFalse: [ spec fourth ].
+					duration := profile first.
+					cap := profile second.
+					bonus := profile third.
+					grenadeStacks := profile fourth.
+					self assert: (encounter totalWeaponDamageBonusAt: 0) equals: 0.
+					encounter recordEnemyShotCritical: true at: 0.
+					self assert: (encounter totalWeaponDamageBonusAt: 0) equals: 0.
+					encounter recordUnstoppableForceEnemyKillWithGrenade: true at: 1.
+					self
+						assert: (encounter totalWeaponDamageBonusAt: 1)
+						closeTo: grenadeStacks * bonus.
+					encounter recordUnstoppableForceEnemyKillWithGrenade: false at: 2.
+					self
+						assert: (encounter totalWeaponDamageBonusAt: 2)
+						closeTo: (grenadeStacks + 1 min: cap) * bonus.
+					cap
+						timesRepeat: [ encounter recordUnstoppableForceEnemyKillWithGrenade: false at: 3 ].
+					self
+						assert: (encounter totalWeaponDamageBonusAt: duration + 2.99)
+						closeTo: cap * bonus.
+					self assert: (encounter totalWeaponDamageBonusAt: duration + 3) equals: 0.
+					encounter
+						recordUnstoppableForceEnemyKillWithGrenade: false
+						at: duration + 3.
+					self
+						assert: (encounter totalWeaponDamageBonusAt: duration + 3)
+						closeTo: bonus ] ]
 ]
 
 { #category : 'tests' }
