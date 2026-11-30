@@ -2511,3 +2511,11 @@ The linked balance workbook and retained snapshot agree at `Gear Talents!D19:G19
 Ordinary workbook brand chests can roll Mad Bomber. Carpenter retains its fixed Perfect talent and typed layout. Both use one equipped encounter rule. Aim effects apply only while aiming a grenade. The caller reports one resolution per owned grenade with its enemy kills considered together. GT returns one refund for a lethal grenade and zero otherwise. The caller applies the radius multiplier, aim effects and refund. Exact in-game fuse changes, inventory limits and composition with other grenade or Bonus Armor modifiers remain unspecified.
 
 `CIThatGameLaunchInventoryTest>>testMadBomberAfterReload` generates, equips and reloads both variants. It checks both modes, radius, aiming eligibility, hold-fire and tap-fire behavior, aim exit, and lethal and nonlethal grenade resolutions. The shared catalog runner now checks Carpenter.
+
+### Braced and Perfect Braced
+
+The linked balance workbook and retained snapshot agree at `Gear Talents!D20:G20`, `K20` and `Gear Named + Exotics!D33:G33`. F20 gives 45% standard and 50% Perfect Weapon Handling in cover. Vedmedytsya Vest's named row confirms its 50% Perfect PvE value. K20 gives 42% standard and 58% Perfect in PvP.
+
+Live GT already matches both mode profiles through one encounter rule. Standard Braced rolls on eligible workbook brand chests, and Vedmedytsya Vest carries fixed Perfect Braced. The rule returns the bonus during the in-cover state and a neutral result outside it. The workbook leaves interactions with other Weapon Handling modifiers unspecified.
+
+The existing `CIThatGameLaunchInventoryTest>>testPositionAndDamageGearTalentsAfterReload` generates, equips and reloads a standard chest and Vedmedytsya Vest, then checks both modes before entering cover, in cover, and after leaving. The shared catalog runner already uses this test for the vest. This reconciliation required no Smalltalk changes.
