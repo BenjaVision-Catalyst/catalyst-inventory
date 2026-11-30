@@ -65,14 +65,14 @@ CIGearCatalogRunner >> combatCoverageFor: catalog mechanicResults: mechanicResul
 				do: [ :talentId | 
 					| talent timed status |
 					talent := catalog talentAt: talentId.
-					timed := self timedDamageCaseFor: talent.
-					status := timed
-							ifNotNil: [ [ (self verifyTimedDamage: talent against: timed)
-									ifTrue: [ #passed ]
-									ifFalse: [ #failed ] ] on: Error do: [ :error | #failed ] ]
-							ifNil: [ (mechanicResults includesKey: talentId)
-									ifTrue: [ mechanicResults at: talentId ]
-									ifFalse: [ (self hasExecutableRuleFor: talent reference: reference)
+					status := mechanicResults
+							at: talentId
+							ifAbsent: [ timed := self timedDamageCaseFor: talent.
+								timed
+									ifNotNil: [ [ (self verifyTimedDamage: talent against: timed)
+											ifTrue: [ #passed ]
+											ifFalse: [ #failed ] ] on: Error do: [ :error | #failed ] ]
+									ifNil: [ (self hasExecutableRuleFor: talent reference: reference)
 											ifTrue: [ #executableNeedsCheck ]
 											ifFalse: [ #needsExecutableRule ] ] ].
 					rows
@@ -195,7 +195,7 @@ CIGearCatalogRunner >> inventorySignatureFor: item [
 
 { #category : 'verification' }
 CIGearCatalogRunner >> mechanicTalentGroups [
-	^ #(#(companion 'perfectCompanion') #(unstoppableForce 'perfectlyUnstoppableForce') #(versatile 'perfectVersatile') #(vigilance 'perfectVigilance') #(shockAndAwe 'perfectShockAndAwe') #(trauma 'perfectTrauma') #(madBomber 'perfectlyMadBomber') #(efficient 'perfectlyEfficient') #(entrench 'perfectEntrench') #(protectedReload 'perfectProtectedReload') #(vanguard 'perfectVanguard') #(overwatch 'perfectOverwatch') #(empathicResolve 'perfectEmpathicResolve') #(headhunter 'perfectHeadhunter') #(intimidate 'perfectIntimidate') #(obliterate 'perfectObliterate') #(spark 'perfectSpark') #(focus 'perfectFocus') #(gunslinger 'perfectGunslinger') #(kineticMomentum 'perfectKineticMomentum') #(explosiveDelivery 'perfectlyExplosiveDelivery') #(glassCannon 'perfectGlassCannon') #(spotter 'perfectSpotter') #(braced 'perfectBraced') #(equippedEffects 'killConfirmed' 'resourceful') #(grenadeRefund 'oneInTheHandTwoInTheBag') #(armorKitUtility 'perfectEnergize') #(revive 'combatMedic') #(hiveTransfer 'transferenceOverclock') #(cooldownReduction 'perfectlyCalculated' 'perfectOverclock') #(cooldownReset 'perfectlySkilled') #(damageLifecycle 'perfectComposure' 'perfectCombinedArms' 'perfectTechSupport') #(armorBreak 'perfectUnbreakable') #(deploymentArming 'perfectlyTamperProof') #(statusSpread 'perfectCreepingDeath'))
+	^ #(#(wicked 'perfectlyWicked') #(companion 'perfectCompanion') #(unstoppableForce 'perfectlyUnstoppableForce') #(versatile 'perfectVersatile') #(vigilance 'perfectVigilance') #(shockAndAwe 'perfectShockAndAwe') #(trauma 'perfectTrauma') #(madBomber 'perfectlyMadBomber') #(efficient 'perfectlyEfficient') #(entrench 'perfectEntrench') #(protectedReload 'perfectProtectedReload') #(vanguard 'perfectVanguard') #(overwatch 'perfectOverwatch') #(empathicResolve 'perfectEmpathicResolve') #(headhunter 'perfectHeadhunter') #(intimidate 'perfectIntimidate') #(obliterate 'perfectObliterate') #(spark 'perfectSpark') #(focus 'perfectFocus') #(gunslinger 'perfectGunslinger') #(kineticMomentum 'perfectKineticMomentum') #(explosiveDelivery 'perfectlyExplosiveDelivery') #(glassCannon 'perfectGlassCannon') #(spotter 'perfectSpotter') #(braced 'perfectBraced') #(equippedEffects 'killConfirmed' 'resourceful') #(grenadeRefund 'oneInTheHandTwoInTheBag') #(armorKitUtility 'perfectEnergize') #(revive 'combatMedic') #(hiveTransfer 'transferenceOverclock') #(cooldownReduction 'perfectlyCalculated' 'perfectOverclock') #(cooldownReset 'perfectlySkilled') #(damageLifecycle 'perfectComposure' 'perfectCombinedArms' 'perfectTechSupport') #(armorBreak 'perfectUnbreakable') #(deploymentArming 'perfectlyTamperProof') #(statusSpread 'perfectCreepingDeath'))
 ]
 
 { #category : 'verification' }

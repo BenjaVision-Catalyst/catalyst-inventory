@@ -2633,3 +2633,11 @@ The linked balance workbook and retained snapshot agree at `Gear Talents!D34:G34
 Live GT lacked both definitions and the shared encounter rule. Standard Concussion now rolls on eligible workbook brand backpacks. Perfect uses the same rule and overrides only the headshot bonus. The caller reports an enemy weapon hit, whether it was a headshot and a kill, and the weapon class. GT refreshes each window independently when its trigger recurs. The workbook leaves PvP, same-window refresh behavior and interaction with other modifiers unspecified.
 
 `CIThatGameLaunchInventoryTest>>testConcussionAfterReload` generates, equips and reloads both variants, then checks body-shot rejection, the ordinary and Marksman Rifle timers, overlap and separate expiry. The test permits Perfect in its local generation catalog to verify an owned instance. Production acquisition for Perfect remains unspecified, so the standard pools contain only the standard variant and the named-item runner has no associated item.
+
+### Wicked and Perfectly Wicked
+
+The linked balance workbook and retained snapshot agree at `Gear Talents!D35:G35` and `Gear Named + Exotics!D11:G11`. F35 gives 18% total Weapon Damage after applying a status effect for 20 seconds standard or 27 seconds Perfect. Anarchist's Cookbook confirms the Perfect profile. H35 and K35 are blank, so PvP remains unspecified.
+
+Live GT already held the fixed Perfect profile and verified it with a single-activation catalog simulation. Standard Wicked now rolls on eligible workbook brand backpacks. Both use one equipped encounter rule triggered on a confirmed status application. GT refreshes the window when another status is applied and grants one bonus while active. The workbook leaves overlapping activations, eligible status exceptions and composition with other modifiers unspecified.
+
+`CIThatGameLaunchInventoryTest>>testWickedAfterReload` generates, equips and reloads both variants, then verifies a nontriggering weapon hit, activation, exact expiry and refresh. The shared catalog runner prefers this explicit encounter check and retains its timed simulation for callers that supply no mechanic result.
