@@ -2455,3 +2455,9 @@ The linked balance workbook and retained snapshot agree at `Gear Talents!D12:G12
 Live GT already matches both profiles through the same passive encounter rule. Standard Glass Cannon can roll on ordinary workbook brand chests. The Sacrifice carries its fixed Perfect talent. The rule returns independent dealt and taken multipliers. Modifier ordering and damage-source exceptions remain unspecified by these rows.
 
 The existing `CIThatGameLaunchInventoryTest>>testPositionAndDamageGearTalentsAfterReload` generates and equips both variants, restarts the service, and checks both multipliers in both modes through the reloaded encounters. The shared catalog runner already uses this check for The Sacrifice. This pass required no Smalltalk changes.
+
+### Spotter and Perfect Spotter
+
+The linked balance workbook and retained snapshot agree at `Gear Talents!D13:G13`, `K13` and Closer's named gear row at `Gear Named + Exotics!D39:G39`. F13 gives standard and Perfect PvE amplification of 15% and 20% for total Weapon Damage and Gadget Damage against pulsed enemies. Closer's named entry confirms the Perfect PvE value. K13 gives 10% and 15% in PvP.
+
+Live GT already matches these profiles through the shared Spotter encounter rule. Standard Spotter rolls on eligible workbook brand chests and Closer carries fixed Perfect Spotter. The existing `CIThatGameLaunchInventoryTest>>testPositionAndDamageGearTalentsAfterReload` generates, equips and reloads both variants and checks neutral and amplified results against unpulsed and pulsed targets in both modes. The shared catalog runner already uses this test for Closer. Pulse lifetime and composition with other amplifiers remain outside this rule.
