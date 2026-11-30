@@ -28,7 +28,7 @@ The sweep covers 85 non-holster workbook pieces. The runner executes shared GT c
 - Perfect Overwatch — gear.chest.named.FerociousCalm (verified after generation and reload)
 - Perfect Combined Arms — gear.backpack.named.ForceMultiplier (verified after generation and reload)
 - Perfect Companion — gear.chest.named.Henri
-- Perfect Overclock — gear.backpack.named.Hermano
+- Perfect Overclock — gear.backpack.named.Hermano (verified after generation and reload)
 - Perfect Intimidate — gear.chest.named.HunterKiller
 - Perfect Kinetic Momentum — gear.chest.named.Impetus
 - Perfect Galvanize — gear.backpack.named.Lavoisier

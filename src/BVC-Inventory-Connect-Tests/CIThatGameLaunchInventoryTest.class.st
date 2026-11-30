@@ -11160,29 +11160,60 @@ CIThatGameLaunchInventoryTest >> testOutsiderCombatEventsForBothVariants [
 
 { #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testOverclockUsesWorkbookRangeAndReducesOnlyActiveCooldowns [
-	| catalog reference named remaining values item |
+	| catalog store runner standard specs remaining |
 	catalog := CIGameItemTypes buildCatalog.
-	reference := catalog talentReferenceAt: 'Gear Talents!D46'.
+	store := CIInventoryReadStore new.
+	runner := CIGearCatalogRunner new.
+	standard := catalog activeDefinitions
+			detect: [ :type | (catalog talentPoolFor: type id) includes: 'overclock' ].
+	specs := {{standard id.
+				'overclock'.
+				7.
+				0.25.
+				0.8}.
+			#('gear.backpack.named.Hermano' 'perfectOverclock' 15 0.30 0.4)}.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| id type pool item |
+			id := spec second.
+			type := catalog typeAt: spec first.
+			pool := catalog talentPoolFor: type id.
+			item := store
+					grantItem: id
+					type: type id
+					values: (runner
+							generationValuesFor: type generationLayout
+							layoutBoundary: #maximum)
+					from: catalog
+					forOwner: id
+					using: [ id = 'perfectOverclock'
+							ifTrue: [ self error: 'Fixed talent must not draw' ].
+						((pool indexOf: id) - 0.5) / pool size ].
+			self assert: item talentIdentifier equals: id.
+			self assert: item gearSlotIdentifier equals: 'Backpack'.
+			self assert: item modSlots size equals: 1.
+			item equippedSlotIdentifier: 'Backpack'.
+			service replaceReadRows: {item} forOwner: id ].
+	service stop.
+	service := nil.
+	self startInventory.
 	remaining := {#hive -> 1.
 			#pulse -> 0.1.
 			#shield -> 0} asDictionary.
-	{{reference talentIdentifier.
-			7.
-			0.25.
-			0.8}.
-		{reference perfectTalentIdentifier.
-			15.
-			0.30.
-			0.4}}
+	specs
 		do: [ :row | 
 			| encounter radius result |
-			encounter := CIGearTalentEncounter talent: (catalog talentAt: row first).
-			radius := row second.
+			self assert: ((catalog talentAt: row second) parametersForMode: #pvp) isNil.
+			encounter := service
+					pveGearTalentEncounterFor: row second
+					forVerifiedUser: row second.
+			radius := row third.
 			self
 				assert: (encounter
 						overclockReloadSpeedBonusFor: #self
 						distanceFromDeployedGadgetMetres: radius)
-				equals: row third.
+				equals: row fourth.
 			self
 				assert: (encounter
 						overclockReloadSpeedBonusFor: #ally
@@ -11204,7 +11235,7 @@ CIThatGameLaunchInventoryTest >> testOverclockUsesWorkbookRangeAndReducesOnlyAct
 					remainingGadgetCooldowns: remaining.
 			self
 				assert: result
-				equals: {#hive -> row fourth.
+				equals: {#hive -> row fifth.
 						#pulse -> 0.
 						#shield -> 0} asDictionary.
 			self
@@ -11213,24 +11244,7 @@ CIThatGameLaunchInventoryTest >> testOverclockUsesWorkbookRangeAndReducesOnlyAct
 						distanceFromDeployedGadgetMetres: radius + 1
 						remainingGadgetCooldowns: remaining)
 				equals: remaining ].
-	self assert: (remaining at: #hive) equals: 1.
-	named := catalog namedGearReferenceAt: 'Hermano'.
-	values := {'core' -> 50000.
-			'minor1'
-				-> (CIGearAttributeRoll attribute: 'gear.minor.criticalHitChance' value: 0.05).
-			'minor2'
-				-> (CIGearAttributeRoll attribute: 'gear.minor.criticalHitDamage' value: 0.10)}
-			asDictionary.
-	item := CIInventoryReadStore new
-			grantItem: 'hermano'
-			type: named itemDefinitionIdentifier
-			values: values
-			from: catalog
-			forOwner: 'owner'
-			using: [ self error: 'Fixed talent must not draw' ].
-	self assert: item talentIdentifier equals: reference perfectTalentIdentifier.
-	self assert: item gearSlotIdentifier equals: 'Backpack'.
-	self assert: item modSlots size equals: 1
+	self assert: (remaining at: #hive) equals: 1
 ]
 
 { #category : 'tests' }

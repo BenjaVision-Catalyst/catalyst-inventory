@@ -2715,3 +2715,11 @@ The linked balance workbook and retained snapshot agree at `Gear Talents!D45:G45
 Live GT already has the standard roll, Battery Pack's fixed Perfect talent and one rule reporting the documented fraction on a kill from cover. It reports zero while exposed or in cover-to-cover movement. The caller applies the reduction to Gadget cooldowns. This batch leaves the gameplay rule intact.
 
 The extended `CIThatGameLaunchInventoryTest>>testCalculatedVariantsReportCooldownReductionOnlyOnKillsFromCover` generates, equips and reloads both variants, then checks the fractions, repeated kills in cover, movement, re-entry, exposure and unresolved PvP profiles. The shared catalog runner uses the extended check for Battery Pack. D44 Energize was also rechecked against the workbook and its existing reload test.
+
+### Overclock and Perfect Overclock
+
+`Gear Talents!D46:G46` gives Overclock a seven-metre range, 25% Reload Speed, and a 0.2-second reduction per second of active Gadget cooldown. Perfect increases these to 15 metres, 30%, and 0.6 seconds. `Gear Named + Exotics!D8:G8` confirms Hermano's Perfect profile. The wearer and allies qualify by distance from the owner's deployed Gadget. H46 and K46 are blank, so PvP remains unspecified.
+
+Live GT already has both profiles and one encounter rule. An eligible tick reduces positive remaining cooldowns and floors them at zero. The caller supplies distance and each tick. Simultaneous sources from multiple deployed Gadgets or wearers remain unspecified.
+
+The extended `CIThatGameLaunchInventoryTest>>testOverclockUsesWorkbookRangeAndReducesOnlyActiveCooldowns` generates, equips and reloads both variants, then checks reload speed, the inclusive range, eligible recipients, cooldown reduction and the zero boundary. It also verifies Hermano's fixed talent without drawing a roll. The shared catalog runner uses the extended check. The gameplay rule needed no changes.
