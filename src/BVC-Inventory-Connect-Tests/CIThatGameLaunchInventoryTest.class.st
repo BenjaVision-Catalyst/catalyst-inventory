@@ -26,7 +26,8 @@ CIThatGameLaunchInventoryTest >> assertSignatureAmmo: grant personal: personal g
 { #category : 'tests' }
 CIThatGameLaunchInventoryTest >> catalogCombatCoverageReport [
 	| checks resultsBySelector |
-	checks := {#bloodsucker -> #(testBloodsuckerAfterReload).
+	checks := {#leadership -> #(testLeadershipAfterReload).
+			#bloodsucker -> #(testBloodsuckerAfterReload).
 			#safeguard -> #(testSafeguardAfterReload).
 			#clutch -> #(testClutchAfterReload).
 			#opportunistic -> #(testOpportunisticAfterReload).
@@ -2950,8 +2951,8 @@ CIThatGameLaunchInventoryTest >> testCatalogCombatCoverageReportsUnimplementedTa
 	counts := Bag new.
 	report do: [ :row | counts add: row third ].
 	self assert: report size equals: 85.
-	self assert: (counts occurrencesOf: #passed) equals: 44.
-	self assert: (counts occurrencesOf: #needsExecutableRule) equals: 27.
+	self assert: (counts occurrencesOf: #passed) equals: 45.
+	self assert: (counts occurrencesOf: #needsExecutableRule) equals: 26.
 	self assert: (counts occurrencesOf: #noTalent) equals: 14.
 	self assert: (counts occurrencesOf: #failed) equals: 0.
 	self
@@ -8988,6 +8989,89 @@ CIThatGameLaunchInventoryTest >> testLaunchInventoryAndTalentsSurviveRestart [
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testLeadershipAfterReload [
+	| catalog store runner standard specs |
+	catalog := CIGameItemTypes buildCatalog.
+	store := CIInventoryReadStore new.
+	runner := CIGearCatalogRunner new.
+	standard := catalog activeDefinitions
+			detect: [ :type | (catalog talentPoolFor: type id) includes: 'leadership' ].
+	specs := {{standard id.
+				'leadership'.
+				15.
+				30}.
+			#('gear.backpack.named.Capn' 'perfectLeadership' 20 60)}.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| id type pool item |
+			id := spec second.
+			type := catalog typeAt: spec first.
+			pool := catalog talentPoolFor: type id.
+			item := store
+					grantItem: id
+					type: type id
+					values: (runner
+							generationValuesFor: type generationLayout
+							layoutBoundary: #maximum)
+					from: catalog
+					forOwner: id
+					using: [ ((pool indexOf: id) - 0.5) / pool size ].
+			self assert: item talentIdentifier equals: id.
+			item equippedSlotIdentifier: 'Backpack'.
+			service replaceReadRows: {item} forOwner: id ].
+	service stop.
+	service := nil.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| encounter move effect |
+			self assert: ((catalog talentAt: spec second) parametersForMode: #pvp) isNil.
+			encounter := service
+					pveGearTalentEncounterFor: spec second
+					forVerifiedUser: spec second.
+			move := [ :completed :distance :time | 
+				encounter
+					recordLeadershipCoverMoveCompleted: completed
+					nearestEnemyDistanceMetres: distance
+					wearerArmor: 100
+					at: time ].
+			self
+				assertEmpty: (move
+						value: false
+						value: 0
+						value: 0).
+			effect := move
+					value: true
+					value: 10.01
+					value: 1.
+			self assert: (effect at: #bonusArmor) closeTo: spec third.
+			self assert: (effect at: #durationSeconds) equals: 10.
+			self assert: (effect at: #includesWearer).
+			self assert: (effect at: #includesAllAllies).
+			self
+				assertEmpty: (move
+						value: true
+						value: 5
+						value: 10.99).
+			effect := move
+					value: true
+					value: 10
+					value: 11.
+			self assert: (effect at: #bonusArmor) closeTo: spec fourth.
+			self
+				assertEmpty: (move
+						value: true
+						value: 0
+						value: 11).
+			effect := move
+					value: true
+					value: nil
+					value: 21.
+			self assert: (effect at: #bonusArmor) closeTo: spec third ]
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testLegatusThresholdsAndNamedLinks [
 	| catalog family runner store evaluator rows |
 	catalog := CIGameItemTypes buildCatalog.
@@ -13706,7 +13790,7 @@ CIThatGameLaunchInventoryTest >> testRegularFamilyGearGeneratesAndReloads [
 		replaceRows: (store allRowsForOwner: 'families')
 		forOwner: 'families'.
 	restored := (CIInventorySnapshotStore at: path) allRowsForOwner: 'families'.
-	self assert: restored size equals: 1805.
+	self assert: restored size equals: 1842.
 	restored
 		do: [ :row | 
 			self

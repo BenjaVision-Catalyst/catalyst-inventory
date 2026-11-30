@@ -2675,3 +2675,11 @@ GT already held Momma Badger's fixed Perfect profile. Standard Safeguard now rol
 GT already held Liquid Engineer's fixed Perfect PvE values. Standard Bloodsucker now rolls on eligible workbook brand backpacks. Both use one equipped rule. A kill adds a stack up to cap and refreshes the shared window, including at cap. The encounter returns the current Bonus Armor fraction from active stacks. The caller applies it to Armor. Treatment of already-spent Bonus Armor and composition with other Bonus Armor effects remain unspecified.
 
 `CIThatGameLaunchInventoryTest>>testBloodsuckerAfterReload` generates, equips and reloads both variants, then checks both modes, non-kill rejection, stack gain, the mode cap, refresh at cap, exact expiry and restart. The shared catalog runner now checks Liquid Engineer.
+
+### Leadership and Perfect Leadership
+
+The linked balance workbook and retained snapshot agree at `Gear Talents!D40:H40` and `Gear Named + Exotics!D24:G24`. F40 gives the wearer and all allies Bonus Armor equal to 15% standard or 20% Perfect of the wearer's Armor for ten seconds after a cover-to-cover move. The amount doubles standard or triples Perfect if the move ends within ten metres of an enemy. Both have a ten-second cooldown. Cap'n's named row confirms the Perfect PvE values. H40 contains only an 8% Armor PvP note, and K40 is blank. GT retains that partial evidence and leaves the full PvP profiles unresolved.
+
+GT already held Cap'n's fixed Perfect PvE profile. Standard Leadership now rolls on eligible workbook brand backpacks. Both use one equipped rule. Only a completed move can activate it. The caller supplies wearer Armor and nearest enemy distance at the destination, then applies the returned grant and duration. GT includes the ten-metre boundary. Ally distance and composition with other Bonus Armor effects remain unspecified.
+
+`CIThatGameLaunchInventoryTest>>testLeadershipAfterReload` generates, equips and reloads both variants, then checks incomplete moves, normal and near-enemy grants, wearer and ally scope, duration and exact cooldown expiry. The shared catalog runner now checks Cap'n.
