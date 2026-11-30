@@ -708,9 +708,7 @@ CIThatGameLaunchInventoryTest >> testAiraldiAndTipOfTheSpearThresholdsAndUpgrade
 						equals: (1 to: count) asArray.
 					self
 						assert: (activation modifiers collect: #magnitude) asArray
-						equals: ((mode = #pve
-								ifTrue: [ mode = #pvp ifTrue: [ #(0.12 0.26 0.05) ] ifFalse: [ #(0.12 0.26 0.05) ] ]
-								ifFalse: [ mode = #pvp ifTrue: [ #(0.12 0.26 0.05) ] ifFalse: [ #(0.12 0.26 0.05) ] ])
+						equals: ((mode = #pve ifTrue: [ #(0.12 0.26 0.05) ] ifFalse: [ #(0.06 0.10 0.06) ])
 								first: count) ] ].
 	variant := catalog
 			typeAt: (catalog namedGearReferenceAt: 'Pristine Example') itemDefinitionIdentifier.
@@ -1453,7 +1451,7 @@ CIThatGameLaunchInventoryTest >> testBadgerAndUmbraThresholdsAndUpgrades [
 							value: mode.
 					expected := mode = #pve
 							ifTrue: [ #(0.12 0.10 0.15) ]
-							ifFalse: [ #(0.12 0.12 0.12) ].
+							ifFalse: [ #(0.10 0.12 0.14) ].
 					self
 						assert: (activation activeTiers collect: #pieceCount) asArray
 						equals: (1 to: count) asArray.
@@ -3314,7 +3312,7 @@ CIThatGameLaunchInventoryTest >> testCeskaAndAegisThresholdsAndUpgrades [
 							value: mode.
 					expected := mode = #pve
 							ifTrue: [ #(0.08 0.24 0.30) ]
-							ifFalse: [ #(0.08 0.12 0.30) ].
+							ifFalse: [ #(0.06 0.12 0.40) ].
 					self
 						assert: (activation activeTiers collect: #pieceCount) asArray
 						equals: (1 to: count) asArray.
@@ -5207,9 +5205,7 @@ CIThatGameLaunchInventoryTest >> testElectriqueAndNegotiatorsDilemmaThresholdsAn
 						equals: (1 to: count) asArray.
 					self
 						assert: (activation modifiers collect: #magnitude) asArray
-						equals: ((mode = #pve
-								ifTrue: [ mode = #pvp ifTrue: [ #(0.10 0.20 0.06) ] ifFalse: [ #(0.10 0.20 0.08) ] ]
-								ifFalse: [ mode = #pvp ifTrue: [ #(0.10 0.20 0.06) ] ifFalse: [ #(0.10 0.20 0.08) ] ])
+						equals: ((mode = #pve ifTrue: [ #(0.10 0.20 0.08) ] ifFalse: [ #(0.06 0.30 0.06) ])
 								first: count) ] ].
 	#(1 2 3)
 		do: [ :count | 
@@ -7451,7 +7447,8 @@ CIThatGameLaunchInventoryTest >> testGolanAndEmberThresholdsAndUpgrades [
 						equals: (1 to: count) asArray.
 					self
 						assert: (activation modifiers collect: #magnitude) asArray
-						equals: (#(0.20 0.015 1.50) first: count) ] ].
+						equals: ((mode = #pve ifTrue: [ #(0.20 0.015 1.50) ] ifFalse: [ #(0.30 0.005 1.50) ])
+								first: count) ] ].
 	mask := make value: ember value: 'Mask'.
 	gloves := make value: ember value: 'Gloves'.
 	knees := make value: ember value: 'KneePads'.
@@ -7554,7 +7551,8 @@ CIThatGameLaunchInventoryTest >> testGrupoAndConcentratedCompanyThresholdsAndUpg
 						equals: (1 to: count) asArray.
 					self
 						assert: (activation modifiers collect: #magnitude) asArray
-						equals: (#(0.13 0.20 0.39) first: count) ] ].
+						equals: ((mode = #pve ifTrue: [ #(0.13 0.20 0.39) ] ifFalse: [ #(0.10 0.15 0.14) ])
+								first: count) ] ].
 	#('Festive Delivery' 'Door-Kicker’s Knock')
 		do: [ :name | 
 			| variant |
@@ -7798,7 +7796,8 @@ CIThatGameLaunchInventoryTest >> testHabsburgAndFoundryThresholdsAndUpgrades [
 						equals: (1 to: count) asArray.
 					self
 						assert: (activation modifiers collect: #magnitude) asArray
-						equals: (#(0.13 0.24 0.25) first: count) ] ].
+						equals: ((mode = #pve ifTrue: [ #(0.13 0.24 0.25) ] ifFalse: [ #(0.06 0.10 0.12) ])
+								first: count) ] ].
 	#(1 2 3)
 		do: [ :count | 
 			| activation |
@@ -12474,7 +12473,8 @@ CIThatGameLaunchInventoryTest >> testOverlordThresholdsAndNamedLinks [
 						equals: (#(rifleDamage accuracy weaponHandling) first: count).
 					self
 						assert: (activation modifiers collect: #magnitude) asArray
-						equals: (#(0.12 0.30 0.30) first: count) ] ].
+						equals: ((mode = #pve ifTrue: [ #(0.12 0.30 0.30) ] ifFalse: [ #(0.08 0.30 0.30) ])
+								first: count) ] ].
 	#('Fox’s Prayer')
 		do: [ :name | 
 			| variant description |
@@ -14581,7 +14581,8 @@ CIThatGameLaunchInventoryTest >> testProvidenceThresholdsAndNamedLinks [
 						equals: (#(headshotDamage criticalHitChance criticalHitDamage) first: count).
 					self
 						assert: (activation modifiers collect: #magnitude) asArray
-						equals: (#(0.13 0.08 0.13) first: count) ] ].
+						equals: ((mode = #pve ifTrue: [ #(0.13 0.08 0.13) ] ifFalse: [ #(0.06 0.08 0.20) ])
+								first: count) ] ].
 	#('The Gift' 'The Sacrifice')
 		do: [ :name | 
 			| variant description |
@@ -15248,7 +15249,7 @@ CIThatGameLaunchInventoryTest >> testRegularFamilyThresholdsAndEclipseUpgrades [
 								value: gila
 								value: rows
 								value: #pvp) modifiers last magnitude
-						equals: 0.15 ] ].
+						equals: 0.30 ] ].
 	mask := make value: eclipse value: 'Mask'.
 	gloves := make value: eclipse value: 'Gloves'.
 	knees := make value: eclipse value: 'KneePads'.
@@ -18882,7 +18883,7 @@ CIThatGameLaunchInventoryTest >> testTacticalAndTippingScalesThresholdsAndUpgrad
 							value: mode.
 					expected := mode = #pve
 							ifTrue: [ #(0.12 1 0.30) ]
-							ifFalse: [ #(0.10 1 0.30) ].
+							ifFalse: [ #(0.10 1 0.40) ].
 					self
 						assert: (activation activeTiers collect: #pieceCount) asArray
 						equals: (1 to: count) asArray.
@@ -20365,7 +20366,7 @@ CIThatGameLaunchInventoryTest >> testUrbanLookoutThresholdsAndNamedLinks [
 						equals: (#(weaponHandling marksmanRifleDamage skillDuration) first: count).
 					self
 						assert: (activation modifiers collect: #magnitude) asArray
-						equals: ((mode = #pve ifTrue: [ #(0.05 0.24 0.45) ] ifFalse: [ #(0.10 0.12 0.30) ])
+						equals: ((mode = #pve ifTrue: [ #(0.05 0.24 0.45) ] ifFalse: [ #(0.10 0.10 0.30) ])
 								first: count) ] ].
 	#('Sleight')
 		do: [ :name | 
@@ -20429,7 +20430,7 @@ CIThatGameLaunchInventoryTest >> testUzinaAndHeartbreakerThresholdsAndUpgrades [
 						equals: (1 to: count) asArray.
 					self
 						assert: (activation modifiers collect: #magnitude) asArray
-						equals: ((mode = #pve ifTrue: [ #(0.05 0.10 0.30) ] ifFalse: [ #(0.05 0.10 0.30) ])
+						equals: ((mode = #pve ifTrue: [ #(0.05 0.10 0.30) ] ifFalse: [ #(0.07 0.12 0.40) ])
 								first: count) ] ].
 	#(1 2 3)
 		do: [ :count | 
@@ -21721,6 +21722,89 @@ CIThatGameLaunchInventoryTest >> testWickedAfterReload [
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testWorkbookBrandThresholdsInBothModesAfterReload [
+	| catalog runner store path references slots revisedPvP |
+	self timeLimit: 60 seconds.
+	catalog := CIGameItemTypes buildCatalog.
+	runner := CIGearCatalogRunner new.
+	store := CIInventoryReadStore new.
+	path := (directory / 'workbook-brands.ston') fullName.
+	references := catalog gearFamilyReferences
+			select: [ :reference | reference kind = #brand ].
+	self assert: references size equals: 37.
+	slots := #('Mask' 'Gloves' 'KneePads').
+	revisedPvP := (#(#('5.11 Tactical' #(0.1 1 0.4)) #('Badger Tuff' #(0.1 0.12 0.14)) #('Gila Guard' #(0.07 0.3 0.01)) #('Golan Gear Ltd' #(0.3 0.005 1.5)) #('Habsburg Guard' #(0.06 0.1 0.12)) #('Uzina Getica' #(0.07 0.12 0.4)) #('Yaahl Gear' #(0.2 0.08 0.5)) #('Electrique' #(0.06 0.3 0.06)) #('Airaldi Holdings' #(0.06 0.1 0.06)) #('Česká Výroba s.r.o.' #(0.06 0.12 0.4)) #('Grupo Sombra S.A.' #(0.1 0.15 0.14)) #('Overlord Armaments' #(0.08 0.3 0.3)) #('Providence Defense' #(0.06 0.08 0.2)) #('Urban Lookout' #(0.1 0.1 0.3)) #('Zwiadowka Sp. z o.o.' #(0.1 0.14 0.3)))
+			collect: [ :spec | spec first -> spec second ]) asDictionary.
+	references
+		do: [ :reference | 
+			| familyId rows |
+			familyId := reference runtimeFamilyIdentifier.
+			rows := slots
+					collect: [ :slot | 
+						| type row |
+						type := catalog activeDefinitions
+								detect: [ :definition | 
+									(definition isKindOf: CIWorkbookFamilyGearType)
+										and: [ definition gearFamilyIdentifier = familyId
+												and: [ definition gearSlotIdentifier = slot ] ] ].
+						row := store
+								grantItem: type id
+								type: type id
+								values: (runner
+										generationValuesFor: type generationLayout
+										layoutBoundary: #maximum)
+								from: catalog
+								forOwner: familyId
+								using: [ 0 ].
+						row equippedSlotIdentifier: slot.
+						row ].
+			(CIInventorySnapshotStore at: path) replaceRows: rows forOwner: familyId ].
+	references
+		do: [ :reference | 
+			| familyId family rows |
+			familyId := reference runtimeFamilyIdentifier.
+			family := catalog gearFamilyAt: familyId.
+			rows := (CIInventorySnapshotStore at: path) allRowsForOwner: familyId.
+			self
+				assert: (rows collect: #equippedSlotIdentifier) asSet
+				equals: slots asSet.
+			#(pve pvp)
+				do: [ :mode | 
+					| keys amounts |
+					keys := mode = #pve
+							ifTrue: [ #(pveOnePiece pveTwoPiece pveThreePiece) ]
+							ifFalse: [ #(pvpOnePiece pvpTwoPiece pvpThreePiece) ].
+					amounts := keys
+							collect: [ :key | 
+								| label value |
+								label := (reference valuesFor: key) first.
+								value := (label substrings first copyWithoutAll: '%+') asNumber.
+								(label includes: $%) ifTrue: [ value / 100.0 ] ifFalse: [ value ] ].
+					mode = #pvp
+						ifTrue: [ amounts := revisedPvP at: reference name ifAbsent: [ amounts ] ].
+					0
+						to: 3
+						do: [ :count | 
+							| activation modifiers |
+							activation := (CILoadoutFamilyEvaluator new
+									evaluateRows: (rows first: count)
+									catalogue: catalog
+									mode: mode) detect: [ :each | each family id = familyId ].
+							self assert: activation equippedCount equals: count.
+							modifiers := activation modifiers.
+							self assert: modifiers size equals: count.
+							modifiers
+								withIndexDo: [ :modifier :i | 
+									| expected |
+									expected := ((family tiers at: i) modifiersForMode: mode) first.
+									self assert: modifier stat equals: expected stat.
+									self assert: modifier unit equals: expected unit.
+									self assert: modifier magnitude closeTo: (amounts at: i) ].
+							(mode = #pvp and: [ count >= 2 and: [ reference name = 'Electrique' ] ])
+								ifTrue: [ self assert: modifiers second stat equals: #hazardProtection ] ] ] ]
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testWorkbookExpertiseScalesByGradeAndPreservesUnresolvedMappings [
 	| catalog variants rules pulse scanner achilles striker artificer assault |
 	catalog := CIGameItemTypes buildCatalog.
@@ -21846,7 +21930,7 @@ CIThatGameLaunchInventoryTest >> testWorkbookFamiliesRetainModeColumnsMultiCoreA
 	brand := catalog gearFamilyAt: gila runtimeFamilyIdentifier.
 	self
 		assert: (brand tiers second modifiersForMode: #pvp) first magnitude
-		equals: 0.15.
+		equals: 0.30.
 	self
 		assert: (brand tiers second modifiersForMode: #pvp) first unit
 		equals: #fraction.
@@ -22481,7 +22565,7 @@ CIThatGameLaunchInventoryTest >> testYaahlAndHotshotThresholdsAndUpgrades [
 						equals: (1 to: count) asArray.
 					self
 						assert: (activation modifiers collect: #magnitude) asArray
-						equals: ((mode = #pve ifTrue: [ #(0.10 0.10 0.40) ] ifFalse: [ #(0.10 0.10 0.40) ])
+						equals: ((mode = #pve ifTrue: [ #(0.10 0.10 0.40) ] ifFalse: [ #(0.20 0.08 0.50) ])
 								first: count) ] ].
 	#(1 2 3)
 		do: [ :count | 
@@ -22602,7 +22686,8 @@ CIThatGameLaunchInventoryTest >> testZwiadowkaThresholdsAndNamedLinks [
 						equals: (#(magazineSize rifleDamage weaponHandling) first: count).
 					self
 						assert: (activation modifiers collect: #magnitude) asArray
-						equals: (#(0.15 0.24 0.30) first: count) ] ].
+						equals: ((mode = #pve ifTrue: [ #(0.15 0.24 0.30) ] ifFalse: [ #(0.10 0.14 0.30) ])
+								first: count) ] ].
 	#('Bober' 'Eagles Grasp')
 		do: [ :name | 
 			| variant description |

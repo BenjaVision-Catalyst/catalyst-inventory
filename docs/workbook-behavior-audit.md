@@ -2879,3 +2879,27 @@ The Gearsets sheet has 28 set rows, from Aces & Eights (E2:G2) through Virtuoso 
 E2 grants one amplified shot after five cards, then lists three named hands that grant more shots. Live GT previously returned an empty result for an ordinary revealed hand. It now grants one shot at the base 75% amplification, or 100% with No Limit (F2). Ace in the Sleeve (G2) adds one shot to an ordinary or higher-ranked hand. The caller still supplies the revealed hand. An ordinary completed hand uses the existing #other classification. The workbook leaves card selection and extra card carryover across hands unspecified.
 
 `testWorkbookGearsetsActivateAfterReload` also drives a Marksman Rifle headshot across the five-card boundary on restored Aces & Eights loadouts and checks the ordinary hand with each supported upgrade combination. The established Aces & Eights test still checks the three higher-ranked hands and rejects a missing hand.
+
+### Brandsets threshold reconciliation
+
+The retained Brandsets sheet has 37 rows and 222 one-, two-, and three-piece bonus cells. All imported live GT magnitudes initially matched E:G and K:M. The later Ubisoft PvP tables explicitly give effective one-, two-, and three-piece profiles for 15 of those brands. GT adopts the latest applicable column for each affected brand and retains the original workbook cells in its reference records. The TUY8S3.3 and Y8S4 tables reviewed supplied no further revisions to these brand thresholds. PvE and the other 22 brands keep the workbook profiles. [TUY8S3.1 table, p. 2](https://ubi.li/xhDwf) [TUY8S3.2 table, pp. 1–2](https://canopy.ubisoft.com/AssetLink/7nldd32j3808dc3253uf1lt2l685om77.pdf) [TUY8S3.3 table](https://ubi.li/Vn340) [Y8S4 release balance](https://canopy.ubisoft.com/AssetLink/q717ot55m3eb6d360764v05ho2gxm871.pdf)
+
+| Brand | Revised workbook PvP cells | Effective source |
+| --- | --- | --- |
+| 5.11 Tactical | M2 30% → 40% | TUY8S3.1 p. 2 |
+| Badger Tuff | K3 12% → 10%, M3 12% → 14% | TUY8S3.2 p. 1 |
+| Gila Guard | K6 5% → 7%, L6 15% → 30%, M6 2% → 1% | TUY8S3.2 p. 1 |
+| Golan Gear Ltd | K7 20% → 30%, L7 1.5% → 0.5% | TUY8S3.1 p. 2 |
+| Habsburg Guard | K8 13% → 6%, L8 24% → 10%, M8 25% → 12% | TUY8S3.2 p. 2 |
+| Uzina Getica | K11 5% → 7%, L11 10% → 12%, M11 30% → 40% | TUY8S3.2 p. 2 |
+| Yaahl Gear | K12 10% → 20%, L12 10% → 8%, M12 40% → 50% | TUY8S3.1 p. 2 |
+| Electrique | K15 10% → 6%, L15 20% Electricity Protection → 30% Hazard Protection | TUY8S3.1 p. 2 |
+| Airaldi Holdings | K23 12% → 6%, L23 26% → 10%, M23 5% → 6% | TUY8S3.2 p. 2 |
+| Česká Výroba s.r.o. | K25 8% → 6%, M25 30% → 40% | TUY8S3.1 p. 2 |
+| Grupo Sombra S.A. | K28 13% → 10%, L28 20% → 15%, M28 39% → 14% | TUY8S3.2 p. 2 |
+| Overlord Armaments | K31 12% → 8% | TUY8S3.2 p. 2 |
+| Providence Defense | K33 13% → 6%, M33 13% → 20% | TUY8S3.2 p. 2 |
+| Urban Lookout | L36 12% → 10% | TUY8S3.2 p. 2 |
+| Zwiadowka Sp. z o.o. | K38 15% → 10%, L38 24% → 14% | TUY8S3.2 p. 2 |
+
+The shared `testWorkbookBrandThresholdsInBothModesAfterReload` generates and equips three non-holster pieces per brand, reloads them from an Inventory snapshot, and checks zero through three pieces in both modes. It verifies the active modifier counts, values and units, including flat Utility tiers and Electrique's revised PvP Hazard Protection label.
