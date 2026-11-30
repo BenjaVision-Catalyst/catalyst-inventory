@@ -2519,3 +2519,11 @@ The linked balance workbook and retained snapshot agree at `Gear Talents!D20:G20
 Live GT already matches both mode profiles through one encounter rule. Standard Braced rolls on eligible workbook brand chests, and Vedmedytsya Vest carries fixed Perfect Braced. The rule returns the bonus during the in-cover state and a neutral result outside it. The workbook leaves interactions with other Weapon Handling modifiers unspecified.
 
 The existing `CIThatGameLaunchInventoryTest>>testPositionAndDamageGearTalentsAfterReload` generates, equips and reloads a standard chest and Vedmedytsya Vest, then checks both modes before entering cover, in cover, and after leaving. The shared catalog runner already uses this test for the vest. This reconciliation required no Smalltalk changes.
+
+### Skilled and Perfectly Skilled
+
+The linked balance workbook and retained snapshot agree at `Gear Talents!D21:G21`, `K21` and `Gear Named + Exotics!D38:G38`. F21 gives a 25% standard and 30% Perfect chance for a Gadget kill to reset Gadget cooldowns. Caesar's Guard's named row confirms the Perfect PvE value. K21 gives 20% standard and 25% Perfect in PvP.
+
+Live GT already matches both profiles through one rule. Standard Skilled rolls on eligible workbook brand chests and Caesar's Guard carries fixed Perfectly Skilled. A successful Gadget kill roll clears currently active cooldowns. If none are active, the existing GT rule keeps one reset for the next positive cooldown. Repeated successful rolls cannot bank multiple resets. The workbook rows leave banking and interactions with other cooldown changes unspecified.
+
+`CIThatGameLaunchInventoryTest>>testSkilledAfterReload` generates, equips and reloads both variants, then checks both modes, the roll boundary, active resets, unchanged ready Gadgets and one-time consumption of a banked reset. The shared catalog runner now includes this check for Caesar's Guard. The gameplay rule needed no changes.

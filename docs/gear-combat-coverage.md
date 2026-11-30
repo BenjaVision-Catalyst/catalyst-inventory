@@ -11,7 +11,7 @@ The sweep covers 85 non-holster workbook pieces. The runner executes shared GT c
 - Perfectly Calculated — gear.backpack.named.BatteryPack
 - Combat Medic — gear.backpack.exotic.BirdiesQuickFixPack
 - Perfect Composure — gear.backpack.named.Bulldog
-- Perfectly Skilled — gear.chest.named.CaesarsGuard
+- Perfectly Skilled — gear.chest.named.CaesarsGuard (verified after generation and reload)
 - Perfect Spotter — gear.chest.named.Closer
 - Perfectly Explosive Delivery — gear.chest.named.Combustor
 - Perfect Empathic Resolve — gear.chest.named.Benefactor

@@ -54,7 +54,7 @@ CIThatGameLaunchInventoryTest >> catalogCombatCoverageReport [
 			#cooldownReduction
 				-> #(testCalculatedVariantsReportCooldownReductionOnlyOnKillsFromCover testOverclockUsesWorkbookRangeAndReducesOnlyActiveCooldowns).
 			#cooldownReset
-				-> #(testSkilledGearTalentResetsActiveCooldownsAtDocumentedChances testSkilledGearTalentBanksOnlyOneResetForTheNextGadget).
+				-> #(testSkilledGearTalentResetsActiveCooldownsAtDocumentedChances testSkilledGearTalentBanksOnlyOneResetForTheNextGadget testSkilledAfterReload).
 			#damageLifecycle
 				-> #(testGearTalentTimersAndThresholds testTechSupportUsesWorkbookDamageDurationsAndFixedNamedTalent).
 			#armorBreak -> #(testUnbreakableAfterReload).
@@ -14968,6 +14968,84 @@ CIThatGameLaunchInventoryTest >> testSkillEfficiencyUsesActualHasteForCooldownAn
 				efficiency: 0.10 ]
 		raise: Error.
 	self should: [ rule actualContributionsForEfficiency: -0.1 ] raise: Error
+]
+
+{ #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testSkilledAfterReload [
+	| catalog store runner standard specs |
+	catalog := CIGameItemTypes buildCatalog.
+	store := CIInventoryReadStore new.
+	runner := CIGearCatalogRunner new.
+	standard := catalog activeDefinitions
+			detect: [ :type | (catalog talentPoolFor: type id) includes: 'skilled' ].
+	specs := {{standard id.
+				'skilled'.
+				0.25.
+				0.20}.
+			#('gear.chest.named.CaesarsGuard' 'perfectlySkilled' 0.30 0.25)}.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| id type pool item |
+			id := spec second.
+			type := catalog typeAt: spec first.
+			pool := catalog talentPoolFor: type id.
+			item := store
+					grantItem: id
+					type: type id
+					values: (runner
+							generationValuesFor: type generationLayout
+							layoutBoundary: #maximum)
+					from: catalog
+					forOwner: id
+					using: [ ((pool indexOf: id) - 0.5) / pool size ].
+			self assert: item talentIdentifier equals: id.
+			item equippedSlotIdentifier: 'Chest'.
+			service replaceReadRows: {item} forOwner: id ].
+	service stop.
+	service := nil.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			#(pve pvp)
+				do: [ :mode | 
+					| encounter chance remaining ready |
+					encounter := service
+							gearTalentEncounterFor: spec second
+							forVerifiedUser: spec second
+							mode: mode.
+					chance := mode = #pve ifTrue: [ spec third ] ifFalse: [ spec fourth ].
+					remaining := {#hive -> 9.
+							#pulse -> 2.
+							#shield -> 0} asDictionary.
+					ready := {#hive -> 0.
+							#pulse -> 0.
+							#shield -> 0} asDictionary.
+					self
+						assert: (encounter
+								recordGadgetKillAt: 0
+								roll: chance
+								remainingGadgetCooldowns: remaining)
+						equals: remaining.
+					self
+						assert: (encounter
+								recordGadgetKillAt: 1
+								roll: chance - 0.001
+								remainingGadgetCooldowns: remaining)
+						equals: ready.
+					self assert: (remaining at: #hive) equals: 9.
+					self assert: (encounter gadgetCooldownOnStart: 8 at: 2) equals: 8.
+					encounter
+						recordGadgetKillAt: 3
+						roll: 0
+						remainingGadgetCooldowns: ready.
+					encounter
+						recordGadgetKillAt: 4
+						roll: 0
+						remainingGadgetCooldowns: ready.
+					self assert: (encounter gadgetCooldownOnStart: 0 at: 5) equals: 0.
+					self assert: (encounter gadgetCooldownOnStart: 8 at: 5) equals: 0.
+					self assert: (encounter gadgetCooldownOnStart: 8 at: 5) equals: 8 ] ]
 ]
 
 { #category : 'tests' }
