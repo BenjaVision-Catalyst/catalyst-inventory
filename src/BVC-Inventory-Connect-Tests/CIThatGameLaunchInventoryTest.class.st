@@ -26,7 +26,8 @@ CIThatGameLaunchInventoryTest >> assertSignatureAmmo: grant personal: personal g
 { #category : 'tests' }
 CIThatGameLaunchInventoryTest >> catalogCombatCoverageReport [
 	| checks resultsBySelector |
-	checks := {#empathicResolve -> #(testEmpathicResolveAfterReload).
+	checks := {#overwatch -> #(testOverwatchAfterReload).
+			#empathicResolve -> #(testEmpathicResolveAfterReload).
 			#headhunter -> #(testHeadhunterAfterReload).
 			#intimidate -> #(testIntimidateAfterReload).
 			#obliterate -> #(testObliterateAfterReload).
@@ -10303,6 +10304,90 @@ CIThatGameLaunchInventoryTest >> testOverlordThresholdsAndNamedLinks [
 			description := variant magritteDescription children
 					detect: [ :each | each label = 'Gear family' ].
 			self assert: (description read: variant) identicalTo: family ]
+]
+
+{ #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testOverwatchAfterReload [
+	| catalog store runner standard specs |
+	catalog := CIGameItemTypes buildCatalog.
+	store := CIInventoryReadStore new.
+	runner := CIGearCatalogRunner new.
+	standard := catalog activeDefinitions
+			detect: [ :type | (catalog talentPoolFor: type id) includes: 'overwatch' ].
+	specs := {{standard id.
+				'overwatch'.
+				#(10 0.12).
+				#(8 0.14)}.
+			#('gear.chest.named.FerociousCalm' 'perfectOverwatch' #(8 0.14) #(6 0.18))}.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| id type pool item |
+			id := spec second.
+			type := catalog typeAt: spec first.
+			pool := catalog talentPoolFor: type id.
+			item := store
+					grantItem: id
+					type: type id
+					values: (runner
+							generationValuesFor: type generationLayout
+							layoutBoundary: #maximum)
+					from: catalog
+					forOwner: id
+					using: [ ((pool indexOf: id) - 0.5) / pool size ].
+			self assert: item talentIdentifier equals: id.
+			item equippedSlotIdentifier: 'Chest'.
+			service replaceReadRows: {item} forOwner: id ].
+	service stop.
+	service := nil.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			#(pve pvp)
+				do: [ :mode | 
+					| encounter profile threshold neutral active |
+					encounter := service
+							gearTalentEncounterFor: spec second
+							forVerifiedUser: spec second
+							mode: mode.
+					profile := mode = #pve ifTrue: [ spec third ] ifFalse: [ spec fourth ].
+					threshold := profile first.
+					neutral := {#weaponDamage -> 0.
+							#skillDamage -> 0} asDictionary.
+					active := {#weaponDamage -> profile second.
+							#skillDamage -> profile second} asDictionary.
+					self assert: (encounter squadDamageBonusesAt: 0) equals: neutral.
+					encounter coverState: #inCover at: 1.
+					encounter coverState: #coverMove at: 2.
+					self
+						assert: (encounter squadDamageBonusesAt: threshold + 2)
+						equals: neutral.
+					encounter coverState: #inCover at: threshold + 2.
+					self
+						assert: (encounter squadDamageBonusesAt: threshold * 2 + 1.99)
+						equals: neutral.
+					self
+						assert: (encounter squadDamageBonusesAt: threshold * 2 + 2)
+						equals: active.
+					encounter coverState: #coverMove at: threshold * 2 + 2.
+					self
+						assert: (encounter squadDamageBonusesAt: threshold * 2 + 3)
+						equals: active.
+					encounter coverState: #inCover at: threshold * 2 + 4.
+					self
+						assert: (encounter squadDamageBonusesAt: threshold * 2 + 4)
+						equals: active.
+					encounter coverState: #exposed at: threshold * 2 + 5.
+					self
+						assert: (encounter squadDamageBonusesAt: threshold * 2 + 5)
+						equals: neutral.
+					encounter coverState: #inCover at: threshold * 2 + 6.
+					self
+						assert: (encounter squadDamageBonusesAt: threshold * 3 + 5.99)
+						equals: neutral.
+					self
+						assert: (encounter squadDamageBonusesAt: threshold * 3 + 6)
+						equals: active ] ]
 ]
 
 { #category : 'tests' }

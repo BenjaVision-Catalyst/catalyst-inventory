@@ -2439,3 +2439,11 @@ The linked balance workbook and retained snapshot agree at `Gear Talents!D10:G10
 Ordinary workbook brand chests can roll Empathic Resolve. Benefactor retains its fixed Perfect talent and typed layout. Both use one encounter rule with independent timers for repaired recipients. The bonus bounds apply to total Weapon Damage and total Gadget Damage. GT interprets the low and high bounds as Utility 0 and 6, and returns the documented interval at Utility 1–5 because the workbook gives no per-tier mapping. Another eligible repair replaces the recipient's active window. Overcharge, stacking among different repairers and composition with other damage bonuses remain unspecified.
 
 `CIThatGameLaunchInventoryTest>>testEmpathicResolveAfterReload` generates, equips and reloads both variants and verifies both modes, recipient eligibility, self and ally bounds, unresolved intermediate Utility, independent timers, expiry and a new activation. The shared catalog runner now checks Benefactor.
+
+### Overwatch and Perfect Overwatch
+
+The linked balance workbook and retained snapshot agree at `Gear Talents!D11:G11`, `K11` and `Gear Named + Exotics!D36:G36`. F11 gives standard and Perfect PvE thresholds of ten and eight seconds in cover and bonuses of 12% and 14%. Ferocious Calm's named row confirms the Perfect PvE profile. K11 gives PvP thresholds of eight and six seconds and bonuses of 14% and 18%. The bonus applies to the wearer and all allies' total Weapon Damage and Gadget Damage.
+
+Live GT already matches these values. Ordinary workbook brand chests can roll standard Overwatch. Ferocious Calm retains its fixed Perfect talent. The shared rule requires continuous time in cover to activate, carries an active bonus through a cover-to-cover move and resets it on exposure. The workbook leaves stacking among multiple Overwatch wearers and interaction with other damage bonuses unspecified.
+
+`CIThatGameLaunchInventoryTest>>testOverwatchAfterReload` generates, equips and reloads a standard chest and Ferocious Calm. It checks both mode profiles, moving before activation, the exact thresholds, persistence through movement and arrival in cover, and reset and reactivation after exposure. The shared catalog runner now uses this check for Ferocious Calm.
