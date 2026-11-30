@@ -10632,6 +10632,48 @@ CIThatGameLaunchInventoryTest >> testNamedGearFinalTalentsAfterReload [
 				enemiesAtDistancesWithStatuses: #()
 				wearerStatuses: #())
 		equals: 11.
+	self
+		assert: (encounter
+				recordChemicalAgentSecondAt: 17
+				enemiesAtDistancesWithStatuses: #()
+				wearerStatuses: #())
+		equals: 10.
+	self
+		assert: (encounter
+				recordChemicalAgentSecondAt: 17
+				enemiesAtDistancesWithStatuses: #()
+				wearerStatuses: #())
+		equals: 10.
+	self
+		assert: (encounter
+				recordChemicalAgentSecondAt: 18
+				enemiesAtDistancesWithStatuses: #(#(25 #()))
+				wearerStatuses: #())
+		equals: 10.
+	19
+		to: 23
+		do: [ :second | 
+			self
+				assert: (encounter
+						recordChemicalAgentSecondAt: second
+						enemiesAtDistancesWithStatuses: #(#(25.01 #(burn)))
+						wearerStatuses: #())
+				equals: 10 ].
+	24
+		to: 34
+		do: [ :second | 
+			self
+				assert: (encounter
+						recordChemicalAgentSecondAt: second
+						enemiesAtDistancesWithStatuses: #()
+						wearerStatuses: #())
+				equals: (33 - second max: 0) ].
+	self
+		assert: ((encounter chemicalAgentBonusesAt: 34) at: #weaponDamage)
+		equals: 0.
+	self
+		assert: ((encounter chemicalAgentBonusesAt: 34) at: #statusEffects)
+		equals: 0.
 	self assert: (encounter chemicalAgentMaintainsAimWithStatuses: #(burn)).
 	self deny: (encounter chemicalAgentMaintainsAimWithStatuses: #(shock)).
 	encounter := lookup value: 1 value: #pvp.
