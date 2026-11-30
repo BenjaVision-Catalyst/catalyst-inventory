@@ -2264,3 +2264,11 @@ The current workbook export agrees with the retained snapshot at `Weapons Named 
 A Mantis headshot kill returns a reset for a running Decoy cooldown. If the Decoy is active, the encounter holds one pending reset and consumes it when the next positive Decoy cooldown starts. Repeated kills during that deployment keep one pending reset. A kill with the Decoy already ready leaves it ready. The caller supplies targeting and Decoy state and applies the returned Decoy cooldown. Reset persistence across swaps or combat exit and composition with other cooldown effects remain unspecified.
 
 `CIThatGameLaunchInventoryTest>>testMantisCombatEventsAfterReload` generates, equips and reloads Mantis, then verifies both scope indicators, precision hit eligibility, the Headhunter calculation, immediate and deferred resets, and one-time consumption. Liberty's Liberty or Death at `E173` follows in workbook order.
+
+### Liberty — Liberty or Death
+
+The current workbook export agrees with the retained snapshot at `Weapons Named + Exotics!E173:F173`, `J173` and `C174`. The existing `weapon.launch.liberty` entry pins Liberty or Death. The encounter grants 2% Weapon Damage per reported hit, up to 30 stacks, and a Liberty headshot consumes all stacks for 3% Shield repair per stack. At cap those values are +60% Weapon Damage and 90% requested Shield repair.
+
+The encounter exposes separate hit and headshot-consumption events. The caller settles Shield repair. The workbook leaves the health basis, clamping, and whether the consuming headshot first earns a stack unspecified.
+
+`CIThatGameLaunchInventoryTest>>testCapacitorAndLibertyHitStacksUseWorkbookParameters` now generates, equips and reloads Liberty, then checks source eligibility, the per-stack effects, the 29/30/31-hit boundary, full consumption, and fresh encounter state. Whiplash's Faster than Reloading at `E175` follows in workbook order.

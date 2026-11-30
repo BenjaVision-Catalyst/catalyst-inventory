@@ -2540,7 +2540,7 @@ CIThatGameLaunchInventoryTest >> testCalculatedVariantsReportCooldownReductionOn
 
 { #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testCapacitorAndLibertyHitStacksUseWorkbookParameters [
-	| catalog capacitor liberty |
+	| catalog capacitor liberty type store owner id item |
 	catalog := CIGameItemTypes buildCatalog.
 	capacitor := CIExoticWeaponEncounter
 			weapon: 'capacitor'
@@ -2554,16 +2554,49 @@ CIThatGameLaunchInventoryTest >> testCapacitorAndLibertyHitStacksUseWorkbookPara
 	capacitor recordEnemyHitFrom: 'capacitor' at: 7.
 	self assert: (capacitor capacitorSkillDamageBonusAt: 12) closeTo: 0.585.
 	self assert: (capacitor capacitorWeaponDamageBonusAtSkillTier: 6) closeTo: 0.45.
-	liberty := CIExoticWeaponEncounter
-			weapon: 'liberty'
-			talent: (catalog talentAt: 'libertyOrDeath')
-			magazineCapacity: 8.
-	35 timesRepeat: [ liberty recordEnemyHitFrom: 'liberty' at: 0 ].
+	type := catalog typeAt: 'weapon.launch.liberty'.
+	store := CIInventoryReadStore new.
+	owner := 'liberty-owner'.
+	id := 'generated-liberty'.
+	self startInventory.
+	item := store
+			grantItem: id
+			type: type id
+			values: {'weaponDamage' -> 0.10} asDictionary
+			from: catalog
+			forOwner: owner
+			using: [ 0.5 ].
+	self assert: item talentIdentifier equals: 'libertyOrDeath'.
+	service replaceReadRows: {item} forOwner: owner.
+	service
+		equipWeapon: id
+		inSlot: type slotIdentifier
+		forVerifiedUser: owner.
+	service stop.
+	service := nil.
+	self startInventory.
+	liberty := service exoticWeaponEncounterFor: id forVerifiedUser: owner.
+	self assert: liberty evidence equals: 'Weapons Named + Exotics!E173'.
+	self deny: (liberty recordEnemyHitFrom: 'other' at: 0).
+	self assert: liberty libertyWeaponDamageBonus equals: 0.
+	self assert: (liberty consumeLibertyStacksOnHeadshotFrom: id) equals: 0.
+	self assert: (liberty recordEnemyHitFrom: id at: 1).
+	self assert: liberty libertyWeaponDamageBonus closeTo: 0.02.
+	self assert: (liberty consumeLibertyStacksOnHeadshotFrom: id) closeTo: 0.03.
+	self assert: liberty libertyWeaponDamageBonus equals: 0.
+	29 timesRepeat: [ self assert: (liberty recordEnemyHitFrom: id at: 2) ].
+	self assert: liberty libertyWeaponDamageBonus closeTo: 0.58.
+	self assert: (liberty recordEnemyHitFrom: id at: 3).
+	self assert: liberty libertyWeaponDamageBonus closeTo: 0.60.
+	self assert: (liberty recordEnemyHitFrom: id at: 3).
 	self assert: liberty libertyWeaponDamageBonus closeTo: 0.60.
 	self assert: (liberty consumeLibertyStacksOnHeadshotFrom: 'other') equals: 0.
-	self
-		assert: (liberty consumeLibertyStacksOnHeadshotFrom: 'liberty')
-		closeTo: 0.90.
+	self assert: liberty libertyWeaponDamageBonus closeTo: 0.60.
+	self assert: (liberty consumeLibertyStacksOnHeadshotFrom: id) closeTo: 0.90.
+	self assert: liberty libertyWeaponDamageBonus equals: 0.
+	self assert: (liberty consumeLibertyStacksOnHeadshotFrom: id) equals: 0.
+	self assert: (liberty recordEnemyHitFrom: id at: 4).
+	liberty := service exoticWeaponEncounterFor: id forVerifiedUser: owner.
 	self assert: liberty libertyWeaponDamageBonus equals: 0
 ]
 
