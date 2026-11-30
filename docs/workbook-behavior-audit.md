@@ -2226,3 +2226,11 @@ The current workbook export matches the retained snapshot at `Weapons Named + Ex
 GT accepts eligible enemy sections and an injected chooser from the encounter caller. It keeps one choice per enemy while scoped and clears the choices on an observed scope exit. The workbook leaves the refresh cadence, eligible body-section taxonomy and composition with other amplifiers unspecified. The encounter returns the multiplier for the caller to apply.
 
 `CIThatGameLaunchInventoryTest>>testVindicatorCombatEventsAfterReload` generates, equips and reloads Vindicator, then verifies scoped eligibility, deterministic choices on two enemies, matching and nonmatching hits, scope exit and a new encounter. Sacrum Imperium's The Trap at `E163` follows in workbook order.
+
+### Sacrum Imperium — The Trap
+
+The current workbook export matches the retained snapshot at `Weapons Named + Exotics!E163:F163`, `J163` and `C164`. The existing Sacrum Imperium pins The Trap. The encounter tags an eligible enemy after one second in the scoped crosshair, up to ten targets. An owner headshot kill on a tagged enemy applies Burn and the mode-specific Movement Speed effect to other tagged enemies for ten seconds. GT reads the workbook's wording as 50% remaining speed in PvE and 20% in PvP. The cooldown is 30 seconds, and subsequent owner headshot kills shorten it by ten seconds.
+
+The caller supplies uninterrupted crosshair time and reports owner kills. GT removes defeated targets, keeps living tags during cooldown, and treats a headshot kill that finishes the cooldown as the shortening event. The next eligible kill can trigger at that timestamp. E163 leaves tag lifetime, whether a proc clears surviving tags, Burn damage and composition with other movement effects unspecified.
+
+`CIThatGameLaunchInventoryTest>>testSacrumImperiumCombatEventsAfterReload` generates, equips and reloads the weapon, then verifies the scoped dwell and cap, kill eligibility, surviving recipients, both mode values, Burn duration, cooldown reduction and fresh encounter state. Dread Edict's Full Stop at `E165` follows in workbook order.

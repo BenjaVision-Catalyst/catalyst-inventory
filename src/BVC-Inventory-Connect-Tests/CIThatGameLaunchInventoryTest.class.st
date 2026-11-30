@@ -11730,6 +11730,131 @@ CIThatGameLaunchInventoryTest >> testRuggedGauntletsGeneratesAndReloads [
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testSacrumImperiumCombatEventsAfterReload [
+	| catalog type store id item encounter tag kill result |
+	catalog := CIGameItemTypes buildCatalog.
+	type := catalog typeAt: 'weapon.marksmanRifle.exotic.SacrumImperium'.
+	store := CIInventoryReadStore new.
+	id := 'generated-sacrum-imperium'.
+	self startInventory.
+	item := store
+			grantItem: id
+			type: type id
+			values: {'weaponDamage' -> 0.10} asDictionary
+			from: catalog
+			forOwner: id
+			using: [ 0.5 ].
+	self assert: item talentIdentifier equals: type id , '.talent'.
+	service replaceReadRows: {item} forOwner: id.
+	service
+		equipWeapon: id
+		inSlot: type slotIdentifier
+		forVerifiedUser: id.
+	service stop.
+	service := nil.
+	self startInventory.
+	encounter := service exoticWeaponEncounterFor: id forVerifiedUser: id.
+	self assert: encounter evidence equals: 'Weapons Named + Exotics!E163'.
+	tag := [ :target :dwell | 
+		encounter
+			recordTrapCrosshairFrom: id
+			enemy: target
+			scopedSeconds: dwell
+			at: 1 ].
+	kill := [ :target :headshot :mode :time | 
+		encounter
+			recordTrapOwnerKillOf: target
+			headshot: headshot
+			mode: mode
+			at: time ].
+	self
+		deny: (encounter
+				recordTrapCrosshairFrom: 'other'
+				enemy: 'wrong'
+				scopedSeconds: 1
+				at: 0).
+	self deny: (tag value: 'short' value: 0.99).
+	self deny: (tag value: nil value: 1).
+	1 to: 10 do: [ :index | self assert: (tag value: index asString value: 1) ].
+	self assert: (tag value: '1' value: 1).
+	self deny: (tag value: 'overflow' value: 1).
+	self
+		assertEmpty: (kill
+				value: 'short'
+				value: true
+				value: #pve
+				value: 1).
+	self
+		assertEmpty: (kill
+				value: 'overflow'
+				value: true
+				value: #pve
+				value: 1).
+	result := kill
+			value: '1'
+			value: true
+			value: #pve
+			value: 2.
+	self assert: result size equals: 9.
+	self
+		deny: (result anySatisfy: [ :effect | effect burn targetIdentifier = '1' ]).
+	self
+		assert: (result
+				allSatisfy: [ :effect | 
+					effect movementSpeedMultiplier = (1 / 2)
+						and: [ effect burn statusIdentifier = #burn and: [ effect burn durationSeconds = 10 ] ] ]).
+	self assert: (encounter trapReadyAtDescription read: encounter) equals: 32.
+	self
+		assertEmpty: (kill
+				value: '2'
+				value: false
+				value: #pve
+				value: 3).
+	self assert: encounter trapReadyAt equals: 32.
+	self
+		assertEmpty: (kill
+				value: 'unmarked'
+				value: true
+				value: #pve
+				value: 5).
+	self assert: encounter trapReadyAt equals: 22.
+	self
+		assertEmpty: (kill
+				value: '3'
+				value: true
+				value: #pve
+				value: 15).
+	self assert: encounter trapReadyAt equals: 15.
+	result := kill
+			value: '4'
+			value: true
+			value: #pvp
+			value: 15.
+	self assert: result size equals: 6.
+	self
+		assert: (result allSatisfy: [ :effect | effect movementSpeedMultiplier = (1 / 5) ]).
+	self
+		assert: (result first burnDescription read: result first)
+		identicalTo: result first burn.
+	self assert: encounter trapReadyAt equals: 45.
+	self
+		assertEmpty: (kill
+				value: '5'
+				value: true
+				value: #pvp
+				value: 44.99).
+	self assert: encounter trapReadyAt equals: 44.99.
+	encounter := service exoticWeaponEncounterFor: id forVerifiedUser: id.
+	self
+		assertEmpty: (kill
+				value: '6'
+				value: true
+				value: #pve
+				value: 0).
+	self assert: encounter trapReadyAt isNil
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testSadistArmsOneBleedOnTheNextHitFromTheSameWeapon [
 	| catalog encounter |
 	catalog := CIGameItemTypes buildCatalog.
