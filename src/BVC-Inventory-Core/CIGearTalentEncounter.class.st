@@ -20,7 +20,8 @@ Class {
 		'focusAimSince',
 		'energizeRule',
 		'energizeLastActivation',
-		'intimidateBonusArmorSince'
+		'intimidateBonusArmorSince',
+		'headhunterPendingDamage'
 	],
 	#category : 'BVC-Inventory-Core',
 	#package : 'BVC-Inventory-Core'
@@ -174,10 +175,28 @@ CIGearTalentEncounter >> glassCannonTakenDamageMultiplier [
 		ifFalse: [ 1 ]
 ]
 
+{ #category : 'combat' }
+CIGearTalentEncounter >> headhunterBonusOnWeaponHitWithWeaponDamage: weaponDamage headshotDamageFraction: headshotDamage at: seconds [
+	| cap bonus |
+	self advanceTo: seconds.
+	(mechanic = #headhunter
+		and: [ headhunterPendingDamage notNil and: [ seconds < buffUntil ] ])
+		ifFalse: [ ^ 0 ].
+	((weaponDamage isNumber and: [ weaponDamage >= 0 ])
+		and: [ headshotDamage isNumber and: [ headshotDamage >= 0 ] ])
+		ifFalse: [ self error: 'Invalid weapon or headshot damage' ].
+	cap := headshotDamage > (parameters at: #highHeadshotDamageThreshold)
+			ifTrue: [ parameters at: #highHeadshotWeaponDamageCapMultiplier ]
+			ifFalse: [ parameters at: #weaponDamageCapMultiplier ].
+	bonus := headhunterPendingDamage min: weaponDamage * cap.
+	headhunterPendingDamage := nil.
+	^ bonus
+]
+
 { #category : 'initialization' }
 CIGearTalentEncounter >> initializeTalent: aTalent [
 	| rule |
-	rule := #(#(intimidate 'intimidate' 'perfectIntimidate' 'Gear Talents!D8:G8') #(spark 'spark' 'perfectSpark' 'Gear Talents!D6:F6') #(energize 'energize' 'perfectEnergize' 'Gear Talents!D44:F44') #(focus 'focus' 'perfectFocus' 'Gear Talents!D5:F5') #(gunslinger 'gunslinger' 'perfectGunslinger' 'Gear Talents!D4:F4, Gear Named + Exotics!F47:G47') #(kineticMomentum 'kineticMomentum' 'perfectKineticMomentum' 'Gear Talents!D3:F3') #(explosiveDelivery 'explosiveDelivery' 'perfectlyExplosiveDelivery' 'Gear Talents!D2:F2') #(glassCannon 'glassCannon' 'perfectGlassCannon' 'Gear Talents!D12:F12') #(spotter 'spotter' 'perfectSpotter' 'Gear Talents!D13:F13') #(braced 'braced' 'perfectBraced' 'Gear Talents!D20:F20') #(obliterate 'obliterate' 'perfectObliterate' 'Gear Talents!D7:F7') #(unbreakable 'unbreakable' 'perfectUnbreakable' 'Gear Talents!D14:F14') #(overwatch 'overwatch' 'perfectOverwatch' 'Gear Talents!D11:F11') #(composure 'composure' 'perfectComposure' 'Gear Talents!D33:F33, Gear Named + Exotics!F25:G25') #(combinedArms 'combinedArms' 'perfectCombinedArms' 'Gear Talents!D26:F26') #(calculated 'calculated' 'perfectlyCalculated' 'Gear Talents!D45:F45, Gear Named + Exotics!F19:G19') #(techSupport 'techSupport' 'perfectTechSupport' 'Gear Talents!D27:F27, Gear Named + Exotics!F16:G16') #(overclock 'overclock' 'perfectOverclock' 'Gear Talents!D46:F46, Gear Named + Exotics!F8:G8') #(skilled 'skilled' 'perfectlySkilled' 'Gear Talents!D21:F21, Gear Named + Exotics!F38:G38') #(tamperProof 'tamperProof' 'perfectlyTamperProof' 'Gear Talents!D24:I24, Gear Named + Exotics!F22:G22') #(tagTeam 'tagTeam' 'tagTeam' 'Gear Talents!D22:F22') #(creepingDeath 'creepingDeath' 'perfectCreepingDeath' 'Gear Talents!D47:F47'))
+	rule := #(#(headhunter 'headhunter' 'perfectHeadhunter' 'Gear Talents!D9:F9') #(intimidate 'intimidate' 'perfectIntimidate' 'Gear Talents!D8:G8') #(spark 'spark' 'perfectSpark' 'Gear Talents!D6:F6') #(energize 'energize' 'perfectEnergize' 'Gear Talents!D44:F44') #(focus 'focus' 'perfectFocus' 'Gear Talents!D5:F5') #(gunslinger 'gunslinger' 'perfectGunslinger' 'Gear Talents!D4:F4, Gear Named + Exotics!F47:G47') #(kineticMomentum 'kineticMomentum' 'perfectKineticMomentum' 'Gear Talents!D3:F3') #(explosiveDelivery 'explosiveDelivery' 'perfectlyExplosiveDelivery' 'Gear Talents!D2:F2') #(glassCannon 'glassCannon' 'perfectGlassCannon' 'Gear Talents!D12:F12') #(spotter 'spotter' 'perfectSpotter' 'Gear Talents!D13:F13') #(braced 'braced' 'perfectBraced' 'Gear Talents!D20:F20') #(obliterate 'obliterate' 'perfectObliterate' 'Gear Talents!D7:F7') #(unbreakable 'unbreakable' 'perfectUnbreakable' 'Gear Talents!D14:F14') #(overwatch 'overwatch' 'perfectOverwatch' 'Gear Talents!D11:F11') #(composure 'composure' 'perfectComposure' 'Gear Talents!D33:F33, Gear Named + Exotics!F25:G25') #(combinedArms 'combinedArms' 'perfectCombinedArms' 'Gear Talents!D26:F26') #(calculated 'calculated' 'perfectlyCalculated' 'Gear Talents!D45:F45, Gear Named + Exotics!F19:G19') #(techSupport 'techSupport' 'perfectTechSupport' 'Gear Talents!D27:F27, Gear Named + Exotics!F16:G16') #(overclock 'overclock' 'perfectOverclock' 'Gear Talents!D46:F46, Gear Named + Exotics!F8:G8') #(skilled 'skilled' 'perfectlySkilled' 'Gear Talents!D21:F21, Gear Named + Exotics!F38:G38') #(tamperProof 'tamperProof' 'perfectlyTamperProof' 'Gear Talents!D24:I24, Gear Named + Exotics!F22:G22') #(tagTeam 'tagTeam' 'tagTeam' 'Gear Talents!D22:F22') #(creepingDeath 'creepingDeath' 'perfectCreepingDeath' 'Gear Talents!D47:F47'))
 			detect: [ :spec | aTalent id = spec second or: [ aTalent id = spec third ] ]
 			ifNone: [ self error: 'Unsupported gear talent' ].
 	mechanic := rule first.
@@ -395,6 +414,17 @@ CIGearTalentEncounter >> recordGadgetKillAt: seconds roll: roll remainingGadgetC
 	remaining
 		keysAndValuesDo: [ :gadget :duration | duration > 0 ifTrue: [ result at: gadget put: 0 ] ].
 	^ result
+]
+
+{ #category : 'combat' }
+CIGearTalentEncounter >> recordHeadhunterEnemyKillWithHeadshot: headshot damage: killingBlowDamage at: seconds [
+	self advanceTo: seconds.
+	(mechanic = #headhunter and: [ headshot ]) ifFalse: [ ^ self ].
+	(killingBlowDamage isNumber and: [ killingBlowDamage >= 0 ])
+		ifFalse: [ self error: 'Invalid killing blow damage' ].
+	headhunterPendingDamage := killingBlowDamage
+			* (parameters at: #killingBlowDamageMultiplier).
+	buffUntil := seconds + (parameters at: #windowSeconds)
 ]
 
 { #category : 'combat' }

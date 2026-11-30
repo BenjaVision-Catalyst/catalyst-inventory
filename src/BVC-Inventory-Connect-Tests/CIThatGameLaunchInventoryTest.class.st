@@ -26,7 +26,8 @@ CIThatGameLaunchInventoryTest >> assertSignatureAmmo: grant personal: personal g
 { #category : 'tests' }
 CIThatGameLaunchInventoryTest >> catalogCombatCoverageReport [
 	| checks resultsBySelector |
-	checks := {#intimidate -> #(testIntimidateAfterReload).
+	checks := {#headhunter -> #(testHeadhunterAfterReload).
+			#intimidate -> #(testIntimidateAfterReload).
 			#obliterate -> #(testObliterateAfterReload).
 			#spark -> #(testSparkAfterReload).
 			#focus -> #(testFocusAfterReload).
@@ -2867,8 +2868,8 @@ CIThatGameLaunchInventoryTest >> testCatalogCombatCoverageReportsUnimplementedTa
 	counts := Bag new.
 	report do: [ :row | counts add: row third ].
 	self assert: report size equals: 85.
-	self assert: (counts occurrencesOf: #passed) equals: 27.
-	self assert: (counts occurrencesOf: #needsExecutableRule) equals: 44.
+	self assert: (counts occurrencesOf: #passed) equals: 28.
+	self assert: (counts occurrencesOf: #needsExecutableRule) equals: 43.
 	self assert: (counts occurrencesOf: #noTalent) equals: 14.
 	self assert: (counts occurrencesOf: #failed) equals: 0.
 	self
@@ -6971,6 +6972,92 @@ CIThatGameLaunchInventoryTest >> testHeadScratcherCombatEventsForBothVariants [
 						targetConfused: false
 						at: 8)
 				equals: 1 ]
+]
+
+{ #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testHeadhunterAfterReload [
+	| catalog store runner standard specs |
+	catalog := CIGameItemTypes buildCatalog.
+	store := CIInventoryReadStore new.
+	runner := CIGearCatalogRunner new.
+	standard := catalog activeDefinitions
+			detect: [ :type | (catalog talentPoolFor: type id) includes: 'headhunter' ].
+	specs := {{standard id.
+				'headhunter'.
+				1.25.
+				0.30}.
+			#('gear.chest.named.Chainkiller' 'perfectHeadhunter' 1.50 0.50)}.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| id type pool item |
+			id := spec second.
+			type := catalog typeAt: spec first.
+			pool := catalog talentPoolFor: type id.
+			item := store
+					grantItem: id
+					type: type id
+					values: (runner
+							generationValuesFor: type generationLayout
+							layoutBoundary: #maximum)
+					from: catalog
+					forOwner: id
+					using: [ ((pool indexOf: id) - 0.5) / pool size ].
+			self assert: item talentIdentifier equals: id.
+			item equippedSlotIdentifier: 'Chest'.
+			service replaceReadRows: {item} forOwner: id ].
+	service stop.
+	service := nil.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			#(#(pve 30 800 1250) #(pvp 8 300 450))
+				do: [ :profile | 
+					| encounter rate window hit |
+					encounter := service
+							gearTalentEncounterFor: spec second
+							forVerifiedUser: spec second
+							mode: profile first.
+					rate := profile first = #pve
+							ifTrue: [ spec third ]
+							ifFalse: [ spec fourth ].
+					window := profile second.
+					hit := [ :headshotDamage :time | 
+						encounter
+							headhunterBonusOnWeaponHitWithWeaponDamage: 100
+							headshotDamageFraction: headshotDamage
+							at: time ].
+					encounter
+						recordHeadhunterEnemyKillWithHeadshot: false
+						damage: 100
+						at: 0.
+					self assert: (hit value: 1.50 value: 0) equals: 0.
+					encounter
+						recordHeadhunterEnemyKillWithHeadshot: true
+						damage: 100
+						at: 1.
+					self assert: (hit value: 1.50 value: window + 0.99) closeTo: 100 * rate.
+					self assert: (hit value: 1.50 value: window + 0.99) equals: 0.
+					encounter
+						recordHeadhunterEnemyKillWithHeadshot: true
+						damage: 10000
+						at: window + 1.
+					self assert: (hit value: 1.50 value: window + 1) closeTo: profile third.
+					encounter
+						recordHeadhunterEnemyKillWithHeadshot: true
+						damage: 10000
+						at: window + 2.
+					self assert: (hit value: 1.5001 value: window + 2) closeTo: profile fourth.
+					encounter
+						recordHeadhunterEnemyKillWithHeadshot: true
+						damage: 10000
+						at: window + 3.
+					self assert: (hit value: 1.50 value: window * 2 + 3) equals: 0.
+					encounter
+						recordHeadhunterEnemyKillWithHeadshot: true
+						damage: 100
+						at: window * 2 + 3.
+					self assert: (hit value: 1.50 value: window * 2 + 3) closeTo: 100 * rate ] ]
 ]
 
 { #category : 'tests' }
@@ -12488,7 +12575,7 @@ CIThatGameLaunchInventoryTest >> testRegularFamilyGearGeneratesAndReloads [
 		replaceRows: (store allRowsForOwner: 'families')
 		forOwner: 'families'.
 	restored := (CIInventorySnapshotStore at: path) allRowsForOwner: 'families'.
-	self assert: restored size equals: 1065.
+	self assert: restored size equals: 1102.
 	restored
 		do: [ :row | 
 			self

@@ -978,6 +978,17 @@ CIWorkbookNamedGearData class >> registerFixedTalentChestsIn: catalog [
 				#highHeadshotDamageThreshold -> 1.50.
 				#highHeadshotWeaponDamageCapMultiplier -> 12.50} asDictionary
 		in: catalog.
+	(catalog talentAt: 'perfectHeadhunter')
+		modeProfile: (CITalentModeProfile
+				status: #documented
+				parameters: {#windowSeconds -> 8.
+						#killingBlowDamageMultiplier -> 0.50.
+						#weaponDamageCapMultiplier -> 3.
+						#highHeadshotWeaponDamageCapMultiplier -> 4.5} asDictionary
+				sources: {'Gear Talents!K9'
+							-> ((catalog talentReferenceAt: 'Gear Talents!D9') fieldAt: #dzPvpDescription)}
+						asDictionary)
+		for: #pvp.
 	self
 		registerFixedTalentGear: (catalog namedGearReferenceAt: 'Pointman')
 		minors: minors
