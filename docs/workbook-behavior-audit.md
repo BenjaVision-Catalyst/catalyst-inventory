@@ -2296,3 +2296,11 @@ The current workbook export matches the retained snapshot at `Weapons Named + Ex
 The caller supplies nearby enemy distances and settles the explosion and Bleed. The workbook leaves Bleed duration and damage, detailed blast eligibility, and composition with other damage effects unspecified.
 
 `CIThatGameLaunchInventoryTest>>testRegulusRegicideAfterReload` generates, equips and reloads Regulus, then verifies source and kill eligibility, explosion damage, the range boundary, Bleed recipients and the explosion with no nearby enemy. Restrained at `E181` follows in workbook order.
+
+### Tempest — Restrained
+
+The current workbook export agrees with the retained snapshot at `Weapons Named + Exotics!C181`, `E181:F181` and `J181`. The existing Tempest pins Restrained. E181 specifies fully automatic fire and +25% amplified damage for twenty seconds after the owner's Shield breaks.
+
+GT exposes fully automatic mode on the Tempest shot profile and applies a 1.25× multiplier during the window after the caller reports the owner's Shield break. A subsequent break refreshes the window. The workbook leaves repeat-event stacking, weapon swap behavior, and composition with other damage amplifiers unspecified. Trigger scheduling and Shield-break detection remain with the caller.
+
+`CIThatGameLaunchInventoryTest>>testTempestRestrainedAfterReload` generates, equips and reloads Tempest, then verifies its fire mode, eligible shot source, the immediate and exact expiry boundaries, refresh, and a fresh encounter. Mosquito Song at `E183` follows in workbook order.

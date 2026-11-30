@@ -15377,6 +15377,56 @@ CIThatGameLaunchInventoryTest >> testTechSupportUsesWorkbookDamageDurationsAndFi
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testTempestRestrainedAfterReload [
+	| catalog type store id item encounter shot |
+	catalog := CIGameItemTypes buildCatalog.
+	type := catalog typeAt: 'weapon.pistol.exotic.Tempest'.
+	store := CIInventoryReadStore new.
+	id := 'generated-tempest'.
+	self startInventory.
+	item := store
+			grantItem: id
+			type: type id
+			values: {'weaponDamage' -> 0.10} asDictionary
+			from: catalog
+			forOwner: id
+			using: [ 0.5 ].
+	self assert: item talentIdentifier equals: type id , '.talent'.
+	service replaceReadRows: {item} forOwner: id.
+	service
+		equipWeapon: id
+		inSlot: type slotIdentifier
+		forVerifiedUser: id.
+	service stop.
+	service := nil.
+	self startInventory.
+	encounter := service exoticWeaponEncounterFor: id forVerifiedUser: id.
+	self assert: encounter evidence equals: 'Weapons Named + Exotics!E181'.
+	shot := [ :time :multiplier | 
+		| profile |
+		profile := encounter restrainedShotFrom: id at: time.
+		self assert: (profile at: #fireMode) equals: #fullyAutomatic.
+		self assert: (profile at: #damageMultiplier) equals: multiplier ].
+	shot value: 0 value: 1.
+	encounter recordRestrainedOwnerShieldBreakAt: 1.
+	self
+		assert: (encounter restrainedBonusUntilDescription read: encounter)
+		equals: 21.
+	self assert: (encounter restrainedShotFrom: 'other' at: 1) isNil.
+	shot value: 1 value: 5 / 4.
+	shot value: 20.99 value: 5 / 4.
+	shot value: 21 value: 1.
+	encounter recordRestrainedOwnerShieldBreakAt: 22.
+	encounter recordRestrainedOwnerShieldBreakAt: 30.
+	shot value: 42 value: 5 / 4.
+	shot value: 49.99 value: 5 / 4.
+	shot value: 50 value: 1.
+	encounter recordRestrainedOwnerShieldBreakAt: 51.
+	encounter := service exoticWeaponEncounterFor: id forVerifiedUser: id.
+	shot value: 0 value: 1
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testTransferenceOverclockUsesRecipientLockout [
 	| reference rule effects |
 	reference := CIGameItemTypes buildCatalog
