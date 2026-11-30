@@ -2527,7 +2527,7 @@ CIThatGameLaunchInventoryTest >> testBrazosAndAcesThresholdsAndUpgrades [
 					headshot: true.
 			self assert: (progress at: #cardsFlipped) equals: 0.
 			self deny: (progress at: #handReady).
-			#(fourOfAKind fullHouse acesAndEights)
+			#(fourOfAKind fullHouse acesAndEights other)
 				withIndexDo: [ :hand :handIndex | 
 					| bonus |
 					bonus := activation deadMansHandBonusesForRevealedHand: hand.
@@ -2536,8 +2536,8 @@ CIThatGameLaunchInventoryTest >> testBrazosAndAcesThresholdsAndUpgrades [
 						equals: (#(1.0 0.75 1.0) at: index).
 					self
 						assert: (bonus at: #amplifiedShots)
-						equals: (#(4 3 2) at: handIndex) + (#(0 1 1) at: index) ].
-			self assertEmpty: (activation deadMansHandBonusesForRevealedHand: #other) ]
+						equals: (#(4 3 2 1) at: handIndex) + (#(0 1 1) at: index) ].
+			self assertEmpty: (activation deadMansHandBonusesForRevealedHand: nil) ]
 ]
 
 { #category : 'tests' }
@@ -22022,6 +22022,85 @@ CIThatGameLaunchInventoryTest >> testWorkbookGadgetTiersKeepMissingAndOvercharge
 	self assert: (repair rawValueAtTier: 1) isNil.
 	self assert: (repair magnitudeAtTier: 1) isNil.
 	self should: [ scanner knownStatsAtTier: 7 ] raise: Error
+]
+
+{ #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testWorkbookGearsetsActivateAfterReload [
+	| catalog runner store path references slots |
+	self timeLimit: 60 seconds.
+	catalog := CIGameItemTypes buildCatalog.
+	runner := CIGearCatalogRunner new.
+	store := CIInventoryReadStore new.
+	path := (directory / 'workbook-sets.ston') fullName.
+	references := catalog gearFamilyReferences
+			select: [ :reference | reference kind = #gearSet ].
+	self assert: references size equals: 28.
+	slots := #('Mask' 'Gloves' 'KneePads' 'Chest' 'Backpack').
+	references
+		do: [ :reference | 
+			| familyId rows |
+			familyId := reference runtimeFamilyIdentifier.
+			rows := slots
+					collect: [ :slot | 
+						| type row |
+						type := catalog activeDefinitions
+								detect: [ :definition | 
+									(definition isKindOf: CIWorkbookFamilyGearType)
+										and: [ definition gearFamilyIdentifier = familyId
+												and: [ definition gearSlotIdentifier = slot ] ] ].
+						row := store
+								grantItem: type id
+								type: type id
+								values: (runner
+										generationValuesFor: type generationLayout
+										layoutBoundary: #maximum)
+								from: catalog
+								forOwner: familyId
+								using: [ 0 ].
+						row equippedSlotIdentifier: slot.
+						row ].
+			(CIInventorySnapshotStore at: path) replaceRows: rows forOwner: familyId ].
+	references
+		do: [ :reference | 
+			| familyId family rows inSlots |
+			familyId := reference runtimeFamilyIdentifier.
+			family := catalog gearFamilyAt: familyId.
+			rows := (CIInventorySnapshotStore at: path) allRowsForOwner: familyId.
+			self
+				assert: (rows collect: #equippedSlotIdentifier) asSet
+				equals: slots asSet.
+			inSlots := [ :selectedSlots | 
+				(CILoadoutFamilyEvaluator new
+					evaluateRows: (rows
+							select: [ :row | selectedSlots includes: row equippedSlotIdentifier ])
+					catalogue: catalog
+					mode: #pve) detect: [ :each | each family id = familyId ] ].
+			self assertEmpty: (inSlots value: #('Mask' 'Chest' 'Backpack')) activeTalents.
+			#(#('Mask' 'Gloves' 'KneePads' 'Chest') #('Mask' 'Gloves' 'KneePads' 'Backpack') #('Mask' 'Gloves' 'Chest' 'Backpack'))
+				withIndexDo: [ :selectedSlots :index | 
+					| activation expected |
+					activation := inSlots value: selectedSlots.
+					expected := OrderedCollection with: family setTalent.
+					#('Chest' 'Backpack')
+						do: [ :slot | 
+							(selectedSlots includes: slot)
+								ifTrue: [ expected add: (family upgradeAtSlot: slot) ] ].
+					self assert: activation equippedCount equals: 4.
+					self assert: activation activeTalents asSet equals: expected asSet.
+					activation activeTalents
+						do: [ :talent | self assert: (talent parameters at: #requiredPieces) equals: 4 ].
+					familyId = 'acesAndEights'
+						ifTrue: [ | progress bonus |
+							progress := activation
+									deadMansHandCardProgressFrom: 3
+									onHitWith: #marksmanRifle
+									headshot: true.
+							self assert: (progress at: #handReady).
+							bonus := activation deadMansHandBonusesForRevealedHand: #other.
+							self
+								assert: (bonus at: #damageAmplification)
+								equals: (#(1.0 0.75 1.0) at: index).
+							self assert: (bonus at: #amplifiedShots) equals: (#(1 2 2) at: index) ] ] ]
 ]
 
 { #category : 'tests' }

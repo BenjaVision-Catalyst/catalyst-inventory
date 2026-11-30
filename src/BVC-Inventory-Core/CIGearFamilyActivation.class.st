@@ -235,7 +235,8 @@ CIGearFamilyActivation >> deadMansHandBonusesForRevealedHand: hand [
 	parameters := self effectiveSetParameters.
 	(parameters notNil and: [ parameters includesKey: #deadMansHandCardsToReveal ])
 		ifFalse: [ ^ Dictionary new ].
-	shotKey := {#fourOfAKind -> #deadMansHandFourOfAKindShots.
+	shotKey := {#other -> #deadMansHandDefaultShots.
+			#fourOfAKind -> #deadMansHandFourOfAKindShots.
 			#fullHouse -> #deadMansHandFullHouseShots.
 			#acesAndEights -> #deadMansHandAcesAndEightsShots} asDictionary
 			at: hand

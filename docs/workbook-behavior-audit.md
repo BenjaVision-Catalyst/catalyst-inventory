@@ -2871,3 +2871,11 @@ The live non-holster named gear report returned 71 passing mechanic checks and 1
 Gear Named + Exotics G129 gives Parkour! a drawn-weapon reload and 25% Bonus Armor for five seconds on a vault or completed cover-to-cover move. Weapons Named + Exotics J128 explicitly exempts that reload from Backfire's self-Bleed. Both live rules existed, but the Backfire reload test supplied the exception flag directly. It now generates, equips, and reloads both items, passes the Parkour! reload event into Backfire for both moves, and verifies that the reload suppresses self-Bleed while preserving active stacks. The normal reload still applies self-Bleed. Reserve ammunition remains unspecified.
 
 The shared named-gear coverage report now includes the joined Parkour and Backfire check and the Abridged primary and secondary weapon-role check. The coverage document groups all 71 passing entries under the passing heading.
+
+### Gearsets four-piece and slot-upgrade reconciliation
+
+The Gearsets sheet has 28 set rows, from Aces & Eights (E2:G2) through Virtuoso (E57:G57). Live GT resolved all 28 workbook links to a four-piece talent and separate chest and backpack upgrades. The existing set-specific checks cover their encounter rules and profiles. The shared reload check now generates the five supported pieces of every set, restores the loadouts from a snapshot, and verifies the three-piece gate plus chest-only, backpack-only, and combined upgrade activation at four pieces.
+
+E2 grants one amplified shot after five cards, then lists three named hands that grant more shots. Live GT previously returned an empty result for an ordinary revealed hand. It now grants one shot at the base 75% amplification, or 100% with No Limit (F2). Ace in the Sleeve (G2) adds one shot to an ordinary or higher-ranked hand. The caller still supplies the revealed hand. An ordinary completed hand uses the existing #other classification. The workbook leaves card selection and extra card carryover across hands unspecified.
+
+`testWorkbookGearsetsActivateAfterReload` also drives a Marksman Rifle headshot across the five-card boundary on restored Aces & Eights loadouts and checks the ordinary hand with each supported upgrade combination. The established Aces & Eights test still checks the three higher-ranked hands and rejects a missing hand.

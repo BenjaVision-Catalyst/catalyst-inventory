@@ -327,6 +327,7 @@ CIWorkbookFamilyData class >> registerBrazosAndAcesGearIn: catalog [
 							#deadMansHandCardsPerHit -> 1.
 							#deadMansHandExtraCardsOnHeadshot -> 1.
 							#deadMansHandAmplification -> 0.75.
+							#deadMansHandDefaultShots -> 1.
 							#deadMansHandFourOfAKindShots -> 4.
 							#deadMansHandFullHouseShots -> 3.
 							#deadMansHandAcesAndEightsShots -> 2.
