@@ -2527,3 +2527,11 @@ The linked balance workbook and retained snapshot agree at `Gear Talents!D21:G21
 Live GT already matches both profiles through one rule. Standard Skilled rolls on eligible workbook brand chests and Caesar's Guard carries fixed Perfectly Skilled. A successful Gadget kill roll clears currently active cooldowns. If none are active, the existing GT rule keeps one reset for the next positive cooldown. Repeated successful rolls cannot bank multiple resets. The workbook rows leave banking and interactions with other cooldown changes unspecified.
 
 `CIThatGameLaunchInventoryTest>>testSkilledAfterReload` generates, equips and reloads both variants, then checks both modes, the roll boundary, active resets, unchanged ready Gadgets and one-time consumption of a banked reset. The shared catalog runner now includes this check for Caesar's Guard. The gameplay rule needed no changes.
+
+### Tag Team
+
+The linked balance workbook and retained snapshot agree at `Gear Talents!D22:G22` and `K22`. F22 marks the last enemy damaged by a Gadget. Weapon damage to that enemy consumes the mark and subtracts six seconds from active Gadget cooldowns. The talent has a four-second cooldown. E22 explicitly shows no Perfect variant, and no named gear row assigns one. K22 explicitly leaves the standard talent unchanged in PvP.
+
+Live GT already had the standard roll and shared mark and cooldown behavior in PvE. The missing documented PvP profile now reuses the PvE parameters. GT floors reductions at zero, retains the mark when no cooldown is active, and accepts a new mark when its four-second cooldown ends. The workbook leaves mark lifetime and interaction with other cooldown changes unspecified.
+
+The extended `CIThatGameLaunchInventoryTest>>testTagTeamConsumesLatestMarkOnlyToReduceActiveCooldowns` generates, equips and reloads a standard chest and tests both modes. It verifies mark replacement, off-target hits, no-active-cooldown hits, mark consumption and clamped reductions, and the exact cooldown boundary. Tag Team has no named item for the named-gear combat coverage runner.

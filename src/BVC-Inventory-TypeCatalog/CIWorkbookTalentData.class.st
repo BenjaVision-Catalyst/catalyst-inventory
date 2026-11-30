@@ -119,7 +119,15 @@ CIWorkbookTalentData class >> registerTagTeamIn: catalog [
 				eligibility: #Chest
 				parameters: {#cooldownReductionSeconds -> 6.
 						#cooldownSeconds -> 4} asDictionary
-				comment: 'Gadget damage marks the last enemy damaged. Weapon damage consumes the mark to reduce active Gadget cooldowns by 6 seconds. Cooldown: 4 seconds.')
+				comment: 'Gadget damage marks the last enemy damaged. Weapon damage consumes the mark to reduce active Gadget cooldowns by 6 seconds. Cooldown: 4 seconds.').
+	(catalog talentAt: 'tagTeam')
+		modeProfile: (CITalentModeProfile
+				status: #documented
+				parameters: Dictionary new
+				sources: {'Gear Talents!K22'
+							-> ((catalog talentReferenceAt: 'Gear Talents!D22') fieldAt: #dzPvpDescription)}
+						asDictionary)
+		for: #pvp
 ]
 
 { #category : 'registration' }

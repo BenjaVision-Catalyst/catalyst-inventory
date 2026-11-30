@@ -16857,45 +16857,75 @@ CIThatGameLaunchInventoryTest >> testTacticalLinksUseSelectedPerksAndTargetCondi
 
 { #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testTagTeamConsumesLatestMarkOnlyToReduceActiveCooldowns [
-	| catalog reference encounter remaining result |
+	| catalog store runner standard reference pool item |
 	catalog := CIGameItemTypes buildCatalog.
+	store := CIInventoryReadStore new.
+	runner := CIGearCatalogRunner new.
+	standard := catalog activeDefinitions
+			detect: [ :type | (catalog talentPoolFor: type id) includes: 'tagTeam' ].
 	reference := catalog talentReferenceAt: 'Gear Talents!D22'.
-	encounter := CIGearTalentEncounter
-			talent: (catalog talentAt: reference talentIdentifier).
-	self assert: encounter evidence equals: 'Gear Talents!D22:F22'.
-	encounter recordGadgetDamageToEnemy: 'first' at: 0.
-	encounter recordGadgetDamageToEnemy: 'last' at: 1.
-	self assert: encounter markedEnemyIdentifier equals: 'last'.
-	self
-		assertEmpty: (encounter
-				recordWeaponDamageToEnemy: 'last'
-				at: 1
-				remainingGadgetCooldowns: Dictionary new).
-	self assert: encounter markedEnemyIdentifier equals: 'last'.
-	remaining := {#hive -> 9.
-			#pulse -> 2.
-			#shield -> 0} asDictionary.
-	self
-		assert: (encounter
-				recordWeaponDamageToEnemy: 'first'
-				at: 2
-				remainingGadgetCooldowns: remaining)
-		equals: remaining.
-	result := encounter
-			recordWeaponDamageToEnemy: 'last'
-			at: 2
-			remainingGadgetCooldowns: remaining.
-	self
-		assert: result
-		equals: {#hive -> 3.
-				#pulse -> 0.
-				#shield -> 0} asDictionary.
-	self assert: (remaining at: #hive) equals: 9.
-	self assert: encounter markedEnemyIdentifier isNil.
-	encounter recordGadgetDamageToEnemy: 'first' at: 5.99.
-	self assert: encounter markedEnemyIdentifier isNil.
-	encounter recordGadgetDamageToEnemy: 'first' at: 6.
-	self assert: encounter markedEnemyIdentifier equals: 'first'
+	self assert: reference talentIdentifier equals: 'tagTeam'.
+	self assert: reference perfectTalentIdentifier isNil.
+	pool := catalog talentPoolFor: standard id.
+	item := store
+			grantItem: 'tag-team-chest'
+			type: standard id
+			values: (runner
+					generationValuesFor: standard generationLayout
+					layoutBoundary: #maximum)
+			from: catalog
+			forOwner: 'tag-team-owner'
+			using: [ ((pool indexOf: 'tagTeam') - 0.5) / pool size ].
+	self assert: item talentIdentifier equals: 'tagTeam'.
+	item equippedSlotIdentifier: 'Chest'.
+	self startInventory.
+	service replaceReadRows: {item} forOwner: 'tag-team-owner'.
+	service stop.
+	service := nil.
+	self startInventory.
+	#(pve pvp)
+		do: [ :mode | 
+			| encounter remaining result |
+			encounter := service
+					gearTalentEncounterFor: 'tag-team-chest'
+					forVerifiedUser: 'tag-team-owner'
+					mode: mode.
+			self
+				assert: encounter evidence
+				equals: (mode = #pve ifTrue: [ 'Gear Talents!D22:F22' ] ifFalse: [ 'Gear Talents!K22' ]).
+			encounter recordGadgetDamageToEnemy: 'first' at: 0.
+			encounter recordGadgetDamageToEnemy: 'last' at: 1.
+			self assert: encounter markedEnemyIdentifier equals: 'last'.
+			self
+				assertEmpty: (encounter
+						recordWeaponDamageToEnemy: 'last'
+						at: 1
+						remainingGadgetCooldowns: Dictionary new).
+			self assert: encounter markedEnemyIdentifier equals: 'last'.
+			remaining := {#hive -> 9.
+					#pulse -> 2.
+					#shield -> 0} asDictionary.
+			self
+				assert: (encounter
+						recordWeaponDamageToEnemy: 'first'
+						at: 2
+						remainingGadgetCooldowns: remaining)
+				equals: remaining.
+			result := encounter
+					recordWeaponDamageToEnemy: 'last'
+					at: 2
+					remainingGadgetCooldowns: remaining.
+			self
+				assert: result
+				equals: {#hive -> 3.
+						#pulse -> 0.
+						#shield -> 0} asDictionary.
+			self assert: (remaining at: #hive) equals: 9.
+			self assert: encounter markedEnemyIdentifier isNil.
+			encounter recordGadgetDamageToEnemy: 'first' at: 5.99.
+			self assert: encounter markedEnemyIdentifier isNil.
+			encounter recordGadgetDamageToEnemy: 'first' at: 6.
+			self assert: encounter markedEnemyIdentifier equals: 'first' ]
 ]
 
 { #category : 'tests' }
