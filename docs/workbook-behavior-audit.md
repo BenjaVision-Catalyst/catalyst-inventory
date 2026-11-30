@@ -2667,3 +2667,11 @@ The linked balance workbook and retained snapshot agree at `Gear Talents!D38:G38
 GT already held Momma Badger's fixed Perfect profile. Standard Safeguard now rolls on eligible workbook brand backpacks. Both use one equipped encounter rule and return the repair increase only at full Armor. The caller supplies the wearer's current Armor fraction and applies the repair modifier. The sources leave Bonus Armor treatment and composition with other repair modifiers unspecified.
 
 `CIThatGameLaunchInventoryTest>>testSafeguardAfterReload` generates, equips and reloads both variants, then tests empty, nearly full and full Armor, loss of the bonus on damage, and restoration at full Armor. The shared catalog runner now checks Momma Badger.
+
+### Bloodsucker and Perfect Bloodsucker
+
+`Gear Talents!D39:G39` gives 10% standard and 12% Perfect Bonus Armor per enemy kill, up to ten stacks, with a ten-second duration refreshed by kills. `Gear Named + Exotics!D7:G7` confirms Liquid Engineer's Perfect PvE profile. H39 and K39 are blank. Ubisoft's TUY8S3.1 PvP table gives 15% standard and 25% Perfect per stack with a ten-second duration and a two-stack cap. TUY8S3.2 lists no Bloodsucker change. [TUY8S3.1 PvP balance table, page 4](https://ubi.li/xhDwf) · [TUY8S3.2 PvP balance table](https://canopy.ubisoft.com/AssetLink/7nldd32j3808dc3253uf1lt2l685om77.pdf)
+
+GT already held Liquid Engineer's fixed Perfect PvE values. Standard Bloodsucker now rolls on eligible workbook brand backpacks. Both use one equipped rule. A kill adds a stack up to cap and refreshes the shared window, including at cap. The encounter returns the current Bonus Armor fraction from active stacks. The caller applies it to Armor. Treatment of already-spent Bonus Armor and composition with other Bonus Armor effects remain unspecified.
+
+`CIThatGameLaunchInventoryTest>>testBloodsuckerAfterReload` generates, equips and reloads both variants, then checks both modes, non-kill rejection, stack gain, the mode cap, refresh at cap, exact expiry and restart. The shared catalog runner now checks Liquid Engineer.

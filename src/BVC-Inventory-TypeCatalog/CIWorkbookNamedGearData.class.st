@@ -757,6 +757,15 @@ CIWorkbookNamedGearData class >> registerFixedTalentBackpacksIn: catalog [
 				#maximumStacks -> 10.
 				#refreshesStackDuration -> true} asDictionary
 		in: catalog.
+	(catalog talentAt: 'perfectBloodsucker')
+		modeProfile: (CITalentModeProfile
+				status: #documented
+				parameters: {#bonusArmorPerStack -> 0.25.
+						#maximumStacks -> 2} asDictionary
+				sources: {'Ubisoft TUY8S3.1 PvP breakdown p. 4'
+							-> 'New PvP Changes: 15% standard and 25% Perfect Bonus Armor per stack for ten seconds, maximum two stacks. https://ubi.li/xhDwf'}
+						asDictionary)
+		for: #pvp.
 	self
 		registerFixedTalentGear: (catalog namedGearReferenceAt: 'Backbone')
 		minors: minors

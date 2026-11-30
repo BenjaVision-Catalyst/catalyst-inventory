@@ -26,7 +26,8 @@ CIThatGameLaunchInventoryTest >> assertSignatureAmmo: grant personal: personal g
 { #category : 'tests' }
 CIThatGameLaunchInventoryTest >> catalogCombatCoverageReport [
 	| checks resultsBySelector |
-	checks := {#safeguard -> #(testSafeguardAfterReload).
+	checks := {#bloodsucker -> #(testBloodsuckerAfterReload).
+			#safeguard -> #(testSafeguardAfterReload).
 			#clutch -> #(testClutchAfterReload).
 			#opportunistic -> #(testOpportunisticAfterReload).
 			#wicked -> #(testWickedAfterReload).
@@ -1818,6 +1819,70 @@ CIThatGameLaunchInventoryTest >> testBlacklistersGeneratesAndReloads [
 ]
 
 { #category : 'tests' }
+CIThatGameLaunchInventoryTest >> testBloodsuckerAfterReload [
+	| catalog store runner standard specs |
+	catalog := CIGameItemTypes buildCatalog.
+	store := CIInventoryReadStore new.
+	runner := CIGearCatalogRunner new.
+	standard := catalog activeDefinitions
+			detect: [ :type | (catalog talentPoolFor: type id) includes: 'bloodsucker' ].
+	specs := {{standard id.
+				'bloodsucker'.
+				#(0.10 10).
+				#(0.15 2)}.
+			#('gear.backpack.named.LiquidEngineer' 'perfectBloodsucker' #(0.12 10) #(0.25 2))}.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			| id type pool item |
+			id := spec second.
+			type := catalog typeAt: spec first.
+			pool := catalog talentPoolFor: type id.
+			item := store
+					grantItem: id
+					type: type id
+					values: (runner
+							generationValuesFor: type generationLayout
+							layoutBoundary: #maximum)
+					from: catalog
+					forOwner: id
+					using: [ ((pool indexOf: id) - 0.5) / pool size ].
+			self assert: item talentIdentifier equals: id.
+			item equippedSlotIdentifier: 'Backpack'.
+			service replaceReadRows: {item} forOwner: id ].
+	service stop.
+	service := nil.
+	self startInventory.
+	specs
+		do: [ :spec | 
+			#(pve pvp)
+				do: [ :mode | 
+					| encounter profile cap bonus |
+					encounter := service
+							gearTalentEncounterFor: spec second
+							forVerifiedUser: spec second
+							mode: mode.
+					profile := mode = #pve ifTrue: [ spec third ] ifFalse: [ spec fourth ].
+					bonus := profile first.
+					cap := profile second.
+					encounter recordEnemyShotCritical: true at: 0.
+					self assert: (encounter bloodsuckerBonusArmorFractionAt: 0) equals: 0.
+					encounter recordBloodsuckerEnemyKillAt: 1.
+					self assert: (encounter bloodsuckerBonusArmorFractionAt: 1) closeTo: bonus.
+					cap - 1 timesRepeat: [ encounter recordBloodsuckerEnemyKillAt: 2 ].
+					self
+						assert: (encounter bloodsuckerBonusArmorFractionAt: 2)
+						closeTo: bonus * cap.
+					encounter recordBloodsuckerEnemyKillAt: 3.
+					self
+						assert: (encounter bloodsuckerBonusArmorFractionAt: 12.99)
+						closeTo: bonus * cap.
+					self assert: (encounter bloodsuckerBonusArmorFractionAt: 13) equals: 0.
+					encounter recordBloodsuckerEnemyKillAt: 13.
+					self assert: (encounter bloodsuckerBonusArmorFractionAt: 13) closeTo: bonus ] ]
+]
+
+{ #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testBloodyKnucklesGeneratesAndReloads [
 	| catalog type layout talent path store item |
 	catalog := CIGameItemTypes buildCatalog.
@@ -2885,8 +2950,8 @@ CIThatGameLaunchInventoryTest >> testCatalogCombatCoverageReportsUnimplementedTa
 	counts := Bag new.
 	report do: [ :row | counts add: row third ].
 	self assert: report size equals: 85.
-	self assert: (counts occurrencesOf: #passed) equals: 43.
-	self assert: (counts occurrencesOf: #needsExecutableRule) equals: 28.
+	self assert: (counts occurrencesOf: #passed) equals: 44.
+	self assert: (counts occurrencesOf: #needsExecutableRule) equals: 27.
 	self assert: (counts occurrencesOf: #noTalent) equals: 14.
 	self assert: (counts occurrencesOf: #failed) equals: 0.
 	self
@@ -13641,7 +13706,7 @@ CIThatGameLaunchInventoryTest >> testRegularFamilyGearGeneratesAndReloads [
 		replaceRows: (store allRowsForOwner: 'families')
 		forOwner: 'families'.
 	restored := (CIInventorySnapshotStore at: path) allRowsForOwner: 'families'.
-	self assert: restored size equals: 1768.
+	self assert: restored size equals: 1805.
 	restored
 		do: [ :row | 
 			self
