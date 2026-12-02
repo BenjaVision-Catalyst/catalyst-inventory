@@ -16,6 +16,11 @@ CGLabelledCatalogDefinition >> catalogDependencies [
 	^ #()
 ]
 
+{ #category : 'catalog validation' }
+CGLabelledCatalogDefinition >> catalogValidationErrors [
+	^ #()
+]
+
 { #category : 'accessing' }
 CGLabelledCatalogDefinition >> icon: anIcon [
 	self requireCatalogDraft.
@@ -39,11 +44,21 @@ CGLabelledCatalogDefinition >> postCopy [
 	catalogSealed := false
 ]
 
+{ #category : 'catalog authoring' }
+CGLabelledCatalogDefinition >> registerInCatalog: aCatalog [
+	^ self subclassResponsibility
+]
+
 { #category : 'publishing' }
 CGLabelledCatalogDefinition >> requireCatalogDraft [
 	self isCatalogSealed
 		ifTrue: [ self
 				error: 'Published catalog definitions are read-only. Author a new revision.' ]
+]
+
+{ #category : 'catalog authoring' }
+CGLabelledCatalogDefinition >> requiresCatalogRegistration [
+	^ true
 ]
 
 { #category : 'publishing' }

@@ -11,7 +11,10 @@ Class {
 		'attributes',
 		'talents',
 		'itemSets',
-		'specializations'
+		'specializations',
+		'socketInterfaces',
+		'calculationGroups',
+		'statRules'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
@@ -51,10 +54,28 @@ CGCatalog >> brandSetsDescription [
 		yourself
 ]
 
+{ #category : 'catalog access' }
+CGCatalog >> calculationGroups [
+	^ calculationGroups ifNil: [ #() ] ifNotNil: [ calculationGroups copy ]
+]
+
+{ #category : 'magritte descriptions' }
+CGCatalog >> calculationGroupsDescription [
+	<magritteDescription>
+	^ MAToManyRelationDescription new
+		accessor: #calculationGroups;
+		label: 'Calculation groups';
+		classes: {CGCalculationGroup};
+		priority: 50;
+		beReadOnly;
+		yourself
+]
+
 { #category : 'publishing' }
 CGCatalog >> catalogDependencies [
 	^ self items , self itemTypes , self pools , self attributes , self talents
 		, self itemSets , self specializations , self itemTiers
+		, self socketInterfaces , self calculationGroups , self statRules
 ]
 
 { #category : 'accessing' }
@@ -84,6 +105,39 @@ CGCatalog >> collectCatalogDependenciesOf: aDefinition into: visited [
 				do: [ :dependency | self collectCatalogDependenciesOf: dependency into: visited ] ]
 ]
 
+{ #category : 'catalog authoring' }
+CGCatalog >> define: aDefinitionClass named: aLabel [
+	^ self
+		define: aDefinitionClass
+		named: aLabel
+		configure: [ :definition |  ]
+]
+
+{ #category : 'catalog authoring' }
+CGCatalog >> define: aDefinitionClass named: aLabel configure: aBlock [
+	| definition |
+	self requireCatalogDraft.
+	(self isValidDefinitionLabel: aLabel)
+		ifFalse: [ self error: 'A catalog definition needs a nonempty name' ].
+	definition := aDefinitionClass new
+			label: aLabel;
+			yourself.
+	aBlock value: definition.
+	^ definition registerInCatalog: self
+]
+
+{ #category : 'catalog authoring' }
+CGCatalog >> defineStatRuleFor: anAttribute groups: someGroups caps: someCaps [
+	| rule |
+	self requireCatalogDraft.
+	rule := CGStatRule
+			attribute: anAttribute
+			groups: someGroups
+			caps: someCaps.
+	(statRules ifNil: [ statRules := OrderedCollection new ]) add: rule.
+	^ rule
+]
+
 { #category : 'testing' }
 CGCatalog >> includesItem: anItem [
 	^ items anySatisfy: [ :each | each == anItem ]
@@ -101,6 +155,11 @@ CGCatalog >> initialize [
 	itemTypes := OrderedCollection new.
 	items := OrderedCollection new.
 	pools := OrderedCollection new
+]
+
+{ #category : 'catalog validation' }
+CGCatalog >> isValidDefinitionLabel: aLabel [
+	^ aLabel isString and: [ aLabel trimBoth isNotEmpty ]
 ]
 
 { #category : 'accessing' }
@@ -158,6 +217,11 @@ CGCatalog >> itemsDescription [
 		yourself
 ]
 
+{ #category : 'catalog access' }
+CGCatalog >> itemsOfType: anItemType [
+	^ self items select: [ :definition | definition type == anItemType ]
+]
+
 { #category : 'accessing' }
 CGCatalog >> modificationTypes [
 	^ self itemTypes select: [ :type | type isKindOf: CGModificationType ]
@@ -192,6 +256,17 @@ CGCatalog >> modificationsDescription [
 		yourself
 ]
 
+{ #category : 'catalog access' }
+CGCatalog >> named: aLabel among: someDefinitions [
+	| matches |
+	matches := someDefinitions select: [ :definition | definition label = aLabel ].
+	matches isEmpty
+		ifTrue: [ self error: 'No catalog definition named ' , aLabel asString ].
+	matches size > 1
+		ifTrue: [ self error: 'More than one catalog definition named ' , aLabel asString ].
+	^ matches first
+]
+
 { #category : 'accessing' }
 CGCatalog >> pools [
 	^ pools copy
@@ -218,7 +293,10 @@ CGCatalog >> postCopy [
 	attributes := attributes ifNotNil: #copy.
 	talents := talents ifNotNil: #copy.
 	itemSets := itemSets ifNotNil: #copy.
-	specializations := specializations ifNotNil: #copy
+	specializations := specializations ifNotNil: #copy.
+	socketInterfaces := socketInterfaces ifNotNil: #copy.
+	calculationGroups := calculationGroups ifNotNil: #copy.
+	statRules := statRules ifNotNil: #copy
 ]
 
 { #category : 'registration' }
@@ -231,6 +309,16 @@ CGCatalog >> registerAttribute: anAttribute [
 	(definitions anySatisfy: [ :each | each == anAttribute ])
 		ifFalse: [ definitions add: anAttribute ].
 	^ anAttribute
+]
+
+{ #category : 'catalog registration' }
+CGCatalog >> registerCalculationGroup: aGroup [
+	| definitions |
+	self requireCatalogDraft.
+	definitions := calculationGroups
+			ifNil: [ calculationGroups := OrderedCollection new ].
+	(definitions identityIncludes: aGroup) ifFalse: [ definitions add: aGroup ].
+	^ aGroup
 ]
 
 { #category : 'registration' }
@@ -275,6 +363,17 @@ CGCatalog >> registerPool: aPool [
 	^ aPool
 ]
 
+{ #category : 'catalog registration' }
+CGCatalog >> registerSocketInterface: anInterface [
+	| definitions |
+	self requireCatalogDraft.
+	definitions := socketInterfaces
+			ifNil: [ socketInterfaces := OrderedCollection new ].
+	(definitions identityIncludes: anInterface)
+		ifFalse: [ definitions add: anInterface ].
+	^ anInterface
+]
+
 { #category : 'registration' }
 CGCatalog >> registerSpecialization: aSpecialization [
 	| definitions |
@@ -311,6 +410,23 @@ CGCatalog >> sealForRelease [
 	^ self
 ]
 
+{ #category : 'catalog access' }
+CGCatalog >> socketInterfaces [
+	^ socketInterfaces ifNil: [ #() ] ifNotNil: [ socketInterfaces copy ]
+]
+
+{ #category : 'magritte descriptions' }
+CGCatalog >> socketInterfacesDescription [
+	<magritteDescription>
+	^ MAToManyRelationDescription new
+		accessor: #socketInterfaces;
+		label: 'Socket interfaces';
+		classes: {CGSocketInterface};
+		priority: 49;
+		beReadOnly;
+		yourself
+]
+
 { #category : 'accessing' }
 CGCatalog >> specializations [
 	^ specializations ifNil: [ #() ] ifNotNil: [ specializations copy ]
@@ -323,6 +439,30 @@ CGCatalog >> specializationsDescription [
 		accessor: #specializations;
 		label: 'Specializations';
 		classes: {CGSpecialization};
+		beReadOnly;
+		yourself
+]
+
+{ #category : 'catalog access' }
+CGCatalog >> statRuleFor: anAttribute [
+	^ self statRules
+		detect: [ :rule | rule attribute == anAttribute ]
+		ifNone: [ self error: 'No stat rule for attribute ' , anAttribute label asString ]
+]
+
+{ #category : 'catalog access' }
+CGCatalog >> statRules [
+	^ statRules ifNil: [ #() ] ifNotNil: [ statRules copy ]
+]
+
+{ #category : 'magritte descriptions' }
+CGCatalog >> statRulesDescription [
+	<magritteDescription>
+	^ MAToManyRelationDescription new
+		accessor: #statRules;
+		label: 'Stat rules';
+		classes: {CGStatRule};
+		priority: 51;
 		beReadOnly;
 		yourself
 ]
@@ -342,4 +482,105 @@ CGCatalog >> talentsDescription [
 		priority: 50;
 		beReadOnly;
 		yourself
+]
+
+{ #category : 'catalog validation' }
+CGCatalog >> validate [
+	| errors |
+	errors := self validationErrors.
+	errors
+		ifNotEmpty: [ self error: 'Invalid Gear catalog:' , String cr , (String cr join: errors) ].
+	^ self
+]
+
+{ #category : 'catalog validation' }
+CGCatalog >> validateNameOf: aDefinition as: aKind seen: someNames reportingTo: someErrors [
+	| name |
+	name := aDefinition label.
+	(self isValidDefinitionLabel: name)
+		ifFalse: [ someErrors add: 'Missing name for ' , aKind.
+			^ self ].
+	name := name trimBoth.
+	(someNames includes: name)
+		ifTrue: [ someErrors add: 'Duplicate ' , aKind , ' name: ' , name ].
+	someNames add: name
+]
+
+{ #category : 'catalog validation' }
+CGCatalog >> validateNamesIn: someDefinitions as: aKind reportingTo: someErrors [
+	| seen |
+	seen := Set new.
+	someDefinitions
+		do: [ :definition | 
+			self
+				validateNameOf: definition
+				as: aKind
+				seen: seen
+				reportingTo: someErrors ]
+]
+
+{ #category : 'catalog validation' }
+CGCatalog >> validationErrors [
+	| errors registered reachable itemNamesByType ruleAttributes |
+	errors := OrderedCollection new.
+	itemNamesByType := IdentityDictionary new.
+	ruleAttributes := IdentitySet new.
+	self items
+		do: [ :item | 
+			self
+				validateNameOf: item
+				as: 'item'
+				seen: (itemNamesByType at: item type ifAbsentPut: [ Set new ])
+				reportingTo: errors ].
+	self
+		validateNamesIn: self itemTypes
+		as: 'item type'
+		reportingTo: errors.
+	self
+		validateNamesIn: self attributes
+		as: 'attribute'
+		reportingTo: errors.
+	self
+		validateNamesIn: self pools
+		as: 'pool'
+		reportingTo: errors.
+	self
+		validateNamesIn: self talents
+		as: 'talent'
+		reportingTo: errors.
+	self
+		validateNamesIn: self itemSets
+		as: 'item set'
+		reportingTo: errors.
+	self
+		validateNamesIn: self specializations
+		as: 'specialization'
+		reportingTo: errors.
+	self
+		validateNamesIn: self socketInterfaces
+		as: 'socket interface'
+		reportingTo: errors.
+	self
+		validateNamesIn: self calculationGroups
+		as: 'calculation group'
+		reportingTo: errors.
+	self statRules
+		do: [ :rule | 
+			(ruleAttributes includes: rule attribute)
+				ifTrue: [ errors
+						add: 'Duplicate stat rule for attribute ' , rule attribute label asString ].
+			ruleAttributes add: rule attribute ].
+	registered := IdentitySet withAll: self catalogDependencies.
+	reachable := IdentitySet new.
+	self collectCatalogDependenciesOf: self into: reachable.
+	reachable
+		do: [ :definition | 
+			((definition respondsTo: #requiresCatalogRegistration)
+				and: [ definition requiresCatalogRegistration ])
+				ifTrue: [ (registered includes: definition)
+						ifTrue: [ errors addAll: definition catalogValidationErrors ]
+						ifFalse: [ errors
+								add: 'Unregistered ' , definition class name asString , ' reference: '
+										, definition label asString ] ] ].
+	^ errors asSortedCollection asArray
 ]

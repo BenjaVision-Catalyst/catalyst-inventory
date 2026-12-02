@@ -63,6 +63,11 @@ CGTalent >> postCopy [
 	relatedTalents := relatedTalents copy
 ]
 
+{ #category : 'catalog authoring' }
+CGTalent >> registerInCatalog: aCatalog [
+	^ aCatalog registerTalent: self
+]
+
 { #category : 'accessing' }
 CGTalent >> relatedTalents [
 	^ relatedTalents copy

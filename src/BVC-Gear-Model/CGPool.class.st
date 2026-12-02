@@ -25,6 +25,13 @@ CGPool >> catalogDependencies [
 	^ self members
 ]
 
+{ #category : 'catalog validation' }
+CGPool >> catalogValidationErrors [
+	^ self members
+		ifEmpty: [ {'Pool has no members: ' , self label asString} ]
+		ifNotEmpty: [ #() ]
+]
+
 { #category : 'drawing' }
 CGPool >> draw: aMember [
 	^ self resultFor: (self requestedMember: aMember)
@@ -81,6 +88,11 @@ CGPool >> membersDescription [
 CGPool >> postCopy [
 	super postCopy.
 	members := members copy
+]
+
+{ #category : 'catalog authoring' }
+CGPool >> registerInCatalog: aCatalog [
+	^ aCatalog registerPool: self
 ]
 
 { #category : 'drawing' }

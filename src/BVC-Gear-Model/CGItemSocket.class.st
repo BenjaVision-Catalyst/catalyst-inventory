@@ -146,6 +146,11 @@ CGItemSocket >> isLocked [
 	^ fixedMod notNil
 ]
 
+{ #category : 'catalog authoring' }
+CGItemSocket >> requiresCatalogRegistration [
+	^ false
+]
+
 { #category : 'validation' }
 CGItemSocket >> validateFixedMod: aMod [
 	self validateMod: aMod.

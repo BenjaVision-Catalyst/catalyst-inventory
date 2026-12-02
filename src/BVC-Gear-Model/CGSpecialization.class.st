@@ -20,3 +20,8 @@ CGSpecialization >> permitsDefinition: anItem [
 	required := anItem requiredSpecialization.
 	^ required isNil or: [ required == self ]
 ]
+
+{ #category : 'catalog authoring' }
+CGSpecialization >> registerInCatalog: aCatalog [
+	^ aCatalog registerSpecialization: self
+]

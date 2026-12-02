@@ -11,6 +11,18 @@ Class {
 	#package : 'BVC-Gear-Model'
 }
 
+{ #category : 'catalog validation' }
+CGAttribute >> catalogValidationErrors [
+	^ self unit
+		ifNil: [ {'Specify the unit for attribute ' , self label asString} ]
+		ifNotNil: [ #() ]
+]
+
+{ #category : 'catalog authoring' }
+CGAttribute >> registerInCatalog: aCatalog [
+	^ aCatalog registerAttribute: self
+]
+
 { #category : 'accessing' }
 CGAttribute >> unit [
 	^ unit

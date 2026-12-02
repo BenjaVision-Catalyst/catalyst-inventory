@@ -7,3 +7,8 @@ Class {
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
 }
+
+{ #category : 'catalog authoring' }
+CGCalculationGroup >> registerInCatalog: aCatalog [
+	^ aCatalog registerCalculationGroup: self
+]

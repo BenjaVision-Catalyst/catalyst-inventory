@@ -118,11 +118,14 @@ CGItem >> canSelectTalentsFor: someRequests [
 
 { #category : 'publishing' }
 CGItem >> catalogDependencies [
+	| expertiseSource |
+	expertiseSource := expertiseDefinition
+			ifNotNil: [ :original | original isCatalogSealed ifFalse: [ original ] ].
 	^ {type.
 		attributeLayout.
 		setMembership.
 		requiredSpecialization.
-		expertiseDefinition} , self talentSlots , self sockets , self gameplayRules
+		expertiseSource} , self talentSlots , self sockets , self gameplayRules
 		, self allowedTiers
 ]
 
@@ -276,6 +279,17 @@ CGItem >> recordTalentRequest: aRequest in: selections [
 	(selections includesKey: slot)
 		ifTrue: [ self error: 'There can be only one request per talent slot' ].
 	selections at: slot put: aRequest talent
+]
+
+{ #category : 'catalog authoring' }
+CGItem >> registerInCatalog: aCatalog [
+	(aCatalog itemTypes identityIncludes: self type)
+		ifFalse: [ self error: 'Select a registered item type for ' , self label ].
+	self setMembership
+		ifNotNil: [ :itemSet | 
+			(aCatalog itemSets identityIncludes: itemSet)
+				ifFalse: [ self error: 'Select a registered item set for ' , self label ] ].
+	^ aCatalog registerItem: self
 ]
 
 { #category : 'accessing' }

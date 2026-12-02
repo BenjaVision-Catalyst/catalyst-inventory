@@ -71,6 +71,7 @@ BaselineOfCatalystInventory >> baseline: spec [
 				with: [ spec
 						requires: #('BVC-Gear-Inventory' 'BVC-Gear-Simulation' 'BVC-Gear-ThatGame') ].
 			spec group: 'CatalystGearModel' with: #('BVC-Gear-Model').
+			spec group: 'CatalystGearThatGame' with: #('BVC-Gear-ThatGame').
 			spec
 				group: 'CatalystGearServer'
 				with: #('BVC-Gear-Inventory' 'BVC-Gear-ThatGame').

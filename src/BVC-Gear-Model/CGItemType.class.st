@@ -3,7 +3,7 @@ A reusable description of the values and relationships a Catalyst Gear item can 
 "
 Class {
 	#name : 'CGItemType',
-	#superclass : 'CGCatalogDefinition',
+	#superclass : 'CGLabelledCatalogDefinition',
 	#instVars : [
 		'attributeLayout',
 		'talentSlots',
@@ -64,6 +64,11 @@ CGItemType >> proficiencyTargetDescription [
 		accessor: #proficiencyTarget;
 		label: 'Proficiency target';
 		yourself
+]
+
+{ #category : 'catalog authoring' }
+CGItemType >> registerInCatalog: aCatalog [
+	^ aCatalog registerItemType: self
 ]
 
 { #category : 'accessing' }

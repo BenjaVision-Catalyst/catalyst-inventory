@@ -159,6 +159,44 @@ Supply the item level and tier explicitly with `newInstanceAtLevel:tier:`
 or the level-and-tier draw methods on `CGItemPool`. Pool draws check the
 requested tier alongside the existing attribute and talent requests.
 
+## Authoring the ThatGame catalog
+
+Load the `CatalystGearThatGame` group to work on the catalog in GT.
+`CGThatGameCatalog newDraft` creates an editable catalog with the shared
+definitions. `CGThatGameCatalog buildCatalog` builds and validates the same
+draft. The builder uses the same `CGCatalog` authoring messages available in a
+Playground. Add new content to the builder in dependency order and use the
+domain object's setters inside the configuration block.
+
+```smalltalk
+| catalog rifleType damage weapon |
+catalog := CGThatGameCatalog newDraft.
+rifleType := catalog named: 'Assault Rifle' among: catalog itemTypes.
+damage := catalog named: 'Weapon Damage' among: catalog attributes.
+weapon := catalog define: CGWeapon named: 'Example Rifle' configure: [ :draft |
+	draft
+		type: rifleType;
+		attributeLayout: (CGAttributeLayout
+			fixed: { CGAttributeValue attribute: damage magnitude: 100 }
+			major: #()
+			minor: #()) ].
+catalog validate.
+weapon
+```
+
+`define:named:configure:` answers the registered object. Keep that object
+when other definitions need it, or select it from an Inspector. `named:among:`
+is a Playground lookup. A missing or ambiguous name raises an error. Items
+can be narrowed to a type with `itemsOfType:`. A stat rule can be retrieved
+with `statRuleFor:`, passing the catalog attribute object.
+To extend a published catalog, start with `release catalog copy`. The copy is
+an editable draft that shares the sealed definitions of that release.
+
+`validationErrors` lists draft issues, and `validate` raises with the
+complete list. ThatGame revalidates at publication before sealing definitions
+and switching the server's active release. Record migration evidence and
+assumptions in the [ThatGame migration ledger](docs/thatgame-catalog-migration.md).
+
 ## Catalyst Gear catalog releases
 
 The server publishes a finished `CGCatalog` with `CGCatalogServer>>publish:`.

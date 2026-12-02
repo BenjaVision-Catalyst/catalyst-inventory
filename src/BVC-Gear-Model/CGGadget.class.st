@@ -16,6 +16,13 @@ CGGadget class >> itemTypeClass [
 	^ CGGadgetType
 ]
 
+{ #category : 'catalog validation' }
+CGGadget >> catalogValidationErrors [
+	^ self cooldownDuration
+		ifNil: [ {'Specify the initial cooldown for gadget ' , self label asString} ]
+		ifNotNil: [ #() ]
+]
+
 { #category : 'accessing' }
 CGGadget >> cooldownDuration [
 	^ cooldownDuration

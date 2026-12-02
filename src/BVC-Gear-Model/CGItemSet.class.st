@@ -52,3 +52,8 @@ CGItemSet >> pieceBonusesDescription [
 		priority: 30;
 		yourself
 ]
+
+{ #category : 'catalog authoring' }
+CGItemSet >> registerInCatalog: aCatalog [
+	^ aCatalog registerItemSet: self
+]
