@@ -9,9 +9,35 @@ Class {
 }
 
 { #category : 'drawing' }
+CGItemPool >> draw: anItem atLevel: aLevel tier: aTier using: aRandom requests: someRequests [
+	^ (self requestedMember: anItem)
+		newInstanceAtLevel: aLevel
+		tier: aTier
+		using: aRandom
+		requests: someRequests
+]
+
+{ #category : 'drawing' }
 CGItemPool >> draw: anItem using: aRandom requests: someRequests [
 	^ (self requestedMember: anItem)
 		newInstanceUsing: aRandom
+		requests: someRequests
+]
+
+{ #category : 'drawing' }
+CGItemPool >> drawAtLevel: aLevel tier: aTier using: aRandom requests: someRequests [
+	| candidates |
+	CGItemInstance validateItemLevel: aLevel.
+	candidates := self members
+			select: [ :item | 
+				(item allowsTier: aTier)
+					and: [ item canSatisfyGenerationRequests: someRequests ] ].
+	candidates isEmpty
+		ifTrue: [ self error: 'No item in this pool satisfies the tier and generation requests' ].
+	^ (candidates at: (aRandom nextInteger: candidates size))
+		newInstanceAtLevel: aLevel
+		tier: aTier
+		using: aRandom
 		requests: someRequests
 ]
 

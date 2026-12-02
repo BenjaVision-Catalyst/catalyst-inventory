@@ -1,5 +1,5 @@
 "
-Exercises confirmed proficiency credit, item expertise, and carried-item grade.
+Exercises confirmed proficiency credit and shared expertise across carried items and balance revisions.
 "
 Class {
 	#name : 'CGGearProgressionTest',
@@ -113,7 +113,7 @@ CGGearProgressionTest >> testExpertiseNeedsLevel100ProficiencyAndAnAuthoredLimit
 ]
 
 { #category : 'tests' }
-CGGearProgressionTest >> testExpertiseSharesAcrossCopiesAndRevisionsAndGradeStaysLocal [
+CGGearProgressionTest >> testExpertiseSharesAcrossCopiesAndRevisions [
 	| type canonical revision variant first second revised unrelated progression other initial replacement rule event effect |
 	type := CGToolType new
 			proficiencyTarget: 1;
@@ -124,7 +124,8 @@ CGGearProgressionTest >> testExpertiseSharesAcrossCopiesAndRevisionsAndGradeStay
 						kind: #progressionProbe
 						target: nil
 						value: {build expertiseLevelFor: item.
-								item grade}} ].
+								item itemLevel.
+								item tier}} ].
 	canonical := (self toolOfType: type)
 			label: 'Miner';
 			gameplayRules: {rule};
@@ -137,8 +138,8 @@ CGGearProgressionTest >> testExpertiseSharesAcrossCopiesAndRevisionsAndGradeStay
 	variant := (self toolOfType: type)
 			label: 'Miner';
 			yourself.
-	first := canonical newInstance.
-	second := canonical newInstance.
+	first := canonical newInstanceAtLevel: 35 tier: CGItemTier superior.
+	second := canonical newInstanceAtLevel: 80 tier: CGItemTier highEnd.
 	revised := revision newInstance.
 	unrelated := variant newInstance.
 	progression := CGPlayerGearProgression atPlayerLevel: 100.
@@ -160,18 +161,18 @@ CGGearProgressionTest >> testExpertiseSharesAcrossCopiesAndRevisionsAndGradeStay
 	self assert: (replacement expertiseLevelFor: revised) equals: 3.
 	self assert: (replacement expertiseLevelFor: unrelated) equals: 0.
 	self assert: (other expertiseLevelFor: first) equals: 0.
-	self should: [ progression upgradeGradeOf: first to: 4 ] raise: Error.
-	progression upgradeGradeOf: first to: 2.
-	self assert: first grade equals: 2.
-	self assert: second grade equals: 0.
-	self assert: revised grade equals: 0.
+	self assert: second tier identicalTo: CGItemTier highEnd.
 	event := CGGameplayEvent
 			confirmed: #inspectProgression
 			source: first
 			target: nil
 			at: 11.
 	effect := (initial receiveConfirmedEvent: event) first.
-	self assert: effect value equals: #(3 2)
+	self
+		assert: effect value
+		equals: {3.
+				35.
+				CGItemTier superior}
 ]
 
 { #category : 'tests' }

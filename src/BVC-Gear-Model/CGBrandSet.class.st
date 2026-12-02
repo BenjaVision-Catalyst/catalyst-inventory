@@ -7,3 +7,8 @@ Class {
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
 }
+
+{ #category : 'tiers' }
+CGBrandSet >> itemTiers [
+	^ CGItemTier progressionTiers
+]

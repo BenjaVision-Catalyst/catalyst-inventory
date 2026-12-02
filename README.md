@@ -127,7 +127,30 @@ with the item's type, and an authored `maximumExpertiseLevel:`. All instances
 of that definition share the player's expertise. Use `shareExpertiseWith:`
 when authoring a balance revision of the same item.
 
-Grade belongs to the carried instance. `upgradeGradeOf:to:` applies a
-server-approved upgrade to that instance up to the player's earned expertise
-for its definition. Gameplay rules can read the build's `expertiseLevelFor:`
-and the instance's `grade` independently.
+Gameplay rules can read the build's `expertiseLevelFor:` and the instance's
+`itemLevel` and `tier`.
+
+## Catalyst Gear item levels and tiers
+
+Item levels run from 1 through 100. A generated instance keeps its level and
+refers directly to its tier object. The catalog lists the tiers in order.
+
+| Tier | Name |
+| --- | --- |
+| 1 | Standard |
+| 2 | Specialized |
+| 3 | Superior |
+| 4 | High-End |
+| 5 | Gear Set |
+| 6 | Exotic |
+| 7 | Prototype |
+| 8 | Artisan |
+
+Brand Set definitions allow tiers 1–4 by default. Classified Set definitions
+use tier 5. For definitions without set membership, tiers 1–4 are available by
+default and Exotic, Prototype, and Artisan can be authored through
+`allowedTiers:`. The same method can narrow a set member's allowed tiers.
+
+Supply the item level and tier explicitly with `newInstanceAtLevel:tier:`
+or the level-and-tier draw methods on `CGItemPool`. Pool draws check the
+requested tier alongside the existing attribute and talent requests.

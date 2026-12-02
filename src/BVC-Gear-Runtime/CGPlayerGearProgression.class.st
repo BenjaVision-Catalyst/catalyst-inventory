@@ -108,12 +108,3 @@ CGPlayerGearProgression >> recordConfirmedUse: anEvent [
 	useByType at: type put: updated.
 	creditedUseEvents add: anEvent
 ]
-
-{ #category : 'grade' }
-CGPlayerGearProgression >> upgradeGradeOf: anItem to: aGrade [
-	(aGrade isInteger
-		and: [ aGrade between: anItem grade and: (self expertiseLevelFor: anItem) ])
-		ifFalse: [ self error: 'An item grade upgrade must be within the earned expertise level' ].
-	anItem grade: aGrade.
-	^ aGrade
-]

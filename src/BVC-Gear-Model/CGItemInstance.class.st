@@ -11,7 +11,8 @@ Class {
 		'talents',
 		'fittings',
 		'fittedTo',
-		'grade'
+		'itemLevel',
+		'tier'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
@@ -23,11 +24,28 @@ CGItemInstance class >> for: anItem [
 ]
 
 { #category : 'instance creation' }
+CGItemInstance class >> for: anItem atLevel: aLevel tier: aTier using: aRandom requests: someRequests [
+	self validateItemLevel: aLevel.
+	(anItem allowsTier: aTier)
+		ifFalse: [ self error: 'The item definition does not allow that tier' ].
+	^ (self
+		for: anItem
+		using: aRandom
+		requests: someRequests) initializeItemLevel: aLevel tier: aTier
+]
+
+{ #category : 'instance creation' }
 CGItemInstance class >> for: anItem using: aRandom requests: someRequests [
 	^ self new
 		initializeFor: anItem
 		using: aRandom
 		requests: someRequests
+]
+
+{ #category : 'validation' }
+CGItemInstance class >> validateItemLevel: aLevel [
+	(aLevel isInteger and: [ aLevel between: 1 and: 100 ])
+		ifFalse: [ self error: 'Item level must be an integer between 1 and 100' ]
 ]
 
 { #category : 'accessing' }
@@ -132,28 +150,6 @@ CGItemInstance >> fixedAttributesDescription [
 		yourself
 ]
 
-{ #category : 'accessing' }
-CGItemInstance >> grade [
-	^ grade ifNil: [ 0 ]
-]
-
-{ #category : 'accessing' }
-CGItemInstance >> grade: aGrade [
-	(aGrade isInteger and: [ aGrade >= 0 ])
-		ifFalse: [ self error: 'Item grade must be a nonnegative integer' ].
-	grade := aGrade
-]
-
-{ #category : 'descriptions' }
-CGItemInstance >> gradeDescription [
-	<magritteDescription>
-	^ MANumberDescription new
-		accessor: #grade;
-		label: 'Grade';
-		beReadOnly;
-		yourself
-]
-
 { #category : 'initialization' }
 CGItemInstance >> initializeFor: anItem [
 	^ self
@@ -179,6 +175,13 @@ CGItemInstance >> initializeFor: anItem using: aRandom requests: someRequests [
 			collect: [ :slot | slot rollFor: (attributeRequests at: slot ifAbsent: [ nil ]) using: aRandom ].
 	talents := anItem selectTalentsUsing: aRandom indexedRequests: talentRequests.
 	item := anItem.
+	^ self
+]
+
+{ #category : 'initialization' }
+CGItemInstance >> initializeItemLevel: aLevel tier: aTier [
+	itemLevel := aLevel.
+	tier := aTier.
 	^ self
 ]
 
@@ -208,6 +211,21 @@ CGItemInstance >> itemDescription [
 		label: 'Item definition';
 		classes: {CGItem};
 		priority: 10;
+		beReadOnly;
+		yourself
+]
+
+{ #category : 'accessing' }
+CGItemInstance >> itemLevel [
+	^ itemLevel
+]
+
+{ #category : 'descriptions' }
+CGItemInstance >> itemLevelDescription [
+	<magritteDescription>
+	^ MANumberDescription new
+		accessor: #itemLevel;
+		label: 'Item level';
 		beReadOnly;
 		yourself
 ]
@@ -323,6 +341,22 @@ CGItemInstance >> talentsDescription [
 		label: 'Talents';
 		classes: {CGTalent};
 		priority: 50;
+		beReadOnly;
+		yourself
+]
+
+{ #category : 'accessing' }
+CGItemInstance >> tier [
+	^ tier
+]
+
+{ #category : 'descriptions' }
+CGItemInstance >> tierDescription [
+	<magritteDescription>
+	^ MAToOneRelationDescription new
+		accessor: #tier;
+		label: 'Item tier';
+		classes: {CGItemTier};
 		beReadOnly;
 		yourself
 ]

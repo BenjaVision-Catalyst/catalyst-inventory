@@ -13,7 +13,8 @@ Class {
 		'gameplayRules',
 		'requiredSpecialization',
 		'maximumExpertiseLevel',
-		'expertiseDefinition'
+		'expertiseDefinition',
+		'allowedTiers'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
@@ -30,6 +31,38 @@ CGItem >> acceptsTalentRequest: aRequest [
 	slot := aRequest slot.
 	^ (self talentSlots anySatisfy: [ :each | each == slot ])
 		and: [ slot acceptsTalent: aRequest talent ]
+]
+
+{ #category : 'tiers' }
+CGItem >> allowedTiers [
+	allowedTiers ifNotNil: [ ^ allowedTiers copy ].
+	^ self setMembership
+		ifNil: [ CGItemTier progressionTiers ]
+		ifNotNil: [ :set | set itemTiers ]
+]
+
+{ #category : 'tiers' }
+CGItem >> allowedTiers: someTiers [
+	someTiers
+		ifNil: [ allowedTiers := nil.
+			^ self ].
+	self validateTiers: someTiers forSet: self setMembership.
+	allowedTiers := someTiers asArray copy
+]
+
+{ #category : 'descriptions' }
+CGItem >> allowedTiersDescription [
+	<magritteDescription>
+	^ MAToManyRelationDescription new
+		accessor: #allowedTiers;
+		label: 'Allowed tiers';
+		classes: {CGItemTier};
+		yourself
+]
+
+{ #category : 'tiers' }
+CGItem >> allowsTier: aTier [
+	^ self allowedTiers anySatisfy: [ :tier | tier == aTier ]
 ]
 
 { #category : 'accessing' }
@@ -181,6 +214,25 @@ CGItem >> newInstance [
 ]
 
 { #category : 'instance creation' }
+CGItem >> newInstanceAtLevel: aLevel tier: aTier [
+	^ self
+		newInstanceAtLevel: aLevel
+		tier: aTier
+		using: Random new
+		requests: #()
+]
+
+{ #category : 'instance creation' }
+CGItem >> newInstanceAtLevel: aLevel tier: aTier using: aRandom requests: someRequests [
+	^ CGItemInstance
+		for: self
+		atLevel: aLevel
+		tier: aTier
+		using: aRandom
+		requests: someRequests
+]
+
+{ #category : 'instance creation' }
 CGItem >> newInstanceUsing: aRandom requests: someRequests [
 	^ CGItemInstance
 		for: self
@@ -249,6 +301,7 @@ CGItem >> setMembership [
 CGItem >> setMembership: aSet [
 	(aSet isNil or: [ CGItemSet isMembership: aSet ])
 		ifFalse: [ self error: 'Expected a brand set or a classified set' ].
+	allowedTiers ifNotNil: [ self validateTiers: allowedTiers forSet: aSet ].
 	setMembership := aSet
 ]
 
@@ -341,4 +394,15 @@ CGItem >> typeDescription [
 		priority: 30;
 		beRequired;
 		yourself
+]
+
+{ #category : 'private - tiers' }
+CGItem >> validateTiers: someTiers forSet: aSet [
+	| available |
+	available := aSet
+			ifNil: [ CGItemTier all reject: [ :tier | tier == CGItemTier gearSet ] ]
+			ifNotNil: [ aSet itemTiers ].
+	(someTiers
+		allSatisfy: [ :tier | available anySatisfy: [ :each | each == tier ] ])
+		ifFalse: [ self error: 'An item tier is incompatible with the item''s set membership' ]
 ]

@@ -82,6 +82,22 @@ CGCatalog >> itemSets [
 ]
 
 { #category : 'accessing' }
+CGCatalog >> itemTiers [
+	^ CGItemTier all
+]
+
+{ #category : 'descriptions' }
+CGCatalog >> itemTiersDescription [
+	<magritteDescription>
+	^ MAToManyRelationDescription new
+		accessor: #itemTiers;
+		label: 'Item tiers';
+		classes: {CGItemTier};
+		beReadOnly;
+		yourself
+]
+
+{ #category : 'accessing' }
 CGCatalog >> itemTypes [
 	^ itemTypes copy
 ]
