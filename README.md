@@ -5,10 +5,14 @@ definition is an item that can occupy a character equipment slot. Ordinary
 items need only identity and display metadata. The core also owns the gear
 modifier and outfit rules.
 
-GT loads the `CatalystInventory` Metacello baseline with group `Core` from
-`src`. A Rowan deployment loads `rowan/specs/CatalystInventoryCore.ston`.
-Verify either installation by resolving `CIInventoryComponent` in the
-installed image or stone.
+The GT DevKit loads the `Development` group of the `CatalystInventory`
+Metacello baseline from `src`. It includes Inventory Runtime and its type
+catalog, Catalyst Gear Runtime and its Inventory integration, the Gear
+simulator, and their development tests.
+
+For a core-only installation, load the `Core` group in GT or
+`rowan/specs/CatalystInventoryCore.ston` in Rowan. Verify the installation by
+resolving `CIInventoryComponent`.
 
 The opt-in GT groups `GearSimulation` and `GearSimulationTests` load the
 simulator and its fixture respectively. See the [gear milestone](docs/gear-v1.md)

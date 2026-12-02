@@ -78,5 +78,6 @@ BaselineOfCatalystInventory >> baseline: spec [
 				group: 'CatalystGearSimulation'
 				with: #('BVC-Gear-Simulation' 'BVC-Gear-ThatGame').
 			spec group: 'CatalystGearTests' with: #('BVC-Gear-Tests').
+			spec group: 'Development' with: #('Runtime' 'Tests' 'CatalystGearTests').
 			spec group: 'default' with: #('Core') ]
 ]
