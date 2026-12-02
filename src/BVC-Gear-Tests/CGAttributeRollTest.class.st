@@ -58,6 +58,20 @@ CGAttributeRollTest >> testConcreteItemCanOverrideASlotWithAPreset [
 	self assert: instance minorAttributeRolls first slot identicalTo: preset.
 	self assert: instance minorAttributeRolls first value identicalTo: value.
 	self
+		assert: (self
+				rollFrom: item
+				slot: preset
+				minimum: 0
+				maximum: 1) value
+		identicalTo: value.
+	self
+		should: [ self
+				rollFrom: item
+				slot: preset
+				minimum: 0
+				maximum: 2 ]
+		raise: Error.
+	self
 		should: [ self
 				rollFrom: item
 				slot: preset
@@ -142,7 +156,7 @@ CGAttributeRollTest >> testItemPoolDrawsEligibleItemsAndUsesTheSameSamplerForRol
 
 { #category : 'tests' }
 CGAttributeRollTest >> testRequestedBoundsNarrowRollsAndRespectTheHardMaximum [
-	| attribute slot item |
+	| attribute slot item fraction |
 	attribute := CGAttribute new
 			label: 'Critical hit chance';
 			yourself.
@@ -166,12 +180,20 @@ CGAttributeRollTest >> testRequestedBoundsNarrowRollsAndRespectTheHardMaximum [
 				slot: slot
 				minimum: 4
 				maximum: 5) value magnitude between: 4 and: 5).
+	fraction := (Random seed: 42) next.
+	self
+		assert: (self
+				rollFrom: item
+				slot: slot
+				minimum: 4
+				maximum: 6) value magnitude
+		closeTo: 4 + (2 * fraction).
 	self
 		assert: (self
 				rollFrom: item
 				slot: slot
 				minimum: 6
-				maximum: 8) value magnitude
+				maximum: 6) value magnitude
 		equals: 6.
 	self
 		assert: (self
@@ -180,6 +202,20 @@ CGAttributeRollTest >> testRequestedBoundsNarrowRollsAndRespectTheHardMaximum [
 				minimum: nil
 				maximum: 0) value magnitude
 		equals: 0.
+	self
+		should: [ self
+				rollFrom: item
+				slot: slot
+				minimum: 4
+				maximum: 8 ]
+		raise: Error.
+	self
+		should: [ self
+				rollFrom: item
+				slot: slot
+				minimum: nil
+				maximum: 8 ]
+		raise: Error.
 	self
 		should: [ self
 				rollFrom: item
@@ -221,6 +257,13 @@ CGAttributeRollTest >> testSharedAttributePoolUsesTheMaximumForTheSelectedAttrib
 			maximum: nil.
 	self assert: roll value attribute identicalTo: criticalDamage.
 	self assert: roll hardMaximum equals: 12.
+	roll := self
+			rollFrom: item
+			slot: slot
+			minimum: 4
+			maximum: 8.
+	self assert: roll value attribute identicalTo: criticalDamage.
+	self assert: (roll value magnitude between: 4 and: 8).
 	request := CGAttributeRollRequest
 			slot: slot
 			attribute: criticalChance
@@ -229,7 +272,15 @@ CGAttributeRollTest >> testSharedAttributePoolUsesTheMaximumForTheSelectedAttrib
 	roll := (item newInstanceUsing: (Random seed: 7) requests: {request})
 			minorAttributeRolls first.
 	self assert: roll value attribute identicalTo: criticalChance.
-	self assert: (roll value magnitude between: 0 and: 3)
+	self assert: (roll value magnitude between: 0 and: 3).
+	request := CGAttributeRollRequest
+			slot: slot
+			attribute: criticalChance
+			minimum: 4
+			maximum: 8.
+	self
+		should: [ item newInstanceUsing: (Random seed: 7) requests: {request} ]
+		raise: Error
 ]
 
 { #category : 'tests' }

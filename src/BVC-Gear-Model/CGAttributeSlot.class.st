@@ -47,9 +47,9 @@ CGAttributeSlot >> attributePoolDescription [
 
 { #category : 'testing' }
 CGAttributeSlot >> canRollFor: aRequest [
-	^ presetValue
-		ifNil: [ (self rulesFor: aRequest) notEmpty ]
-		ifNotNil: [ aRequest isNil or: [ aRequest acceptsValue: presetValue ] ]
+	(self rulesFor: aRequest) isEmpty ifTrue: [ ^ false ].
+	^ presetValue isNil
+		or: [ aRequest isNil or: [ aRequest acceptsValue: presetValue ] ]
 ]
 
 { #category : 'accessing' }
@@ -97,8 +97,8 @@ CGAttributeSlot >> initializePreset: anAttributeValue [
 
 { #category : 'rolling' }
 CGAttributeSlot >> presetRollFor: aRequest [
-	(aRequest notNil and: [ (aRequest acceptsValue: presetValue) not ])
-		ifTrue: [ self error: 'The preset value does not satisfy the requested roll' ].
+	(self canRollFor: aRequest)
+		ifFalse: [ self error: 'The preset value does not satisfy the requested roll' ].
 	^ CGAttributeRoll slot: self value: presetValue
 ]
 
