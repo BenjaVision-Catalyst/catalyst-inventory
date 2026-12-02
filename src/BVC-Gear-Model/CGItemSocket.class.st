@@ -69,7 +69,7 @@ CGItemSocket >> acceptsMod: aMod [
 
 { #category : 'accessing' }
 CGItemSocket >> allowedMods [
-	^ allowedMods ifNotNil: #copy
+	^ allowedMods ifNotNil: [ allowedMods copy ]
 ]
 
 { #category : 'descriptions' }

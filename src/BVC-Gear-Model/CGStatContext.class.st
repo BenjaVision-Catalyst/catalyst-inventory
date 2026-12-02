@@ -63,5 +63,5 @@ CGStatContext >> sourceItemDescription [
 
 { #category : 'accessing' }
 CGStatContext >> sourceType [
-	^ sourceItem ifNotNil: #type
+	^ sourceItem ifNotNil: [ sourceItem type ]
 ]

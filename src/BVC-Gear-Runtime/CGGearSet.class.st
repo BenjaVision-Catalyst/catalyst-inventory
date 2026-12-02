@@ -446,7 +446,7 @@ CGGearSet >> initializeCatalogRelease: aRelease [
 	| publishedCatalog |
 	catalogRelease
 		ifNotNil: [ self error: 'The encounter already has a pinned catalog release' ].
-	publishedCatalog := aRelease ifNotNil: #catalog.
+	publishedCatalog := aRelease ifNotNil: [ aRelease catalog ].
 	(publishedCatalog isNil or: [ publishedCatalog isCatalogSealed not ])
 		ifTrue: [ self error: 'An encounter needs a published catalog release' ].
 	catalogRelease := aRelease.

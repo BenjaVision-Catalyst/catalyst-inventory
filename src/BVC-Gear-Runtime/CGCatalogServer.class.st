@@ -30,17 +30,27 @@ CGCatalogServer >> beginEncounterWithSlots: someSlots [
 { #category : 'initialization' }
 CGCatalogServer >> initialize [
 	super initialize.
-	publicationLock := Semaphore forMutualExclusion
+	publicationLock := self newPublicationLock
+]
+
+{ #category : 'initialization' }
+CGCatalogServer >> newPublicationLock [
+	^ Semaphore forMutualExclusion
 ]
 
 { #category : 'publishing' }
 CGCatalogServer >> publish: aCatalog [
-	^ publicationLock
-		critical: [ activeRelease := CGCatalogRelease catalog: aCatalog after: activeRelease ]
+	^ self
+		withPublicationLockDo: [ activeRelease := CGCatalogRelease catalog: aCatalog after: activeRelease ]
 ]
 
 { #category : 'private - encounters' }
 CGCatalogServer >> requireActiveRelease [
 	^ self activeRelease
 		ifNil: [ self error: 'Publish a catalog release before starting an encounter' ]
+]
+
+{ #category : 'private - publishing' }
+CGCatalogServer >> withPublicationLockDo: aBlock [
+	^ publicationLock critical: aBlock
 ]

@@ -17,7 +17,7 @@ CIInventoryReadStoreTest >> setUp [
 { #category : 'tests' }
 CIInventoryReadStoreTest >> testApplyingGearSetPreservesMissingSourcesAndEquipsTheRest [
 	| saved current source available displaced forbidden result makeWeapon |
-	makeWeapon := [ :id :slot |
+	makeWeapon := [ :id :slot | 
 		CIInventoryEquipmentSummary
 			item: id
 			fromDefinition: (CIInventoryItemDefinition
@@ -62,7 +62,7 @@ CIInventoryReadStoreTest >> testApplyingGearSetPreservesMissingSourcesAndEquipsT
 { #category : 'tests' }
 CIInventoryReadStoreTest >> testApplyingOutfitSwapsItemsAndKeepsUnlistedSlots [
 	| first second cap result makeApparel |
-	makeApparel := [ :id :slot |
+	makeApparel := [ :id :slot | 
 		(CIInventoryApparelItemSummary
 			item: id
 			fromDefinition: (CIInventoryItemDefinition
@@ -181,7 +181,7 @@ CIInventoryReadStoreTest >> testPageDoesNotExposeBackingCollection [
 { #category : 'tests' }
 CIInventoryReadStoreTest >> testSavedSetsCaptureOnlyEquippedSlotsForTheirOwnerAndKind [
 	| weapon vest gizmo unequipped shoes owned clothes supplies makeEquipment |
-	makeEquipment := [ :id :kind :slot |
+	makeEquipment := [ :id :kind :slot | 
 		CIInventoryEquipmentSummary
 			item: id
 			fromDefinition: (CIInventoryItemDefinition
@@ -223,7 +223,7 @@ CIInventoryReadStoreTest >> testSavedSetsCaptureOnlyEquippedSlotsForTheirOwnerAn
 					name: 'Shirt'
 					icon: nil).
 	supplies := (1 to: 32)
-			collect: [ :number |
+			collect: [ :number | 
 				CIInventoryItemSummary
 					item: 'supply' , number asString
 					definition: 'supply'

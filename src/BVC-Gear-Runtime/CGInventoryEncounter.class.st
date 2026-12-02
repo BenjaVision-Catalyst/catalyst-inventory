@@ -10,8 +10,8 @@ Class {
 		'gearSet',
 		'requestedAssignments'
 	],
-	#category : 'BVC-Gear-Inventory',
-	#package : 'BVC-Gear-Inventory'
+	#category : 'BVC-Gear-Runtime',
+	#package : 'BVC-Gear-Runtime'
 }
 
 { #category : 'instance creation' }

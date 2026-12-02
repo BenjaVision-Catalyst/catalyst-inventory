@@ -78,5 +78,14 @@ BaselineOfCatalystInventory >> baseline: spec [
 				group: 'CatalystGearSimulation'
 				with: #('BVC-Gear-Simulation' 'BVC-Gear-ThatGame').
 			spec group: 'CatalystGearTests' with: #('BVC-Gear-Tests').
-			spec group: 'default' with: #('Core') ]
+			spec group: 'default' with: #('Core').
+			spec package: 'BVC-Inventory-Carried' ].
+	spec
+		for: #gemstone
+		do: [ spec
+				package: 'BVC-Gear-Inventory-GemStone'
+				with: [ spec requires: #('BVC-Inventory-Carried' 'BVC-Gear-Runtime') ].
+			spec
+				group: 'CatalystGearGemStoneServer'
+				with: #('BVC-Gear-Inventory-GemStone') ]
 ]

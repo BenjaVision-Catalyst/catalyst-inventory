@@ -68,7 +68,8 @@ CGItem >> allowsTier: aTier [
 
 { #category : 'accessing' }
 CGItem >> attributeLayout [
-	^ attributeLayout ifNil: [ self type ifNotNil: #attributeLayout ]
+	^ attributeLayout
+		ifNil: [ self type ifNotNil: [ :itemType | itemType attributeLayout ] ]
 ]
 
 { #category : 'accessing' }
@@ -346,7 +347,7 @@ CGItem >> shareExpertiseWith: anItem [
 { #category : 'accessing' }
 CGItem >> sockets [
 	^ sockets
-		ifNil: [ (self type ifNotNil: #sockets) ifNil: [ #() ] ]
+		ifNil: [ (self type ifNotNil: [ :itemType | itemType sockets ]) ifNil: [ #() ] ]
 		ifNotNil: [ sockets copy ]
 ]
 
@@ -370,7 +371,7 @@ CGItem >> socketsDescription [
 { #category : 'accessing' }
 CGItem >> talentSlots [
 	^ talentSlots
-		ifNil: [ (self type ifNotNil: #talentSlots) ifNil: [ #() ] ]
+		ifNil: [ (self type ifNotNil: [ :itemType | itemType talentSlots ]) ifNil: [ #() ] ]
 		ifNotNil: [ talentSlots copy ]
 ]
 

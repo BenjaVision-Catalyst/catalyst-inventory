@@ -69,7 +69,7 @@ CGEquipmentSlot >> acceptsItem: anItem [
 
 { #category : 'accessing' }
 CGEquipmentSlot >> allowedTypes [
-	^ allowedTypes ifNotNil: #copy
+	^ allowedTypes ifNotNil: [ allowedTypes copy ]
 ]
 
 { #category : 'descriptions' }

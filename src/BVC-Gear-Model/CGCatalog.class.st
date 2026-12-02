@@ -215,10 +215,10 @@ CGCatalog >> postCopy [
 	items := items copy.
 	itemTypes := itemTypes copy.
 	pools := pools copy.
-	attributes := attributes ifNotNil: #copy.
-	talents := talents ifNotNil: #copy.
-	itemSets := itemSets ifNotNil: #copy.
-	specializations := specializations ifNotNil: #copy
+	attributes := attributes ifNotNil: [ attributes copy ].
+	talents := talents ifNotNil: [ talents copy ].
+	itemSets := itemSets ifNotNil: [ itemSets copy ].
+	specializations := specializations ifNotNil: [ specializations copy ]
 ]
 
 { #category : 'registration' }

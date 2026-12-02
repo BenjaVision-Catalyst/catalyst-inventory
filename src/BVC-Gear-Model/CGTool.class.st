@@ -15,5 +15,5 @@ CGTool class >> itemTypeClass [
 
 { #category : 'testing' }
 CGTool >> isAuxiliary [
-	^ self type ifNil: [ false ] ifNotNil: #auxiliary
+	^ self type ifNil: [ false ] ifNotNil: [ :itemType | itemType auxiliary ]
 ]
