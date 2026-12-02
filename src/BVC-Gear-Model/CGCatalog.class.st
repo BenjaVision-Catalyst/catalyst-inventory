@@ -10,7 +10,8 @@ Class {
 		'pools',
 		'attributes',
 		'talents',
-		'itemSets'
+		'itemSets',
+		'specializations'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
@@ -215,6 +216,17 @@ CGCatalog >> registerPool: aPool [
 ]
 
 { #category : 'registration' }
+CGCatalog >> registerSpecialization: aSpecialization [
+	| definitions |
+	CGSpecialization validateReference: aSpecialization.
+	definitions := specializations
+			ifNil: [ specializations := OrderedCollection new ].
+	(definitions anySatisfy: [ :each | each == aSpecialization ])
+		ifFalse: [ definitions add: aSpecialization ].
+	^ aSpecialization
+]
+
+{ #category : 'registration' }
 CGCatalog >> registerTalent: aTalent [
 	| definitions |
 	(aTalent isKindOf: CGTalent) ifFalse: [ self error: 'Expected a Gear talent' ].
@@ -222,6 +234,22 @@ CGCatalog >> registerTalent: aTalent [
 	(definitions anySatisfy: [ :each | each == aTalent ])
 		ifFalse: [ definitions add: aTalent ].
 	^ aTalent
+]
+
+{ #category : 'accessing' }
+CGCatalog >> specializations [
+	^ specializations ifNil: [ #() ] ifNotNil: [ specializations copy ]
+]
+
+{ #category : 'descriptions' }
+CGCatalog >> specializationsDescription [
+	<magritteDescription>
+	^ MAToManyRelationDescription new
+		accessor: #specializations;
+		label: 'Specializations';
+		classes: {CGSpecialization};
+		beReadOnly;
+		yourself
 ]
 
 { #category : 'accessing' }

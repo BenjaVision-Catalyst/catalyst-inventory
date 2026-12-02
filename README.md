@@ -93,3 +93,20 @@ Use `advanceConfirmedTimeTo:` when the server supplies time without an event.
 The gear set checks readiness on `#gadgetDeployed`. The host sends a
 `#gadgetCooldownStarted` event with the equipped instance as its source when
 that gadget's lifecycle calls for the next cooldown.
+
+## Catalyst Gear specializations
+
+Register the authored `CGSpecialization` in `CGCatalog` and use that same
+object as the `requiredSpecialization` of any gated equipment. Apply the
+server's selection with `CGGearSet>>selectSpecialization:confirmedAt:`. Pass
+`nil` to clear the selection.
+
+`configuredItemAt:` reports the slot assignment. `equippedItemAt:` reports
+the item available for gameplay. An inactive specialization leaves gated gear
+assigned but shows it as missing from the equipped slot. Use
+`activeFittingAt:in:` to see the mod available for gameplay. Inactive mods
+stay fitted and contribute no stats or gameplay effects.
+
+Gated gadgets are unequipped when their specialization becomes inactive.
+Selecting that specialization again allows the player to re-equip the gadget
+and start a fresh cooldown.

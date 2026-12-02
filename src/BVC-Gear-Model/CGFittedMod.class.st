@@ -62,6 +62,11 @@ CGFittedMod >> initializeHost: anItem socket: aSocket modification: aModificatio
 ]
 
 { #category : 'testing' }
+CGFittedMod >> isAvailableWithSpecialization: aSpecialization [
+	^ self modDefinition isAvailableWithSpecialization: aSpecialization
+]
+
+{ #category : 'testing' }
 CGFittedMod >> isLocked [
 	^ socket isLocked
 ]

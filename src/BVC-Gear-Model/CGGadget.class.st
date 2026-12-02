@@ -42,3 +42,8 @@ CGGadget >> cooldownDurationDescription [
 CGGadget >> isGadget [
 	^ true
 ]
+
+{ #category : 'testing' }
+CGGadget >> mustUnequipWithSpecialization: aSpecialization [
+	^ (self isAvailableWithSpecialization: aSpecialization) not
+]

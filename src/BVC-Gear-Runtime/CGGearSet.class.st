@@ -11,7 +11,8 @@ Class {
 		'activeHandheldSlots',
 		'gameplayOutcomes',
 		'confirmedServerTime',
-		'gadgetCooldowns'
+		'gadgetCooldowns',
+		'activeSpecialization'
 	],
 	#category : 'BVC-Gear-Runtime',
 	#package : 'BVC-Gear-Runtime'
@@ -44,6 +45,15 @@ CGGearSet >> activationFor: anItemSet [
 	pieces := self equippedItems
 			select: [ :each | each setMembership == anItemSet ].
 	^ CGSetActivation itemSet: anItemSet equippedPieces: pieces
+]
+
+{ #category : 'equipment' }
+CGGearSet >> activeFittingAt: aSocket in: anItem [
+	(self equippedItems anySatisfy: [ :item | item == anItem ]) ifFalse: [ ^ nil ].
+	^ (anItem fittingAt: aSocket)
+		ifNotNil: [ :fitting | 
+			(fitting isAvailableWithSpecialization: self activeSpecialization)
+				ifTrue: [ fitting ] ]
 ]
 
 { #category : 'activation' }
@@ -98,6 +108,22 @@ CGGearSet >> activeSetBonuses [
 	^ self setActivations flatCollect: #activeBonuses
 ]
 
+{ #category : 'specialization' }
+CGGearSet >> activeSpecialization [
+	^ activeSpecialization
+]
+
+{ #category : 'descriptions' }
+CGGearSet >> activeSpecializationDescription [
+	<magritteDescription>
+	^ MAToOneRelationDescription new
+		accessor: #activeSpecialization;
+		label: 'Active specialization';
+		classes: {CGSpecialization};
+		beReadOnly;
+		yourself
+]
+
 { #category : 'private - stats' }
 CGGearSet >> addStatContributions: someContributions for: anAttribute context: aContext origin: anOrigin source: aSource to: applied [
 	| sourceItem scoped |
@@ -137,6 +163,21 @@ CGGearSet >> calculateStat: aRule base: aBase context: aContext [
 		base: aBase
 		value: value
 		contributions: contributions
+]
+
+{ #category : 'equipment' }
+CGGearSet >> configuredItemAt: aSlot [
+	self requireEquipmentSlot: aSlot.
+	^ equipmentBySlot at: aSlot ifAbsent: [ nil ]
+]
+
+{ #category : 'private - equipment' }
+CGGearSet >> configuredItems [
+	equipmentSlots
+		ifNil: [ ^ equippedItems ifNil: [ #() ] ifNotNil: [ equippedItems copy ] ].
+	^ (equipmentSlots
+		collect: [ :slot | equipmentBySlot at: slot ifAbsent: [ nil ] ])
+		reject: #isNil
 ]
 
 { #category : 'server time' }
@@ -179,15 +220,17 @@ CGGearSet >> equip: anItem in: aSlot [
 { #category : 'equipment' }
 CGGearSet >> equip: anItem in: aSlot confirmedAt: aTime [
 	| current updated |
-	current := self equippedItemAt: aSlot.
+	current := self configuredItemAt: aSlot.
 	(aSlot acceptsItem: anItem)
 		ifFalse: [ self error: 'The item is ineligible for this equipment slot' ].
+	self requireEligibleGadget: anItem.
 	current == anItem
 		ifTrue: [ aTime ifNotNil: [ self advanceConfirmedTimeTo: aTime ].
 			^ anItem ].
 	(equipmentBySlot values anySatisfy: [ :each | each == anItem ])
 		ifTrue: [ self error: 'This item instance is already equipped' ].
-	updated := (self equippedItems reject: [ :item | item == current ]) , {anItem}.
+	updated := (self configuredItems reject: [ :item | item == current ])
+			, {anItem}.
 	self updateGadgetCooldownsFor: updated confirmedAt: aTime.
 	equipmentBySlot at: aSlot put: anItem.
 	self deactivateHandheldAt: aSlot.
@@ -213,17 +256,16 @@ CGGearSet >> equipmentSlotsDescription [
 
 { #category : 'equipment' }
 CGGearSet >> equippedItemAt: aSlot [
-	self requireEquipmentSlot: aSlot.
-	^ equipmentBySlot at: aSlot ifAbsent: [ nil ]
+	^ (self configuredItemAt: aSlot)
+		ifNotNil: [ :instance | 
+			(instance item isAvailableWithSpecialization: self activeSpecialization)
+				ifTrue: [ instance ] ]
 ]
 
 { #category : 'accessing' }
 CGGearSet >> equippedItems [
-	equipmentSlots
-		ifNil: [ ^ equippedItems ifNil: [ #() ] ifNotNil: [ equippedItems copy ] ].
-	^ (equipmentSlots
-		collect: [ :slot | equipmentBySlot at: slot ifAbsent: [ nil ] ])
-		reject: #isNil
+	^ self configuredItems
+		select: [ :instance | instance item isAvailableWithSpecialization: self activeSpecialization ]
 ]
 
 { #category : 'accessing' }
@@ -240,6 +282,7 @@ CGGearSet >> equippedItems: someItems confirmedAt: aTime [
 		ifFalse: [ self error: 'Expected equipped item instances' ].
 	(IdentitySet withAll: someItems) size = someItems size
 		ifFalse: [ self error: 'An item instance can be equipped only once' ].
+	someItems do: [ :item | self requireEligibleGadget: item ].
 	self updateGadgetCooldownsFor: someItems confirmedAt: aTime.
 	equippedItems := someItems asArray copy
 ]
@@ -342,10 +385,11 @@ CGGearSet >> gameplayRulesOf: anItem do: aBlock [
 				do: aBlock ].
 	anItem fittings
 		do: [ :fitting | 
-			self
-				gameplayRulesOf: fitting modDefinition
-				origin: fitting
-				do: aBlock ]
+			(fitting isAvailableWithSpecialization: self activeSpecialization)
+				ifTrue: [ self
+						gameplayRulesOf: fitting modDefinition
+						origin: fitting
+						do: aBlock ] ]
 ]
 
 { #category : 'private - gameplay' }
@@ -419,11 +463,45 @@ CGGearSet >> recordedGameplayOutcomes [
 	^ gameplayOutcomes ifNil: [ gameplayOutcomes := OrderedCollection new ]
 ]
 
+{ #category : 'private - specialization' }
+CGGearSet >> requireEligibleGadget: anItem [
+	(anItem item mustUnequipWithSpecialization: self activeSpecialization)
+		ifTrue: [ self error: 'The gadget needs its required specialization to be equipped' ]
+]
+
 { #category : 'equipment' }
 CGGearSet >> requireEquipmentSlot: aSlot [
 	(equipmentSlots notNil
 		and: [ equipmentSlots anySatisfy: [ :each | each == aSlot ] ])
 		ifFalse: [ self error: 'The slot does not belong to this equipped build' ]
+]
+
+{ #category : 'private - specialization' }
+CGGearSet >> retainConfiguredItems: someItems [
+	| retained |
+	equipmentSlots
+		ifNil: [ equippedItems := someItems asArray.
+			^ self ].
+	retained := IdentitySet withAll: someItems.
+	equipmentSlots
+		do: [ :slot | 
+			(self configuredItemAt: slot)
+				ifNotNil: [ :item | (retained includes: item) ifFalse: [ equipmentBySlot removeKey: slot ] ] ]
+]
+
+{ #category : 'specialization' }
+CGGearSet >> selectSpecialization: aSpecialization confirmedAt: aTime [
+	| retained |
+	aSpecialization
+		ifNotNil: [ CGSpecialization validateReference: aSpecialization ].
+	retained := self configuredItems
+			reject: [ :item | item item mustUnequipWithSpecialization: aSpecialization ].
+	self updateGadgetCooldownsFor: retained confirmedAt: aTime.
+	self retainConfiguredItems: retained.
+	activeSpecialization := aSpecialization.
+	activeHandheldSlots := self activeHandheldSlots
+			select: [ :slot | (self equippedItemAt: slot) notNil ].
+	^ activeSpecialization
 ]
 
 { #category : 'sets' }
@@ -493,9 +571,9 @@ CGGearSet >> unequipAt: aSlot [
 { #category : 'equipment' }
 CGGearSet >> unequipAt: aSlot confirmedAt: aTime [
 	| previous |
-	previous := self equippedItemAt: aSlot.
+	previous := self configuredItemAt: aSlot.
 	self
-		updateGadgetCooldownsFor: (self equippedItems reject: [ :item | item == previous ])
+		updateGadgetCooldownsFor: (self configuredItems reject: [ :item | item == previous ])
 		confirmedAt: aTime.
 	equipmentBySlot removeKey: aSlot ifAbsent: [ nil ].
 	self deactivateHandheldAt: aSlot.

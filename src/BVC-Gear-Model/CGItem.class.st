@@ -10,7 +10,8 @@ Class {
 		'talentSlots',
 		'sockets',
 		'setMembership',
-		'gameplayRules'
+		'gameplayRules',
+		'requiredSpecialization'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
@@ -116,7 +117,19 @@ CGItem >> indexTalentRequests: someRequests [
 ]
 
 { #category : 'testing' }
+CGItem >> isAvailableWithSpecialization: aSpecialization [
+	^ aSpecialization
+		ifNil: [ self requiredSpecialization isNil ]
+		ifNotNil: [ aSpecialization permitsDefinition: self ]
+]
+
+{ #category : 'testing' }
 CGItem >> isGadget [
+	^ false
+]
+
+{ #category : 'testing' }
+CGItem >> mustUnequipWithSpecialization: aSpecialization [
 	^ false
 ]
 
@@ -155,6 +168,28 @@ CGItem >> recordTalentRequest: aRequest in: selections [
 	(selections includesKey: slot)
 		ifTrue: [ self error: 'There can be only one request per talent slot' ].
 	selections at: slot put: aRequest talent
+]
+
+{ #category : 'accessing' }
+CGItem >> requiredSpecialization [
+	^ requiredSpecialization
+]
+
+{ #category : 'accessing' }
+CGItem >> requiredSpecialization: aSpecialization [
+	aSpecialization
+		ifNotNil: [ CGSpecialization validateReference: aSpecialization ].
+	requiredSpecialization := aSpecialization
+]
+
+{ #category : 'descriptions' }
+CGItem >> requiredSpecializationDescription [
+	<magritteDescription>
+	^ MAToOneRelationDescription new
+		accessor: #requiredSpecialization;
+		label: 'Required specialization';
+		classes: {CGSpecialization};
+		yourself
 ]
 
 { #category : 'generation' }
