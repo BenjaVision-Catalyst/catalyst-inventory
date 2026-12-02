@@ -253,6 +253,24 @@ CGItemInstance >> requireSocket: aSocket [
 ]
 
 { #category : 'accessing' }
+CGItemInstance >> setMembership [
+	^ self item setMembership
+]
+
+{ #category : 'descriptions' }
+CGItemInstance >> setMembershipDescription [
+	<magritteDescription>
+	^ MAToOneRelationDescription new
+		accessor: #setMembership;
+		label: 'Set membership';
+		classes: {CGBrandSet.
+				CGClassifiedSet};
+		priority: 90;
+		beReadOnly;
+		yourself
+]
+
+{ #category : 'accessing' }
 CGItemInstance >> sockets [
 	^ self item sockets
 ]

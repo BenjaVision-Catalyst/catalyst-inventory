@@ -8,7 +8,8 @@ Class {
 		'type',
 		'attributeLayout',
 		'talentSlots',
-		'sockets'
+		'sockets',
+		'setMembership'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
@@ -50,6 +51,11 @@ CGItem >> attributeLayoutDescription [
 		yourself
 ]
 
+{ #category : 'accessing' }
+CGItem >> brandSet [
+	^ (setMembership isKindOf: CGBrandSet) ifTrue: [ setMembership ]
+]
+
 { #category : 'testing' }
 CGItem >> canRollAttributesFor: someRequests [
 	^ self attributeLayout
@@ -69,6 +75,11 @@ CGItem >> canSatisfyGenerationRequests: someRequests [
 CGItem >> canSelectTalentsFor: someRequests [
 	^ (self talentSlots allSatisfy: #hasAvailableTalent)
 		and: [ someRequests allSatisfy: [ :request | self acceptsTalentRequest: request ] ]
+]
+
+{ #category : 'accessing' }
+CGItem >> classifiedSet [
+	^ (setMembership isKindOf: CGClassifiedSet) ifTrue: [ setMembership ]
 ]
 
 { #category : 'generation' }
@@ -123,6 +134,30 @@ CGItem >> recordTalentRequest: aRequest in: selections [
 CGItem >> selectTalentsUsing: aRandom indexedRequests: selections [
 	^ self talentSlots
 		collect: [ :slot | slot selectUsing: aRandom requested: (selections at: slot ifAbsent: [ nil ]) ]
+]
+
+{ #category : 'accessing' }
+CGItem >> setMembership [
+	^ setMembership
+]
+
+{ #category : 'accessing' }
+CGItem >> setMembership: aSet [
+	(aSet isNil or: [ CGItemSet isMembership: aSet ])
+		ifFalse: [ self error: 'Expected a brand set or a classified set' ].
+	setMembership := aSet
+]
+
+{ #category : 'descriptions' }
+CGItem >> setMembershipDescription [
+	<magritteDescription>
+	^ MAToOneRelationDescription new
+		accessor: #setMembership;
+		label: 'Set membership';
+		classes: {CGBrandSet.
+				CGClassifiedSet};
+		priority: 90;
+		yourself
 ]
 
 { #category : 'accessing' }

@@ -1,0 +1,87 @@
+"
+The attributes and talents granted at an equipped piece threshold.
+"
+Class {
+	#name : 'CGSetBonus',
+	#superclass : 'CFObject',
+	#instVars : [
+		'requiredPieces',
+		'attributes',
+		'talents'
+	],
+	#category : 'BVC-Gear-Model',
+	#package : 'BVC-Gear-Model'
+}
+
+{ #category : 'instance creation' }
+CGSetBonus class >> pieces: aCount attributes: someAttributes talents: someTalents [
+	^ self new
+		initializePieces: aCount
+		attributes: someAttributes
+		talents: someTalents
+]
+
+{ #category : 'accessing' }
+CGSetBonus >> attributes [
+	^ attributes copy
+]
+
+{ #category : 'descriptions' }
+CGSetBonus >> attributesDescription [
+	<magritteDescription>
+	^ MAToManyRelationDescription new
+		accessor: #attributes;
+		label: 'Attributes';
+		classes: {CGAttributeValue};
+		priority: 20;
+		beReadOnly;
+		yourself
+]
+
+{ #category : 'initialization' }
+CGSetBonus >> initializePieces: aCount attributes: someAttributes talents: someTalents [
+	(aCount isInteger and: [ aCount > 0 ])
+		ifFalse: [ self error: 'A set bonus needs a positive piece count' ].
+	(someAttributes
+		allSatisfy: [ :attribute | attribute isKindOf: CGAttributeValue ])
+		ifFalse: [ self error: 'Expected attribute values for the set bonus' ].
+	(someTalents allSatisfy: [ :talent | talent isKindOf: CGTalent ])
+		ifFalse: [ self error: 'Expected talents for the set bonus' ].
+	requiredPieces := aCount.
+	attributes := someAttributes asArray copy.
+	talents := someTalents asArray copy.
+	^ self
+]
+
+{ #category : 'accessing' }
+CGSetBonus >> requiredPieces [
+	^ requiredPieces
+]
+
+{ #category : 'descriptions' }
+CGSetBonus >> requiredPiecesDescription [
+	<magritteDescription>
+	^ MANumberDescription new
+		accessor: #requiredPieces;
+		label: 'Required pieces';
+		priority: 10;
+		beReadOnly;
+		yourself
+]
+
+{ #category : 'accessing' }
+CGSetBonus >> talents [
+	^ talents copy
+]
+
+{ #category : 'descriptions' }
+CGSetBonus >> talentsDescription [
+	<magritteDescription>
+	^ MAToManyRelationDescription new
+		accessor: #talents;
+		label: 'Talents';
+		classes: {CGTalent};
+		priority: 30;
+		beReadOnly;
+		yourself
+]

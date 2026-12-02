@@ -1,0 +1,48 @@
+"
+An authored set with bonuses granted at equipped piece counts.
+"
+Class {
+	#name : 'CGItemSet',
+	#superclass : 'CFLabelledObject',
+	#instVars : [
+		'pieceBonuses'
+	],
+	#category : 'BVC-Gear-Model',
+	#package : 'BVC-Gear-Model'
+}
+
+{ #category : 'testing' }
+CGItemSet class >> isMembership: anObject [
+	^ (anObject isKindOf: CGBrandSet) or: [ anObject isKindOf: CGClassifiedSet ]
+]
+
+{ #category : 'bonuses' }
+CGItemSet >> bonusesForCount: pieceCount [
+	^ self pieceBonuses select: [ :bonus | bonus requiredPieces <= pieceCount ]
+]
+
+{ #category : 'accessing' }
+CGItemSet >> pieceBonuses [
+	^ pieceBonuses ifNil: [ #() ] ifNotNil: [ pieceBonuses copy ]
+]
+
+{ #category : 'accessing' }
+CGItemSet >> pieceBonuses: someBonuses [
+	(someBonuses
+		allSatisfy: [ :bonus | (bonus isKindOf: CGSetBonus) and: [ bonus requiredPieces notNil ] ])
+		ifFalse: [ self error: 'Expected configured piece-count bonuses' ].
+	(IdentitySet withAll: someBonuses) size = someBonuses size
+		ifFalse: [ self error: 'A set cannot list the same bonus twice' ].
+	pieceBonuses := someBonuses asArray copy
+]
+
+{ #category : 'descriptions' }
+CGItemSet >> pieceBonusesDescription [
+	<magritteDescription>
+	^ MAToManyRelationDescription new
+		accessor: #pieceBonuses;
+		label: 'Piece-count bonuses';
+		classes: {CGSetBonus};
+		priority: 30;
+		yourself
+]

@@ -9,7 +9,8 @@ Class {
 		'items',
 		'pools',
 		'attributes',
-		'talents'
+		'talents',
+		'itemSets'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
@@ -32,12 +33,51 @@ CGCatalog >> attributesDescription [
 		yourself
 ]
 
+{ #category : 'accessing' }
+CGCatalog >> brandSets [
+	^ self itemSets select: [ :itemSet | itemSet isKindOf: CGBrandSet ]
+]
+
+{ #category : 'descriptions' }
+CGCatalog >> brandSetsDescription [
+	<magritteDescription>
+	^ MAToManyRelationDescription new
+		accessor: #brandSets;
+		label: 'Brand sets';
+		classes: {CGBrandSet};
+		priority: 80;
+		beReadOnly;
+		yourself
+]
+
+{ #category : 'accessing' }
+CGCatalog >> classifiedSets [
+	^ self itemSets select: [ :itemSet | itemSet isKindOf: CGClassifiedSet ]
+]
+
+{ #category : 'descriptions' }
+CGCatalog >> classifiedSetsDescription [
+	<magritteDescription>
+	^ MAToManyRelationDescription new
+		accessor: #classifiedSets;
+		label: 'Classified sets';
+		classes: {CGClassifiedSet};
+		priority: 90;
+		beReadOnly;
+		yourself
+]
+
 { #category : 'initialization' }
 CGCatalog >> initialize [
 	super initialize.
 	itemTypes := OrderedCollection new.
 	items := OrderedCollection new.
 	pools := OrderedCollection new
+]
+
+{ #category : 'accessing' }
+CGCatalog >> itemSets [
+	^ itemSets ifNil: [ #() ] ifNotNil: [ itemSets copy ]
 ]
 
 { #category : 'accessing' }
@@ -142,8 +182,20 @@ CGCatalog >> registerItem: anItem [
 	self
 		registerItemType: (anItem type
 				ifNil: [ self error: 'Assign an item type before registering an item' ]).
+	anItem setMembership ifNotNil: [ :itemSet | self registerItemSet: itemSet ].
 	(items anySatisfy: [ :each | each == anItem ]) ifFalse: [ items add: anItem ].
 	^ anItem
+]
+
+{ #category : 'registration' }
+CGCatalog >> registerItemSet: anItemSet [
+	| definitions |
+	(CGItemSet isMembership: anItemSet)
+		ifFalse: [ self error: 'Expected a brand set or a classified set' ].
+	definitions := itemSets ifNil: [ itemSets := OrderedCollection new ].
+	(definitions anySatisfy: [ :each | each == anItemSet ])
+		ifFalse: [ definitions add: anItemSet ].
+	^ anItemSet
 ]
 
 { #category : 'registration' }

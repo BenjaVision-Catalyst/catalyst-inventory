@@ -1,0 +1,93 @@
+"
+The equipped pieces and active thresholds for one catalog set.
+"
+Class {
+	#name : 'CGSetActivation',
+	#superclass : 'CFObject',
+	#instVars : [
+		'itemSet',
+		'equippedPieces'
+	],
+	#category : 'BVC-Gear-Runtime',
+	#package : 'BVC-Gear-Runtime'
+}
+
+{ #category : 'instance creation' }
+CGSetActivation class >> itemSet: aSet equippedPieces: somePieces [
+	^ self new initializeItemSet: aSet equippedPieces: somePieces
+]
+
+{ #category : 'bonuses' }
+CGSetActivation >> activeBonuses [
+	^ itemSet bonusesForCount: self pieceCount
+]
+
+{ #category : 'descriptions' }
+CGSetActivation >> activeBonusesDescription [
+	<magritteDescription>
+	^ MAToManyRelationDescription new
+		accessor: #activeBonuses;
+		label: 'Active bonuses';
+		classes: {CGSetBonus};
+		priority: 40;
+		beReadOnly;
+		yourself
+]
+
+{ #category : 'accessing' }
+CGSetActivation >> equippedPieces [
+	^ equippedPieces copy
+]
+
+{ #category : 'descriptions' }
+CGSetActivation >> equippedPiecesDescription [
+	<magritteDescription>
+	^ MAToManyRelationDescription new
+		accessor: #equippedPieces;
+		label: 'Equipped pieces';
+		classes: {CGItemInstance};
+		priority: 20;
+		beReadOnly;
+		yourself
+]
+
+{ #category : 'initialization' }
+CGSetActivation >> initializeItemSet: aSet equippedPieces: somePieces [
+	itemSet := aSet.
+	equippedPieces := somePieces asArray copy.
+	^ self
+]
+
+{ #category : 'accessing' }
+CGSetActivation >> itemSet [
+	^ itemSet
+]
+
+{ #category : 'descriptions' }
+CGSetActivation >> itemSetDescription [
+	<magritteDescription>
+	^ MAToOneRelationDescription new
+		accessor: #itemSet;
+		label: 'Item set';
+		classes: {CGBrandSet.
+				CGClassifiedSet};
+		priority: 10;
+		beReadOnly;
+		yourself
+]
+
+{ #category : 'accessing' }
+CGSetActivation >> pieceCount [
+	^ equippedPieces size
+]
+
+{ #category : 'descriptions' }
+CGSetActivation >> pieceCountDescription [
+	<magritteDescription>
+	^ MANumberDescription new
+		accessor: #pieceCount;
+		label: 'Piece count';
+		priority: 30;
+		beReadOnly;
+		yourself
+]
