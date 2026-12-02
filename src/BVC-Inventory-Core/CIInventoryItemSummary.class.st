@@ -10,7 +10,8 @@ Class {
 		'displayName',
 		'tierId',
 		'availableEquipmentSlotIdentifiers',
-		'lootPoolIdentifier'
+		'lootPoolIdentifier',
+		'carriedObject'
 	],
 	#category : 'BVC-Inventory-Core',
 	#package : 'BVC-Inventory-Core'
@@ -41,6 +42,11 @@ CIInventoryItemSummary >> availableEquipmentSlotIdentifiers: slots [
 ]
 
 { #category : 'accessing' }
+CIInventoryItemSummary >> carriedObject [
+	^ carriedObject
+]
+
+{ #category : 'accessing' }
 CIInventoryItemSummary >> definitionIdentifier [
 	^ definitionIdentifier copy
 ]
@@ -64,6 +70,12 @@ CIInventoryItemSummary >> displayNameDescription [
 	^ (self readOnlyField: #displayName label: 'Name')
 		priority: 30;
 		yourself
+]
+
+{ #category : 'initialization' }
+CIInventoryItemSummary >> initializeCarriedObject: anObject [
+	carriedObject := anObject.
+	^ self
 ]
 
 { #category : 'initialization' }
@@ -139,4 +151,9 @@ CIInventoryItemSummary >> tierIdDescription [
 		beReadOnly;
 		priority: 40;
 		yourself
+]
+
+{ #category : 'copying' }
+CIInventoryItemSummary >> withCarriedObject: anObject [
+	^ self copy initializeCarriedObject: anObject
 ]

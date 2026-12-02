@@ -171,3 +171,20 @@ A carried instance keeps its original item definition, rolls, talents, and
 fittings when it enters any encounter. Its rules come from that definition.
 When authoring a new revision of the same item, `shareExpertiseWith:` preserves
 the item's shared Expertise across revisions.
+
+## Catalyst Gear and carried Inventory
+
+Inventory's item summary can hold the actual carried object with
+`withCarriedObject:`. The read store's `carriedObjectsForOwner:` returns
+those direct references from the player's current rows.
+
+The server starts a pinned Gear encounter through
+`CIInventoryService>>beginGearEncounterForVerifiedUser:catalogServer:slots:loadout:confirmedAt:`.
+Provide a loadout as a map from slot objects to carried item instances.
+`CGInventoryEncounter` keeps the requested reference for inspection and
+reports missing assignments through `isMissingAt:`.
+
+The encounter checks current Inventory before forwarding confirmed gameplay
+events. Use `refreshCarriedItemsAt:` to apply a carrying change to the build
+outside a gameplay event. Reapply the loadout to equip a returned item.
+An item that stays equipped keeps its running gadget cooldown.

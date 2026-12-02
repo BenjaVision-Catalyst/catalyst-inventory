@@ -21,6 +21,11 @@ CIInventoryReadStore >> allRowsForOwner: identity [
 	^ (rowsByOwner at: identity ifAbsent: [ #() ]) copy
 ]
 
+{ #category : 'carried objects' }
+CIInventoryReadStore >> carriedObjectsForOwner: identity [
+	^ ((self allRowsForOwner: identity) collect: #carriedObject) reject: #isNil
+]
+
 { #category : 'specializations' }
 CIInventoryReadStore >> claimSpecializationGadgetForPerk: perkIdentifier from: catalog forOwner: identity [
 	| perk typeIdentifier type |

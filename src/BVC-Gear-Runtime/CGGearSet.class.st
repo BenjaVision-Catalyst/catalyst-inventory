@@ -533,6 +533,28 @@ CGGearSet >> recordedGameplayOutcomes [
 	^ gameplayOutcomes ifNil: [ gameplayOutcomes := OrderedCollection new ]
 ]
 
+{ #category : 'equipment' }
+CGGearSet >> replaceEquipmentAssignments: someAssignments confirmedAt: aTime [
+	| updated previous |
+	equipmentSlots
+		ifNil: [ self error: 'Use a slotted build for equipment assignments' ].
+	updated := IdentityDictionary new.
+	someAssignments
+		keysAndValuesDo: [ :slot :item | 
+			self requireEquipmentSlot: slot.
+			(slot acceptsItem: item)
+				ifFalse: [ self error: 'The item is ineligible for this equipment slot' ].
+			self requireEligibleGadget: item.
+			updated at: slot put: item ].
+	(IdentitySet withAll: updated values) size = updated size
+		ifFalse: [ self error: 'An item instance can be equipped only once' ].
+	self updateGadgetCooldownsFor: updated values confirmedAt: aTime.
+	previous := equipmentBySlot.
+	equipmentBySlot := updated.
+	activeHandheldSlots := self activeHandheldSlots
+			select: [ :slot | (updated at: slot ifAbsent: [ nil ]) == (previous at: slot ifAbsent: [ nil ]) ]
+]
+
 { #category : 'private - specialization' }
 CGGearSet >> requireEligibleGadget: anItem [
 	(anItem item mustUnequipWithSpecialization: self activeSpecialization)
