@@ -188,3 +188,37 @@ The encounter checks current Inventory before forwarding confirmed gameplay
 events. Use `refreshCarriedItemsAt:` to apply a carrying change to the build
 outside a gameplay event. Reapply the loadout to equip a returned item.
 An item that stays equipped keeps its running gadget cooldown.
+
+## Catalyst Gear simulator
+
+Load the `CatalystGearSimulation` baseline group in GT. A `CGGearScenario`
+selects the catalog release, server timestamps, and generation seed. Each run
+starts with its own Inventory, encounter, and progression.
+
+```smalltalk
+| definition catalog release slot scenario |
+definition := CGGadget new
+	type: CGGadgetType new;
+	cooldownDuration: 10;
+	yourself.
+catalog := CGCatalog new registerItem: definition; yourself.
+release := CGCatalogServer new publish: catalog.
+slot := CGEquipmentSlot accepting: CGGadgetType.
+scenario := CGGearScenario release: release slots: {slot} startAt: 0 seed: 42.
+scenario at: 0 do: [ :run |
+	| item loadout |
+	item := run carry: (run generateItem: definition atLevel: 40
+		tier: CGItemTier superior requests: #()).
+	loadout := IdentityDictionary new.
+	loadout at: slot put: item.
+	run applyLoadout: loadout ].
+scenario at: 5 do: [ :run |
+	run advanceClock.
+	run gearSet gadgetCooldownRemainingFor: (run equippedItemAt: slot) ].
+scenario run
+```
+
+The example's last `stepResults` value is 5 seconds of cooldown remaining.
+Use `sampleStat:base:context:` to capture the value and its applied contributions.
+`gameplayOutcomes` exposes confirmed events and issued effects. Script the
+host's eventual completion with `confirmEffect:` to preserve its cause.

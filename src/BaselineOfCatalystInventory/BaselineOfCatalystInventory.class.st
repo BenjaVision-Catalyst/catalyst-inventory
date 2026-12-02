@@ -65,7 +65,7 @@ BaselineOfCatalystInventory >> baseline: spec [
 				with: [ spec requires: #('BVC-Gear-Runtime' 'BVC-Inventory-Runtime') ].
 			spec
 				package: 'BVC-Gear-Simulation'
-				with: [ spec requires: #('BVC-Gear-Runtime') ].
+				with: [ spec requires: #('BVC-Gear-Inventory') ].
 			spec
 				package: 'BVC-Gear-Tests'
 				with: [ spec
