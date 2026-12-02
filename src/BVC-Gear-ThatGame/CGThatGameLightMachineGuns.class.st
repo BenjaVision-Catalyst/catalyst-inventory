@@ -8,293 +8,432 @@ Class {
 	#package : 'BVC-Gear-ThatGame'
 }
 
-{ #category : 'catalog building' }
-CGThatGameLightMachineGuns >> attributeLayout [
-	^ attributes
-		layoutWithInnateHeadshotDamage: 0.65
-		classAttribute: 'Damage to Targets Out of Cover'
-		maximum: 0.12
-]
-
 { #category : 'weapons' }
 CGThatGameLightMachineGuns >> blackMarketM60E6 [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'Black Market M60 E6'
-		damage: 65233.5
-		rpm: 600
-		magazine: 100
-		reload: 3.85
-		range: 40
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'Black Market M60 E6';
+		type: #lightMachineGun;
+		addFixed: #weaponDamage magnitude: 65233.5;
+		addFixed: #rateOfFire magnitude: 600;
+		addFixed: #magazineCapacity magnitude: 100;
+		addFixed: #reloadTime magnitude: 3.85;
+		addFixed: #optimalRange magnitude: 40;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameLightMachineGuns >> blackMarketM60E6Replica [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'Black Market M60 E6 Replica'
-		damage: 65233.5
-		rpm: 600
-		magazine: 100
-		reload: 3.85
-		range: 40
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'Black Market M60 E6 Replica';
+		type: #lightMachineGun;
+		addFixed: #weaponDamage magnitude: 65233.5;
+		addFixed: #rateOfFire magnitude: 600;
+		addFixed: #magazineCapacity magnitude: 100;
+		addFixed: #reloadTime magnitude: 3.85;
+		addFixed: #optimalRange magnitude: 40;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameLightMachineGuns >> blackMarketRpk74 [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'Black Market RPK-74'
-		damage: 71538
-		rpm: 600
-		magazine: 40
-		reload: 4
-		range: 30
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'Black Market RPK-74';
+		type: #lightMachineGun;
+		addFixed: #weaponDamage magnitude: 71538;
+		addFixed: #rateOfFire magnitude: 600;
+		addFixed: #magazineCapacity magnitude: 40;
+		addFixed: #reloadTime magnitude: 4;
+		addFixed: #optimalRange magnitude: 30;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameLightMachineGuns >> blackMarketRpk74Replica [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'Black Market RPK-74 Replica'
-		damage: 71538
-		rpm: 600
-		magazine: 40
-		reload: 4
-		range: 30
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'Black Market RPK-74 Replica';
+		type: #lightMachineGun;
+		addFixed: #weaponDamage magnitude: 71538;
+		addFixed: #rateOfFire magnitude: 600;
+		addFixed: #magazineCapacity magnitude: 40;
+		addFixed: #reloadTime magnitude: 4;
+		addFixed: #optimalRange magnitude: 30;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameLightMachineGuns >> classicM60 [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'Classic M60'
-		damage: 67711
-		rpm: 600
-		magazine: 100
-		reload: 3.75
-		range: 40
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'Classic M60';
+		type: #lightMachineGun;
+		addFixed: #weaponDamage magnitude: 67711;
+		addFixed: #rateOfFire magnitude: 600;
+		addFixed: #magazineCapacity magnitude: 100;
+		addFixed: #reloadTime magnitude: 3.75;
+		addFixed: #optimalRange magnitude: 40;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameLightMachineGuns >> classicM60Replica [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'Classic M60 Replica'
-		damage: 67711
-		rpm: 600
-		magazine: 100
-		reload: 3.75
-		range: 40
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'Classic M60 Replica';
+		type: #lightMachineGun;
+		addFixed: #weaponDamage magnitude: 67711;
+		addFixed: #rateOfFire magnitude: 600;
+		addFixed: #magazineCapacity magnitude: 100;
+		addFixed: #reloadTime magnitude: 3.75;
+		addFixed: #optimalRange magnitude: 40;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameLightMachineGuns >> classicRpk74 [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'Classic RPK-74'
-		damage: 71538
-		rpm: 600
-		magazine: 40
-		reload: 4
-		range: 30
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'Classic RPK-74';
+		type: #lightMachineGun;
+		addFixed: #weaponDamage magnitude: 71538;
+		addFixed: #rateOfFire magnitude: 600;
+		addFixed: #magazineCapacity magnitude: 40;
+		addFixed: #reloadTime magnitude: 4;
+		addFixed: #optimalRange magnitude: 30;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameLightMachineGuns >> customL86A2 [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'Custom L86 A2'
-		damage: 61096.5
-		rpm: 700
-		magazine: 30
-		reload: 3.18
-		range: 30
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'Custom L86 A2';
+		type: #lightMachineGun;
+		addFixed: #weaponDamage magnitude: 61096.5;
+		addFixed: #rateOfFire magnitude: 700;
+		addFixed: #magazineCapacity magnitude: 30;
+		addFixed: #reloadTime magnitude: 3.18;
+		addFixed: #optimalRange magnitude: 30;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameLightMachineGuns >> customL86A2Replica [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'Custom L86 A2 Replica'
-		damage: 61096.5
-		rpm: 700
-		magazine: 30
-		reload: 3.18
-		range: 30
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'Custom L86 A2 Replica';
+		type: #lightMachineGun;
+		addFixed: #weaponDamage magnitude: 61096.5;
+		addFixed: #rateOfFire magnitude: 700;
+		addFixed: #magazineCapacity magnitude: 30;
+		addFixed: #reloadTime magnitude: 3.18;
+		addFixed: #optimalRange magnitude: 30;
+		yourself
+]
+
+{ #category : 'factory mods' }
+CGThatGameLightMachineGuns >> fixedMuzzle [
+	<socketInterfaceDefinition>
+	^ CGSocketInterface new
+		label: 'Fixed Muzzle';
+		yourself
+]
+
+{ #category : 'factory mods' }
+CGThatGameLightMachineGuns >> fixedMuzzleType [
+	<itemTypeDefinition>
+	^ CGItemTypeSpec new
+		typeClass: CGModificationType;
+		label: 'Fixed Muzzle';
+		addSocketInterface: #fixedMuzzle;
+		yourself
+]
+
+{ #category : 'factory mods' }
+CGThatGameLightMachineGuns >> fixedOptic [
+	<socketInterfaceDefinition>
+	^ CGSocketInterface new
+		label: 'Fixed Optic';
+		yourself
+]
+
+{ #category : 'factory mods' }
+CGThatGameLightMachineGuns >> fixedOpticType [
+	<itemTypeDefinition>
+	^ CGItemTypeSpec new
+		typeClass: CGModificationType;
+		label: 'Fixed Optic';
+		addSocketInterface: #fixedOptic;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameLightMachineGuns >> hkGr9 [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'HK GR9'
-		damage: 49480
-		rpm: 750
-		magazine: 200
-		reload: 3.63
-		range: 35
-		configure: [ :weapon | 
-			weapon
-				sockets: {self
-							factorySocket: 'Fixed Optic'
-							forMod: 'HK GR9 Built-in Scope'
-							stat: 'Critical Hit Chance'
-							bonus: 0.05} ]
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'HK GR9';
+		type: #lightMachineGun;
+		addFixed: #weaponDamage magnitude: 49480;
+		addFixed: #rateOfFire magnitude: 750;
+		addFixed: #magazineCapacity magnitude: 200;
+		addFixed: #reloadTime magnitude: 3.63;
+		addFixed: #optimalRange magnitude: 35;
+		addFactorySocket: 'Fixed Optic'
+			interface: #fixedOptic
+			mod: #hkGr9BuiltInScope;
+		yourself
+]
+
+{ #category : 'factory mods' }
+CGThatGameLightMachineGuns >> hkGr9BuiltInScope [
+	<modDefinition>
+	^ CGItemSpec new
+		itemClass: CGMod;
+		type: #fixedOpticType;
+		label: 'HK GR9 Built-in Scope';
+		configure: [ :mod | mod reusable: false ];
+		addFixed: #criticalHitChance magnitude: 0.05;
+		addGameplayRule: #hkGr9ScopeBonus;
+		yourself
+]
+
+{ #category : 'factory mods' }
+CGThatGameLightMachineGuns >> hkGr9ScopeBonus [
+	<attributeModifierDefinition>
+	^ CGAttributeModifierSpec
+		from: #criticalHitChance
+		to: #criticalHitChance
+		operation: #flat
+		group: nil
+		scope: CGStatScope equippedItem
 ]
 
 { #category : 'weapons' }
 CGThatGameLightMachineGuns >> infantryMg5 [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'Infantry MG5'
-		damage: 52333.5
-		rpm: 800
-		magazine: 50
-		reload: 3.01
-		range: 35
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'Infantry MG5';
+		type: #lightMachineGun;
+		addFixed: #weaponDamage magnitude: 52333.5;
+		addFixed: #rateOfFire magnitude: 800;
+		addFixed: #magazineCapacity magnitude: 50;
+		addFixed: #reloadTime magnitude: 3.01;
+		addFixed: #optimalRange magnitude: 35;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameLightMachineGuns >> infantryMg5Replica [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'Infantry MG5 Replica'
-		damage: 52333.5
-		rpm: 800
-		magazine: 50
-		reload: 3.01
-		range: 35
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'Infantry MG5 Replica';
+		type: #lightMachineGun;
+		addFixed: #weaponDamage magnitude: 52333.5;
+		addFixed: #rateOfFire magnitude: 800;
+		addFixed: #magazineCapacity magnitude: 50;
+		addFixed: #reloadTime magnitude: 3.01;
+		addFixed: #optimalRange magnitude: 35;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameLightMachineGuns >> iwiNegev [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'IWI NEGEV'
-		damage: 54604
-		rpm: 750
-		magazine: 100
-		reload: 4
-		range: 40
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'IWI NEGEV';
+		type: #lightMachineGun;
+		addFixed: #weaponDamage magnitude: 54604;
+		addFixed: #rateOfFire magnitude: 750;
+		addFixed: #magazineCapacity magnitude: 100;
+		addFixed: #reloadTime magnitude: 4;
+		addFixed: #optimalRange magnitude: 40;
+		yourself
+]
+
+{ #category : 'weapon type' }
+CGThatGameLightMachineGuns >> lightMachineGun [
+	<itemTypeDefinition>
+	^ self baseWeaponType
+		label: 'Light Machine Gun';
+		addFixed: #headshotDamage magnitude: 0.65;
+		addMajor: #damageToTargetsOutOfCover maximum: 0.12;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameLightMachineGuns >> m249B [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'M249 B'
-		damage: 48300
-		rpm: 850
-		magazine: 100
-		reload: 4.54
-		range: 35
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'M249 B';
+		type: #lightMachineGun;
+		addFixed: #weaponDamage magnitude: 48300;
+		addFixed: #rateOfFire magnitude: 850;
+		addFixed: #magazineCapacity magnitude: 100;
+		addFixed: #reloadTime magnitude: 4.54;
+		addFixed: #optimalRange magnitude: 35;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameLightMachineGuns >> mg5 [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'MG5'
-		damage: 54322
-		rpm: 800
-		magazine: 50
-		reload: 2.96
-		range: 35
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'MG5';
+		type: #lightMachineGun;
+		addFixed: #weaponDamage magnitude: 54322;
+		addFixed: #rateOfFire magnitude: 800;
+		addFixed: #magazineCapacity magnitude: 50;
+		addFixed: #reloadTime magnitude: 2.96;
+		addFixed: #optimalRange magnitude: 35;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameLightMachineGuns >> militaryL86Lsw [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'Military L86 LSW'
-		damage: 61096.5
-		rpm: 700
-		magazine: 30
-		reload: 3.18
-		range: 30
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'Military L86 LSW';
+		type: #lightMachineGun;
+		addFixed: #weaponDamage magnitude: 61096.5;
+		addFixed: #rateOfFire magnitude: 700;
+		addFixed: #magazineCapacity magnitude: 30;
+		addFixed: #reloadTime magnitude: 3.18;
+		addFixed: #optimalRange magnitude: 30;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameLightMachineGuns >> militaryM60E4 [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'Military M60 E4'
-		damage: 65233.5
-		rpm: 600
-		magazine: 100
-		reload: 3.85
-		range: 40
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'Military M60 E4';
+		type: #lightMachineGun;
+		addFixed: #weaponDamage magnitude: 65233.5;
+		addFixed: #rateOfFire magnitude: 600;
+		addFixed: #magazineCapacity magnitude: 100;
+		addFixed: #reloadTime magnitude: 3.85;
+		addFixed: #optimalRange magnitude: 40;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameLightMachineGuns >> militaryMk46 [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'Military MK46'
-		damage: 48300
-		rpm: 850
-		magazine: 100
-		reload: 4.54
-		range: 35
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'Military MK46';
+		type: #lightMachineGun;
+		addFixed: #weaponDamage magnitude: 48300;
+		addFixed: #rateOfFire magnitude: 850;
+		addFixed: #magazineCapacity magnitude: 100;
+		addFixed: #reloadTime magnitude: 4.54;
+		addFixed: #optimalRange magnitude: 35;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameLightMachineGuns >> militaryMk46Replica [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'Military MK46 Replica'
-		damage: 48300
-		rpm: 850
-		magazine: 100
-		reload: 4.54
-		range: 35
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'Military MK46 Replica';
+		type: #lightMachineGun;
+		addFixed: #weaponDamage magnitude: 48300;
+		addFixed: #rateOfFire magnitude: 850;
+		addFixed: #magazineCapacity magnitude: 100;
+		addFixed: #reloadTime magnitude: 4.54;
+		addFixed: #optimalRange magnitude: 35;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameLightMachineGuns >> militaryRpk74 [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'Military RPK-74'
-		damage: 71538
-		rpm: 600
-		magazine: 40
-		reload: 4
-		range: 30
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'Military RPK-74';
+		type: #lightMachineGun;
+		addFixed: #weaponDamage magnitude: 71538;
+		addFixed: #rateOfFire magnitude: 600;
+		addFixed: #magazineCapacity magnitude: 40;
+		addFixed: #reloadTime magnitude: 4;
+		addFixed: #optimalRange magnitude: 30;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameLightMachineGuns >> stonerLamg [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'Stoner LAMG'
-		damage: 62361
-		rpm: 580
-		magazine: 200
-		reload: 3
-		range: 40
-		configure: [ :weapon | 
-			weapon
-				sockets: {self
-							factorySocket: 'Fixed Muzzle'
-							forMod: 'Stoner LAMG Factory Muzzle'
-							stat: 'Stability'
-							bonus: 0.30} ]
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'Stoner LAMG';
+		type: #lightMachineGun;
+		addFixed: #weaponDamage magnitude: 62361;
+		addFixed: #rateOfFire magnitude: 580;
+		addFixed: #magazineCapacity magnitude: 200;
+		addFixed: #reloadTime magnitude: 3;
+		addFixed: #optimalRange magnitude: 40;
+		addFactorySocket: 'Fixed Muzzle'
+			interface: #fixedMuzzle
+			mod: #stonerLamgFactoryMuzzle;
+		yourself
+]
+
+{ #category : 'factory mods' }
+CGThatGameLightMachineGuns >> stonerLamgFactoryMuzzle [
+	<modDefinition>
+	^ CGItemSpec new
+		itemClass: CGMod;
+		type: #fixedMuzzleType;
+		label: 'Stoner LAMG Factory Muzzle';
+		configure: [ :mod | mod reusable: false ];
+		addFixed: #stability magnitude: 0.30;
+		addGameplayRule: #stonerLamgMuzzleBonus;
+		yourself
+]
+
+{ #category : 'factory mods' }
+CGThatGameLightMachineGuns >> stonerLamgMuzzleBonus [
+	<attributeModifierDefinition>
+	^ CGAttributeModifierSpec
+		from: #stability
+		to: #stability
+		operation: #flat
+		group: nil
+		scope: CGStatScope equippedItem
 ]
 
 { #category : 'weapons' }
 CGThatGameLightMachineGuns >> tacticalM249Para [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'Tactical M249 Para'
-		damage: 48300
-		rpm: 850
-		magazine: 100
-		reload: 4.54
-		range: 35
-]
-
-{ #category : 'catalog building' }
-CGThatGameLightMachineGuns >> typeName [
-	^ 'Light Machine Gun'
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'Tactical M249 Para';
+		type: #lightMachineGun;
+		addFixed: #weaponDamage magnitude: 48300;
+		addFixed: #rateOfFire magnitude: 850;
+		addFixed: #magazineCapacity magnitude: 100;
+		addFixed: #reloadTime magnitude: 4.54;
+		addFixed: #optimalRange magnitude: 35;
+		yourself
 ]

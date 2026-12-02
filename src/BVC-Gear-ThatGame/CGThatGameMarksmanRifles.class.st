@@ -8,255 +8,312 @@ Class {
 	#package : 'BVC-Gear-ThatGame'
 }
 
-{ #category : 'catalog building' }
-CGThatGameMarksmanRifles >> attributeLayout [
-	^ attributes
-		layoutWithInnateHeadshotDamage: 0
-		classAttribute: 'Headshot Damage'
-		maximum: 1.11
-]
-
 { #category : 'weapons' }
 CGThatGameMarksmanRifles >> classicM44Carbine [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'Classic M44 Carbine'
-		damage: 433563.5
-		rpm: 55
-		magazine: 5
-		reload: 4.29
-		range: 50
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'Classic M44 Carbine';
+		type: #marksmanRifle;
+		addFixed: #weaponDamage magnitude: 433563.5;
+		addFixed: #rateOfFire magnitude: 55;
+		addFixed: #magazineCapacity magnitude: 5;
+		addFixed: #reloadTime magnitude: 4.29;
+		addFixed: #optimalRange magnitude: 50;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameMarksmanRifles >> classicM44CarbineReplica [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'Classic M44 Carbine Replica'
-		damage: 433563.5
-		rpm: 55
-		magazine: 5
-		reload: 4.29
-		range: 50
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'Classic M44 Carbine Replica';
+		type: #marksmanRifle;
+		addFixed: #weaponDamage magnitude: 433563.5;
+		addFixed: #rateOfFire magnitude: 55;
+		addFixed: #magazineCapacity magnitude: 5;
+		addFixed: #reloadTime magnitude: 4.29;
+		addFixed: #optimalRange magnitude: 50;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameMarksmanRifles >> covertSrs [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'Covert SRS'
-		damage: 409357
-		rpm: 60
-		magazine: 7
-		reload: 4.29
-		range: 60
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'Covert SRS';
+		type: #marksmanRifle;
+		addFixed: #weaponDamage magnitude: 409357;
+		addFixed: #rateOfFire magnitude: 60;
+		addFixed: #magazineCapacity magnitude: 7;
+		addFixed: #reloadTime magnitude: 4.29;
+		addFixed: #optimalRange magnitude: 60;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameMarksmanRifles >> customM44 [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'Custom M44'
-		damage: 417692
-		rpm: 55
-		magazine: 5
-		reload: 4.29
-		range: 50
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'Custom M44';
+		type: #marksmanRifle;
+		addFixed: #weaponDamage magnitude: 417692;
+		addFixed: #rateOfFire magnitude: 55;
+		addFixed: #magazineCapacity magnitude: 5;
+		addFixed: #reloadTime magnitude: 4.29;
+		addFixed: #optimalRange magnitude: 50;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameMarksmanRifles >> g28 [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'G28'
-		damage: 206425
-		rpm: 180
-		magazine: 20
-		reload: 3.6
-		range: 50
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'G28';
+		type: #marksmanRifle;
+		addFixed: #weaponDamage magnitude: 206425;
+		addFixed: #rateOfFire magnitude: 180;
+		addFixed: #magazineCapacity magnitude: 20;
+		addFixed: #reloadTime magnitude: 3.6;
+		addFixed: #optimalRange magnitude: 50;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameMarksmanRifles >> huntingM44 [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'Hunting M44'
-		damage: 428664
-		rpm: 55
-		magazine: 5
-		reload: 4.29
-		range: 50
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'Hunting M44';
+		type: #marksmanRifle;
+		addFixed: #weaponDamage magnitude: 428664;
+		addFixed: #rateOfFire magnitude: 55;
+		addFixed: #magazineCapacity magnitude: 5;
+		addFixed: #reloadTime magnitude: 4.29;
+		addFixed: #optimalRange magnitude: 50;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameMarksmanRifles >> m700Carbon [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'M700 Carbon'
-		damage: 412516
-		rpm: 55
-		magazine: 7
-		reload: 3.98
-		range: 50
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'M700 Carbon';
+		type: #marksmanRifle;
+		addFixed: #weaponDamage magnitude: 412516;
+		addFixed: #rateOfFire magnitude: 55;
+		addFixed: #magazineCapacity magnitude: 7;
+		addFixed: #reloadTime magnitude: 3.98;
+		addFixed: #optimalRange magnitude: 50;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameMarksmanRifles >> m700CarbonReplica [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'M700 Carbon Replica'
-		damage: 412516
-		rpm: 55
-		magazine: 7
-		reload: 3.96
-		range: 50
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'M700 Carbon Replica';
+		type: #marksmanRifle;
+		addFixed: #weaponDamage magnitude: 412516;
+		addFixed: #rateOfFire magnitude: 55;
+		addFixed: #magazineCapacity magnitude: 7;
+		addFixed: #reloadTime magnitude: 3.96;
+		addFixed: #optimalRange magnitude: 50;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameMarksmanRifles >> m700Tactical [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'M700 Tactical'
-		damage: 412516
-		rpm: 55
-		magazine: 7
-		reload: 3.98
-		range: 50
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'M700 Tactical';
+		type: #marksmanRifle;
+		addFixed: #weaponDamage magnitude: 412516;
+		addFixed: #rateOfFire magnitude: 55;
+		addFixed: #magazineCapacity magnitude: 7;
+		addFixed: #reloadTime magnitude: 3.98;
+		addFixed: #optimalRange magnitude: 50;
+		yourself
+]
+
+{ #category : 'weapon type' }
+CGThatGameMarksmanRifles >> marksmanRifle [
+	<itemTypeDefinition>
+	^ self baseWeaponType
+		label: 'Marksman Rifle';
+		addFixed: #headshotDamage magnitude: 0;
+		addMajor: #headshotDamage maximum: 1.11;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameMarksmanRifles >> model700 [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'Model 700'
-		damage: 441569.5
-		rpm: 55
-		magazine: 7
-		reload: 7.05
-		range: 50
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'Model 700';
+		type: #marksmanRifle;
+		addFixed: #weaponDamage magnitude: 441569.5;
+		addFixed: #rateOfFire magnitude: 55;
+		addFixed: #magazineCapacity magnitude: 7;
+		addFixed: #reloadTime magnitude: 7.05;
+		addFixed: #optimalRange magnitude: 50;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameMarksmanRifles >> model700Replica [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'Model 700 Replica'
-		damage: 441569.5
-		rpm: 55
-		magazine: 7
-		reload: 7.05
-		range: 50
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'Model 700 Replica';
+		type: #marksmanRifle;
+		addFixed: #weaponDamage magnitude: 441569.5;
+		addFixed: #rateOfFire magnitude: 55;
+		addFixed: #magazineCapacity magnitude: 7;
+		addFixed: #reloadTime magnitude: 7.05;
+		addFixed: #optimalRange magnitude: 50;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameMarksmanRifles >> paratrooperSvd [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'Paratrooper SVD'
-		damage: 156662.5
-		rpm: 260
-		magazine: 10
-		reload: 2.85
-		range: 50
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'Paratrooper SVD';
+		type: #marksmanRifle;
+		addFixed: #weaponDamage magnitude: 156662.5;
+		addFixed: #rateOfFire magnitude: 260;
+		addFixed: #magazineCapacity magnitude: 10;
+		addFixed: #reloadTime magnitude: 2.85;
+		addFixed: #optimalRange magnitude: 50;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameMarksmanRifles >> socomMk20Ssr [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'SOCOM Mk20 SSR'
-		damage: 145850
-		rpm: 275
-		magazine: 20
-		reload: 4.99
-		range: 55
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'SOCOM Mk20 SSR';
+		type: #marksmanRifle;
+		addFixed: #weaponDamage magnitude: 145850;
+		addFixed: #rateOfFire magnitude: 275;
+		addFixed: #magazineCapacity magnitude: 20;
+		addFixed: #reloadTime magnitude: 4.99;
+		addFixed: #optimalRange magnitude: 55;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameMarksmanRifles >> socomMk20SsrReplica [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'SOCOM MK20 SSR Replica'
-		damage: 145850
-		rpm: 275
-		magazine: 20
-		reload: 4.99
-		range: 55
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'SOCOM MK20 SSR Replica';
+		type: #marksmanRifle;
+		addFixed: #weaponDamage magnitude: 145850;
+		addFixed: #rateOfFire magnitude: 275;
+		addFixed: #magazineCapacity magnitude: 20;
+		addFixed: #reloadTime magnitude: 4.99;
+		addFixed: #optimalRange magnitude: 55;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameMarksmanRifles >> sr1 [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'SR-1'
-		damage: 409357
-		rpm: 60
-		magazine: 5
-		reload: 3.15
-		range: 50
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'SR-1';
+		type: #marksmanRifle;
+		addFixed: #weaponDamage magnitude: 409357;
+		addFixed: #rateOfFire magnitude: 60;
+		addFixed: #magazineCapacity magnitude: 5;
+		addFixed: #reloadTime magnitude: 3.15;
+		addFixed: #optimalRange magnitude: 50;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameMarksmanRifles >> sr1Replica [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'SR-1 Replica'
-		damage: 409357
-		rpm: 60
-		magazine: 5
-		reload: 3.15
-		range: 50
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'SR-1 Replica';
+		type: #marksmanRifle;
+		addFixed: #weaponDamage magnitude: 409357;
+		addFixed: #rateOfFire magnitude: 60;
+		addFixed: #magazineCapacity magnitude: 5;
+		addFixed: #reloadTime magnitude: 3.15;
+		addFixed: #optimalRange magnitude: 50;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameMarksmanRifles >> srsA1 [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'SRS A1'
-		damage: 409357
-		rpm: 60
-		magazine: 7
-		reload: 4.29
-		range: 60
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'SRS A1';
+		type: #marksmanRifle;
+		addFixed: #weaponDamage magnitude: 409357;
+		addFixed: #rateOfFire magnitude: 60;
+		addFixed: #magazineCapacity magnitude: 7;
+		addFixed: #reloadTime magnitude: 4.29;
+		addFixed: #optimalRange magnitude: 60;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameMarksmanRifles >> srsA1Replica [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'SRS A1 Replica'
-		damage: 409357
-		rpm: 60
-		magazine: 7
-		reload: 4.29
-		range: 60
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'SRS A1 Replica';
+		type: #marksmanRifle;
+		addFixed: #weaponDamage magnitude: 409357;
+		addFixed: #rateOfFire magnitude: 60;
+		addFixed: #magazineCapacity magnitude: 7;
+		addFixed: #reloadTime magnitude: 4.29;
+		addFixed: #optimalRange magnitude: 60;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameMarksmanRifles >> surplusSvd [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'Surplus SVD'
-		damage: 156662.5
-		rpm: 260
-		magazine: 10
-		reload: 2.85
-		range: 50
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'Surplus SVD';
+		type: #marksmanRifle;
+		addFixed: #weaponDamage magnitude: 156662.5;
+		addFixed: #rateOfFire magnitude: 260;
+		addFixed: #magazineCapacity magnitude: 10;
+		addFixed: #reloadTime magnitude: 2.85;
+		addFixed: #optimalRange magnitude: 50;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameMarksmanRifles >> tactical308 [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'Tactical .308'
-		damage: 403809.5
-		rpm: 90
-		magazine: 7
-		reload: 3.04
-		range: 50
-]
-
-{ #category : 'catalog building' }
-CGThatGameMarksmanRifles >> typeName [
-	^ 'Marksman Rifle'
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'Tactical .308';
+		type: #marksmanRifle;
+		addFixed: #weaponDamage magnitude: 403809.5;
+		addFixed: #rateOfFire magnitude: 90;
+		addFixed: #magazineCapacity magnitude: 7;
+		addFixed: #reloadTime magnitude: 3.04;
+		addFixed: #optimalRange magnitude: 50;
+		yourself
 ]

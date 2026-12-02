@@ -10,409 +10,505 @@ Class {
 
 { #category : 'weapons' }
 CGThatGameAssaultRifles >> acr [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'ACR'
-		damage: 58896.5
-		rpm: 650
-		magazine: 30
-		reload: 1.91
-		range: 31
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'ACR';
+		type: #assaultRifle;
+		addFixed: #weaponDamage magnitude: 58896.5;
+		addFixed: #rateOfFire magnitude: 650;
+		addFixed: #magazineCapacity magnitude: 30;
+		addFixed: #reloadTime magnitude: 1.91;
+		addFixed: #optimalRange magnitude: 31;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameAssaultRifles >> acrE [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'ACR-E'
-		damage: 58896.5
-		rpm: 650
-		magazine: 30
-		reload: 1.91
-		range: 31
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'ACR-E';
+		type: #assaultRifle;
+		addFixed: #weaponDamage magnitude: 58896.5;
+		addFixed: #rateOfFire magnitude: 650;
+		addFixed: #magazineCapacity magnitude: 30;
+		addFixed: #reloadTime magnitude: 1.91;
+		addFixed: #optimalRange magnitude: 31;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameAssaultRifles >> akM [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'AK-M'
-		damage: 67175
-		rpm: 600
-		magazine: 30
-		reload: 2.3
-		range: 27
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'AK-M';
+		type: #assaultRifle;
+		addFixed: #weaponDamage magnitude: 67175;
+		addFixed: #rateOfFire magnitude: 600;
+		addFixed: #magazineCapacity magnitude: 30;
+		addFixed: #reloadTime magnitude: 2.3;
+		addFixed: #optimalRange magnitude: 27;
+		yourself
 ]
 
-{ #category : 'catalog building' }
-CGThatGameAssaultRifles >> attributeLayout [
-	^ attributes
-		layoutWithInnateHeadshotDamage: 0.55
-		classAttribute: 'Health Damage'
-		maximum: 0.21
+{ #category : 'weapon type' }
+CGThatGameAssaultRifles >> assaultRifle [
+	<itemTypeDefinition>
+	^ self baseWeaponType
+		label: 'Assault Rifle';
+		addFixed: #headshotDamage magnitude: 0.55;
+		addMajor: #healthDamage maximum: 0.21;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameAssaultRifles >> augA3Cqc [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'AUG A3-CQC'
-		damage: 57218
-		rpm: 680
-		magazine: 42
-		reload: 2.16
-		range: 26
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'AUG A3-CQC';
+		type: #assaultRifle;
+		addFixed: #weaponDamage magnitude: 57218;
+		addFixed: #rateOfFire magnitude: 680;
+		addFixed: #magazineCapacity magnitude: 42;
+		addFixed: #reloadTime magnitude: 2.16;
+		addFixed: #optimalRange magnitude: 26;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameAssaultRifles >> blackMarketAkM [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'Black Market AK-M'
-		damage: 64716.5
-		rpm: 600
-		magazine: 30
-		reload: 2.3
-		range: 27
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'Black Market AK-M';
+		type: #assaultRifle;
+		addFixed: #weaponDamage magnitude: 64716.5;
+		addFixed: #rateOfFire magnitude: 600;
+		addFixed: #magazineCapacity magnitude: 30;
+		addFixed: #reloadTime magnitude: 2.3;
+		addFixed: #optimalRange magnitude: 27;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameAssaultRifles >> blackMarketAkMReplica [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'Black Market AK-M Replica'
-		damage: 64716.5
-		rpm: 600
-		magazine: 30
-		reload: 2.3
-		range: 27
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'Black Market AK-M Replica';
+		type: #assaultRifle;
+		addFixed: #weaponDamage magnitude: 64716.5;
+		addFixed: #rateOfFire magnitude: 600;
+		addFixed: #magazineCapacity magnitude: 30;
+		addFixed: #reloadTime magnitude: 2.3;
+		addFixed: #optimalRange magnitude: 27;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameAssaultRifles >> carbine7 [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'Carbine 7'
-		damage: 49790
-		rpm: 790
-		magazine: 30
-		reload: 2.02
-		range: 28
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'Carbine 7';
+		type: #assaultRifle;
+		addFixed: #weaponDamage magnitude: 49790;
+		addFixed: #rateOfFire magnitude: 790;
+		addFixed: #magazineCapacity magnitude: 30;
+		addFixed: #reloadTime magnitude: 2.02;
+		addFixed: #optimalRange magnitude: 28;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameAssaultRifles >> ctar21 [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'CTAR-21'
-		damage: 44802
-		rpm: 900
-		magazine: 30
-		reload: 2.39
-		range: 32
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'CTAR-21';
+		type: #assaultRifle;
+		addFixed: #weaponDamage magnitude: 44802;
+		addFixed: #rateOfFire magnitude: 900;
+		addFixed: #magazineCapacity magnitude: 30;
+		addFixed: #reloadTime magnitude: 2.39;
+		addFixed: #optimalRange magnitude: 32;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameAssaultRifles >> customP416G3 [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'Custom P416 G3'
-		damage: 47364.5
-		rpm: 850
-		magazine: 30
-		reload: 2.34
-		range: 26
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'Custom P416 G3';
+		type: #assaultRifle;
+		addFixed: #weaponDamage magnitude: 47364.5;
+		addFixed: #rateOfFire magnitude: 850;
+		addFixed: #magazineCapacity magnitude: 30;
+		addFixed: #reloadTime magnitude: 2.34;
+		addFixed: #optimalRange magnitude: 26;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameAssaultRifles >> f2000 [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'F2000'
-		damage: 49104
-		rpm: 850
-		magazine: 30
-		reload: 2.4
-		range: 31
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'F2000';
+		type: #assaultRifle;
+		addFixed: #weaponDamage magnitude: 49104;
+		addFixed: #rateOfFire magnitude: 850;
+		addFixed: #magazineCapacity magnitude: 30;
+		addFixed: #reloadTime magnitude: 2.4;
+		addFixed: #optimalRange magnitude: 31;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameAssaultRifles >> f2000Replica [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'F2000 Replica'
-		damage: 49104
-		rpm: 850
-		magazine: 30
-		reload: 2.4
-		range: 31
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'F2000 Replica';
+		type: #assaultRifle;
+		addFixed: #weaponDamage magnitude: 49104;
+		addFixed: #rateOfFire magnitude: 850;
+		addFixed: #magazineCapacity magnitude: 30;
+		addFixed: #reloadTime magnitude: 2.4;
+		addFixed: #optimalRange magnitude: 31;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameAssaultRifles >> fal [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'FAL'
-		damage: 57646
-		rpm: 700
-		magazine: 20
-		reload: 2.14
-		range: 35
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'FAL';
+		type: #assaultRifle;
+		addFixed: #weaponDamage magnitude: 57646;
+		addFixed: #rateOfFire magnitude: 700;
+		addFixed: #magazineCapacity magnitude: 20;
+		addFixed: #reloadTime magnitude: 2.14;
+		addFixed: #optimalRange magnitude: 35;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameAssaultRifles >> falSa58 [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'FAL SA-58'
-		damage: 57646
-		rpm: 700
-		magazine: 20
-		reload: 2.14
-		range: 35
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'FAL SA-58';
+		type: #assaultRifle;
+		addFixed: #weaponDamage magnitude: 57646;
+		addFixed: #rateOfFire magnitude: 700;
+		addFixed: #magazineCapacity magnitude: 20;
+		addFixed: #reloadTime magnitude: 2.14;
+		addFixed: #optimalRange magnitude: 35;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameAssaultRifles >> falSa58Para [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'FAL SA-58 Para'
-		damage: 57646
-		rpm: 700
-		magazine: 20
-		reload: 2.14
-		range: 35
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'FAL SA-58 Para';
+		type: #assaultRifle;
+		addFixed: #weaponDamage magnitude: 57646;
+		addFixed: #rateOfFire magnitude: 700;
+		addFixed: #magazineCapacity magnitude: 20;
+		addFixed: #reloadTime magnitude: 2.14;
+		addFixed: #optimalRange magnitude: 35;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameAssaultRifles >> falSa58ParaReplica [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'FAL SA-58 Para Replica'
-		damage: 57646
-		rpm: 700
-		magazine: 20
-		reload: 2.14
-		range: 35
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'FAL SA-58 Para Replica';
+		type: #assaultRifle;
+		addFixed: #weaponDamage magnitude: 57646;
+		addFixed: #rateOfFire magnitude: 700;
+		addFixed: #magazineCapacity magnitude: 20;
+		addFixed: #reloadTime magnitude: 2.14;
+		addFixed: #optimalRange magnitude: 35;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameAssaultRifles >> famas2010 [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'FAMAS 2010'
-		damage: 45272.5
-		rpm: 900
-		magazine: 30
-		reload: 2.49
-		range: 26
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'FAMAS 2010';
+		type: #assaultRifle;
+		addFixed: #weaponDamage magnitude: 45272.5;
+		addFixed: #rateOfFire magnitude: 900;
+		addFixed: #magazineCapacity magnitude: 30;
+		addFixed: #reloadTime magnitude: 2.49;
+		addFixed: #optimalRange magnitude: 26;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameAssaultRifles >> famas2010Replica [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'FAMAS 2010 Replica'
-		damage: 45272.5
-		rpm: 900
-		magazine: 30
-		reload: 2.49
-		range: 26
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'FAMAS 2010 Replica';
+		type: #assaultRifle;
+		addFixed: #weaponDamage magnitude: 45272.5;
+		addFixed: #rateOfFire magnitude: 900;
+		addFixed: #magazineCapacity magnitude: 30;
+		addFixed: #reloadTime magnitude: 2.49;
+		addFixed: #optimalRange magnitude: 26;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameAssaultRifles >> g36C [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'G36 C'
-		damage: 52564
-		rpm: 750
-		magazine: 30
-		reload: 2.34
-		range: 35
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'G36 C';
+		type: #assaultRifle;
+		addFixed: #weaponDamage magnitude: 52564;
+		addFixed: #rateOfFire magnitude: 750;
+		addFixed: #magazineCapacity magnitude: 30;
+		addFixed: #reloadTime magnitude: 2.34;
+		addFixed: #optimalRange magnitude: 35;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameAssaultRifles >> g36Enhanced [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'G36 Enhanced'
-		damage: 52564
-		rpm: 750
-		magazine: 30
-		reload: 2.34
-		range: 35
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'G36 Enhanced';
+		type: #assaultRifle;
+		addFixed: #weaponDamage magnitude: 52564;
+		addFixed: #rateOfFire magnitude: 750;
+		addFixed: #magazineCapacity magnitude: 30;
+		addFixed: #reloadTime magnitude: 2.34;
+		addFixed: #optimalRange magnitude: 35;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameAssaultRifles >> g36EnhancedReplica [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'G36 Enhanced Replica'
-		damage: 52564
-		rpm: 750
-		magazine: 30
-		reload: 2.34
-		range: 35
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'G36 Enhanced Replica';
+		type: #assaultRifle;
+		addFixed: #weaponDamage magnitude: 52564;
+		addFixed: #rateOfFire magnitude: 750;
+		addFixed: #magazineCapacity magnitude: 30;
+		addFixed: #reloadTime magnitude: 2.34;
+		addFixed: #optimalRange magnitude: 35;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameAssaultRifles >> honeyBadger [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'Honey Badger'
-		damage: 51271
-		rpm: 800
-		magazine: 30
-		reload: 2.06
-		range: 28
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'Honey Badger';
+		type: #assaultRifle;
+		addFixed: #weaponDamage magnitude: 51271;
+		addFixed: #rateOfFire magnitude: 800;
+		addFixed: #magazineCapacity magnitude: 30;
+		addFixed: #reloadTime magnitude: 2.06;
+		addFixed: #optimalRange magnitude: 28;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameAssaultRifles >> militaryAkM [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'Military AK-M'
-		damage: 64716.5
-		rpm: 600
-		magazine: 30
-		reload: 2.3
-		range: 27
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'Military AK-M';
+		type: #assaultRifle;
+		addFixed: #weaponDamage magnitude: 64716.5;
+		addFixed: #rateOfFire magnitude: 600;
+		addFixed: #magazineCapacity magnitude: 30;
+		addFixed: #reloadTime magnitude: 2.3;
+		addFixed: #optimalRange magnitude: 27;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameAssaultRifles >> militaryG36 [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'Military G36'
-		damage: 52564
-		rpm: 750
-		magazine: 30
-		reload: 2.34
-		range: 35
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'Military G36';
+		type: #assaultRifle;
+		addFixed: #weaponDamage magnitude: 52564;
+		addFixed: #rateOfFire magnitude: 750;
+		addFixed: #magazineCapacity magnitude: 30;
+		addFixed: #reloadTime magnitude: 2.34;
+		addFixed: #optimalRange magnitude: 35;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameAssaultRifles >> militaryP416 [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'Military P416'
-		damage: 47364.5
-		rpm: 850
-		magazine: 30
-		reload: 2.34
-		range: 26
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'Military P416';
+		type: #assaultRifle;
+		addFixed: #weaponDamage magnitude: 47364.5;
+		addFixed: #rateOfFire magnitude: 850;
+		addFixed: #magazineCapacity magnitude: 30;
+		addFixed: #reloadTime magnitude: 2.34;
+		addFixed: #optimalRange magnitude: 26;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameAssaultRifles >> mk16 [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'Mk16'
-		damage: 59221
-		rpm: 650
-		magazine: 30
-		reload: 2.02
-		range: 31
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'Mk16';
+		type: #assaultRifle;
+		addFixed: #weaponDamage magnitude: 59221;
+		addFixed: #rateOfFire magnitude: 650;
+		addFixed: #magazineCapacity magnitude: 30;
+		addFixed: #reloadTime magnitude: 2.02;
+		addFixed: #optimalRange magnitude: 31;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameAssaultRifles >> pdr [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'PDR'
-		damage: 57617.5
-		rpm: 700
-		magazine: 30
-		reload: 2.04
-		range: 31
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'PDR';
+		type: #assaultRifle;
+		addFixed: #weaponDamage magnitude: 57617.5;
+		addFixed: #rateOfFire magnitude: 700;
+		addFixed: #magazineCapacity magnitude: 30;
+		addFixed: #reloadTime magnitude: 2.04;
+		addFixed: #optimalRange magnitude: 31;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameAssaultRifles >> policeM4 [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'Police M4'
-		damage: 46917.5
-		rpm: 850
-		magazine: 30
-		reload: 2.24
-		range: 31
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'Police M4';
+		type: #assaultRifle;
+		addFixed: #weaponDamage magnitude: 46917.5;
+		addFixed: #rateOfFire magnitude: 850;
+		addFixed: #magazineCapacity magnitude: 30;
+		addFixed: #reloadTime magnitude: 2.24;
+		addFixed: #optimalRange magnitude: 31;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameAssaultRifles >> policeM4Replica [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'Police M4 Replica'
-		damage: 46917.5
-		rpm: 850
-		magazine: 30
-		reload: 2.24
-		range: 31
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'Police M4 Replica';
+		type: #assaultRifle;
+		addFixed: #weaponDamage magnitude: 46917.5;
+		addFixed: #rateOfFire magnitude: 850;
+		addFixed: #magazineCapacity magnitude: 30;
+		addFixed: #reloadTime magnitude: 2.24;
+		addFixed: #optimalRange magnitude: 31;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameAssaultRifles >> sigSauer556 [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'Sig Sauer 556'
-		damage: 55934.5
-		rpm: 700
-		magazine: 30
-		reload: 2.17
-		range: 28
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'Sig Sauer 556';
+		type: #assaultRifle;
+		addFixed: #weaponDamage magnitude: 55934.5;
+		addFixed: #rateOfFire magnitude: 700;
+		addFixed: #magazineCapacity magnitude: 30;
+		addFixed: #reloadTime magnitude: 2.17;
+		addFixed: #optimalRange magnitude: 28;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameAssaultRifles >> socomMk16 [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'SOCOM Mk16'
-		damage: 59221
-		rpm: 650
-		magazine: 30
-		reload: 2.02
-		range: 31
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'SOCOM Mk16';
+		type: #assaultRifle;
+		addFixed: #weaponDamage magnitude: 59221;
+		addFixed: #rateOfFire magnitude: 650;
+		addFixed: #magazineCapacity magnitude: 30;
+		addFixed: #reloadTime magnitude: 2.02;
+		addFixed: #optimalRange magnitude: 31;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameAssaultRifles >> tacticalMk16 [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'Tactical Mk 16'
-		damage: 59221
-		rpm: 650
-		magazine: 30
-		reload: 2.02
-		range: 31
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'Tactical Mk 16';
+		type: #assaultRifle;
+		addFixed: #weaponDamage magnitude: 59221;
+		addFixed: #rateOfFire magnitude: 650;
+		addFixed: #magazineCapacity magnitude: 30;
+		addFixed: #reloadTime magnitude: 2.02;
+		addFixed: #optimalRange magnitude: 31;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameAssaultRifles >> tacticalMk16Replica [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'Tactical Mk 16 Replica'
-		damage: 59221
-		rpm: 650
-		magazine: 30
-		reload: 2.02
-		range: 31
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'Tactical Mk 16 Replica';
+		type: #assaultRifle;
+		addFixed: #weaponDamage magnitude: 59221;
+		addFixed: #rateOfFire magnitude: 650;
+		addFixed: #magazineCapacity magnitude: 30;
+		addFixed: #reloadTime magnitude: 2.02;
+		addFixed: #optimalRange magnitude: 31;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameAssaultRifles >> tkb408 [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'TKB-408'
-		damage: 63508.5
-		rpm: 600
-		magazine: 30
-		reload: 1.87
-		range: 27
-]
-
-{ #category : 'catalog building' }
-CGThatGameAssaultRifles >> typeName [
-	^ 'Assault Rifle'
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'TKB-408';
+		type: #assaultRifle;
+		addFixed: #weaponDamage magnitude: 63508.5;
+		addFixed: #rateOfFire magnitude: 600;
+		addFixed: #magazineCapacity magnitude: 30;
+		addFixed: #reloadTime magnitude: 1.87;
+		addFixed: #optimalRange magnitude: 27;
+		yourself
 ]

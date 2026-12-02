@@ -10,277 +10,340 @@ Class {
 
 { #category : 'weapons' }
 CGThatGameShotguns >> acs12 [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'ACS-12'
-		damage: 180748
-		rpm: 300
-		magazine: 20
-		reload: 3.35
-		range: 16
-]
-
-{ #category : 'catalog building' }
-CGThatGameShotguns >> attributeLayout [
-	^ attributes
-		layoutWithInnateHeadshotDamage: 0.45
-		classAttribute: 'Damage to Armour'
-		maximum: 0.12
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'ACS-12';
+		type: #shotgun;
+		addFixed: #weaponDamage magnitude: 180748;
+		addFixed: #rateOfFire magnitude: 300;
+		addFixed: #magazineCapacity magnitude: 20;
+		addFixed: #reloadTime magnitude: 3.35;
+		addFixed: #optimalRange magnitude: 16;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameShotguns >> blackMarketSasg12S [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'Black Market SASG-12 S'
-		damage: 349804
-		rpm: 180
-		magazine: 7
-		reload: 3.05
-		range: 14
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'Black Market SASG-12 S';
+		type: #shotgun;
+		addFixed: #weaponDamage magnitude: 349804;
+		addFixed: #rateOfFire magnitude: 180;
+		addFixed: #magazineCapacity magnitude: 7;
+		addFixed: #reloadTime magnitude: 3.05;
+		addFixed: #optimalRange magnitude: 14;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameShotguns >> blackMarketSasg12SReplica [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'Black Market SASG-12 S Replica'
-		damage: 349804
-		rpm: 180
-		magazine: 7
-		reload: 3.05
-		range: 14
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'Black Market SASG-12 S Replica';
+		type: #shotgun;
+		addFixed: #weaponDamage magnitude: 349804;
+		addFixed: #rateOfFire magnitude: 180;
+		addFixed: #magazineCapacity magnitude: 7;
+		addFixed: #reloadTime magnitude: 3.05;
+		addFixed: #optimalRange magnitude: 14;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameShotguns >> customM870Mcs [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'Custom M870 MCS'
-		damage: 703672
-		rpm: 75
-		magazine: 5
-		reload: 3.35
-		range: 11
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'Custom M870 MCS';
+		type: #shotgun;
+		addFixed: #weaponDamage magnitude: 703672;
+		addFixed: #rateOfFire magnitude: 75;
+		addFixed: #magazineCapacity magnitude: 5;
+		addFixed: #reloadTime magnitude: 3.35;
+		addFixed: #optimalRange magnitude: 11;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameShotguns >> customM870McsReplica [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'Custom M870 MCS Replica'
-		damage: 703672
-		rpm: 75
-		magazine: 5
-		reload: 3.35
-		range: 11
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'Custom M870 MCS Replica';
+		type: #shotgun;
+		addFixed: #weaponDamage magnitude: 703672;
+		addFixed: #rateOfFire magnitude: 75;
+		addFixed: #magazineCapacity magnitude: 5;
+		addFixed: #reloadTime magnitude: 3.35;
+		addFixed: #optimalRange magnitude: 11;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameShotguns >> doubleBarrelShotgun [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'Double Barrel Shotgun'
-		damage: 678136
-		rpm: 200
-		magazine: 2
-		reload: 3.89
-		range: 11
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'Double Barrel Shotgun';
+		type: #shotgun;
+		addFixed: #weaponDamage magnitude: 678136;
+		addFixed: #rateOfFire magnitude: 200;
+		addFixed: #magazineCapacity magnitude: 2;
+		addFixed: #reloadTime magnitude: 3.89;
+		addFixed: #optimalRange magnitude: 11;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameShotguns >> doubleBarrelShotgunReplica [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'Double Barrel Shotgun Replica'
-		damage: 678136
-		rpm: 200
-		magazine: 2
-		reload: 3.89
-		range: 11
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'Double Barrel Shotgun Replica';
+		type: #shotgun;
+		addFixed: #weaponDamage magnitude: 678136;
+		addFixed: #rateOfFire magnitude: 200;
+		addFixed: #magazineCapacity magnitude: 2;
+		addFixed: #reloadTime magnitude: 3.89;
+		addFixed: #optimalRange magnitude: 11;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameShotguns >> ksgShotgun [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'KSG Shotgun'
-		damage: 678928
-		rpm: 70
-		magazine: 12
-		reload: 7.99
-		range: 16
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'KSG Shotgun';
+		type: #shotgun;
+		addFixed: #weaponDamage magnitude: 678928;
+		addFixed: #rateOfFire magnitude: 70;
+		addFixed: #magazineCapacity magnitude: 12;
+		addFixed: #reloadTime magnitude: 7.99;
+		addFixed: #optimalRange magnitude: 16;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameShotguns >> m870Express [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'M870 Express'
-		damage: 703672
-		rpm: 75
-		magazine: 5
-		reload: 3.35
-		range: 11
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'M870 Express';
+		type: #shotgun;
+		addFixed: #weaponDamage magnitude: 703672;
+		addFixed: #rateOfFire magnitude: 75;
+		addFixed: #magazineCapacity magnitude: 5;
+		addFixed: #reloadTime magnitude: 3.35;
+		addFixed: #optimalRange magnitude: 11;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameShotguns >> m870ExpressReplica [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'M870 Express Replica'
-		damage: 703672
-		rpm: 75
-		magazine: 5
-		reload: 3.35
-		range: 11
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'M870 Express Replica';
+		type: #shotgun;
+		addFixed: #weaponDamage magnitude: 703672;
+		addFixed: #rateOfFire magnitude: 75;
+		addFixed: #magazineCapacity magnitude: 5;
+		addFixed: #reloadTime magnitude: 3.35;
+		addFixed: #optimalRange magnitude: 11;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameShotguns >> marineSuper90 [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'Marine Super 90'
-		damage: 389936
-		rpm: 160
-		magazine: 8
-		reload: 4.65
-		range: 11
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'Marine Super 90';
+		type: #shotgun;
+		addFixed: #weaponDamage magnitude: 389936;
+		addFixed: #rateOfFire magnitude: 160;
+		addFixed: #magazineCapacity magnitude: 8;
+		addFixed: #reloadTime magnitude: 4.65;
+		addFixed: #optimalRange magnitude: 11;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameShotguns >> militaryM870 [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'Military M870'
-		damage: 703672
-		rpm: 75
-		magazine: 5
-		reload: 3.35
-		range: 11
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'Military M870';
+		type: #shotgun;
+		addFixed: #weaponDamage magnitude: 703672;
+		addFixed: #rateOfFire magnitude: 75;
+		addFixed: #magazineCapacity magnitude: 5;
+		addFixed: #reloadTime magnitude: 3.35;
+		addFixed: #optimalRange magnitude: 11;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameShotguns >> sasg12 [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'SASG-12'
-		damage: 349804
-		rpm: 180
-		magazine: 7
-		reload: 3.05
-		range: 14
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'SASG-12';
+		type: #shotgun;
+		addFixed: #weaponDamage magnitude: 349804;
+		addFixed: #rateOfFire magnitude: 180;
+		addFixed: #magazineCapacity magnitude: 7;
+		addFixed: #reloadTime magnitude: 3.05;
+		addFixed: #optimalRange magnitude: 14;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameShotguns >> sawedOffDoubleBarrel [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'Sawed-Off Double Barrel'
-		damage: 635712
-		rpm: 200
-		magazine: 2
-		reload: 2.51
-		range: 7
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'Sawed-Off Double Barrel';
+		type: #shotgun;
+		addFixed: #weaponDamage magnitude: 635712;
+		addFixed: #rateOfFire magnitude: 200;
+		addFixed: #magazineCapacity magnitude: 2;
+		addFixed: #reloadTime magnitude: 2.51;
+		addFixed: #optimalRange magnitude: 7;
+		yourself
+]
+
+{ #category : 'weapon type' }
+CGThatGameShotguns >> shotgun [
+	<itemTypeDefinition>
+	^ self baseWeaponType
+		label: 'Shotgun';
+		addFixed: #headshotDamage magnitude: 0.45;
+		addMajor: #damageToArmour maximum: 0.12;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameShotguns >> six12 [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'Six12'
-		damage: 409568
-		rpm: 130
-		magazine: 7
-		reload: 3
-		range: 14
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'Six12';
+		type: #shotgun;
+		addFixed: #weaponDamage magnitude: 409568;
+		addFixed: #rateOfFire magnitude: 130;
+		addFixed: #magazineCapacity magnitude: 7;
+		addFixed: #reloadTime magnitude: 3;
+		addFixed: #optimalRange magnitude: 14;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameShotguns >> spas12 [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'SPAS-12'
-		damage: 716008
-		rpm: 70
-		magazine: 8
-		reload: 5.5
-		range: 16
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'SPAS-12';
+		type: #shotgun;
+		addFixed: #weaponDamage magnitude: 716008;
+		addFixed: #rateOfFire magnitude: 70;
+		addFixed: #magazineCapacity magnitude: 8;
+		addFixed: #reloadTime magnitude: 5.5;
+		addFixed: #optimalRange magnitude: 16;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameShotguns >> spas12Replica [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'SPAS-12 Replica'
-		damage: 716008
-		rpm: 70
-		magazine: 8
-		reload: 5.5
-		range: 16
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'SPAS-12 Replica';
+		type: #shotgun;
+		addFixed: #weaponDamage magnitude: 716008;
+		addFixed: #rateOfFire magnitude: 70;
+		addFixed: #magazineCapacity magnitude: 8;
+		addFixed: #reloadTime magnitude: 5.5;
+		addFixed: #optimalRange magnitude: 16;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameShotguns >> super90 [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'Super 90'
-		damage: 389936
-		rpm: 160
-		magazine: 8
-		reload: 4.65
-		range: 11
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'Super 90';
+		type: #shotgun;
+		addFixed: #weaponDamage magnitude: 389936;
+		addFixed: #rateOfFire magnitude: 160;
+		addFixed: #magazineCapacity magnitude: 8;
+		addFixed: #reloadTime magnitude: 4.65;
+		addFixed: #optimalRange magnitude: 11;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameShotguns >> super90Replica [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'Super 90 Replica'
-		damage: 389936
-		rpm: 160
-		magazine: 8
-		reload: 4.65
-		range: 11
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'Super 90 Replica';
+		type: #shotgun;
+		addFixed: #weaponDamage magnitude: 389936;
+		addFixed: #rateOfFire magnitude: 160;
+		addFixed: #magazineCapacity magnitude: 8;
+		addFixed: #reloadTime magnitude: 4.65;
+		addFixed: #optimalRange magnitude: 11;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameShotguns >> tacticalSasg12K [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'Tactical SASG-12 K'
-		damage: 349804
-		rpm: 180
-		magazine: 7
-		reload: 3.05
-		range: 14
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'Tactical SASG-12 K';
+		type: #shotgun;
+		addFixed: #weaponDamage magnitude: 349804;
+		addFixed: #rateOfFire magnitude: 180;
+		addFixed: #magazineCapacity magnitude: 7;
+		addFixed: #reloadTime magnitude: 3.05;
+		addFixed: #optimalRange magnitude: 14;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameShotguns >> tacticalSuper90Sbs [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'Tactical Super 90 SBS'
-		damage: 389936
-		rpm: 160
-		magazine: 8
-		reload: 4.65
-		range: 11
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'Tactical Super 90 SBS';
+		type: #shotgun;
+		addFixed: #weaponDamage magnitude: 389936;
+		addFixed: #rateOfFire magnitude: 160;
+		addFixed: #magazineCapacity magnitude: 8;
+		addFixed: #reloadTime magnitude: 4.65;
+		addFixed: #optimalRange magnitude: 11;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameShotguns >> tacticalSuper90SbsReplica [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'Tactical Super 90 SBS Replica'
-		damage: 389936
-		rpm: 160
-		magazine: 8
-		reload: 4.65
-		range: 11
-]
-
-{ #category : 'catalog building' }
-CGThatGameShotguns >> typeName [
-	^ 'Shotgun'
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'Tactical Super 90 SBS Replica';
+		type: #shotgun;
+		addFixed: #weaponDamage magnitude: 389936;
+		addFixed: #rateOfFire magnitude: 160;
+		addFixed: #magazineCapacity magnitude: 8;
+		addFixed: #reloadTime magnitude: 4.65;
+		addFixed: #optimalRange magnitude: 11;
+		yourself
 ]

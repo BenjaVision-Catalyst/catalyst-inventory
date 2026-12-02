@@ -163,55 +163,61 @@ requested tier alongside the existing attribute and talent requests.
 
 Load the `CatalystGearThatGame` group to work on the catalog in GT.
 `CGThatGameCatalog buildCatalog` builds and validates a fresh catalog from
-source. Add and version definitions in the builder, in dependency order.
-The builder uses the same `CGCatalog` messages available in a Playground,
-where you can try a definition against a built catalog before adding it to
-source. Use the domain object's setters inside the configuration block.
+source. Add each definition as a method in its authoring class. For example,
+the `healthDamage` method in `CGThatGameAttributes` defines a shared attribute.
 
 ```smalltalk
-| catalog rifleType damage weapon |
-catalog := CGThatGameCatalog buildCatalog.
-rifleType := catalog named: 'Assault Rifle' among: catalog itemTypes.
-damage := catalog named: 'Weapon Damage' among: catalog attributes.
-weapon := catalog define: CGWeapon named: 'Example Rifle' configure: [ :definition |
-	definition
-		type: rifleType;
-		attributeLayout: (CGAttributeLayout
-			fixed: { CGAttributeValue attribute: damage magnitude: 100 }
-			major: #()
-			minor: #()) ].
-catalog validate.
-weapon
+healthDamage
+	<attributeDefinition>
+	^ CGAttribute new label: 'Health Damage'; unit: #fraction; yourself
 ```
 
-`define:named:configure:` answers the registered object. Keep that object
-when other definitions need it, or select it from an Inspector. `named:among:`
-is a Playground lookup. A missing or ambiguous name raises an error. Items
-can be narrowed to a type with `itemsOfType:`. A stat rule can be retrieved
-with `statRuleFor:`, passing the catalog attribute object.
+A base weapon family declares the attributes its items inherit. For
+example, `CGThatGameAssaultRifles` defines its type and each of its weapons
+in separate methods.
+
+```smalltalk
+assaultRifle
+	<itemTypeDefinition>
+	^ self baseWeaponType
+		label: 'Assault Rifle';
+		addFixed: #headshotDamage magnitude: 0.55;
+		addMajor: #healthDamage maximum: 0.21;
+		yourself
+
+acr
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'ACR';
+		type: #assaultRifle;
+		addFixed: #weaponDamage magnitude: 58896.5;
+		addFixed: #rateOfFire magnitude: 650;
+		addFixed: #magazineCapacity magnitude: 30;
+		addFixed: #reloadTime magnitude: 1.91;
+		addFixed: #optimalRange magnitude: 31;
+		yourself
+```
+
+The builder discovers tagged methods in the classes listed in
+`CGThatGameCatalog class>>definitionSources`. It binds each method selector
+to the object it builds, so `#healthDamage` resolves to that build's shared
+attribute and `#assaultRifle` resolves to its weapon type. Names must be
+unique in a build. Unknown and duplicate names report the source method.
+The lookup exists during the build. The catalog receives completed objects
+with direct references and validates the resulting definitions.
+
+Use `CGPoolSpec` with `<poolDefinition>` for shared attributes or talents,
+and `<itemPoolDefinition>` for pools that reference items. Factory
+attachments are authored with `<modDefinition>`, then referenced from the
+item's socket by name. For an ordinary option such as an Auxiliary flag,
+`configure:` receives the new type or item and uses its existing setters.
 
 `validationErrors` lists catalog issues, and `validate` raises with the
 complete list. ThatGame revalidates at publication before sealing the
 definitions and switching the server's active release. Record migration
 evidence and assumptions in the
 [ThatGame migration ledger](docs/thatgame-catalog-migration.md).
-
-### Base weapon definitions
-
-Add one method per weapon to its family class in `BVC-Gear-ThatGame`.
-For example, a new assault rifle belongs in `CGThatGameAssaultRifles`.
-The builder discovers methods tagged `<weaponDefinition>` and runs them
-in selector order. The helper passes the weapon to the catalog API with
-its family's shared attribute layout. The family's `attributeLayout`
-declares fixed values, eligible attributes and slot maximums. The item
-factory uses that layout when generating carried items.
-
-```smalltalk
-exampleRifle
-	<weaponDefinition>
-	^ self defineWeapon: 'Example Rifle' damage: 100 rpm: 600
-		magazine: 30 reload: 2 range: 25
-```
 
 ## Catalyst Gear catalog releases
 

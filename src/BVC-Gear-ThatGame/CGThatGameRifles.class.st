@@ -10,289 +10,355 @@ Class {
 
 { #category : 'weapons' }
 CGThatGameRifles >> acrSs [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'ACR SS'
-		damage: 101828
-		rpm: 420
-		magazine: 30
-		reload: 2.63
-		range: 45
-]
-
-{ #category : 'catalog building' }
-CGThatGameRifles >> attributeLayout [
-	^ attributes
-		layoutWithInnateHeadshotDamage: 0.80
-		classAttribute: 'Critical Hit Damage'
-		maximum: 0.34
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'ACR SS';
+		type: #rifle;
+		addFixed: #weaponDamage magnitude: 101828;
+		addFixed: #rateOfFire magnitude: 420;
+		addFixed: #magazineCapacity magnitude: 30;
+		addFixed: #reloadTime magnitude: 2.63;
+		addFixed: #optimalRange magnitude: 45;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameRifles >> classicM1a [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'Classic M1A'
-		damage: 231346
-		rpm: 180
-		magazine: 10
-		reload: 2.6
-		range: 60
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'Classic M1A';
+		type: #rifle;
+		addFixed: #weaponDamage magnitude: 231346;
+		addFixed: #rateOfFire magnitude: 180;
+		addFixed: #magazineCapacity magnitude: 10;
+		addFixed: #reloadTime magnitude: 2.6;
+		addFixed: #optimalRange magnitude: 60;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameRifles >> leverAction1886 [
-	<weaponDefinition>
-	^ self
-		defineWeapon: '1886'
-		damage: 386988.5
-		rpm: 100
-		magazine: 8
-		reload: 3.46
-		range: 35
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: '1886';
+		type: #rifle;
+		addFixed: #weaponDamage magnitude: 386988.5;
+		addFixed: #rateOfFire magnitude: 100;
+		addFixed: #magazineCapacity magnitude: 8;
+		addFixed: #reloadTime magnitude: 3.46;
+		addFixed: #optimalRange magnitude: 35;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameRifles >> lightweightM4 [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'Lightweight M4'
-		damage: 107257.5
-		rpm: 360
-		magazine: 30
-		reload: 2.03
-		range: 55
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'Lightweight M4';
+		type: #rifle;
+		addFixed: #weaponDamage magnitude: 107257.5;
+		addFixed: #rateOfFire magnitude: 360;
+		addFixed: #magazineCapacity magnitude: 30;
+		addFixed: #reloadTime magnitude: 2.03;
+		addFixed: #optimalRange magnitude: 55;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameRifles >> lvoaC [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'LVOA-C'
-		damage: 100615
-		rpm: 380
-		magazine: 30
-		reload: 2.08
-		range: 55
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'LVOA-C';
+		type: #rifle;
+		addFixed: #weaponDamage magnitude: 100615;
+		addFixed: #rateOfFire magnitude: 380;
+		addFixed: #magazineCapacity magnitude: 30;
+		addFixed: #reloadTime magnitude: 2.08;
+		addFixed: #optimalRange magnitude: 55;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameRifles >> lvoaCReplica [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'LVOA-C Replica'
-		damage: 100615
-		rpm: 380
-		magazine: 30
-		reload: 2.08
-		range: 55
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'LVOA-C Replica';
+		type: #rifle;
+		addFixed: #weaponDamage magnitude: 100615;
+		addFixed: #rateOfFire magnitude: 380;
+		addFixed: #magazineCapacity magnitude: 30;
+		addFixed: #reloadTime magnitude: 2.08;
+		addFixed: #optimalRange magnitude: 55;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameRifles >> m16a2 [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'M16A2'
-		damage: 106971
-		rpm: 400
-		magazine: 30
-		reload: 2.44
-		range: 50
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'M16A2';
+		type: #rifle;
+		addFixed: #weaponDamage magnitude: 106971;
+		addFixed: #rateOfFire magnitude: 400;
+		addFixed: #magazineCapacity magnitude: 30;
+		addFixed: #reloadTime magnitude: 2.44;
+		addFixed: #optimalRange magnitude: 50;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameRifles >> m16a2Replica [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'M16A2 Replica'
-		damage: 106971
-		rpm: 400
-		magazine: 30
-		reload: 2.44
-		range: 50
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'M16A2 Replica';
+		type: #rifle;
+		addFixed: #weaponDamage magnitude: 106971;
+		addFixed: #rateOfFire magnitude: 400;
+		addFixed: #magazineCapacity magnitude: 30;
+		addFixed: #reloadTime magnitude: 2.44;
+		addFixed: #optimalRange magnitude: 50;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameRifles >> m1aCqb [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'M1A CQB'
-		damage: 129179.5
-		rpm: 320
-		magazine: 10
-		reload: 2.32
-		range: 60
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'M1A CQB';
+		type: #rifle;
+		addFixed: #weaponDamage magnitude: 129179.5;
+		addFixed: #rateOfFire magnitude: 320;
+		addFixed: #magazineCapacity magnitude: 10;
+		addFixed: #reloadTime magnitude: 2.32;
+		addFixed: #optimalRange magnitude: 60;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameRifles >> m1aCqbReplica [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'M1A CQB Replica'
-		damage: 129179.5
-		rpm: 320
-		magazine: 10
-		reload: 2.32
-		range: 60
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'M1A CQB Replica';
+		type: #rifle;
+		addFixed: #weaponDamage magnitude: 129179.5;
+		addFixed: #rateOfFire magnitude: 320;
+		addFixed: #magazineCapacity magnitude: 10;
+		addFixed: #reloadTime magnitude: 2.32;
+		addFixed: #optimalRange magnitude: 60;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameRifles >> militaryMk17 [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'Military MK17'
-		damage: 145850
-		rpm: 275
-		magazine: 10
-		reload: 2.45
-		range: 55
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'Military MK17';
+		type: #rifle;
+		addFixed: #weaponDamage magnitude: 145850;
+		addFixed: #rateOfFire magnitude: 275;
+		addFixed: #magazineCapacity magnitude: 10;
+		addFixed: #reloadTime magnitude: 2.45;
+		addFixed: #optimalRange magnitude: 55;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameRifles >> policeMk17 [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'Police MK17'
-		damage: 145850
-		rpm: 275
-		magazine: 10
-		reload: 2.45
-		range: 55
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'Police MK17';
+		type: #rifle;
+		addFixed: #weaponDamage magnitude: 145850;
+		addFixed: #rateOfFire magnitude: 275;
+		addFixed: #magazineCapacity magnitude: 10;
+		addFixed: #reloadTime magnitude: 2.45;
+		addFixed: #optimalRange magnitude: 55;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameRifles >> policeMk17Replica [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'Police MK17 Replica'
-		damage: 145850
-		rpm: 275
-		magazine: 10
-		reload: 2.45
-		range: 55
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'Police MK17 Replica';
+		type: #rifle;
+		addFixed: #weaponDamage magnitude: 145850;
+		addFixed: #rateOfFire magnitude: 275;
+		addFixed: #magazineCapacity magnitude: 10;
+		addFixed: #reloadTime magnitude: 2.45;
+		addFixed: #optimalRange magnitude: 55;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameRifles >> resoluteMk47 [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'Resolute Mk47'
-		damage: 124901
-		rpm: 300
-		magazine: 30
-		reload: 1.94
-		range: 55
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'Resolute Mk47';
+		type: #rifle;
+		addFixed: #weaponDamage magnitude: 124901;
+		addFixed: #rateOfFire magnitude: 300;
+		addFixed: #magazineCapacity magnitude: 30;
+		addFixed: #reloadTime magnitude: 1.94;
+		addFixed: #optimalRange magnitude: 55;
+		yourself
+]
+
+{ #category : 'weapon type' }
+CGThatGameRifles >> rifle [
+	<itemTypeDefinition>
+	^ self baseWeaponType
+		label: 'Rifle';
+		addFixed: #headshotDamage magnitude: 0.80;
+		addMajor: #criticalHitDamage maximum: 0.34;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameRifles >> sig716 [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'SIG 716'
-		damage: 121258
-		rpm: 320
-		magazine: 20
-		reload: 2.68
-		range: 45
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'SIG 716';
+		type: #rifle;
+		addFixed: #weaponDamage magnitude: 121258;
+		addFixed: #rateOfFire magnitude: 320;
+		addFixed: #magazineCapacity magnitude: 20;
+		addFixed: #reloadTime magnitude: 2.68;
+		addFixed: #optimalRange magnitude: 45;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameRifles >> sig716Cqb [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'SIG 716 CQB'
-		damage: 125865
-		rpm: 320
-		magazine: 20
-		reload: 2.63
-		range: 45
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'SIG 716 CQB';
+		type: #rifle;
+		addFixed: #weaponDamage magnitude: 125865;
+		addFixed: #rateOfFire magnitude: 320;
+		addFixed: #magazineCapacity magnitude: 20;
+		addFixed: #reloadTime magnitude: 2.63;
+		addFixed: #optimalRange magnitude: 45;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameRifles >> sig716Replica [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'SIG 716 Replica'
-		damage: 121258
-		rpm: 320
-		magazine: 20
-		reload: 2.68
-		range: 45
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'SIG 716 Replica';
+		type: #rifle;
+		addFixed: #weaponDamage magnitude: 121258;
+		addFixed: #rateOfFire magnitude: 320;
+		addFixed: #magazineCapacity magnitude: 20;
+		addFixed: #reloadTime magnitude: 2.68;
+		addFixed: #optimalRange magnitude: 45;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameRifles >> socomM1a [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'Socom M1A'
-		damage: 129179.5
-		rpm: 320
-		magazine: 10
-		reload: 2.32
-		range: 60
-]
-
-{ #category : 'catalog building' }
-CGThatGameRifles >> typeName [
-	^ 'Rifle'
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'Socom M1A';
+		type: #rifle;
+		addFixed: #weaponDamage magnitude: 129179.5;
+		addFixed: #rateOfFire magnitude: 320;
+		addFixed: #magazineCapacity magnitude: 10;
+		addFixed: #reloadTime magnitude: 2.32;
+		addFixed: #optimalRange magnitude: 60;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameRifles >> uic15Mod2 [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'UIC15 MOD2'
-		damage: 150316
-		rpm: 240
-		magazine: 30
-		reload: 1.73
-		range: 60
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'UIC15 MOD2';
+		type: #rifle;
+		addFixed: #weaponDamage magnitude: 150316;
+		addFixed: #rateOfFire magnitude: 240;
+		addFixed: #magazineCapacity magnitude: 30;
+		addFixed: #reloadTime magnitude: 1.73;
+		addFixed: #optimalRange magnitude: 60;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameRifles >> urbanMdr [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'Urban MDR'
-		damage: 102970
-		rpm: 380
-		magazine: 20
-		reload: 2.85
-		range: 60
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'Urban MDR';
+		type: #rifle;
+		addFixed: #weaponDamage magnitude: 102970;
+		addFixed: #rateOfFire magnitude: 380;
+		addFixed: #magazineCapacity magnitude: 20;
+		addFixed: #reloadTime magnitude: 2.85;
+		addFixed: #optimalRange magnitude: 60;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameRifles >> urbanMdrReplica [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'Urban MDR Replica'
-		damage: 102970
-		rpm: 380
-		magazine: 20
-		reload: 2.85
-		range: 60
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'Urban MDR Replica';
+		type: #rifle;
+		addFixed: #weaponDamage magnitude: 102970;
+		addFixed: #rateOfFire magnitude: 380;
+		addFixed: #magazineCapacity magnitude: 20;
+		addFixed: #reloadTime magnitude: 2.85;
+		addFixed: #optimalRange magnitude: 60;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameRifles >> usc45Acp [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'USC .45 ACP'
-		damage: 97742.5
-		rpm: 420
-		magazine: 20
-		reload: 2.88
-		range: 55
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'USC .45 ACP';
+		type: #rifle;
+		addFixed: #weaponDamage magnitude: 97742.5;
+		addFixed: #rateOfFire magnitude: 420;
+		addFixed: #magazineCapacity magnitude: 20;
+		addFixed: #reloadTime magnitude: 2.88;
+		addFixed: #optimalRange magnitude: 55;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGameRifles >> usc45AcpReplica [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'USC .45 ACP Replica'
-		damage: 97742.5
-		rpm: 420
-		magazine: 20
-		reload: 2.88
-		range: 55
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'USC .45 ACP Replica';
+		type: #rifle;
+		addFixed: #weaponDamage magnitude: 97742.5;
+		addFixed: #rateOfFire magnitude: 420;
+		addFixed: #magazineCapacity magnitude: 20;
+		addFixed: #reloadTime magnitude: 2.88;
+		addFixed: #optimalRange magnitude: 55;
+		yourself
 ]

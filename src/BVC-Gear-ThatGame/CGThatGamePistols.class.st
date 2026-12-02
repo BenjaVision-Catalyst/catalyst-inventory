@@ -8,300 +8,372 @@ Class {
 	#package : 'BVC-Gear-ThatGame'
 }
 
-{ #category : 'catalog building' }
-CGThatGamePistols >> attributeLayout [
-	^ attributes layoutWithInnateHeadshotDamage: 1.0
-]
-
 { #category : 'weapons' }
 CGThatGamePistols >> customPf45 [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'Custom PF45'
-		damage: 93962.5
-		rpm: 370
-		magazine: 10
-		reload: 1.77
-		range: 14
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'Custom PF45';
+		type: #pistol;
+		addFixed: #weaponDamage magnitude: 93962.5;
+		addFixed: #rateOfFire magnitude: 370;
+		addFixed: #magazineCapacity magnitude: 10;
+		addFixed: #reloadTime magnitude: 1.77;
+		addFixed: #optimalRange magnitude: 14;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGamePistols >> d50 [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'D50'
-		damage: 189171.5
-		rpm: 200
-		magazine: 8
-		reload: 2.24
-		range: 18
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'D50';
+		type: #pistol;
+		addFixed: #weaponDamage magnitude: 189171.5;
+		addFixed: #rateOfFire magnitude: 200;
+		addFixed: #magazineCapacity magnitude: 8;
+		addFixed: #reloadTime magnitude: 2.24;
+		addFixed: #optimalRange magnitude: 18;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGamePistols >> diceros [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'Diceros'
-		damage: 204803
-		rpm: 180
-		magazine: 6
-		reload: 2
-		range: 18
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'Diceros';
+		type: #pistol;
+		addFixed: #weaponDamage magnitude: 204803;
+		addFixed: #rateOfFire magnitude: 180;
+		addFixed: #magazineCapacity magnitude: 6;
+		addFixed: #reloadTime magnitude: 2;
+		addFixed: #optimalRange magnitude: 18;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGamePistols >> dicerosReplica [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'Diceros Replica'
-		damage: 204803
-		rpm: 180
-		magazine: 6
-		reload: 2
-		range: 18
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'Diceros Replica';
+		type: #pistol;
+		addFixed: #weaponDamage magnitude: 204803;
+		addFixed: #rateOfFire magnitude: 180;
+		addFixed: #magazineCapacity magnitude: 6;
+		addFixed: #reloadTime magnitude: 2;
+		addFixed: #optimalRange magnitude: 18;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGamePistols >> firstWavePf45 [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'First Wave PF45'
-		damage: 100727.5
-		rpm: 370
-		magazine: 10
-		reload: 1.74
-		range: 14
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'First Wave PF45';
+		type: #pistol;
+		addFixed: #weaponDamage magnitude: 100727.5;
+		addFixed: #rateOfFire magnitude: 370;
+		addFixed: #magazineCapacity magnitude: 10;
+		addFixed: #reloadTime magnitude: 1.74;
+		addFixed: #optimalRange magnitude: 14;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGamePistols >> kard45 [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'Kard-45'
-		damage: 114267
-		rpm: 310
-		magazine: 10
-		reload: 1.71
-		range: 12
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'Kard-45';
+		type: #pistol;
+		addFixed: #weaponDamage magnitude: 114267;
+		addFixed: #rateOfFire magnitude: 310;
+		addFixed: #magazineCapacity magnitude: 10;
+		addFixed: #reloadTime magnitude: 1.71;
+		addFixed: #optimalRange magnitude: 12;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGamePistols >> m1911 [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'M1911'
-		damage: 129884.5
-		rpm: 310
-		magazine: 7
-		reload: 2.24
-		range: 12
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'M1911';
+		type: #pistol;
+		addFixed: #weaponDamage magnitude: 129884.5;
+		addFixed: #rateOfFire magnitude: 310;
+		addFixed: #magazineCapacity magnitude: 7;
+		addFixed: #reloadTime magnitude: 2.24;
+		addFixed: #optimalRange magnitude: 12;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGamePistols >> m45a1 [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'M45A1'
-		damage: 117435.5
-		rpm: 310
-		magazine: 7
-		reload: 2.33
-		range: 12
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'M45A1';
+		type: #pistol;
+		addFixed: #weaponDamage magnitude: 117435.5;
+		addFixed: #rateOfFire magnitude: 310;
+		addFixed: #magazineCapacity magnitude: 7;
+		addFixed: #reloadTime magnitude: 2.33;
+		addFixed: #optimalRange magnitude: 12;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGamePistols >> magnum586 [
-	<weaponDefinition>
-	^ self
-		defineWeapon: '586 Magnum'
-		damage: 233278
-		rpm: 160
-		magazine: 6
-		reload: 2.54
-		range: 16
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: '586 Magnum';
+		type: #pistol;
+		addFixed: #weaponDamage magnitude: 233278;
+		addFixed: #rateOfFire magnitude: 160;
+		addFixed: #magazineCapacity magnitude: 6;
+		addFixed: #reloadTime magnitude: 2.54;
+		addFixed: #optimalRange magnitude: 16;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGamePistols >> militaryM9 [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'Military M9'
-		damage: 102584.5
-		rpm: 350
-		magazine: 15
-		reload: 1.9
-		range: 16
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'Military M9';
+		type: #pistol;
+		addFixed: #weaponDamage magnitude: 102584.5;
+		addFixed: #rateOfFire magnitude: 350;
+		addFixed: #magazineCapacity magnitude: 15;
+		addFixed: #reloadTime magnitude: 1.9;
+		addFixed: #optimalRange magnitude: 16;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGamePistols >> militaryM9Replica [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'Military M9 Replica'
-		damage: 102584.5
-		rpm: 350
-		magazine: 15
-		reload: 1.9
-		range: 16
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'Military M9 Replica';
+		type: #pistol;
+		addFixed: #weaponDamage magnitude: 102584.5;
+		addFixed: #rateOfFire magnitude: 350;
+		addFixed: #magazineCapacity magnitude: 15;
+		addFixed: #reloadTime magnitude: 1.9;
+		addFixed: #optimalRange magnitude: 16;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGamePistols >> officersM9A1 [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'Officer''s M9 A1'
-		damage: 95697.5
-		rpm: 350
-		magazine: 15
-		reload: 1.96
-		range: 16
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'Officer''s M9 A1';
+		type: #pistol;
+		addFixed: #weaponDamage magnitude: 95697.5;
+		addFixed: #rateOfFire magnitude: 350;
+		addFixed: #magazineCapacity magnitude: 15;
+		addFixed: #reloadTime magnitude: 1.96;
+		addFixed: #optimalRange magnitude: 16;
+		yourself
+]
+
+{ #category : 'weapon type' }
+CGThatGamePistols >> pistol [
+	<itemTypeDefinition>
+	^ self baseWeaponType
+		label: 'Pistol';
+		addFixed: #headshotDamage magnitude: 1.0;
+		configure: [ :type | type auxiliary: true ];
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGamePistols >> pistol93R [
-	<weaponDefinition>
-	^ self
-		defineWeapon: '93R'
-		damage: 52977.5
-		rpm: 700
-		magazine: 20
-		reload: 1.71
-		range: 12
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: '93R';
+		type: #pistol;
+		addFixed: #weaponDamage magnitude: 52977.5;
+		addFixed: #rateOfFire magnitude: 700;
+		addFixed: #magazineCapacity magnitude: 20;
+		addFixed: #reloadTime magnitude: 1.71;
+		addFixed: #optimalRange magnitude: 12;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGamePistols >> police686Magnum [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'Police 686 Magnum'
-		damage: 233278
-		rpm: 160
-		magazine: 6
-		reload: 2.54
-		range: 16
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'Police 686 Magnum';
+		type: #pistol;
+		addFixed: #weaponDamage magnitude: 233278;
+		addFixed: #rateOfFire magnitude: 160;
+		addFixed: #magazineCapacity magnitude: 6;
+		addFixed: #reloadTime magnitude: 2.54;
+		addFixed: #optimalRange magnitude: 16;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGamePistols >> police686MagnumReplica [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'Police 686 Magnum Replica'
-		damage: 233278
-		rpm: 160
-		magazine: 6
-		reload: 2.54
-		range: 16
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'Police 686 Magnum Replica';
+		type: #pistol;
+		addFixed: #weaponDamage magnitude: 233278;
+		addFixed: #rateOfFire magnitude: 160;
+		addFixed: #magazineCapacity magnitude: 6;
+		addFixed: #reloadTime magnitude: 2.54;
+		addFixed: #optimalRange magnitude: 16;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGamePistols >> px4StormTypeF [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'Px4 Storm Type F'
-		damage: 91692
-		rpm: 380
-		magazine: 14
-		reload: 1.63
-		range: 12
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'Px4 Storm Type F';
+		type: #pistol;
+		addFixed: #weaponDamage magnitude: 91692;
+		addFixed: #rateOfFire magnitude: 380;
+		addFixed: #magazineCapacity magnitude: 14;
+		addFixed: #reloadTime magnitude: 1.63;
+		addFixed: #optimalRange magnitude: 12;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGamePistols >> px4StormTypeT [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'Px4 Storm Type T'
-		damage: 91692
-		rpm: 380
-		magazine: 14
-		reload: 1.63
-		range: 12
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'Px4 Storm Type T';
+		type: #pistol;
+		addFixed: #weaponDamage magnitude: 91692;
+		addFixed: #rateOfFire magnitude: 380;
+		addFixed: #magazineCapacity magnitude: 14;
+		addFixed: #reloadTime magnitude: 1.63;
+		addFixed: #optimalRange magnitude: 12;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGamePistols >> px4StormTypeTReplica [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'Px4 Storm Type T Replica'
-		damage: 91692
-		rpm: 380
-		magazine: 14
-		reload: 1.63
-		range: 12
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'Px4 Storm Type T Replica';
+		type: #pistol;
+		addFixed: #weaponDamage magnitude: 91692;
+		addFixed: #rateOfFire magnitude: 380;
+		addFixed: #magazineCapacity magnitude: 14;
+		addFixed: #reloadTime magnitude: 1.63;
+		addFixed: #optimalRange magnitude: 12;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGamePistols >> snubnosedDiceros [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'Snubnosed Diceros'
-		damage: 211295
-		rpm: 180
-		magazine: 6
-		reload: 1.98
-		range: 18
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'Snubnosed Diceros';
+		type: #pistol;
+		addFixed: #weaponDamage magnitude: 211295;
+		addFixed: #rateOfFire magnitude: 180;
+		addFixed: #magazineCapacity magnitude: 6;
+		addFixed: #reloadTime magnitude: 1.98;
+		addFixed: #optimalRange magnitude: 18;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGamePistols >> tacticalM1911 [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'Tactical M1911'
-		damage: 117435.5
-		rpm: 310
-		magazine: 7
-		reload: 2.33
-		range: 12
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'Tactical M1911';
+		type: #pistol;
+		addFixed: #weaponDamage magnitude: 117435.5;
+		addFixed: #rateOfFire magnitude: 310;
+		addFixed: #magazineCapacity magnitude: 7;
+		addFixed: #reloadTime magnitude: 2.33;
+		addFixed: #optimalRange magnitude: 12;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGamePistols >> tacticalM1911Replica [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'Tactical M1911 Replica'
-		damage: 117435.5
-		rpm: 310
-		magazine: 7
-		reload: 2.33
-		range: 12
-]
-
-{ #category : 'catalog building' }
-CGThatGamePistols >> typeName [
-	^ 'Pistol'
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'Tactical M1911 Replica';
+		type: #pistol;
+		addFixed: #weaponDamage magnitude: 117435.5;
+		addFixed: #rateOfFire magnitude: 310;
+		addFixed: #magazineCapacity magnitude: 7;
+		addFixed: #reloadTime magnitude: 2.33;
+		addFixed: #optimalRange magnitude: 12;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGamePistols >> x45 [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'X-45'
-		damage: 88321
-		rpm: 400
-		magazine: 15
-		reload: 1.99
-		range: 16
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'X-45';
+		type: #pistol;
+		addFixed: #weaponDamage magnitude: 88321;
+		addFixed: #rateOfFire magnitude: 400;
+		addFixed: #magazineCapacity magnitude: 15;
+		addFixed: #reloadTime magnitude: 1.99;
+		addFixed: #optimalRange magnitude: 16;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGamePistols >> x45Tactical [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'X-45 Tactical'
-		damage: 88321
-		rpm: 400
-		magazine: 15
-		reload: 1.99
-		range: 16
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'X-45 Tactical';
+		type: #pistol;
+		addFixed: #weaponDamage magnitude: 88321;
+		addFixed: #rateOfFire magnitude: 400;
+		addFixed: #magazineCapacity magnitude: 15;
+		addFixed: #reloadTime magnitude: 1.99;
+		addFixed: #optimalRange magnitude: 16;
+		yourself
 ]
 
 { #category : 'weapons' }
 CGThatGamePistols >> x45TacticalReplica [
-	<weaponDefinition>
-	^ self
-		defineWeapon: 'X-45 Tactical Replica'
-		damage: 88321
-		rpm: 400
-		magazine: 15
-		reload: 1.99
-		range: 16
+	<itemDefinition>
+	^ CGItemSpec new
+		itemClass: CGWeapon;
+		label: 'X-45 Tactical Replica';
+		type: #pistol;
+		addFixed: #weaponDamage magnitude: 88321;
+		addFixed: #rateOfFire magnitude: 400;
+		addFixed: #magazineCapacity magnitude: 15;
+		addFixed: #reloadTime magnitude: 1.99;
+		addFixed: #optimalRange magnitude: 16;
+		yourself
 ]

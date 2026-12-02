@@ -1,0 +1,85 @@
+"
+The source declaration shared by item types and items. Attribute names are resolved by the catalog builder.
+"
+Class {
+	#name : 'CGEquipmentSpec',
+	#superclass : 'CFObject',
+	#instVars : [
+		'label',
+		'fixedAttributes',
+		'majorSlots',
+		'minorSlots',
+		'configuration'
+	],
+	#category : 'BVC-Gear-Model',
+	#package : 'BVC-Gear-Model'
+}
+
+{ #category : 'attributes' }
+CGEquipmentSpec >> addFixed: anAttributeName magnitude: aMagnitude [
+	fixedAttributes add: anAttributeName -> aMagnitude
+]
+
+{ #category : 'attributes' }
+CGEquipmentSpec >> addMajor: anAttributeName maximum: aMaximum [
+	majorSlots
+		add: (CGAttributeSlotSpec attribute: anAttributeName maximum: aMaximum)
+]
+
+{ #category : 'attributes' }
+CGEquipmentSpec >> addMinor: anAttributeName maximum: aMaximum [
+	minorSlots
+		add: (CGAttributeSlotSpec attribute: anAttributeName maximum: aMaximum)
+]
+
+{ #category : 'attributes' }
+CGEquipmentSpec >> addMinorPool: aPoolName maximums: attributeMaximums excludingMajor: aBoolean [
+	minorSlots
+		add: (CGAttributeSlotSpec
+				pool: aPoolName
+				maximums: attributeMaximums
+				excludingMajor: aBoolean)
+]
+
+{ #category : 'configuring' }
+CGEquipmentSpec >> configure: aBlock [
+	configuration := aBlock
+]
+
+{ #category : 'building' }
+CGEquipmentSpec >> configureDefinition: aDefinition [
+	configuration ifNotNil: [ :block | block value: aDefinition ]
+]
+
+{ #category : 'accessing' }
+CGEquipmentSpec >> fixedAttributes [
+	^ fixedAttributes copy
+]
+
+{ #category : 'initialization' }
+CGEquipmentSpec >> initialize [
+	super initialize.
+	fixedAttributes := OrderedCollection new.
+	majorSlots := OrderedCollection new.
+	minorSlots := OrderedCollection new
+]
+
+{ #category : 'accessing' }
+CGEquipmentSpec >> label [
+	^ label
+]
+
+{ #category : 'accessing' }
+CGEquipmentSpec >> label: aValue [
+	label := aValue
+]
+
+{ #category : 'accessing' }
+CGEquipmentSpec >> majorSlots [
+	^ majorSlots copy
+]
+
+{ #category : 'accessing' }
+CGEquipmentSpec >> minorSlots [
+	^ minorSlots copy
+]

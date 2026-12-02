@@ -1,117 +1,21 @@
 "
-Builds ThatGame base weapons from the tagged definitions in each weapon family.
+Declares the common attributes and gameplay defaults shared by ThatGame base weapon types.
 "
 Class {
 	#name : 'CGThatGameBaseWeapons',
 	#superclass : 'Object',
-	#instVars : [
-		'catalog',
-		'attributes',
-		'weaponType'
-	],
 	#category : 'BVC-Gear-ThatGame',
 	#package : 'BVC-Gear-ThatGame'
 }
 
-{ #category : 'catalog building' }
-CGThatGameBaseWeapons class >> defineIn: aCatalog [
-	| sharedAttributes |
-	sharedAttributes := CGThatGameWeaponAttributes new initializeIn: aCatalog.
-	{CGThatGameAssaultRifles.
-		CGThatGameLightMachineGuns.
-		CGThatGameSubmachineGuns.
-		CGThatGameShotguns.
-		CGThatGameRifles.
-		CGThatGameMarksmanRifles.
-		CGThatGamePistols}
-		do: [ :family | family new defineIn: aCatalog attributes: sharedAttributes ]
-]
-
-{ #category : 'catalog building' }
-CGThatGameBaseWeapons class >> weaponSelectors [
-	^ ((Pragma allNamed: #weaponDefinition in: self) collect: #methodSelector)
-		asSortedCollection
-]
-
-{ #category : 'catalog building' }
-CGThatGameBaseWeapons >> attributeLayout [
-	^ self subclassResponsibility
-]
-
-{ #category : 'catalog building' }
-CGThatGameBaseWeapons >> defineIn: aCatalog attributes: sharedAttributes [
-	catalog := aCatalog.
-	attributes := sharedAttributes.
-	weaponType := catalog named: self typeName among: catalog itemTypes.
-	weaponType attributeLayout: self attributeLayout.
-	self class weaponSelectors do: [ :selector | self perform: selector ]
-]
-
-{ #category : 'weapon authoring' }
-CGThatGameBaseWeapons >> defineWeapon: aName damage: damagePerHit rpm: roundsPerMinute magazine: rounds reload: reloadSeconds range: optimalMetres [
-	^ self
-		defineWeapon: aName
-		damage: damagePerHit
-		rpm: roundsPerMinute
-		magazine: rounds
-		reload: reloadSeconds
-		range: optimalMetres
-		configure: [ :weapon |  ]
-]
-
-{ #category : 'weapon authoring' }
-CGThatGameBaseWeapons >> defineWeapon: aName damage: damagePerHit rpm: roundsPerMinute magazine: rounds reload: reloadSeconds range: optimalMetres configure: aBlock [
-	| layout |
-	layout := attributes
-			layoutFor: weaponType
-			damage: damagePerHit
-			rpm: roundsPerMinute
-			magazine: rounds
-			reload: reloadSeconds
-			range: optimalMetres.
-	^ catalog
-		define: CGWeapon
-		named: aName
-		configure: [ :weapon | 
-			weapon
-				type: weaponType;
-				attributeLayout: layout;
-				gameplayRules: {attributes damageRule}.
-			aBlock value: weapon ]
-]
-
-{ #category : 'weapon authoring' }
-CGThatGameBaseWeapons >> factorySocket: aMountName forMod: aModName stat: aStatName bonus: aMagnitude [
-	| interface modType mod stat |
-	stat := attributes named: aStatName.
-	interface := catalog define: CGSocketInterface named: aMountName.
-	modType := catalog
-			define: CGModificationType
-			named: aMountName
-			configure: [ :type | type socketInterfaces: {interface} ].
-	mod := catalog
-			define: CGMod
-			named: aModName
-			configure: [ :definition | 
-				definition
-					type: modType;
-					reusable: false;
-					attributeLayout: (CGAttributeLayout
-							fixed: {CGAttributeValue attribute: stat magnitude: aMagnitude}
-							major: #()
-							minor: #());
-					gameplayRules: {CGAttributeStatModifierRule
-								from: stat
-								to: stat
-								operation: #flat
-								group: nil
-								scope: CGStatScope equippedItem} ].
-	^ (CGItemSocket interface: interface fixedMod: mod)
-		label: aMountName;
+{ #category : 'weapon type' }
+CGThatGameBaseWeapons >> baseWeaponType [
+	^ CGItemTypeSpec new
+		typeClass: CGWeaponType;
+		addMajor: #weaponDamageBonus maximum: 0.15;
+		addMinorPool: #weaponMinorAttributes
+			maximums: CGThatGameAttributes weaponMinorMaximums
+			excludingMajor: true;
+		addItemRule: #weaponDamageBonusRule;
 		yourself
-]
-
-{ #category : 'catalog building' }
-CGThatGameBaseWeapons >> typeName [
-	^ self subclassResponsibility
 ]
