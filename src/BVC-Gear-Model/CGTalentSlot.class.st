@@ -41,6 +41,12 @@ CGTalentSlot >> acceptsTalent: aTalent [
 		ifNotNil: [ fixedTalent == aTalent ]
 ]
 
+{ #category : 'publishing' }
+CGTalentSlot >> catalogDependencies [
+	^ {fixedTalent.
+		talentPool}
+]
+
 { #category : 'accessing' }
 CGTalentSlot >> fixedTalent [
 	^ fixedTalent

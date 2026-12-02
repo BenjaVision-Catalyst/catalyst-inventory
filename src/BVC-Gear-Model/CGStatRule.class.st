@@ -107,6 +107,11 @@ CGStatRule >> capsDescription [
 		yourself
 ]
 
+{ #category : 'publishing' }
+CGStatRule >> catalogDependencies [
+	^ {attribute} , self groups , self caps
+]
+
 { #category : 'accessing' }
 CGStatRule >> groups [
 	^ groups copy

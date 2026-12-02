@@ -3,7 +3,7 @@ An independently authored talent with an applicability description and related t
 "
 Class {
 	#name : 'CGTalent',
-	#superclass : 'CFLabelledObject',
+	#superclass : 'CGLabelledCatalogDefinition',
 	#instVars : [
 		'scope',
 		'relatedTalents',
@@ -15,11 +15,17 @@ Class {
 
 { #category : 'relationships' }
 CGTalent >> addRelatedTalent: aTalent [
+	self requireCatalogDraft.
 	(aTalent isKindOf: CGTalent)
 		ifFalse: [ self error: 'Expected a related Gear talent' ].
 	(relatedTalents anySatisfy: [ :each | each == aTalent ])
 		ifFalse: [ relatedTalents add: aTalent ].
 	^ aTalent
+]
+
+{ #category : 'publishing' }
+CGTalent >> catalogDependencies [
+	^ self relatedTalents , self gameplayRules
 ]
 
 { #category : 'accessing' }
@@ -29,6 +35,7 @@ CGTalent >> gameplayRules [
 
 { #category : 'accessing' }
 CGTalent >> gameplayRules: someRules [
+	self requireCatalogDraft.
 	gameplayRules := CGGameplayRule validatedCopyOf: someRules
 ]
 
@@ -45,8 +52,15 @@ CGTalent >> gameplayRulesDescription [
 
 { #category : 'initialization' }
 CGTalent >> initialize [
+	self requireCatalogDraft.
 	super initialize.
 	relatedTalents := OrderedCollection new
+]
+
+{ #category : 'copying' }
+CGTalent >> postCopy [
+	super postCopy.
+	relatedTalents := relatedTalents copy
 ]
 
 { #category : 'accessing' }
@@ -73,6 +87,7 @@ CGTalent >> scope [
 
 { #category : 'accessing' }
 CGTalent >> scope: aDescription [
+	self requireCatalogDraft.
 	(aDescription isNil or: [ aDescription isString ])
 		ifFalse: [ self error: 'The talent scope must be a description' ].
 	scope := aDescription

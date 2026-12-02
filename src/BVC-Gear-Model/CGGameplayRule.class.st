@@ -3,7 +3,7 @@ An authored gameplay rule evaluated in the context of one equipped source.
 "
 Class {
 	#name : 'CGGameplayRule',
-	#superclass : 'CFObject',
+	#superclass : 'CGCatalogDefinition',
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
 }

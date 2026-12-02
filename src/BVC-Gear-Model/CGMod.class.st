@@ -34,6 +34,7 @@ CGMod >> reusable [
 
 { #category : 'accessing' }
 CGMod >> reusable: aBoolean [
+	self requireCatalogDraft.
 	(aBoolean == true or: [ aBoolean == false ])
 		ifFalse: [ self error: 'Reusable must be a Boolean' ].
 	reusable := aBoolean

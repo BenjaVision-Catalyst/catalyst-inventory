@@ -3,7 +3,7 @@ An authored Catalyst Gear item definition with a direct reference to its item ty
 "
 Class {
 	#name : 'CGItem',
-	#superclass : 'CFLabelledObject',
+	#superclass : 'CGLabelledCatalogDefinition',
 	#instVars : [
 		'type',
 		'attributeLayout',
@@ -43,6 +43,7 @@ CGItem >> allowedTiers [
 
 { #category : 'tiers' }
 CGItem >> allowedTiers: someTiers [
+	self requireCatalogDraft.
 	someTiers
 		ifNil: [ allowedTiers := nil.
 			^ self ].
@@ -72,6 +73,7 @@ CGItem >> attributeLayout [
 
 { #category : 'accessing' }
 CGItem >> attributeLayout: aLayout [
+	self requireCatalogDraft.
 	(aLayout isNil or: [ aLayout isKindOf: CGAttributeLayout ])
 		ifFalse: [ self error: 'Expected an attribute layout' ].
 	attributeLayout := aLayout
@@ -114,6 +116,16 @@ CGItem >> canSelectTalentsFor: someRequests [
 		and: [ someRequests allSatisfy: [ :request | self acceptsTalentRequest: request ] ]
 ]
 
+{ #category : 'publishing' }
+CGItem >> catalogDependencies [
+	^ {type.
+		attributeLayout.
+		setMembership.
+		requiredSpecialization.
+		expertiseDefinition} , self talentSlots , self sockets , self gameplayRules
+		, self allowedTiers
+]
+
 { #category : 'accessing' }
 CGItem >> classifiedSet [
 	^ (setMembership isKindOf: CGClassifiedSet) ifTrue: [ setMembership ]
@@ -142,6 +154,7 @@ CGItem >> gameplayRules [
 
 { #category : 'accessing' }
 CGItem >> gameplayRules: someRules [
+	self requireCatalogDraft.
 	gameplayRules := CGGameplayRule validatedCopyOf: someRules
 ]
 
@@ -189,6 +202,7 @@ CGItem >> maximumExpertiseLevel [
 
 { #category : 'accessing' }
 CGItem >> maximumExpertiseLevel: aLevel [
+	self requireCatalogDraft.
 	(aLevel isInteger and: [ aLevel >= 0 ])
 		ifFalse: [ self error: 'The maximum expertise level must be a nonnegative integer' ].
 	maximumExpertiseLevel := aLevel
@@ -271,6 +285,7 @@ CGItem >> requiredSpecialization [
 
 { #category : 'accessing' }
 CGItem >> requiredSpecialization: aSpecialization [
+	self requireCatalogDraft.
 	aSpecialization
 		ifNotNil: [ CGSpecialization validateReference: aSpecialization ].
 	requiredSpecialization := aSpecialization
@@ -299,6 +314,7 @@ CGItem >> setMembership [
 
 { #category : 'accessing' }
 CGItem >> setMembership: aSet [
+	self requireCatalogDraft.
 	(aSet isNil or: [ CGItemSet isMembership: aSet ])
 		ifFalse: [ self error: 'Expected a brand set or a classified set' ].
 	allowedTiers ifNotNil: [ self validateTiers: allowedTiers forSet: aSet ].
@@ -320,6 +336,7 @@ CGItem >> setMembershipDescription [
 { #category : 'progression' }
 CGItem >> shareExpertiseWith: anItem [
 	| definition |
+	self requireCatalogDraft.
 	definition := anItem expertiseDefinition.
 	expertiseDefinition := definition == self
 			ifTrue: [ nil ]
@@ -335,6 +352,7 @@ CGItem >> sockets [
 
 { #category : 'accessing' }
 CGItem >> sockets: someSockets [
+	self requireCatalogDraft.
 	sockets := someSockets ifNotNil: [ CGItemSocket validatedCopyOf: someSockets ]
 ]
 
@@ -358,6 +376,7 @@ CGItem >> talentSlots [
 
 { #category : 'accessing' }
 CGItem >> talentSlots: someSlots [
+	self requireCatalogDraft.
 	talentSlots := someSlots ifNotNil: [ CGTalentSlot validatedCopyOf: someSlots ]
 ]
 
@@ -379,6 +398,7 @@ CGItem >> type [
 
 { #category : 'accessing' }
 CGItem >> type: anItemType [
+	self requireCatalogDraft.
 	(anItemType isNil or: [ anItemType isKindOf: self class itemTypeClass ])
 		ifFalse: [ self error: 'Expected an item type of kind ' , self class itemTypeClass name ].
 	type := anItemType

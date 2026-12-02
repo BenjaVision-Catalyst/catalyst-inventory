@@ -34,6 +34,11 @@ CGAttributeLayout >> canSatisfyRequests: someRequests [
 	^ someRequests allSatisfy: [ :request | self canSatisfyRequest: request ]
 ]
 
+{ #category : 'publishing' }
+CGAttributeLayout >> catalogDependencies [
+	^ self fixedValues , self majorSlots , self minorSlots
+]
+
 { #category : 'accessing' }
 CGAttributeLayout >> fixedValues [
 	^ fixedValues copy

@@ -3,7 +3,7 @@ Holds the authoritative item definitions, item types, and reusable pools for a G
 "
 Class {
 	#name : 'CGCatalog',
-	#superclass : 'CFObject',
+	#superclass : 'CGCatalogDefinition',
 	#instVars : [
 		'itemTypes',
 		'items',
@@ -51,6 +51,12 @@ CGCatalog >> brandSetsDescription [
 		yourself
 ]
 
+{ #category : 'publishing' }
+CGCatalog >> catalogDependencies [
+	^ self items , self itemTypes , self pools , self attributes , self talents
+		, self itemSets , self specializations , self itemTiers
+]
+
 { #category : 'accessing' }
 CGCatalog >> classifiedSets [
 	^ self itemSets select: [ :itemSet | itemSet isKindOf: CGClassifiedSet ]
@@ -68,8 +74,29 @@ CGCatalog >> classifiedSetsDescription [
 		yourself
 ]
 
+{ #category : 'private - publishing' }
+CGCatalog >> collectCatalogDependenciesOf: aDefinition into: visited [
+	aDefinition ifNil: [ ^ self ].
+	(visited includes: aDefinition) ifTrue: [ ^ self ].
+	visited add: aDefinition.
+	(aDefinition respondsTo: #catalogDependencies)
+		ifTrue: [ aDefinition catalogDependencies
+				do: [ :dependency | self collectCatalogDependenciesOf: dependency into: visited ] ]
+]
+
+{ #category : 'testing' }
+CGCatalog >> includesItem: anItem [
+	^ items anySatisfy: [ :each | each == anItem ]
+]
+
+{ #category : 'testing' }
+CGCatalog >> includesPool: aPool [
+	^ pools anySatisfy: [ :each | each == aPool ]
+]
+
 { #category : 'initialization' }
 CGCatalog >> initialize [
+	self requireCatalogDraft.
 	super initialize.
 	itemTypes := OrderedCollection new.
 	items := OrderedCollection new.
@@ -182,9 +209,22 @@ CGCatalog >> poolsDescription [
 		yourself
 ]
 
+{ #category : 'copying' }
+CGCatalog >> postCopy [
+	super postCopy.
+	items := items copy.
+	itemTypes := itemTypes copy.
+	pools := pools copy.
+	attributes := attributes ifNotNil: #copy.
+	talents := talents ifNotNil: #copy.
+	itemSets := itemSets ifNotNil: #copy.
+	specializations := specializations ifNotNil: #copy
+]
+
 { #category : 'registration' }
 CGCatalog >> registerAttribute: anAttribute [
 	| definitions |
+	self requireCatalogDraft.
 	(anAttribute isKindOf: CGAttribute)
 		ifFalse: [ self error: 'Expected a Gear attribute' ].
 	definitions := attributes ifNil: [ attributes := OrderedCollection new ].
@@ -195,6 +235,7 @@ CGCatalog >> registerAttribute: anAttribute [
 
 { #category : 'registration' }
 CGCatalog >> registerItem: anItem [
+	self requireCatalogDraft.
 	(anItem isKindOf: CGItem) ifFalse: [ self error: 'Expected a Gear item' ].
 	self
 		registerItemType: (anItem type
@@ -207,6 +248,7 @@ CGCatalog >> registerItem: anItem [
 { #category : 'registration' }
 CGCatalog >> registerItemSet: anItemSet [
 	| definitions |
+	self requireCatalogDraft.
 	(CGItemSet isMembership: anItemSet)
 		ifFalse: [ self error: 'Expected a brand set or a classified set' ].
 	definitions := itemSets ifNil: [ itemSets := OrderedCollection new ].
@@ -217,6 +259,7 @@ CGCatalog >> registerItemSet: anItemSet [
 
 { #category : 'registration' }
 CGCatalog >> registerItemType: anItemType [
+	self requireCatalogDraft.
 	(anItemType isKindOf: CGItemType)
 		ifFalse: [ self error: 'Expected a Gear item type' ].
 	(itemTypes anySatisfy: [ :each | each == anItemType ])
@@ -226,6 +269,7 @@ CGCatalog >> registerItemType: anItemType [
 
 { #category : 'registration' }
 CGCatalog >> registerPool: aPool [
+	self requireCatalogDraft.
 	(aPool isKindOf: CGPool) ifFalse: [ self error: 'Expected a Gear pool' ].
 	(pools anySatisfy: [ :each | each == aPool ]) ifFalse: [ pools add: aPool ].
 	^ aPool
@@ -234,6 +278,7 @@ CGCatalog >> registerPool: aPool [
 { #category : 'registration' }
 CGCatalog >> registerSpecialization: aSpecialization [
 	| definitions |
+	self requireCatalogDraft.
 	CGSpecialization validateReference: aSpecialization.
 	definitions := specializations
 			ifNil: [ specializations := OrderedCollection new ].
@@ -245,11 +290,25 @@ CGCatalog >> registerSpecialization: aSpecialization [
 { #category : 'registration' }
 CGCatalog >> registerTalent: aTalent [
 	| definitions |
+	self requireCatalogDraft.
 	(aTalent isKindOf: CGTalent) ifFalse: [ self error: 'Expected a Gear talent' ].
 	definitions := talents ifNil: [ talents := OrderedCollection new ].
 	(definitions anySatisfy: [ :each | each == aTalent ])
 		ifFalse: [ definitions add: aTalent ].
 	^ aTalent
+]
+
+{ #category : 'publishing' }
+CGCatalog >> sealForRelease [
+	| visited |
+	self isCatalogSealed ifTrue: [ ^ self ].
+	visited := IdentitySet new.
+	self collectCatalogDependenciesOf: self into: visited.
+	visited
+		do: [ :definition | 
+			(definition respondsTo: #sealCatalogDefinition)
+				ifTrue: [ definition sealCatalogDefinition ] ].
+	^ self
 ]
 
 { #category : 'accessing' }

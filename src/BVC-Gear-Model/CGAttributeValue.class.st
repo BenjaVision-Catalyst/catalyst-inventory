@@ -41,6 +41,11 @@ CGAttributeValue >> attributeDescription [
 		yourself
 ]
 
+{ #category : 'publishing' }
+CGAttributeValue >> catalogDependencies [
+	^ {attribute}
+]
+
 { #category : 'initialization' }
 CGAttributeValue >> initializeAttribute: anAttribute magnitude: aMagnitude [
 	(anAttribute isKindOf: CGAttribute)

@@ -3,7 +3,7 @@ A shared calculation group whose percentage bonuses are added before applying it
 "
 Class {
 	#name : 'CGCalculationGroup',
-	#superclass : 'CFLabelledObject',
+	#superclass : 'CGLabelledCatalogDefinition',
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
 }

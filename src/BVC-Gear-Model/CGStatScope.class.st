@@ -53,6 +53,11 @@ CGStatScope class >> unrestricted [
 		localToOrigin: false
 ]
 
+{ #category : 'publishing' }
+CGStatScope >> catalogDependencies [
+	^ {sourceType}
+]
+
 { #category : 'testing' }
 CGStatScope >> includes: aContext sourceItem: anItem [
 	(self localToOrigin and: [ anItem isNil or: [ aContext sourceItem ~~ anItem ] ])

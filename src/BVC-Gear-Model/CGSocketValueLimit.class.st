@@ -45,6 +45,11 @@ CGSocketValueLimit >> attributeDescription [
 		yourself
 ]
 
+{ #category : 'publishing' }
+CGSocketValueLimit >> catalogDependencies [
+	^ {attribute}
+]
+
 { #category : 'initialization' }
 CGSocketValueLimit >> initializeAttribute: anAttribute minimum: aMinimum maximum: aMaximum [
 	(anAttribute isKindOf: CGAttribute)

@@ -28,6 +28,11 @@ CGStatCap >> applyTo: aValue [
 	^ maximum ifNil: [ bounded ] ifNotNil: [ bounded min: maximum ]
 ]
 
+{ #category : 'publishing' }
+CGStatCap >> catalogDependencies [
+	^ {stage}
+]
+
 { #category : 'initialization' }
 CGStatCap >> initializeStage: aStage minimum: aMinimum maximum: aMaximum [
 	((#(afterFlat final) includes: aStage)

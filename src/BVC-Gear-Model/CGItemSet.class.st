@@ -3,7 +3,7 @@ An authored set with bonuses granted at equipped piece counts.
 "
 Class {
 	#name : 'CGItemSet',
-	#superclass : 'CFLabelledObject',
+	#superclass : 'CGLabelledCatalogDefinition',
 	#instVars : [
 		'pieceBonuses'
 	],
@@ -21,6 +21,11 @@ CGItemSet >> bonusesForCount: pieceCount [
 	^ self pieceBonuses select: [ :bonus | bonus requiredPieces <= pieceCount ]
 ]
 
+{ #category : 'publishing' }
+CGItemSet >> catalogDependencies [
+	^ self pieceBonuses
+]
+
 { #category : 'accessing' }
 CGItemSet >> pieceBonuses [
 	^ pieceBonuses ifNil: [ #() ] ifNotNil: [ pieceBonuses copy ]
@@ -28,6 +33,7 @@ CGItemSet >> pieceBonuses [
 
 { #category : 'accessing' }
 CGItemSet >> pieceBonuses: someBonuses [
+	self requireCatalogDraft.
 	(someBonuses
 		allSatisfy: [ :bonus | (bonus isKindOf: CGSetBonus) and: [ bonus requiredPieces notNil ] ])
 		ifFalse: [ self error: 'Expected configured piece-count bonuses' ].

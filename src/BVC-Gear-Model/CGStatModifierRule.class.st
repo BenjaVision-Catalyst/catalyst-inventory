@@ -16,6 +16,11 @@ CGStatModifierRule class >> contributions: someContributions [
 	^ self new initializeContributions: someContributions
 ]
 
+{ #category : 'publishing' }
+CGStatModifierRule >> catalogDependencies [
+	^ self contributions
+]
+
 { #category : 'accessing' }
 CGStatModifierRule >> contributions [
 	^ contributions copy
@@ -40,6 +45,7 @@ CGStatModifierRule >> effectsFor: anEvent in: aBuild origin: anOrigin [
 
 { #category : 'initialization' }
 CGStatModifierRule >> initializeContributions: someContributions [
+	self requireCatalogDraft.
 	(someContributions allSatisfy: [ :each | each isKindOf: CGStatContribution ])
 		ifFalse: [ self error: 'Expected stat contributions' ].
 	contributions := someContributions asArray copy.

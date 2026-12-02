@@ -25,6 +25,14 @@ CGAttributeStatModifierRule class >> from: aSourceAttribute to: anAttribute oper
 		scope: aScope
 ]
 
+{ #category : 'publishing' }
+CGAttributeStatModifierRule >> catalogDependencies [
+	^ {sourceAttribute.
+		attribute.
+		group.
+		scope}
+]
+
 { #category : 'evaluating' }
 CGAttributeStatModifierRule >> effectsFor: anEvent in: aBuild origin: anOrigin [
 	^ #()
@@ -32,6 +40,7 @@ CGAttributeStatModifierRule >> effectsFor: anEvent in: aBuild origin: anOrigin [
 
 { #category : 'initialization' }
 CGAttributeStatModifierRule >> initializeFrom: aSourceAttribute to: anAttribute operation: anOperation group: aGroup scope: aScope [
+	self requireCatalogDraft.
 	(aSourceAttribute isKindOf: CGAttribute)
 		ifFalse: [ self error: 'Expected a Gear source attribute' ].
 	CGStatContribution

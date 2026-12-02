@@ -3,7 +3,7 @@ A reusable collection of catalog objects with requested and random draws.
 "
 Class {
 	#name : 'CGPool',
-	#superclass : 'CFLabelledObject',
+	#superclass : 'CGLabelledCatalogDefinition',
 	#instVars : [
 		'members'
 	],
@@ -13,10 +13,16 @@ Class {
 
 { #category : 'membership' }
 CGPool >> add: aMember [
+	self requireCatalogDraft.
 	(aMember isNil or: [ (aMember isKindOf: self memberClass) not ])
 		ifTrue: [ self error: 'Expected a pool member of kind ' , self memberClass name ].
 	(self includes: aMember) ifFalse: [ members add: aMember ].
 	^ aMember
+]
+
+{ #category : 'publishing' }
+CGPool >> catalogDependencies [
+	^ self members
 ]
 
 { #category : 'drawing' }
@@ -36,6 +42,7 @@ CGPool >> includes: aMember [
 
 { #category : 'initialization' }
 CGPool >> initialize [
+	self requireCatalogDraft.
 	super initialize.
 	members := OrderedCollection new
 ]
@@ -68,6 +75,12 @@ CGPool >> membersDescription [
 		priority: 30;
 		beReadOnly;
 		yourself
+]
+
+{ #category : 'copying' }
+CGPool >> postCopy [
+	super postCopy.
+	members := members copy
 ]
 
 { #category : 'drawing' }

@@ -94,6 +94,13 @@ CGStatContribution >> bindOrigin: anOrigin source: aSource [
 	^ self
 ]
 
+{ #category : 'publishing' }
+CGStatContribution >> catalogDependencies [
+	^ {attribute.
+		group.
+		scope}
+]
+
 { #category : 'accessing' }
 CGStatContribution >> group [
 	^ group

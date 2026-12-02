@@ -154,3 +154,20 @@ default and Exotic, Prototype, and Artisan can be authored through
 Supply the item level and tier explicitly with `newInstanceAtLevel:tier:`
 or the level-and-tier draw methods on `CGItemPool`. Pool draws check the
 requested tier alongside the existing attribute and talent requests.
+
+## Catalyst Gear catalog releases
+
+The server publishes a finished `CGCatalog` with `CGCatalogServer>>publish:`.
+Publication seals the catalog and the authored definitions it references.
+For a balance update, author a new definition or edit a copy. A new catalog
+can reuse sealed definitions directly.
+
+Start gameplay with `beginEncounterWithSlots:` or `beginEncounterWithItems:`.
+The returned `CGGearSet` holds the active release at the time it was created.
+Use its `catalogRelease` to generate new items or draw from a released pool.
+Publishing a later catalog affects subsequent encounters.
+
+A carried instance keeps its original item definition, rolls, talents, and
+fittings when it enters any encounter. Its rules come from that definition.
+When authoring a new revision of the same item, `shareExpertiseWith:` preserves
+the item's shared Expertise across revisions.

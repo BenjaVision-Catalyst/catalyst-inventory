@@ -52,6 +52,12 @@ CGAttributeSlot >> canRollFor: aRequest [
 		or: [ aRequest isNil or: [ aRequest acceptsValue: presetValue ] ]
 ]
 
+{ #category : 'publishing' }
+CGAttributeSlot >> catalogDependencies [
+	^ {attributePool.
+		presetValue} , self rules
+]
+
 { #category : 'accessing' }
 CGAttributeSlot >> eligibleRules [
 	^ attributePool

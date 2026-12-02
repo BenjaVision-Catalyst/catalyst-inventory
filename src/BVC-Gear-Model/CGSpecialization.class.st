@@ -3,7 +3,7 @@ An authored specialization. Equipment requirements refer to this canonical objec
 "
 Class {
 	#name : 'CGSpecialization',
-	#superclass : 'CFLabelledObject',
+	#superclass : 'CGLabelledCatalogDefinition',
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
 }

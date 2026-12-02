@@ -18,6 +18,7 @@ CGToolType >> auxiliary [
 
 { #category : 'accessing' }
 CGToolType >> auxiliary: aBoolean [
+	self requireCatalogDraft.
 	(aBoolean == true or: [ aBoolean == false ])
 		ifFalse: [ self error: 'Auxiliary must be a Boolean' ].
 	auxiliary := aBoolean

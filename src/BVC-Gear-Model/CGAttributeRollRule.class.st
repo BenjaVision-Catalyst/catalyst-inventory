@@ -44,6 +44,11 @@ CGAttributeRollRule >> boundsFor: aRequest [
 		upper}
 ]
 
+{ #category : 'publishing' }
+CGAttributeRollRule >> catalogDependencies [
+	^ {attribute}
+]
+
 { #category : 'initialization' }
 CGAttributeRollRule >> initializeAttribute: anAttribute maximum: aMaximum [
 	(anAttribute isKindOf: CGAttribute)

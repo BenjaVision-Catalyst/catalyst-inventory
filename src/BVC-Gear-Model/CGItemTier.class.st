@@ -3,7 +3,7 @@ One of the eight named Catalyst Gear item tiers. Its number denotes order. Catal
 "
 Class {
 	#name : 'CGItemTier',
-	#superclass : 'CFLabelledObject',
+	#superclass : 'CGLabelledCatalogDefinition',
 	#instVars : [
 		'number'
 	],
@@ -84,6 +84,7 @@ CGItemTier class >> superior [
 
 { #category : 'initialization' }
 CGItemTier >> initializeNumber: aNumber label: aLabel [
+	self requireCatalogDraft.
 	number := aNumber.
 	self label: aLabel.
 	^ self

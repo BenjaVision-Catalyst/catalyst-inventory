@@ -13,7 +13,8 @@ Class {
 		'confirmedServerTime',
 		'gadgetCooldowns',
 		'activeSpecialization',
-		'playerProgression'
+		'playerProgression',
+		'catalogRelease'
 	],
 	#category : 'BVC-Gear-Runtime',
 	#package : 'BVC-Gear-Runtime'
@@ -25,10 +26,20 @@ CGGearSet class >> equipmentSlots: someSlots [
 ]
 
 { #category : 'instance creation' }
+CGGearSet class >> equipmentSlots: someSlots catalogRelease: aRelease [
+	^ (self equipmentSlots: someSlots) initializeCatalogRelease: aRelease
+]
+
+{ #category : 'instance creation' }
 CGGearSet class >> equippedItems: someItems [
 	^ self new
 		equippedItems: someItems;
 		yourself
+]
+
+{ #category : 'instance creation' }
+CGGearSet class >> equippedItems: someItems catalogRelease: aRelease [
+	^ (self equippedItems: someItems) initializeCatalogRelease: aRelease
 ]
 
 { #category : 'instance creation' }
@@ -164,6 +175,22 @@ CGGearSet >> calculateStat: aRule base: aBase context: aContext [
 		base: aBase
 		value: value
 		contributions: contributions
+]
+
+{ #category : 'accessing' }
+CGGearSet >> catalogRelease [
+	^ catalogRelease
+]
+
+{ #category : 'descriptions' }
+CGGearSet >> catalogReleaseDescription [
+	<magritteDescription>
+	^ MAToOneRelationDescription new
+		accessor: #catalogRelease;
+		label: 'Pinned catalog release';
+		classes: {CGCatalogRelease};
+		beReadOnly;
+		yourself
 ]
 
 { #category : 'equipment' }
@@ -412,6 +439,18 @@ CGGearSet >> includeMembershipOf: anItem in: sets [
 	membership ifNil: [ ^ self ].
 	(sets anySatisfy: [ :each | each == membership ])
 		ifFalse: [ sets add: membership ]
+]
+
+{ #category : 'initialization' }
+CGGearSet >> initializeCatalogRelease: aRelease [
+	| publishedCatalog |
+	catalogRelease
+		ifNotNil: [ self error: 'The encounter already has a pinned catalog release' ].
+	publishedCatalog := aRelease ifNotNil: #catalog.
+	(publishedCatalog isNil or: [ publishedCatalog isCatalogSealed not ])
+		ifTrue: [ self error: 'An encounter needs a published catalog release' ].
+	catalogRelease := aRelease.
+	^ self
 ]
 
 { #category : 'initialization' }

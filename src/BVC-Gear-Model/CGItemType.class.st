@@ -3,7 +3,7 @@ A reusable description of the values and relationships a Catalyst Gear item can 
 "
 Class {
 	#name : 'CGItemType',
-	#superclass : 'CFObject',
+	#superclass : 'CGCatalogDefinition',
 	#instVars : [
 		'attributeLayout',
 		'talentSlots',
@@ -21,6 +21,7 @@ CGItemType >> attributeLayout [
 
 { #category : 'accessing' }
 CGItemType >> attributeLayout: aLayout [
+	self requireCatalogDraft.
 	(aLayout isKindOf: CGAttributeLayout)
 		ifFalse: [ self error: 'Expected an attribute layout' ].
 	attributeLayout := aLayout
@@ -37,6 +38,11 @@ CGItemType >> attributeLayoutDescription [
 		yourself
 ]
 
+{ #category : 'publishing' }
+CGItemType >> catalogDependencies [
+	^ {attributeLayout} , self talentSlots , self sockets
+]
+
 { #category : 'accessing' }
 CGItemType >> proficiencyTarget [
 	^ proficiencyTarget
@@ -44,6 +50,7 @@ CGItemType >> proficiencyTarget [
 
 { #category : 'accessing' }
 CGItemType >> proficiencyTarget: anAmount [
+	self requireCatalogDraft.
 	CGAttributeValue validateMagnitude: anAmount.
 	anAmount > 0
 		ifFalse: [ self error: 'Proficiency requires a positive amount of confirmed use' ].
@@ -66,6 +73,7 @@ CGItemType >> sockets [
 
 { #category : 'accessing' }
 CGItemType >> sockets: someSockets [
+	self requireCatalogDraft.
 	sockets := CGItemSocket validatedCopyOf: someSockets
 ]
 
@@ -87,6 +95,7 @@ CGItemType >> talentSlots [
 
 { #category : 'accessing' }
 CGItemType >> talentSlots: someSlots [
+	self requireCatalogDraft.
 	talentSlots := CGTalentSlot validatedCopyOf: someSlots
 ]
 

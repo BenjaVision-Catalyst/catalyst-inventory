@@ -3,7 +3,7 @@ The attributes and talents granted at an equipped piece threshold.
 "
 Class {
 	#name : 'CGSetBonus',
-	#superclass : 'CFObject',
+	#superclass : 'CGCatalogDefinition',
 	#instVars : [
 		'requiredPieces',
 		'attributes',
@@ -39,8 +39,14 @@ CGSetBonus >> attributesDescription [
 		yourself
 ]
 
+{ #category : 'publishing' }
+CGSetBonus >> catalogDependencies [
+	^ self attributes , self talents , self statContributions
+]
+
 { #category : 'initialization' }
 CGSetBonus >> initializePieces: aCount attributes: someAttributes talents: someTalents [
+	self requireCatalogDraft.
 	(aCount isInteger and: [ aCount > 0 ])
 		ifFalse: [ self error: 'A set bonus needs a positive piece count' ].
 	(someAttributes
@@ -77,6 +83,7 @@ CGSetBonus >> statContributions [
 
 { #category : 'accessing' }
 CGSetBonus >> statContributions: someContributions [
+	self requireCatalogDraft.
 	(someContributions allSatisfy: [ :each | each isKindOf: CGStatContribution ])
 		ifFalse: [ self error: 'Expected stat contributions for the set bonus' ].
 	statContributions := someContributions asArray copy

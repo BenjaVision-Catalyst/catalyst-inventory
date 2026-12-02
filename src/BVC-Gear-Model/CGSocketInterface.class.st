@@ -3,7 +3,7 @@ An authoritative compatibility interface shared by sockets and modification type
 "
 Class {
 	#name : 'CGSocketInterface',
-	#superclass : 'CFLabelledObject',
+	#superclass : 'CGLabelledCatalogDefinition',
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
 }

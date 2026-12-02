@@ -3,7 +3,7 @@ Defines the meaning and unit of a Gear statistic.
 "
 Class {
 	#name : 'CGAttribute',
-	#superclass : 'CFLabelledObject',
+	#superclass : 'CGLabelledCatalogDefinition',
 	#instVars : [
 		'unit'
 	],
@@ -18,6 +18,7 @@ CGAttribute >> unit [
 
 { #category : 'accessing' }
 CGAttribute >> unit: aUnit [
+	self requireCatalogDraft.
 	(aUnit isNil or: [ aUnit isSymbol ])
 		ifFalse: [ self error: 'An attribute unit must be a symbol' ].
 	unit := aUnit

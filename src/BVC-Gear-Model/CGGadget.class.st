@@ -23,6 +23,7 @@ CGGadget >> cooldownDuration [
 
 { #category : 'accessing' }
 CGGadget >> cooldownDuration: aDuration [
+	self requireCatalogDraft.
 	(aDuration isNumber
 		and: [ (aDuration isFloat not or: [ aDuration isFinite ]) and: [ aDuration > 0 ] ])
 		ifFalse: [ self error: 'A gadget cooldown must be a finite, positive duration in seconds' ].

@@ -3,7 +3,7 @@ A fitting point with a compatibility interface, optional mod choices and value l
 "
 Class {
 	#name : 'CGItemSocket',
-	#superclass : 'CFLabelledObject',
+	#superclass : 'CGLabelledCatalogDefinition',
 	#instVars : [
 		'interface',
 		'allowedMods',
@@ -84,6 +84,12 @@ CGItemSocket >> allowedModsDescription [
 		yourself
 ]
 
+{ #category : 'publishing' }
+CGItemSocket >> catalogDependencies [
+	^ {interface.
+		fixedMod} , (self allowedMods ifNil: [ #() ]) , self valueLimits
+]
+
 { #category : 'accessing' }
 CGItemSocket >> fixedMod [
 	^ fixedMod
@@ -103,6 +109,7 @@ CGItemSocket >> fixedModDescription [
 
 { #category : 'initialization' }
 CGItemSocket >> initializeInterface: anInterface allowedMods: someMods valueLimits: someLimits fixedMod: aMod [
+	self requireCatalogDraft.
 	(anInterface isKindOf: CGSocketInterface)
 		ifFalse: [ self error: 'Expected a socket interface' ].
 	(someMods isNil or: [ someMods allSatisfy: [ :each | each isKindOf: CGMod ] ])
