@@ -1,5 +1,5 @@
 "
-Builds the ThatGame catalog through the public Gear authoring API and validates the draft at publication.
+Builds the ThatGame catalog from source using the Gear authoring API and validates it for publication.
 "
 Class {
 	#name : 'CGThatGameCatalog',
@@ -10,7 +10,14 @@ Class {
 
 { #category : 'catalog building' }
 CGThatGameCatalog class >> buildCatalog [
-	^ self newDraft validate
+	| catalog |
+	catalog := self new.
+	self defineSharedAttributesIn: catalog.
+	self defineStatRulesIn: catalog.
+	self defineItemTypesIn: catalog.
+	self defineSocketInterfacesIn: catalog.
+	self defineSpecializationsIn: catalog.
+	^ catalog validate
 ]
 
 { #category : 'catalog building' }
@@ -78,18 +85,6 @@ CGThatGameCatalog class >> defineStatRulesIn: aCatalog [
 				among: aCatalog attributes)
 		groups: #()
 		caps: #()
-]
-
-{ #category : 'catalog building' }
-CGThatGameCatalog class >> newDraft [
-	| catalog |
-	catalog := self new.
-	self defineSharedAttributesIn: catalog.
-	self defineStatRulesIn: catalog.
-	self defineItemTypesIn: catalog.
-	self defineSocketInterfacesIn: catalog.
-	self defineSpecializationsIn: catalog.
-	^ catalog
 ]
 
 { #category : 'catalog publishing' }

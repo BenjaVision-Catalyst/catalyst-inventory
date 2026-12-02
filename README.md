@@ -162,19 +162,19 @@ requested tier alongside the existing attribute and talent requests.
 ## Authoring the ThatGame catalog
 
 Load the `CatalystGearThatGame` group to work on the catalog in GT.
-`CGThatGameCatalog newDraft` creates an editable catalog with the shared
-definitions. `CGThatGameCatalog buildCatalog` builds and validates the same
-draft. The builder uses the same `CGCatalog` authoring messages available in a
-Playground. Add new content to the builder in dependency order and use the
-domain object's setters inside the configuration block.
+`CGThatGameCatalog buildCatalog` builds and validates a fresh catalog from
+source. Add and version definitions in the builder, in dependency order.
+The builder uses the same `CGCatalog` messages available in a Playground,
+where you can try a definition against a built catalog before adding it to
+source. Use the domain object's setters inside the configuration block.
 
 ```smalltalk
 | catalog rifleType damage weapon |
-catalog := CGThatGameCatalog newDraft.
+catalog := CGThatGameCatalog buildCatalog.
 rifleType := catalog named: 'Assault Rifle' among: catalog itemTypes.
 damage := catalog named: 'Weapon Damage' among: catalog attributes.
-weapon := catalog define: CGWeapon named: 'Example Rifle' configure: [ :draft |
-	draft
+weapon := catalog define: CGWeapon named: 'Example Rifle' configure: [ :definition |
+	definition
 		type: rifleType;
 		attributeLayout: (CGAttributeLayout
 			fixed: { CGAttributeValue attribute: damage magnitude: 100 }
@@ -189,13 +189,12 @@ when other definitions need it, or select it from an Inspector. `named:among:`
 is a Playground lookup. A missing or ambiguous name raises an error. Items
 can be narrowed to a type with `itemsOfType:`. A stat rule can be retrieved
 with `statRuleFor:`, passing the catalog attribute object.
-To extend a published catalog, start with `release catalog copy`. The copy is
-an editable draft that shares the sealed definitions of that release.
 
-`validationErrors` lists draft issues, and `validate` raises with the
-complete list. ThatGame revalidates at publication before sealing definitions
-and switching the server's active release. Record migration evidence and
-assumptions in the [ThatGame migration ledger](docs/thatgame-catalog-migration.md).
+`validationErrors` lists catalog issues, and `validate` raises with the
+complete list. ThatGame revalidates at publication before sealing the
+definitions and switching the server's active release. Record migration
+evidence and assumptions in the
+[ThatGame migration ledger](docs/thatgame-catalog-migration.md).
 
 ## Catalyst Gear catalog releases
 

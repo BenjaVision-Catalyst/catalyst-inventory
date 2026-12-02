@@ -9,9 +9,9 @@ Class {
 }
 
 { #category : 'tests' }
-CGThatGameCatalogTest >> testAuthoringRequiresATypeFromTheSameDraft [
+CGThatGameCatalogTest >> testAuthoringRequiresRegisteredItemType [
 	| catalog foreignType |
-	catalog := CGThatGameCatalog newDraft.
+	catalog := CGThatGameCatalog buildCatalog.
 	foreignType := CGWeaponType new
 			label: 'Other Rifle';
 			yourself.
@@ -19,14 +19,14 @@ CGThatGameCatalogTest >> testAuthoringRequiresATypeFromTheSameDraft [
 		should: [ catalog
 				define: CGWeapon
 				named: 'Test Rifle'
-				configure: [ :draft | draft type: foreignType ] ]
+				configure: [ :definition | definition type: foreignType ] ]
 		raise: Error.
 	self assert: catalog items isEmpty.
 	self deny: (catalog itemTypes identityIncludes: foreignType)
 ]
 
 { #category : 'tests' }
-CGThatGameCatalogTest >> testBuildCatalogCreatesIndependentDrafts [
+CGThatGameCatalogTest >> testBuildsIndependentCatalogs [
 	| catalog second damage secondDamage |
 	catalog := CGThatGameCatalog buildCatalog.
 	second := CGThatGameCatalog buildCatalog.
@@ -45,7 +45,7 @@ CGThatGameCatalogTest >> testBuildCatalogCreatesIndependentDrafts [
 { #category : 'tests' }
 CGThatGameCatalogTest >> testDeveloperCanAuthorAndGenerateAnItemUsingSharedObjects [
 	| catalog weaponType damage rail talent pool modType attachment socket weapon release instance |
-	catalog := CGThatGameCatalog newDraft.
+	catalog := CGThatGameCatalog buildCatalog.
 	weaponType := catalog named: 'Assault Rifle' among: catalog itemTypes.
 	damage := catalog named: 'Weapon Damage' among: catalog attributes.
 	rail := catalog named: 'Long Underbarrel Rail' among: catalog socketInterfaces.
@@ -53,16 +53,16 @@ CGThatGameCatalogTest >> testDeveloperCanAuthorAndGenerateAnItemUsingSharedObjec
 	pool := catalog
 			define: CGTalentPool
 			named: 'Test Rifle Talents'
-			configure: [ :draft | draft add: talent ].
+			configure: [ :definition | definition add: talent ].
 	modType := catalog
 			define: CGModificationType
 			named: 'Test Underbarrel Type'
-			configure: [ :draft | draft socketInterfaces: {rail} ].
+			configure: [ :definition | definition socketInterfaces: {rail} ].
 	attachment := catalog
 			define: CGMod
 			named: 'Test Underbarrel'
-			configure: [ :draft | 
-				draft
+			configure: [ :definition | 
+				definition
 					type: modType;
 					reusable: true ].
 	socket := CGItemSocket
@@ -72,8 +72,8 @@ CGThatGameCatalogTest >> testDeveloperCanAuthorAndGenerateAnItemUsingSharedObjec
 	weapon := catalog
 			define: CGWeapon
 			named: 'Test Rifle'
-			configure: [ :draft | 
-				draft
+			configure: [ :definition | 
+				definition
 					type: weaponType;
 					attributeLayout: (CGAttributeLayout
 							fixed: {CGAttributeValue attribute: damage magnitude: 100}
@@ -98,25 +98,25 @@ CGThatGameCatalogTest >> testDeveloperCanAuthorAndGenerateAnItemUsingSharedObjec
 ]
 
 { #category : 'tests' }
-CGThatGameCatalogTest >> testDraftReportsForeignReferencesAndKeepsTheActiveRelease [
-	| server active draft foreignTalent pool |
+CGThatGameCatalogTest >> testForeignReferencePreventsPublication [
+	| server active catalog foreignTalent pool |
 	server := CGCatalogServer new.
 	active := server publish: CGThatGameCatalog buildCatalog.
-	draft := CGThatGameCatalog newDraft.
-	draft define: CGTalent named: 'Test Talent'.
-	foreignTalent := CGThatGameCatalog newDraft
+	catalog := CGThatGameCatalog buildCatalog.
+	catalog define: CGTalent named: 'Test Talent'.
+	foreignTalent := CGThatGameCatalog buildCatalog
 			define: CGTalent
 			named: 'Test Talent'.
-	pool := draft
+	pool := catalog
 			define: CGTalentPool
 			named: 'Test Talents'
 			configure: [ :definition | definition add: foreignTalent ].
 	self
-		assert: draft validationErrors
+		assert: catalog validationErrors
 		equals: #('Unregistered CGTalent reference: Test Talent').
-	self should: [ server publish: draft ] raise: Error.
+	self should: [ server publish: catalog ] raise: Error.
 	self assert: server activeRelease identicalTo: active.
-	self deny: draft isCatalogSealed.
+	self deny: catalog isCatalogSealed.
 	self deny: foreignTalent isCatalogSealed.
 	self assert: pool members first identicalTo: foreignTalent
 ]
@@ -124,12 +124,12 @@ CGThatGameCatalogTest >> testDraftReportsForeignReferencesAndKeepsTheActiveRelea
 { #category : 'tests' }
 CGThatGameCatalogTest >> testMissingGadgetCooldownIsDiagnosedBeforePublication [
 	| catalog type gadget |
-	catalog := CGThatGameCatalog newDraft.
+	catalog := CGThatGameCatalog buildCatalog.
 	type := catalog named: 'Drone' among: catalog itemTypes.
 	gadget := catalog
 			define: CGGadget
 			named: 'Test Drone'
-			configure: [ :draft | draft type: type ].
+			configure: [ :definition | definition type: type ].
 	self
 		assert: catalog validationErrors
 		equals: #('Specify the initial cooldown for gadget Test Drone').
@@ -141,20 +141,20 @@ CGThatGameCatalogTest >> testMissingGadgetCooldownIsDiagnosedBeforePublication [
 CGThatGameCatalogTest >> testRevisionCanKeepItsSealedExpertiseIdentity [
 	| server initial updated original revision type |
 	server := CGCatalogServer new.
-	initial := CGThatGameCatalog newDraft.
+	initial := CGThatGameCatalog buildCatalog.
 	type := initial named: 'Rifle' among: initial itemTypes.
 	original := initial
 			define: CGWeapon
 			named: 'Test Rifle'
-			configure: [ :draft | draft type: type ].
+			configure: [ :definition | definition type: type ].
 	server publish: initial.
-	updated := CGThatGameCatalog newDraft.
+	updated := CGThatGameCatalog buildCatalog.
 	type := updated named: 'Rifle' among: updated itemTypes.
 	revision := updated
 			define: CGWeapon
 			named: original label
-			configure: [ :draft | 
-				draft
+			configure: [ :definition | 
+				definition
 					type: type;
 					shareExpertiseWith: original ].
 	self assert: (server publish: updated) number equals: 2.
@@ -164,7 +164,7 @@ CGThatGameCatalogTest >> testRevisionCanKeepItsSealedExpertiseIdentity [
 { #category : 'tests' }
 CGThatGameCatalogTest >> testValidationReportsDuplicateNamesAndRules [
 	| catalog damage |
-	catalog := CGThatGameCatalog newDraft.
+	catalog := CGThatGameCatalog buildCatalog.
 	damage := catalog named: 'Weapon Damage' among: catalog attributes.
 	catalog
 		define: CGAttribute
