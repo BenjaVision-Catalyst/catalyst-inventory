@@ -89,59 +89,33 @@ CGGearSet >> activeSetBonuses [
 	^ self setActivations flatCollect: #activeBonuses
 ]
 
-{ #category : 'private - gameplay' }
-CGGearSet >> collectEffectsFor: anEvent activation: anActivation into: effects [
-	| talents |
-	talents := anActivation activeBonuses flatCollect: #talents.
-	talents
-		do: [ :talent | 
-			self
-				collectEffectsFor: anEvent
-				definition: talent
-				origin: anActivation
-				into: effects ]
+{ #category : 'private - stats' }
+CGGearSet >> addStatContributions: someContributions for: anAttribute context: aContext origin: anOrigin source: aSource to: applied [
+	| sourceItem scoped |
+	sourceItem := self statSourceItemOf: anOrigin.
+	scoped := someContributions
+			select: [ :contribution | 
+				contribution attribute == anAttribute
+					and: [ contribution scope includes: aContext sourceItem: sourceItem ] ].
+	applied
+		addAll: (scoped
+				collect: [ :contribution | contribution issuedFrom: anOrigin by: aSource ])
 ]
 
-{ #category : 'private - gameplay' }
-CGGearSet >> collectEffectsFor: anEvent definition: aDefinition origin: anOrigin into: effects [
-	aDefinition gameplayRules
-		do: [ :rule | 
-			effects
-				addAll: (rule
-						issuedEffectsFor: anEvent
-						in: self
-						origin: anOrigin) ]
-]
-
-{ #category : 'private - gameplay' }
-CGGearSet >> collectEffectsFor: anEvent equipped: anInstance into: effects [
-	self
-		collectEffectsFor: anEvent
-		definition: anInstance item
-		origin: anInstance
-		into: effects.
-	anInstance talents
-		do: [ :talent | 
-			self
-				collectEffectsFor: anEvent
-				definition: talent
-				origin: anInstance
-				into: effects ].
-	anInstance fittings
-		do: [ :fitting | 
-			self
-				collectEffectsFor: anEvent
-				fitting: fitting
-				into: effects ]
-]
-
-{ #category : 'private - gameplay' }
-CGGearSet >> collectEffectsFor: anEvent fitting: aFitting into: effects [
-	self
-		collectEffectsFor: anEvent
-		definition: aFitting modDefinition
-		origin: aFitting
-		into: effects
+{ #category : 'stats' }
+CGGearSet >> calculateStat: aRule base: aBase context: aContext [
+	| contributions value |
+	(aRule isKindOf: CGStatRule) ifFalse: [ self error: 'A stat rule is required' ].
+	(aContext isKindOf: CGStatContext)
+		ifFalse: [ self error: 'A stat context is required' ].
+	contributions := self statContributionsFor: aRule attribute context: aContext.
+	value := aRule valueFrom: aBase contributions: contributions.
+	^ CGStatResult
+		rule: aRule
+		context: aContext
+		base: aBase
+		value: value
+		contributions: contributions
 ]
 
 { #category : 'activation' }
@@ -154,18 +128,14 @@ CGGearSet >> deactivateHandheldAt: aSlot [
 CGGearSet >> effectsForConfirmedEvent: anEvent [
 	| effects |
 	effects := OrderedCollection new.
-	self equippedItems
-		do: [ :instance | 
-			self
-				collectEffectsFor: anEvent
-				equipped: instance
-				into: effects ].
-	self setActivations
-		do: [ :activation | 
-			self
-				collectEffectsFor: anEvent
-				activation: activation
-				into: effects ].
+	self
+		gameplayRulesFor: self setActivations
+		do: [ :rule :origin | 
+			effects
+				addAll: (rule
+						issuedEffectsFor: anEvent
+						in: self
+						origin: origin) ].
 	^ effects
 ]
 
@@ -258,6 +228,49 @@ CGGearSet >> gameplayOutcomesDescription [
 		yourself
 ]
 
+{ #category : 'private - gameplay' }
+CGGearSet >> gameplayRulesFor: activations do: aBlock [
+	self equippedItems do: [ :item | self gameplayRulesOf: item do: aBlock ].
+	activations do: [ :activation | self gameplayRulesIn: activation do: aBlock ]
+]
+
+{ #category : 'private - gameplay' }
+CGGearSet >> gameplayRulesIn: anActivation do: aBlock [
+	| talents |
+	talents := anActivation activeBonuses flatCollect: #talents.
+	talents
+		do: [ :talent | 
+			self
+				gameplayRulesOf: talent
+				origin: anActivation
+				do: aBlock ]
+]
+
+{ #category : 'private - gameplay' }
+CGGearSet >> gameplayRulesOf: anItem do: aBlock [
+	self
+		gameplayRulesOf: anItem item
+		origin: anItem
+		do: aBlock.
+	anItem talents
+		do: [ :talent | 
+			self
+				gameplayRulesOf: talent
+				origin: anItem
+				do: aBlock ].
+	anItem fittings
+		do: [ :fitting | 
+			self
+				gameplayRulesOf: fitting modDefinition
+				origin: fitting
+				do: aBlock ]
+]
+
+{ #category : 'private - gameplay' }
+CGGearSet >> gameplayRulesOf: aDefinition origin: anOrigin do: aBlock [
+	aDefinition gameplayRules do: [ :rule | aBlock value: rule value: anOrigin ]
+]
+
 { #category : 'sets' }
 CGGearSet >> includeMembershipOf: anItem in: sets [
 	| membership |
@@ -330,6 +343,45 @@ CGGearSet >> setActivationsDescription [
 		priority: 20;
 		beReadOnly;
 		yourself
+]
+
+{ #category : 'private - stats' }
+CGGearSet >> statContributionsFor: anAttribute context: aContext [
+	| applied activations |
+	applied := OrderedCollection new.
+	activations := self setActivations.
+	self
+		gameplayRulesFor: activations
+		do: [ :rule :origin | 
+			self
+				addStatContributions: (rule
+						statContributionsFor: aContext
+						in: self
+						origin: origin)
+				for: anAttribute
+				context: aContext
+				origin: origin
+				source: rule
+				to: applied ].
+	activations
+		do: [ :activation | 
+			activation activeBonuses
+				do: [ :bonus | 
+					self
+						addStatContributions: bonus statContributions
+						for: anAttribute
+						context: aContext
+						origin: activation
+						source: bonus
+						to: applied ] ].
+	^ applied
+]
+
+{ #category : 'private - stats' }
+CGGearSet >> statSourceItemOf: anOrigin [
+	(anOrigin isKindOf: CGItemInstance) ifTrue: [ ^ anOrigin ].
+	(anOrigin isKindOf: CGFittedMod) ifTrue: [ ^ anOrigin host ].
+	^ nil
 ]
 
 { #category : 'equipment' }

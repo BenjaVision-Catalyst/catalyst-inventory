@@ -7,7 +7,8 @@ Class {
 	#instVars : [
 		'requiredPieces',
 		'attributes',
-		'talents'
+		'talents',
+		'statContributions'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
@@ -66,6 +67,29 @@ CGSetBonus >> requiredPiecesDescription [
 		label: 'Required pieces';
 		priority: 10;
 		beReadOnly;
+		yourself
+]
+
+{ #category : 'accessing' }
+CGSetBonus >> statContributions [
+	^ statContributions ifNil: [ #() ] ifNotNil: [ statContributions copy ]
+]
+
+{ #category : 'accessing' }
+CGSetBonus >> statContributions: someContributions [
+	(someContributions allSatisfy: [ :each | each isKindOf: CGStatContribution ])
+		ifFalse: [ self error: 'Expected stat contributions for the set bonus' ].
+	statContributions := someContributions asArray copy
+]
+
+{ #category : 'descriptions' }
+CGSetBonus >> statContributionsDescription [
+	<magritteDescription>
+	^ MAToManyRelationDescription new
+		accessor: #statContributions;
+		label: 'Stat contributions';
+		classes: {CGStatContribution};
+		priority: 40;
 		yourself
 ]
 

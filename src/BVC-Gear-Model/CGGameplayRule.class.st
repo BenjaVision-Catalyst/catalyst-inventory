@@ -34,3 +34,8 @@ CGGameplayRule >> issuedEffectsFor: anEvent in: aBuild origin: anOrigin [
 				origin: anOrigin
 				rule: self ]
 ]
+
+{ #category : 'evaluation' }
+CGGameplayRule >> statContributionsFor: aContext in: aBuild origin: anOrigin [
+	^ #()
+]
