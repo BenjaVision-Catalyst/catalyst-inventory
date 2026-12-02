@@ -11,7 +11,9 @@ Class {
 		'sockets',
 		'setMembership',
 		'gameplayRules',
-		'requiredSpecialization'
+		'requiredSpecialization',
+		'maximumExpertiseLevel',
+		'expertiseDefinition'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
@@ -85,6 +87,22 @@ CGItem >> classifiedSet [
 ]
 
 { #category : 'accessing' }
+CGItem >> expertiseDefinition [
+	^ expertiseDefinition ifNil: [ self ]
+]
+
+{ #category : 'descriptions' }
+CGItem >> expertiseDefinitionDescription [
+	<magritteDescription>
+	^ MAToOneRelationDescription new
+		accessor: #expertiseDefinition;
+		label: 'Expertise definition';
+		classes: {CGItem};
+		beReadOnly;
+		yourself
+]
+
+{ #category : 'accessing' }
 CGItem >> gameplayRules [
 	^ gameplayRules ifNil: [ #() ] ifNotNil: [ gameplayRules copy ]
 ]
@@ -126,6 +144,30 @@ CGItem >> isAvailableWithSpecialization: aSpecialization [
 { #category : 'testing' }
 CGItem >> isGadget [
 	^ false
+]
+
+{ #category : 'accessing' }
+CGItem >> maximumExpertiseLevel [
+	maximumExpertiseLevel ifNotNil: [ ^ maximumExpertiseLevel ].
+	^ expertiseDefinition
+		ifNil: [ 0 ]
+		ifNotNil: [ expertiseDefinition maximumExpertiseLevel ]
+]
+
+{ #category : 'accessing' }
+CGItem >> maximumExpertiseLevel: aLevel [
+	(aLevel isInteger and: [ aLevel >= 0 ])
+		ifFalse: [ self error: 'The maximum expertise level must be a nonnegative integer' ].
+	maximumExpertiseLevel := aLevel
+]
+
+{ #category : 'descriptions' }
+CGItem >> maximumExpertiseLevelDescription [
+	<magritteDescription>
+	^ MANumberDescription new
+		accessor: #maximumExpertiseLevel;
+		label: 'Maximum expertise level';
+		yourself
 ]
 
 { #category : 'testing' }
@@ -220,6 +262,15 @@ CGItem >> setMembershipDescription [
 				CGClassifiedSet};
 		priority: 90;
 		yourself
+]
+
+{ #category : 'progression' }
+CGItem >> shareExpertiseWith: anItem [
+	| definition |
+	definition := anItem expertiseDefinition.
+	expertiseDefinition := definition == self
+			ifTrue: [ nil ]
+			ifFalse: [ definition ]
 ]
 
 { #category : 'accessing' }

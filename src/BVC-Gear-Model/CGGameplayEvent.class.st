@@ -74,6 +74,11 @@ CGGameplayEvent >> initializeKind: aKind source: aSource target: aTarget time: a
 ]
 
 { #category : 'accessing' }
+CGGameplayEvent >> itemUseAmount [
+	^ nil
+]
+
+{ #category : 'accessing' }
 CGGameplayEvent >> kind [
 	^ kind
 ]

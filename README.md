@@ -110,3 +110,24 @@ stay fitted and contribute no stats or gameplay effects.
 Gated gadgets are unequipped when their specialization becomes inactive.
 Selecting that specialization again allows the player to re-equip the gadget
 and start a fresh cooldown.
+
+## Catalyst Gear progression
+
+Keep one `CGPlayerGearProgression` per player and attach it to each of the
+player's gear sets with `playerProgression:`. The profile records the server's
+player level, confirmed use by item type, and earned expertise by catalog item.
+
+Author a `proficiencyTarget:` on each participating item type. The host sends
+`CGItemUseEvent confirmedFor:amount:at:` for an equipped instance, using the
+same units as the target. Confirmed use counts toward proficiency at any
+player level.
+
+`awardExpertiseLevel:forDefinition:` requires player level 100, proficiency
+with the item's type, and an authored `maximumExpertiseLevel:`. All instances
+of that definition share the player's expertise. Use `shareExpertiseWith:`
+when authoring a balance revision of the same item.
+
+Grade belongs to the carried instance. `upgradeGradeOf:to:` applies a
+server-approved upgrade to that instance up to the player's earned expertise
+for its definition. Gameplay rules can read the build's `expertiseLevelFor:`
+and the instance's `grade` independently.

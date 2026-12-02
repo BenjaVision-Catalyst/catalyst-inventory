@@ -12,7 +12,8 @@ Class {
 		'gameplayOutcomes',
 		'confirmedServerTime',
 		'gadgetCooldowns',
-		'activeSpecialization'
+		'activeSpecialization',
+		'playerProgression'
 	],
 	#category : 'BVC-Gear-Runtime',
 	#package : 'BVC-Gear-Runtime'
@@ -301,6 +302,13 @@ CGGearSet >> equippedItemsDescription [
 	^ description
 ]
 
+{ #category : 'progression' }
+CGGearSet >> expertiseLevelFor: anItem [
+	^ self playerProgression
+		ifNil: [ 0 ]
+		ifNotNil: [ :progression | progression expertiseLevelFor: anItem ]
+]
+
 { #category : 'private - gadgets' }
 CGGearSet >> gadgetCooldownForEvent: anEvent [
 	| remaining |
@@ -438,6 +446,26 @@ CGGearSet >> newGadgetCooldownFor: anItem [
 	^ CGGadgetCooldown duration: duration
 ]
 
+{ #category : 'progression' }
+CGGearSet >> playerProgression [
+	^ playerProgression
+]
+
+{ #category : 'progression' }
+CGGearSet >> playerProgression: aProgression [
+	playerProgression := aProgression
+]
+
+{ #category : 'descriptions' }
+CGGearSet >> playerProgressionDescription [
+	<magritteDescription>
+	^ MAToOneRelationDescription new
+		accessor: #playerProgression;
+		label: 'Player gear progression';
+		classes: {CGPlayerGearProgression};
+		yourself
+]
+
 { #category : 'gameplay' }
 CGGearSet >> receiveConfirmedEvent: anEvent [
 	| outcome newCooldown |
@@ -447,10 +475,13 @@ CGGearSet >> receiveConfirmedEvent: anEvent [
 		ifTrue: [ ^ #() ].
 	self validateConfirmedServerTime: anEvent time.
 	self validateCauseOf: anEvent.
+	self validateConfirmedUse: anEvent.
 	newCooldown := self gadgetCooldownForEvent: anEvent.
 	outcome := CGGameplayOutcome
 			event: anEvent
 			effects: (self effectsForConfirmedEvent: anEvent).
+	anEvent itemUseAmount
+		ifNotNil: [ self playerProgression recordConfirmedUse: anEvent ].
 	newCooldown
 		ifNotNil: [ self gadgetCooldowns at: anEvent source put: newCooldown ].
 	self applyConfirmedServerTime: anEvent time.
@@ -639,4 +670,14 @@ CGGearSet >> validateConfirmedServerTime: aTime [
 	(previous notNil and: [ aTime < previous ])
 		ifTrue: [ self
 				error: 'Confirmed gameplay events and equipment must arrive in server time order' ]
+]
+
+{ #category : 'private - progression' }
+CGGearSet >> validateConfirmedUse: anEvent [
+	anEvent itemUseAmount ifNil: [ ^ self ].
+	(self equippedItems anySatisfy: [ :item | item == anEvent source ])
+		ifFalse: [ self error: 'Confirmed use needs the instance to be equipped' ].
+	anEvent source type ifNil: [ self error: 'Confirmed use needs an item type' ].
+	self playerProgression
+		ifNil: [ self error: 'Confirmed use needs the player gear progression' ]
 ]

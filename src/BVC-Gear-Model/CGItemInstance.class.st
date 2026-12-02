@@ -10,7 +10,8 @@ Class {
 		'minorAttributeRolls',
 		'talents',
 		'fittings',
-		'fittedTo'
+		'fittedTo',
+		'grade'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
@@ -127,6 +128,28 @@ CGItemInstance >> fixedAttributesDescription [
 		label: 'Fixed attributes';
 		classes: {CGAttributeValue};
 		priority: 20;
+		beReadOnly;
+		yourself
+]
+
+{ #category : 'accessing' }
+CGItemInstance >> grade [
+	^ grade ifNil: [ 0 ]
+]
+
+{ #category : 'accessing' }
+CGItemInstance >> grade: aGrade [
+	(aGrade isInteger and: [ aGrade >= 0 ])
+		ifFalse: [ self error: 'Item grade must be a nonnegative integer' ].
+	grade := aGrade
+]
+
+{ #category : 'descriptions' }
+CGItemInstance >> gradeDescription [
+	<magritteDescription>
+	^ MANumberDescription new
+		accessor: #grade;
+		label: 'Grade';
 		beReadOnly;
 		yourself
 ]

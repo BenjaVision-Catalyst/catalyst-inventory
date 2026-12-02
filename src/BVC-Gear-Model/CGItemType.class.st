@@ -7,7 +7,8 @@ Class {
 	#instVars : [
 		'attributeLayout',
 		'talentSlots',
-		'sockets'
+		'sockets',
+		'proficiencyTarget'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
@@ -33,6 +34,28 @@ CGItemType >> attributeLayoutDescription [
 		label: 'Attribute layout';
 		classes: {CGAttributeLayout};
 		priority: 40;
+		yourself
+]
+
+{ #category : 'accessing' }
+CGItemType >> proficiencyTarget [
+	^ proficiencyTarget
+]
+
+{ #category : 'accessing' }
+CGItemType >> proficiencyTarget: anAmount [
+	CGAttributeValue validateMagnitude: anAmount.
+	anAmount > 0
+		ifFalse: [ self error: 'Proficiency requires a positive amount of confirmed use' ].
+	proficiencyTarget := anAmount
+]
+
+{ #category : 'descriptions' }
+CGItemType >> proficiencyTargetDescription [
+	<magritteDescription>
+	^ MANumberDescription new
+		accessor: #proficiencyTarget;
+		label: 'Proficiency target';
 		yourself
 ]
 
