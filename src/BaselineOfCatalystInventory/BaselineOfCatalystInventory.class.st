@@ -53,5 +53,30 @@ BaselineOfCatalystInventory >> baseline: spec [
 			spec
 				group: 'GearSimulationTests'
 				with: #('BVC-Inventory-GearSimulation-Tests').
+			spec
+				package: 'BVC-Gear-Model'
+				with: [ spec requires: #('CatalystFoundation') ].
+			spec package: 'BVC-Gear-Runtime' with: [ spec requires: #('BVC-Gear-Model') ].
+			spec
+				package: 'BVC-Gear-ThatGame'
+				with: [ spec requires: #('BVC-Gear-Model') ].
+			spec
+				package: 'BVC-Gear-Inventory'
+				with: [ spec requires: #('BVC-Gear-Runtime' 'BVC-Inventory-Runtime') ].
+			spec
+				package: 'BVC-Gear-Simulation'
+				with: [ spec requires: #('BVC-Gear-Runtime') ].
+			spec
+				package: 'BVC-Gear-Tests'
+				with: [ spec
+						requires: #('BVC-Gear-Inventory' 'BVC-Gear-Simulation' 'BVC-Gear-ThatGame') ].
+			spec group: 'CatalystGearModel' with: #('BVC-Gear-Model').
+			spec
+				group: 'CatalystGearServer'
+				with: #('BVC-Gear-Inventory' 'BVC-Gear-ThatGame').
+			spec
+				group: 'CatalystGearSimulation'
+				with: #('BVC-Gear-Simulation' 'BVC-Gear-ThatGame').
+			spec group: 'CatalystGearTests' with: #('BVC-Gear-Tests').
 			spec group: 'default' with: #('Core') ]
 ]
