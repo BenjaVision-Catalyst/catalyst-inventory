@@ -74,6 +74,7 @@ CIGameItemTypes class >> buildCatalog [
 	CIWorkbookWeaponData registerVariantGenerationRulesIn: catalog.
 	CIWorkbookWeaponData registerStandardCombatTalentsIn: catalog.
 	CIWorkbookWeaponData registerRemainingWeaponDefinitionsIn: catalog.
+	CIWorkbookModData registerConfirmedLongUnderbarrelRailsIn: catalog.
 	CIWorkbookAttributeData linkImportedBaseWeaponClassRulesIn: catalog.
 	^ catalog
 ]

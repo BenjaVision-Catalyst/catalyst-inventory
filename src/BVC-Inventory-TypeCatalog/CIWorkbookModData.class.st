@@ -6,6 +6,13 @@ Class {
 }
 
 { #category : 'workbook data' }
+CIWorkbookModData class >> confirmedLongUnderbarrelRailReferences [
+	"Pairs of the Weapons sheet weapon reference and the Weapon Mods Compatibility long-underbarrel cell."
+
+	^ #(#('Weapons!C2' 'L2') #('Weapons!C3' 'L3') #('Weapons!C5' 'L7') #('Weapons!C6' 'L5') #('Weapons!C7' 'L6') #('Weapons!C13' 'L27') #('Weapons!C19' 'L15') #('Weapons!C20' 'L16') #('Weapons!C21' 'L17') #('Weapons!C22' 'L18') #('Weapons!C29' 'L24') #('Weapons!C31' 'L22') #('Weapons!C32' 'L23') #('Weapons!C37' 'L25') #('Weapons!C38' 'L26') #('Weapons!C42' 'L29') #('Weapons!C43' 'L30') #('Weapons!C44' 'L31') #('Weapons!C45' 'L32') #('Weapons!C48' 'L34') #('Weapons!C49' 'L33') #('Weapons!C67' 'L72') #('Weapons!C68' 'L73') #('Weapons!C73' 'L77') #('Weapons!C74' 'L79') #('Weapons!C75' 'L81') #('Weapons!C76' 'L82') #('Weapons!C81' 'L83') #('Weapons!C82' 'L87') #('Weapons!C83' 'L85') #('Weapons!C84' 'L84') #('Weapons!C85' 'L86') #('Weapons!C110' 'L43') #('Weapons!C111' 'L44') #('Weapons!C113' 'L42') #('Weapons!C121' 'L37') #('Weapons!C122' 'L38') #('Weapons!C126' 'L67') #('Weapons!C127' 'L68') #('Weapons!C139' 'L63') #('Weapons!C140' 'L64') #('Weapons!C141' 'L65') #('Weapons!C169' 'L158') #('Weapons!C170' 'L159') #('Weapons!C171' 'L156') #('Weapons!C172' 'L157') #('Weapons!C173' 'L160') #('Weapons!C197' 'L101') #('Weapons!C205' 'L102') #('Weapons!C206' 'L103') #('Weapons!C207' 'L104') #('Weapons!C208' 'L105') #('Weapons!C214' 'L106') #('Weapons!C215' 'L107') #('Weapons!C216' 'L108') #('Weapons!C218' 'L120') #('Weapons!C219' 'L121') #('Weapons!C221' 'L111') #('Weapons!C222' 'L112') #('Weapons!C223' 'L113') #('Weapons!C225' 'L116') #('Weapons!C226' 'L117') #('Weapons!C230' 'L122') #('Weapons!C231' 'L123') #('Weapons!C238' 'L137') #('Weapons!C239' 'L138') #('Weapons!C244' 'L134') #('Weapons!C245' 'L135') #('Weapons!C258' 'L145') #('Weapons!C259' 'L146'))
+]
+
+{ #category : 'workbook data' }
 CIWorkbookModData class >> factoryAttachments [
 	^ #(#('weapon.launch.bluescreen' 'Weapons Named + Exotics!F120' #(#('optics' #(#(reloadSpeed percent 0.2))) #('magazine' #(#(weaponHandling percent 0.15))) #('muzzle' #(#(rateOfFire percent 0.2))) #('underbarrel' #(#(stability percent 0.1))))) #('weapon.launch.chatterbox' 'Weapons Named + Exotics!F130' #(#('optics' #(#(criticalHitChance percent 0.15))) #('magazine' #(#(magazineCapacity flat 10))) #('muzzle' #(#(criticalHitDamage percent 0.15))) #('underbarrel' #(#(weaponHandling percent 0.1))))) #('weapon.launch.scorpio' 'Weapons Named + Exotics!F148' #(#('optics' #(#(criticalHitChance percent 0.1))) #('magazine' #(#(reloadSpeed percent 0.1))) #('muzzle' #(#(stability percent 0.1))) #('underbarrel' #(#(weaponHandling percent 0.1))))) #('weapon.launch.doctorHome' 'Weapons Named + Exotics!F156' #(#('optics' #(#(accuracy percent 0.1))) #('magazine' #(#(reloadSpeed percent 0.1))) #('muzzle' #(#(stability percent 0.1))) #('underbarrel' #(#(weaponHandling percent 0.1))))) #('weapon.launch.nemesis' 'Weapons Named + Exotics!F167' #(#('optics' #(#(headshotDamage percent 0.45))) #('magazine' #(#(reloadSpeed percent 0.1))) #('muzzle' #(#(criticalHitDamage percent 0.05))) #('underbarrel' #(#(weaponHandling percent 0.05))))) #('weapon.launch.liberty' 'Weapons Named + Exotics!F173' #(#('optics' #(#(headshotDamage percent 0.05))) #('magazine' #(#(weaponHandling percent 0.15))) #('muzzle' #(#(criticalHitChance percent 0.05))) #('underbarrel' #(#(rateOfFire percent 0.15))))))
 ]
@@ -24,6 +31,20 @@ CIWorkbookModData class >> gearModEffectsFor: spec [
 { #category : 'workbook data' }
 CIWorkbookModData class >> gearMods [
 	^ #(#('criticalHitChance' 'Critical Hit Chance' percent 0.06 38) #('criticalHitDamage' 'Critical Hit Damage' percent 0.12 39) #('headshotDamage' 'Headshot Damage' percent 0.10 40) #('protectionFromElites' 'Protection from Elites' percent 0.13 41) #('armorOnKill' 'Armour on Kill' flat 18935 42) #('statusEffectResistance' 'Status Effect Resistance' percent 0.10 43) #('pulseResistance' 'Pulse Resistance' percent 0.10 44) #('incomingRepairs' 'Incoming Repairs' percent 0.20 45) #('skillHaste' 'Skill Haste' percent 0.12 46) #('skillDuration' 'Skill Duration' percent 0.10 47) #('repairSkills' 'Repair Skills' percent 0.20 48))
+]
+
+{ #category : 'registration' }
+CIWorkbookModData class >> registerConfirmedLongUnderbarrelRailsIn: catalog [
+	self confirmedLongUnderbarrelRailReferences
+		do: [ :evidence | 
+			| reference |
+			reference := catalog weaponReferenceAt: evidence first.
+			catalog modCatalogue
+				registerSocket: (CIWeaponSocket
+						id: 'underbarrel'
+						mountKind: #underbarrel
+						interface: #longUnderbarrelRail)
+				forItem: reference itemDefinitionIdentifier ]
 ]
 
 { #category : 'registration' }

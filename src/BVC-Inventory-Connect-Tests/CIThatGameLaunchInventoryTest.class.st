@@ -9783,9 +9783,13 @@ CIThatGameLaunchInventoryTest >> testLengmoAndFutureInitiativeThresholdsAndUpgra
 
 { #category : 'tests' }
 CIThatGameLaunchInventoryTest >> testLinkedLaserPointerFitsConfirmedWeaponsAfterReload [
-	| catalog owner path store unlock restored report pulse |
+	| catalog confirmedIds owner path store unlock restored report pulse |
 	catalog := CIGameItemTypes buildCatalog.
-	#('weapon.assaultRifle.named.Kingbreaker' 'weapon.smg.named.DarkWinter')
+	confirmedIds := CIWorkbookModData confirmedLongUnderbarrelRailReferences
+			collect: [ :evidence | (catalog weaponReferenceAt: evidence first) itemDefinitionIdentifier ].
+	self assert: confirmedIds asSet size equals: 70.
+	confirmedIds
+		, #('weapon.assaultRifle.named.Kingbreaker' 'weapon.smg.named.DarkWinter')
 		doWithIndex: [ :typeId :index | 
 			owner := 'linked-laser-owner-' , index asString.
 			path := (directory / (owner , '.ston')) fullName.
@@ -9835,9 +9839,6 @@ CIThatGameLaunchInventoryTest >> testLinkedLaserPointerPulsesAimedTargetAfterRel
 	store := CIInventorySnapshotStore at: path.
 	typeId := 'weapon.assaultRifle.ACR'.
 	pool := catalog talentPoolFor: typeId.
-	mods
-		registerSocket: (CIItemSocket id: 'underbarrel' interface: #longUnderbarrelRail)
-		forItem: typeId.
 	mods
 		registerSocket: (CIItemSocket id: 'underbarrel' interface: #shortUnderbarrelRail)
 		forItem: 'weapon.rifle.M16A2'.
