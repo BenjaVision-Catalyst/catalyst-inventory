@@ -32,3 +32,9 @@ CGToolType >> auxiliaryDescription [
 		priority: 30;
 		yourself
 ]
+
+{ #category : 'testing' }
+CGToolType >> canPairWith: anotherType [
+	^ self auxiliary not
+		and: [ (anotherType isKindOf: CGToolType) and: [ anotherType auxiliary not ] ]
+]

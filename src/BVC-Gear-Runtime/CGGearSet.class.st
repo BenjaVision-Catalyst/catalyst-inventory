@@ -1,15 +1,23 @@
 "
-An equipped build that resolves the active bonuses of its catalog sets.
+An equipped build that tracks equipment slots and active handheld roles and resolves catalog set bonuses.
 "
 Class {
 	#name : 'CGGearSet',
 	#superclass : 'CFObject',
 	#instVars : [
-		'equippedItems'
+		'equippedItems',
+		'equipmentSlots',
+		'equipmentBySlot',
+		'activeHandheldSlots'
 	],
 	#category : 'BVC-Gear-Runtime',
 	#package : 'BVC-Gear-Runtime'
 }
+
+{ #category : 'instance creation' }
+CGGearSet class >> equipmentSlots: someSlots [
+	^ self new initializeEquipmentSlots: someSlots
+]
 
 { #category : 'instance creation' }
 CGGearSet class >> equippedItems: someItems [
@@ -28,18 +36,114 @@ CGGearSet >> activationFor: anItemSet [
 	^ CGSetActivation itemSet: anItemSet equippedPieces: pieces
 ]
 
+{ #category : 'activation' }
+CGGearSet >> activeHandheldItems [
+	^ self activeHandheldSlots collect: [ :slot | self equippedItemAt: slot ]
+]
+
+{ #category : 'descriptions' }
+CGGearSet >> activeHandheldItemsDescription [
+	<magritteDescription>
+	^ MAToManyRelationDescription new
+		accessor: #activeHandheldItems;
+		label: 'Active handheld items';
+		classes: {CGItemInstance};
+		priority: 50;
+		beReadOnly;
+		yourself
+]
+
+{ #category : 'activation' }
+CGGearSet >> activeHandheldSlots [
+	^ activeHandheldSlots ifNil: [ #() ] ifNotNil: [ activeHandheldSlots copy ]
+]
+
+{ #category : 'activation' }
+CGGearSet >> activeHandheldSlots: someSlots [
+	| slots |
+	slots := someSlots asArray copy.
+	slots size > 2
+		ifTrue: [ self error: 'At most two handheld slots can be active' ].
+	(IdentitySet withAll: slots) size = slots size
+		ifFalse: [ self error: 'An active slot may appear only once' ].
+	slots do: [ :slot | self validateActiveSlot: slot ].
+	slots size = 2 ifTrue: [ self validateActivePair: slots ].
+	activeHandheldSlots := slots
+]
+
+{ #category : 'descriptions' }
+CGGearSet >> activeHandheldSlotsDescription [
+	<magritteDescription>
+	^ MAToManyRelationDescription new
+		accessor: #activeHandheldSlots;
+		label: 'Active handheld slots';
+		classes: {CGEquipmentSlot};
+		priority: 40;
+		beReadOnly;
+		yourself
+]
+
 { #category : 'sets' }
 CGGearSet >> activeSetBonuses [
 	^ self setActivations flatCollect: #activeBonuses
 ]
 
+{ #category : 'activation' }
+CGGearSet >> deactivateHandheldAt: aSlot [
+	activeHandheldSlots := self activeHandheldSlots
+			reject: [ :each | each == aSlot ]
+]
+
+{ #category : 'equipment' }
+CGGearSet >> equip: anItem in: aSlot [
+	| current |
+	current := self equippedItemAt: aSlot.
+	(aSlot acceptsItem: anItem)
+		ifFalse: [ self error: 'The item is ineligible for this equipment slot' ].
+	current == anItem ifTrue: [ ^ anItem ].
+	(equipmentBySlot values anySatisfy: [ :each | each == anItem ])
+		ifTrue: [ self error: 'This item instance is already equipped' ].
+	equipmentBySlot at: aSlot put: anItem.
+	self deactivateHandheldAt: aSlot.
+	^ anItem
+]
+
+{ #category : 'accessing' }
+CGGearSet >> equipmentSlots [
+	^ equipmentSlots ifNil: [ #() ] ifNotNil: [ equipmentSlots copy ]
+]
+
+{ #category : 'descriptions' }
+CGGearSet >> equipmentSlotsDescription [
+	<magritteDescription>
+	^ MAToManyRelationDescription new
+		accessor: #equipmentSlots;
+		label: 'Equipment slots';
+		classes: {CGEquipmentSlot};
+		priority: 30;
+		beReadOnly;
+		yourself
+]
+
+{ #category : 'equipment' }
+CGGearSet >> equippedItemAt: aSlot [
+	self requireEquipmentSlot: aSlot.
+	^ equipmentBySlot at: aSlot ifAbsent: [ nil ]
+]
+
 { #category : 'accessing' }
 CGGearSet >> equippedItems [
-	^ equippedItems ifNil: [ #() ] ifNotNil: [ equippedItems copy ]
+	equipmentSlots
+		ifNil: [ ^ equippedItems ifNil: [ #() ] ifNotNil: [ equippedItems copy ] ].
+	^ (equipmentSlots
+		collect: [ :slot | equipmentBySlot at: slot ifAbsent: [ nil ] ])
+		reject: #isNil
 ]
 
 { #category : 'accessing' }
 CGGearSet >> equippedItems: someItems [
+	equipmentSlots
+		ifNotNil: [ self error: 'Use this build''s equipment slots to change its equipped items' ].
 	(someItems
 		allSatisfy: [ :each | (each isKindOf: CGItemInstance) and: [ each item notNil ] ])
 		ifFalse: [ self error: 'Expected equipped item instances' ].
@@ -51,12 +155,15 @@ CGGearSet >> equippedItems: someItems [
 { #category : 'descriptions' }
 CGGearSet >> equippedItemsDescription [
 	<magritteDescription>
-	^ MAToManyRelationDescription new
-		accessor: #equippedItems;
-		label: 'Equipped items';
-		classes: {CGItemInstance};
-		priority: 10;
-		yourself
+	| description |
+	description := MAToManyRelationDescription new
+			accessor: #equippedItems;
+			label: 'Equipped items';
+			classes: {CGItemInstance};
+			priority: 10;
+			yourself.
+	equipmentSlots ifNotNil: [ description beReadOnly ].
+	^ description
 ]
 
 { #category : 'sets' }
@@ -66,6 +173,30 @@ CGGearSet >> includeMembershipOf: anItem in: sets [
 	membership ifNil: [ ^ self ].
 	(sets anySatisfy: [ :each | each == membership ])
 		ifFalse: [ sets add: membership ]
+]
+
+{ #category : 'initialization' }
+CGGearSet >> initializeEquipmentSlots: someSlots [
+	| roles |
+	(someSlots
+		allSatisfy: [ :slot | (slot isKindOf: CGEquipmentSlot) and: [ slot itemTypeClass notNil ] ])
+		ifFalse: [ self error: 'Expected configured equipment slots' ].
+	(IdentitySet withAll: someSlots) size = someSlots size
+		ifFalse: [ self error: 'An equipment slot may appear only once in a layout' ].
+	roles := (someSlots select: #isHandheld) collect: #role.
+	roles asSet size = roles size
+		ifFalse: [ self error: 'Each handheld role can have only one equipment slot' ].
+	equipmentSlots := someSlots asArray copy.
+	equipmentBySlot := IdentityDictionary new.
+	activeHandheldSlots := #().
+	^ self
+]
+
+{ #category : 'equipment' }
+CGGearSet >> requireEquipmentSlot: aSlot [
+	(equipmentSlots notNil
+		and: [ equipmentSlots anySatisfy: [ :each | each == aSlot ] ])
+		ifFalse: [ self error: 'The slot does not belong to this equipped build' ]
 ]
 
 { #category : 'sets' }
@@ -86,4 +217,32 @@ CGGearSet >> setActivationsDescription [
 		priority: 20;
 		beReadOnly;
 		yourself
+]
+
+{ #category : 'equipment' }
+CGGearSet >> unequipAt: aSlot [
+	| previous |
+	self requireEquipmentSlot: aSlot.
+	previous := equipmentBySlot removeKey: aSlot ifAbsent: [ nil ].
+	self deactivateHandheldAt: aSlot.
+	^ previous
+]
+
+{ #category : 'activation' }
+CGGearSet >> validateActivePair: slots [
+	| firstType secondType |
+	(slots collect: #role) asSet = #(primary secondary) asSet
+		ifFalse: [ self error: 'Only Primary and Secondary can be active together' ].
+	firstType := (self equippedItemAt: slots first) type.
+	secondType := (self equippedItemAt: slots second) type.
+	((firstType canPairWith: secondType) and: [ secondType canPairWith: firstType ])
+		ifFalse: [ self error: 'These handheld items cannot be used as a pair' ]
+]
+
+{ #category : 'activation' }
+CGGearSet >> validateActiveSlot: aSlot [
+	| item |
+	item := self equippedItemAt: aSlot.
+	(aSlot isHandheld and: [ aSlot acceptsItem: item ])
+		ifFalse: [ self error: 'An active slot needs an eligible equipped handheld item' ]
 ]
