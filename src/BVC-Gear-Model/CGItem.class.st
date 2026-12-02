@@ -16,6 +16,11 @@ CGItem class >> itemTypeClass [
 	^ CGItemType
 ]
 
+{ #category : 'instance creation' }
+CGItem >> newInstance [
+	^ CGItemInstance for: self
+]
+
 { #category : 'accessing' }
 CGItem >> type [
 	^ type
