@@ -8,7 +8,8 @@ Class {
 		'itemTypes',
 		'items',
 		'pools',
-		'attributes'
+		'attributes',
+		'talents'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
@@ -125,4 +126,31 @@ CGCatalog >> registerPool: aPool [
 	(aPool isKindOf: CGPool) ifFalse: [ self error: 'Expected a Gear pool' ].
 	(pools anySatisfy: [ :each | each == aPool ]) ifFalse: [ pools add: aPool ].
 	^ aPool
+]
+
+{ #category : 'registration' }
+CGCatalog >> registerTalent: aTalent [
+	| definitions |
+	(aTalent isKindOf: CGTalent) ifFalse: [ self error: 'Expected a Gear talent' ].
+	definitions := talents ifNil: [ talents := OrderedCollection new ].
+	(definitions anySatisfy: [ :each | each == aTalent ])
+		ifFalse: [ definitions add: aTalent ].
+	^ aTalent
+]
+
+{ #category : 'accessing' }
+CGCatalog >> talents [
+	^ talents ifNil: [ #() ] ifNotNil: [ talents copy ]
+]
+
+{ #category : 'descriptions' }
+CGCatalog >> talentsDescription [
+	<magritteDescription>
+	^ MAToManyRelationDescription new
+		accessor: #talents;
+		label: 'Talents';
+		classes: {CGTalent};
+		priority: 50;
+		beReadOnly;
+		yourself
 ]

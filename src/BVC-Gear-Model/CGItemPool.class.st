@@ -23,9 +23,9 @@ CGItemPool >> drawWith: aRandom requests: someRequests [
 				newInstanceUsing: aRandom
 				requests: someRequests ].
 	candidates := self members
-			select: [ :item | item canRollAttributesFor: someRequests ].
+			select: [ :item | item canSatisfyGenerationRequests: someRequests ].
 	candidates isEmpty
-		ifTrue: [ self error: 'No item in this pool satisfies the requested rolls' ].
+		ifTrue: [ self error: 'No item in this pool satisfies the generation requests' ].
 	^ (candidates at: (aRandom nextInteger: candidates size))
 		newInstanceUsing: aRandom
 		requests: someRequests

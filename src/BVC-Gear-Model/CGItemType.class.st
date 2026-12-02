@@ -5,7 +5,8 @@ Class {
 	#name : 'CGItemType',
 	#superclass : 'CFObject',
 	#instVars : [
-		'attributeLayout'
+		'attributeLayout',
+		'talentSlots'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
@@ -31,5 +32,26 @@ CGItemType >> attributeLayoutDescription [
 		label: 'Attribute layout';
 		classes: {CGAttributeLayout};
 		priority: 40;
+		yourself
+]
+
+{ #category : 'accessing' }
+CGItemType >> talentSlots [
+	^ talentSlots ifNil: [ #() ] ifNotNil: [ talentSlots copy ]
+]
+
+{ #category : 'accessing' }
+CGItemType >> talentSlots: someSlots [
+	talentSlots := CGTalentSlot validatedCopyOf: someSlots
+]
+
+{ #category : 'descriptions' }
+CGItemType >> talentSlotsDescription [
+	<magritteDescription>
+	^ MAToManyRelationDescription new
+		accessor: #talentSlots;
+		label: 'Talent slots';
+		classes: {CGTalentSlot};
+		priority: 50;
 		yourself
 ]

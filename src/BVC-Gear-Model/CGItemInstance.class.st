@@ -7,7 +7,8 @@ Class {
 	#instVars : [
 		'item',
 		'majorAttributeRolls',
-		'minorAttributeRolls'
+		'minorAttributeRolls',
+		'talents'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
@@ -53,17 +54,20 @@ CGItemInstance >> initializeFor: anItem [
 
 { #category : 'initialization' }
 CGItemInstance >> initializeFor: anItem using: aRandom requests: someRequests [
-	| layout requests |
+	| layout requests attributeRequests talentRequests |
 	(anItem isKindOf: CGItem)
 		ifFalse: [ self error: 'Expected a Gear item definition' ].
 	anItem type
 		ifNil: [ self error: 'An item definition needs a type before it can be realized' ].
 	layout := anItem attributeLayout.
-	requests := layout indexRequests: someRequests.
+	requests := anItem partitionGenerationRequests: someRequests.
+	attributeRequests := layout indexRequests: requests first.
+	talentRequests := anItem indexTalentRequests: requests second.
 	majorAttributeRolls := layout majorSlots
-			collect: [ :slot | slot rollFor: (requests at: slot ifAbsent: [ nil ]) using: aRandom ].
+			collect: [ :slot | slot rollFor: (attributeRequests at: slot ifAbsent: [ nil ]) using: aRandom ].
 	minorAttributeRolls := layout minorSlots
-			collect: [ :slot | slot rollFor: (requests at: slot ifAbsent: [ nil ]) using: aRandom ].
+			collect: [ :slot | slot rollFor: (attributeRequests at: slot ifAbsent: [ nil ]) using: aRandom ].
+	talents := anItem selectTalentsUsing: aRandom indexedRequests: talentRequests.
 	item := anItem.
 	^ self
 ]
@@ -115,6 +119,23 @@ CGItemInstance >> minorAttributeRollsDescription [
 		label: 'Minor attributes';
 		classes: {CGAttributeRoll};
 		priority: 40;
+		beReadOnly;
+		yourself
+]
+
+{ #category : 'accessing' }
+CGItemInstance >> talents [
+	^ talents ifNil: [ #() ] ifNotNil: [ talents copy ]
+]
+
+{ #category : 'descriptions' }
+CGItemInstance >> talentsDescription [
+	<magritteDescription>
+	^ MAToManyRelationDescription new
+		accessor: #talents;
+		label: 'Talents';
+		classes: {CGTalent};
+		priority: 50;
 		beReadOnly;
 		yourself
 ]

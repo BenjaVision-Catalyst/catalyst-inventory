@@ -6,7 +6,8 @@ Class {
 	#superclass : 'CFLabelledObject',
 	#instVars : [
 		'type',
-		'attributeLayout'
+		'attributeLayout',
+		'talentSlots'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
@@ -15,6 +16,14 @@ Class {
 { #category : 'accessing' }
 CGItem class >> itemTypeClass [
 	^ CGItemType
+]
+
+{ #category : 'testing' }
+CGItem >> acceptsTalentRequest: aRequest [
+	| slot |
+	slot := aRequest slot.
+	^ (self talentSlots anySatisfy: [ :each | each == slot ])
+		and: [ slot acceptsTalent: aRequest talent ]
 ]
 
 { #category : 'accessing' }
@@ -47,6 +56,31 @@ CGItem >> canRollAttributesFor: someRequests [
 		ifNotNil: [ :layout | layout canSatisfyRequests: someRequests ]
 ]
 
+{ #category : 'testing' }
+CGItem >> canSatisfyGenerationRequests: someRequests [
+	| requests |
+	requests := self partitionGenerationRequests: someRequests.
+	^ (self canRollAttributesFor: requests first)
+		and: [ self canSelectTalentsFor: requests second ]
+]
+
+{ #category : 'testing' }
+CGItem >> canSelectTalentsFor: someRequests [
+	^ (self talentSlots allSatisfy: #hasAvailableTalent)
+		and: [ someRequests allSatisfy: [ :request | self acceptsTalentRequest: request ] ]
+]
+
+{ #category : 'generation' }
+CGItem >> indexTalentRequests: someRequests [
+	| selections |
+	(self talentSlots allSatisfy: #hasAvailableTalent)
+		ifFalse: [ self error: 'Each talent slot needs a fixed talent or a non-empty pool' ].
+	selections := IdentityDictionary new.
+	someRequests
+		do: [ :request | self recordTalentRequest: request in: selections ].
+	^ selections
+]
+
 { #category : 'instance creation' }
 CGItem >> newInstance [
 	^ CGItemInstance for: self
@@ -58,6 +92,59 @@ CGItem >> newInstanceUsing: aRandom requests: someRequests [
 		for: self
 		using: aRandom
 		requests: someRequests
+]
+
+{ #category : 'generation' }
+CGItem >> partitionGenerationRequests: someRequests [
+	| attributeRequests talentRequests |
+	attributeRequests := someRequests
+			select: [ :each | each isKindOf: CGAttributeRollRequest ].
+	talentRequests := someRequests
+			select: [ :each | each isKindOf: CGTalentSelectionRequest ].
+	attributeRequests size + talentRequests size = someRequests size
+		ifFalse: [ self error: 'Unknown item generation request' ].
+	^ {attributeRequests.
+		talentRequests}
+]
+
+{ #category : 'generation' }
+CGItem >> recordTalentRequest: aRequest in: selections [
+	| slot |
+	(self acceptsTalentRequest: aRequest)
+		ifFalse: [ self error: 'The requested talent is unavailable in this item slot' ].
+	slot := aRequest slot.
+	(selections includesKey: slot)
+		ifTrue: [ self error: 'There can be only one request per talent slot' ].
+	selections at: slot put: aRequest talent
+]
+
+{ #category : 'generation' }
+CGItem >> selectTalentsUsing: aRandom indexedRequests: selections [
+	^ self talentSlots
+		collect: [ :slot | slot selectUsing: aRandom requested: (selections at: slot ifAbsent: [ nil ]) ]
+]
+
+{ #category : 'accessing' }
+CGItem >> talentSlots [
+	^ talentSlots
+		ifNil: [ (self type ifNotNil: #talentSlots) ifNil: [ #() ] ]
+		ifNotNil: [ talentSlots copy ]
+]
+
+{ #category : 'accessing' }
+CGItem >> talentSlots: someSlots [
+	talentSlots := someSlots ifNotNil: [ CGTalentSlot validatedCopyOf: someSlots ]
+]
+
+{ #category : 'descriptions' }
+CGItem >> talentSlotsDescription [
+	<magritteDescription>
+	^ MAToManyRelationDescription new
+		accessor: #talentSlots;
+		label: 'Talent slots';
+		classes: {CGTalentSlot};
+		priority: 50;
+		yourself
 ]
 
 { #category : 'accessing' }
