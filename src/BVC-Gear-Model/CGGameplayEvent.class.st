@@ -35,6 +35,12 @@ CGGameplayEvent class >> confirmed: aKind source: aSource target: aTarget at: aT
 		cause: anEffect
 ]
 
+{ #category : 'validation' }
+CGGameplayEvent class >> validateTime: aTime [
+	(aTime isNumber and: [ aTime isFloat not or: [ aTime isFinite ] ])
+		ifFalse: [ self error: 'A confirmed gameplay event needs a finite time' ]
+]
+
 { #category : 'accessing' }
 CGGameplayEvent >> cause [
 	^ cause
@@ -56,8 +62,7 @@ CGGameplayEvent >> causeDescription [
 CGGameplayEvent >> initializeKind: aKind source: aSource target: aTarget time: aTime cause: anEffect [
 	aKind isSymbol
 		ifFalse: [ self error: 'A gameplay event needs a symbolic kind' ].
-	(aTime isNumber and: [ aTime isFloat not or: [ aTime isFinite ] ])
-		ifFalse: [ self error: 'A confirmed gameplay event needs a finite time' ].
+	self class validateTime: aTime.
 	(anEffect isNil or: [ anEffect isKindOf: CGGameplayEffect ])
 		ifFalse: [ self error: 'A follow-on cause must be a gameplay effect' ].
 	kind := aKind.

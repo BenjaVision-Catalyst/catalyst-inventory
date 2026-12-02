@@ -4,6 +4,9 @@ An authored Gadget definition.
 Class {
 	#name : 'CGGadget',
 	#superclass : 'CGItem',
+	#instVars : [
+		'cooldownDuration'
+	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
 }
@@ -11,4 +14,26 @@ Class {
 { #category : 'accessing' }
 CGGadget class >> itemTypeClass [
 	^ CGGadgetType
+]
+
+{ #category : 'accessing' }
+CGGadget >> cooldownDuration [
+	^ cooldownDuration
+]
+
+{ #category : 'accessing' }
+CGGadget >> cooldownDuration: aDuration [
+	(aDuration isNumber
+		and: [ (aDuration isFloat not or: [ aDuration isFinite ]) and: [ aDuration > 0 ] ])
+		ifFalse: [ self error: 'A gadget cooldown must be a finite, positive duration in seconds' ].
+	cooldownDuration := aDuration
+]
+
+{ #category : 'descriptions' }
+CGGadget >> cooldownDurationDescription [
+	<magritteDescription>
+	^ MANumberDescription new
+		accessor: #cooldownDuration;
+		label: 'Cooldown (seconds)';
+		yourself
 ]

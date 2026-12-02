@@ -9,7 +9,9 @@ Class {
 		'equipmentSlots',
 		'equipmentBySlot',
 		'activeHandheldSlots',
-		'gameplayOutcomes'
+		'gameplayOutcomes',
+		'confirmedServerTime',
+		'gadgetCooldowns'
 	],
 	#category : 'BVC-Gear-Runtime',
 	#package : 'BVC-Gear-Runtime'
@@ -24,6 +26,13 @@ CGGearSet class >> equipmentSlots: someSlots [
 CGGearSet class >> equippedItems: someItems [
 	^ self new
 		equippedItems: someItems;
+		yourself
+]
+
+{ #category : 'instance creation' }
+CGGearSet class >> equippedItems: someItems confirmedAt: aTime [
+	^ self new
+		equippedItems: someItems confirmedAt: aTime;
 		yourself
 ]
 
@@ -102,6 +111,18 @@ CGGearSet >> addStatContributions: someContributions for: anAttribute context: a
 				collect: [ :contribution | contribution issuedFrom: anOrigin by: aSource ])
 ]
 
+{ #category : 'server time' }
+CGGearSet >> advanceConfirmedTimeTo: aTime [
+	self validateConfirmedServerTime: aTime.
+	self applyConfirmedServerTime: aTime
+]
+
+{ #category : 'private - gameplay' }
+CGGearSet >> applyConfirmedServerTime: aTime [
+	self gadgetCooldowns values do: [ :timer | timer startAt: aTime ].
+	confirmedServerTime := aTime
+]
+
 { #category : 'stats' }
 CGGearSet >> calculateStat: aRule base: aBase context: aContext [
 	| contributions value |
@@ -116,6 +137,14 @@ CGGearSet >> calculateStat: aRule base: aBase context: aContext [
 		base: aBase
 		value: value
 		contributions: contributions
+]
+
+{ #category : 'server time' }
+CGGearSet >> confirmedServerTime [
+	| history |
+	confirmedServerTime ifNotNil: [ ^ confirmedServerTime ].
+	history := self recordedGameplayOutcomes.
+	^ history ifEmpty: [ nil ] ifNotEmpty: [ history last event time ]
 ]
 
 { #category : 'activation' }
@@ -141,13 +170,25 @@ CGGearSet >> effectsForConfirmedEvent: anEvent [
 
 { #category : 'equipment' }
 CGGearSet >> equip: anItem in: aSlot [
-	| current |
+	^ self
+		equip: anItem
+		in: aSlot
+		confirmedAt: nil
+]
+
+{ #category : 'equipment' }
+CGGearSet >> equip: anItem in: aSlot confirmedAt: aTime [
+	| current updated |
 	current := self equippedItemAt: aSlot.
 	(aSlot acceptsItem: anItem)
 		ifFalse: [ self error: 'The item is ineligible for this equipment slot' ].
-	current == anItem ifTrue: [ ^ anItem ].
+	current == anItem
+		ifTrue: [ aTime ifNotNil: [ self advanceConfirmedTimeTo: aTime ].
+			^ anItem ].
 	(equipmentBySlot values anySatisfy: [ :each | each == anItem ])
 		ifTrue: [ self error: 'This item instance is already equipped' ].
+	updated := (self equippedItems reject: [ :item | item == current ]) , {anItem}.
+	self updateGadgetCooldownsFor: updated confirmedAt: aTime.
 	equipmentBySlot at: aSlot put: anItem.
 	self deactivateHandheldAt: aSlot.
 	^ anItem
@@ -187,6 +228,11 @@ CGGearSet >> equippedItems [
 
 { #category : 'accessing' }
 CGGearSet >> equippedItems: someItems [
+	self equippedItems: someItems confirmedAt: nil
+]
+
+{ #category : 'equipment' }
+CGGearSet >> equippedItems: someItems confirmedAt: aTime [
 	equipmentSlots
 		ifNotNil: [ self error: 'Use this build''s equipment slots to change its equipped items' ].
 	(someItems
@@ -194,6 +240,7 @@ CGGearSet >> equippedItems: someItems [
 		ifFalse: [ self error: 'Expected equipped item instances' ].
 	(IdentitySet withAll: someItems) size = someItems size
 		ifFalse: [ self error: 'An item instance can be equipped only once' ].
+	self updateGadgetCooldownsFor: someItems confirmedAt: aTime.
 	equippedItems := someItems asArray copy
 ]
 
@@ -209,6 +256,41 @@ CGGearSet >> equippedItemsDescription [
 			yourself.
 	equipmentSlots ifNotNil: [ description beReadOnly ].
 	^ description
+]
+
+{ #category : 'private - gadgets' }
+CGGearSet >> gadgetCooldownForEvent: anEvent [
+	| remaining |
+	(#(gadgetDeployed gadgetCooldownStarted) includes: anEvent kind)
+		ifFalse: [ ^ nil ].
+	remaining := self gadgetCooldownRemainingFor: anEvent source at: anEvent time.
+	remaining
+		ifNil: [ self error: 'The confirmed action needs an equipped gadget' ].
+	remaining > 0 ifTrue: [ self error: 'The equipped gadget is on cooldown' ].
+	anEvent kind == #gadgetDeployed ifTrue: [ ^ nil ].
+	^ self newGadgetCooldownFor: anEvent source
+]
+
+{ #category : 'gadgets' }
+CGGearSet >> gadgetCooldownRemainingFor: anItem [
+	^ self gadgetCooldownRemainingFor: anItem at: self confirmedServerTime
+]
+
+{ #category : 'private - gadgets' }
+CGGearSet >> gadgetCooldownRemainingFor: anItem at: aTime [
+	^ (self gadgetCooldowns at: anItem ifAbsent: [ ^ nil ]) remainingAt: aTime
+]
+
+{ #category : 'private - gadgets' }
+CGGearSet >> gadgetCooldowns [
+	^ gadgetCooldowns
+		ifNil: [ | timers |
+			timers := IdentityDictionary new.
+			self equippedItems
+				do: [ :item | 
+					((item item isKindOf: CGGadget) and: [ item item cooldownDuration notNil ])
+						ifTrue: [ timers at: item put: (self newGadgetCooldownFor: item) ] ].
+			gadgetCooldowns := timers ]
 ]
 
 { #category : 'gameplay' }
@@ -297,18 +379,37 @@ CGGearSet >> initializeEquipmentSlots: someSlots [
 	^ self
 ]
 
+{ #category : 'gadgets' }
+CGGearSet >> isGadgetReady: anItem [
+	| remaining |
+	remaining := self gadgetCooldownRemainingFor: anItem.
+	^ remaining notNil and: [ remaining = 0 ]
+]
+
+{ #category : 'private - gadgets' }
+CGGearSet >> newGadgetCooldownFor: anItem [
+	| duration |
+	duration := anItem item cooldownDuration.
+	duration ifNil: [ self error: 'An equipped gadget needs a cooldown duration' ].
+	^ CGGadgetCooldown duration: duration
+]
+
 { #category : 'gameplay' }
 CGGearSet >> receiveConfirmedEvent: anEvent [
-	| outcome |
+	| outcome newCooldown |
 	((anEvent isKindOf: CGGameplayEvent) and: [ anEvent kind isSymbol ])
 		ifFalse: [ self error: 'Expected a confirmed gameplay event' ].
 	(self recordedGameplayOutcomes anySatisfy: [ :entry | entry event == anEvent ])
 		ifTrue: [ ^ #() ].
-	self validateOrderOf: anEvent.
+	self validateConfirmedServerTime: anEvent time.
 	self validateCauseOf: anEvent.
+	newCooldown := self gadgetCooldownForEvent: anEvent.
 	outcome := CGGameplayOutcome
 			event: anEvent
 			effects: (self effectsForConfirmedEvent: anEvent).
+	newCooldown
+		ifNotNil: [ self gadgetCooldowns at: anEvent source put: newCooldown ].
+	self applyConfirmedServerTime: anEvent time.
 	self recordedGameplayOutcomes add: outcome.
 	^ outcome effects
 ]
@@ -386,11 +487,35 @@ CGGearSet >> statSourceItemOf: anOrigin [
 
 { #category : 'equipment' }
 CGGearSet >> unequipAt: aSlot [
+	^ self unequipAt: aSlot confirmedAt: nil
+]
+
+{ #category : 'equipment' }
+CGGearSet >> unequipAt: aSlot confirmedAt: aTime [
 	| previous |
-	self requireEquipmentSlot: aSlot.
-	previous := equipmentBySlot removeKey: aSlot ifAbsent: [ nil ].
+	previous := self equippedItemAt: aSlot.
+	self
+		updateGadgetCooldownsFor: (self equippedItems reject: [ :item | item == previous ])
+		confirmedAt: aTime.
+	equipmentBySlot removeKey: aSlot ifAbsent: [ nil ].
 	self deactivateHandheldAt: aSlot.
 	^ previous
+]
+
+{ #category : 'private - gadgets' }
+CGGearSet >> updateGadgetCooldownsFor: someItems confirmedAt: aTime [
+	| current updated |
+	aTime ifNotNil: [ self validateConfirmedServerTime: aTime ].
+	current := self gadgetCooldowns.
+	updated := IdentityDictionary new.
+	someItems
+		do: [ :item | 
+			(item item isKindOf: CGGadget)
+				ifTrue: [ updated
+						at: item
+						put: (current at: item ifAbsent: [ self newGadgetCooldownFor: item ]) ] ].
+	gadgetCooldowns := updated.
+	aTime ifNotNil: [ self applyConfirmedServerTime: aTime ]
 ]
 
 { #category : 'activation' }
@@ -429,9 +554,11 @@ CGGearSet >> validateCauseOf: anEvent [
 ]
 
 { #category : 'private - gameplay' }
-CGGearSet >> validateOrderOf: anEvent [
-	| history |
-	history := self recordedGameplayOutcomes.
-	(history notEmpty and: [ anEvent time < history last event time ])
-		ifTrue: [ self error: 'Confirmed gameplay events must arrive in server time order' ]
+CGGearSet >> validateConfirmedServerTime: aTime [
+	| previous |
+	CGGameplayEvent validateTime: aTime.
+	previous := self confirmedServerTime.
+	(previous notNil and: [ aTime < previous ])
+		ifTrue: [ self
+				error: 'Confirmed gameplay events and equipment must arrive in server time order' ]
 ]

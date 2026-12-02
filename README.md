@@ -75,3 +75,21 @@ and four-piece thresholds and a proposed launch roster of manufacturers.
 
 The [playstyle comparison](docs/gear-playstyles-v3.md) evaluates standalone,
 mixed and dedicated-set outfits for five roles.
+
+## Catalyst Gear gadget cooldowns
+
+Set `CGGadget>>cooldownDuration:` to a positive duration in seconds before
+equipping the gadget. Pass confirmed server seconds to
+`CGGearSet>>equip:in:confirmedAt:` for a slotted build or to
+`equippedItems:confirmedAt:` when replacing an equipment list. Each newly
+equipped instance starts a full cooldown. An instance that stays equipped keeps
+its timer, and removing it discards the timer. When equipment arrives without a
+timestamp, the gadget is unavailable and its full countdown begins at the next
+confirmed server time.
+
+Read availability with `isGadgetReady:` and seconds remaining with
+`gadgetCooldownRemainingFor:`. Confirmed gameplay events advance the clock.
+Use `advanceConfirmedTimeTo:` when the server supplies time without an event.
+The gear set checks readiness on `#gadgetDeployed`. The host sends a
+`#gadgetCooldownStarted` event with the equipped instance as its source when
+that gadget's lifecycle calls for the next cooldown.
