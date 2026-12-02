@@ -5,7 +5,8 @@ Class {
 	#name : 'CGItem',
 	#superclass : 'CFLabelledObject',
 	#instVars : [
-		'type'
+		'type',
+		'attributeLayout'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
@@ -16,9 +17,47 @@ CGItem class >> itemTypeClass [
 	^ CGItemType
 ]
 
+{ #category : 'accessing' }
+CGItem >> attributeLayout [
+	^ attributeLayout ifNil: [ self type ifNotNil: #attributeLayout ]
+]
+
+{ #category : 'accessing' }
+CGItem >> attributeLayout: aLayout [
+	(aLayout isNil or: [ aLayout isKindOf: CGAttributeLayout ])
+		ifFalse: [ self error: 'Expected an attribute layout' ].
+	attributeLayout := aLayout
+]
+
+{ #category : 'descriptions' }
+CGItem >> attributeLayoutDescription [
+	<magritteDescription>
+	^ MAToOneRelationDescription new
+		accessor: #attributeLayout;
+		label: 'Attribute layout';
+		classes: {CGAttributeLayout};
+		priority: 40;
+		yourself
+]
+
+{ #category : 'testing' }
+CGItem >> canRollAttributesFor: someRequests [
+	^ self attributeLayout
+		ifNil: [ false ]
+		ifNotNil: [ :layout | layout canSatisfyRequests: someRequests ]
+]
+
 { #category : 'instance creation' }
 CGItem >> newInstance [
 	^ CGItemInstance for: self
+]
+
+{ #category : 'instance creation' }
+CGItem >> newInstanceUsing: aRandom requests: someRequests [
+	^ CGItemInstance
+		for: self
+		using: aRandom
+		requests: someRequests
 ]
 
 { #category : 'accessing' }

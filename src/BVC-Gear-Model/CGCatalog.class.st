@@ -7,11 +7,29 @@ Class {
 	#instVars : [
 		'itemTypes',
 		'items',
-		'pools'
+		'pools',
+		'attributes'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
 }
+
+{ #category : 'accessing' }
+CGCatalog >> attributes [
+	^ attributes ifNil: [ #() ] ifNotNil: [ attributes copy ]
+]
+
+{ #category : 'descriptions' }
+CGCatalog >> attributesDescription [
+	<magritteDescription>
+	^ MAToManyRelationDescription new
+		accessor: #attributes;
+		label: 'Attributes';
+		classes: {CGAttribute};
+		priority: 40;
+		beReadOnly;
+		yourself
+]
 
 { #category : 'initialization' }
 CGCatalog >> initialize [
@@ -70,6 +88,17 @@ CGCatalog >> poolsDescription [
 		priority: 30;
 		beReadOnly;
 		yourself
+]
+
+{ #category : 'registration' }
+CGCatalog >> registerAttribute: anAttribute [
+	| definitions |
+	(anAttribute isKindOf: CGAttribute)
+		ifFalse: [ self error: 'Expected a Gear attribute' ].
+	definitions := attributes ifNil: [ attributes := OrderedCollection new ].
+	(definitions anySatisfy: [ :each | each == anAttribute ])
+		ifFalse: [ definitions add: anAttribute ].
+	^ anAttribute
 ]
 
 { #category : 'registration' }

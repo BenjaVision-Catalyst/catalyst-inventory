@@ -1,0 +1,163 @@
+"
+An authored major or minor slot with allowed attributes and their hard maxima.
+"
+Class {
+	#name : 'CGAttributeSlot',
+	#superclass : 'CFObject',
+	#instVars : [
+		'attributePool',
+		'rules',
+		'presetValue'
+	],
+	#category : 'BVC-Gear-Model',
+	#package : 'BVC-Gear-Model'
+}
+
+{ #category : 'instance creation' }
+CGAttributeSlot class >> pool: anAttributePool rules: someRules [
+	^ self new initializePool: anAttributePool rules: someRules
+]
+
+{ #category : 'instance creation' }
+CGAttributeSlot class >> preset: anAttributeValue [
+	^ self new initializePreset: anAttributeValue
+]
+
+{ #category : 'instance creation' }
+CGAttributeSlot class >> rules: someRules [
+	^ self pool: nil rules: someRules
+]
+
+{ #category : 'accessing' }
+CGAttributeSlot >> attributePool [
+	^ attributePool
+]
+
+{ #category : 'descriptions' }
+CGAttributeSlot >> attributePoolDescription [
+	<magritteDescription>
+	^ MAToOneRelationDescription new
+		accessor: #attributePool;
+		label: 'Attribute pool';
+		classes: {CGAttributePool};
+		priority: 10;
+		beReadOnly;
+		yourself
+]
+
+{ #category : 'testing' }
+CGAttributeSlot >> canRollFor: aRequest [
+	^ presetValue
+		ifNil: [ (self rulesFor: aRequest) notEmpty ]
+		ifNotNil: [ aRequest isNil or: [ aRequest acceptsValue: presetValue ] ]
+]
+
+{ #category : 'accessing' }
+CGAttributeSlot >> eligibleRules [
+	^ attributePool
+		ifNil: [ rules copy ]
+		ifNotNil: [ rules select: [ :rule | attributePool includes: rule attribute ] ]
+]
+
+{ #category : 'accessing' }
+CGAttributeSlot >> hardMaximumFor: anAttribute [
+	^ (self eligibleRules
+		detect: [ :rule | rule attribute == anAttribute ]
+		ifNone: [ self error: 'The attribute is unavailable in this slot' ]) maximum
+]
+
+{ #category : 'initialization' }
+CGAttributeSlot >> initializePool: aPool rules: someRules [
+	| distinctAttributes |
+	(aPool isNil or: [ aPool isKindOf: CGAttributePool ])
+		ifFalse: [ self error: 'Expected an attribute pool' ].
+	(someRules isEmpty
+		or: [ (someRules allSatisfy: [ :rule | rule isKindOf: CGAttributeRollRule ]) not ])
+		ifTrue: [ self error: 'An attribute slot needs one or more maximum rules' ].
+	distinctAttributes := IdentitySet withAll: (someRules collect: #attribute).
+	distinctAttributes size = someRules size
+		ifFalse: [ self error: 'An attribute can have only one maximum per slot' ].
+	attributePool := aPool.
+	rules := someRules asArray copy.
+	^ self
+]
+
+{ #category : 'initialization' }
+CGAttributeSlot >> initializePreset: anAttributeValue [
+	(anAttributeValue isKindOf: CGAttributeValue)
+		ifFalse: [ self error: 'Expected an attribute value' ].
+	self
+		initializePool: nil
+		rules: {CGAttributeRollRule
+					attribute: anAttributeValue attribute
+					maximum: anAttributeValue magnitude}.
+	presetValue := anAttributeValue.
+	^ self
+]
+
+{ #category : 'rolling' }
+CGAttributeSlot >> presetRollFor: aRequest [
+	(aRequest notNil and: [ (aRequest acceptsValue: presetValue) not ])
+		ifTrue: [ self error: 'The preset value does not satisfy the requested roll' ].
+	^ CGAttributeRoll slot: self value: presetValue
+]
+
+{ #category : 'accessing' }
+CGAttributeSlot >> presetValue [
+	^ presetValue
+]
+
+{ #category : 'descriptions' }
+CGAttributeSlot >> presetValueDescription [
+	<magritteDescription>
+	^ MAToOneRelationDescription new
+		accessor: #presetValue;
+		label: 'Preset value';
+		classes: {CGAttributeValue};
+		priority: 30;
+		beReadOnly;
+		yourself
+]
+
+{ #category : 'rolling' }
+CGAttributeSlot >> rollFor: aRequest using: aRandom [
+	| candidates selected |
+	(aRequest notNil and: [ aRequest slot ~~ self ])
+		ifTrue: [ self error: 'The roll request belongs to a different slot' ].
+	presetValue ifNotNil: [ ^ self presetRollFor: aRequest ].
+	candidates := self rulesFor: aRequest.
+	candidates isEmpty
+		ifTrue: [ self error: 'No attribute in the slot satisfies the requested roll' ].
+	selected := candidates
+			at: (candidates size = 1
+					ifTrue: [ 1 ]
+					ifFalse: [ aRandom nextInteger: candidates size ]).
+	^ CGAttributeRoll
+		slot: self
+		value: (selected rollIn: (selected boundsFor: aRequest) using: aRandom)
+]
+
+{ #category : 'accessing' }
+CGAttributeSlot >> rules [
+	^ rules copy
+]
+
+{ #category : 'descriptions' }
+CGAttributeSlot >> rulesDescription [
+	<magritteDescription>
+	^ MAToManyRelationDescription new
+		accessor: #rules;
+		label: 'Attribute maxima';
+		classes: {CGAttributeRollRule};
+		priority: 20;
+		beReadOnly;
+		yourself
+]
+
+{ #category : 'rolling' }
+CGAttributeSlot >> rulesFor: aRequest [
+	| matching |
+	matching := self eligibleRules
+			select: [ :rule | aRequest isNil or: [ aRequest acceptsAttribute: rule attribute ] ].
+	^ matching select: [ :rule | (rule boundsFor: aRequest) notNil ]
+]

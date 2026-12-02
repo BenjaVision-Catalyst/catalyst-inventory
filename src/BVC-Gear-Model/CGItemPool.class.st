@@ -8,6 +8,29 @@ Class {
 	#package : 'BVC-Gear-Model'
 }
 
+{ #category : 'drawing' }
+CGItemPool >> draw: anItem using: aRandom requests: someRequests [
+	^ (self requestedMember: anItem)
+		newInstanceUsing: aRandom
+		requests: someRequests
+]
+
+{ #category : 'drawing' }
+CGItemPool >> drawWith: aRandom requests: someRequests [
+	| candidates |
+	someRequests isEmpty
+		ifTrue: [ ^ (self memberUsing: [ :size | aRandom nextInteger: size ])
+				newInstanceUsing: aRandom
+				requests: someRequests ].
+	candidates := self members
+			select: [ :item | item canRollAttributesFor: someRequests ].
+	candidates isEmpty
+		ifTrue: [ self error: 'No item in this pool satisfies the requested rolls' ].
+	^ (candidates at: (aRandom nextInteger: candidates size))
+		newInstanceUsing: aRandom
+		requests: someRequests
+]
+
 { #category : 'accessing' }
 CGItemPool >> memberClass [
 	^ CGItem

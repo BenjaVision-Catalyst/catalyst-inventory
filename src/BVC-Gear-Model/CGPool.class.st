@@ -21,17 +21,12 @@ CGPool >> add: aMember [
 
 { #category : 'drawing' }
 CGPool >> draw: aMember [
-	(self includes: aMember)
-		ifFalse: [ self error: 'The requested object is not a member of this pool' ].
-	^ self resultFor: aMember
+	^ self resultFor: (self requestedMember: aMember)
 ]
 
 { #category : 'drawing' }
 CGPool >> drawUsing: anIndexSampler [
-	"The sampler receives the number of members and answers a one-based index."
-
-	members isEmpty ifTrue: [ self error: 'Cannot draw from an empty pool' ].
-	^ self resultFor: (members at: (anIndexSampler value: members size))
+	^ self resultFor: (self memberUsing: anIndexSampler)
 ]
 
 { #category : 'membership' }
@@ -50,6 +45,14 @@ CGPool >> memberClass [
 	^ Object
 ]
 
+{ #category : 'drawing' }
+CGPool >> memberUsing: anIndexSampler [
+	"The sampler receives the number of members and answers a one-based index."
+
+	members isEmpty ifTrue: [ self error: 'Cannot draw from an empty pool' ].
+	^ members at: (anIndexSampler value: members size)
+]
+
 { #category : 'accessing' }
 CGPool >> members [
 	^ members copy
@@ -65,6 +68,13 @@ CGPool >> membersDescription [
 		priority: 30;
 		beReadOnly;
 		yourself
+]
+
+{ #category : 'drawing' }
+CGPool >> requestedMember: aMember [
+	(self includes: aMember)
+		ifFalse: [ self error: 'The requested object is not a member of this pool' ].
+	^ aMember
 ]
 
 { #category : 'drawing' }
