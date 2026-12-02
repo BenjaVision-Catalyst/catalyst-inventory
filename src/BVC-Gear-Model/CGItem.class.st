@@ -115,6 +115,11 @@ CGItem >> indexTalentRequests: someRequests [
 	^ selections
 ]
 
+{ #category : 'testing' }
+CGItem >> isGadget [
+	^ false
+]
+
 { #category : 'instance creation' }
 CGItem >> newInstance [
 	^ CGItemInstance for: self

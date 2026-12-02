@@ -288,7 +288,7 @@ CGGearSet >> gadgetCooldowns [
 			timers := IdentityDictionary new.
 			self equippedItems
 				do: [ :item | 
-					((item item isKindOf: CGGadget) and: [ item item cooldownDuration notNil ])
+					(item item isGadget and: [ item item cooldownDuration notNil ])
 						ifTrue: [ timers at: item put: (self newGadgetCooldownFor: item) ] ].
 			gadgetCooldowns := timers ]
 ]
@@ -510,7 +510,7 @@ CGGearSet >> updateGadgetCooldownsFor: someItems confirmedAt: aTime [
 	updated := IdentityDictionary new.
 	someItems
 		do: [ :item | 
-			(item item isKindOf: CGGadget)
+			item item isGadget
 				ifTrue: [ updated
 						at: item
 						put: (current at: item ifAbsent: [ self newGadgetCooldownFor: item ]) ] ].

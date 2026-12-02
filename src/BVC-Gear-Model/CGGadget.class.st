@@ -37,3 +37,8 @@ CGGadget >> cooldownDurationDescription [
 		label: 'Cooldown (seconds)';
 		yourself
 ]
+
+{ #category : 'testing' }
+CGGadget >> isGadget [
+	^ true
+]
