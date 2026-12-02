@@ -1,8 +1,8 @@
 "
-Declares a locked factory socket and its named interface and modification.
+Declares a typed item socket with an optional named factory modification.
 "
 Class {
-	#name : 'CGFactorySocketSpec',
+	#name : 'CGSocketSpec',
 	#superclass : 'CFObject',
 	#instVars : [
 		'label',
@@ -14,7 +14,7 @@ Class {
 }
 
 { #category : 'instance creation' }
-CGFactorySocketSpec class >> label: aLabel interface: anInterfaceName fixedMod: aModName [
+CGSocketSpec class >> label: aLabel interface: anInterfaceName fixedMod: aModName [
 	^ self new
 		initializeLabel: aLabel
 		interface: anInterfaceName
@@ -22,12 +22,12 @@ CGFactorySocketSpec class >> label: aLabel interface: anInterfaceName fixedMod: 
 ]
 
 { #category : 'accessing' }
-CGFactorySocketSpec >> fixedMod [
+CGSocketSpec >> fixedMod [
 	^ fixedMod
 ]
 
 { #category : 'initialization' }
-CGFactorySocketSpec >> initializeLabel: aLabel interface: anInterfaceName fixedMod: aModName [
+CGSocketSpec >> initializeLabel: aLabel interface: anInterfaceName fixedMod: aModName [
 	label := aLabel.
 	interface := anInterfaceName.
 	fixedMod := aModName.
@@ -35,11 +35,11 @@ CGFactorySocketSpec >> initializeLabel: aLabel interface: anInterfaceName fixedM
 ]
 
 { #category : 'accessing' }
-CGFactorySocketSpec >> interface [
+CGSocketSpec >> interface [
 	^ interface
 ]
 
 { #category : 'accessing' }
-CGFactorySocketSpec >> label [
+CGSocketSpec >> label [
 	^ label
 ]

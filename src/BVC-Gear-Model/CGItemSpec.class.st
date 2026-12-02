@@ -9,7 +9,8 @@ Class {
 		'type',
 		'sockets',
 		'talentSlots',
-		'gameplayRules'
+		'gameplayRules',
+		'requiredSpecialization'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
@@ -18,7 +19,7 @@ Class {
 { #category : 'sockets' }
 CGItemSpec >> addFactorySocket: aLabel interface: anInterfaceName mod: aModName [
 	sockets
-		add: (CGFactorySocketSpec
+		add: (CGSocketSpec
 				label: aLabel
 				interface: anInterfaceName
 				fixedMod: aModName)
@@ -27,6 +28,15 @@ CGItemSpec >> addFactorySocket: aLabel interface: anInterfaceName mod: aModName 
 { #category : 'rules' }
 CGItemSpec >> addGameplayRule: aRuleName [
 	gameplayRules add: aRuleName
+]
+
+{ #category : 'sockets' }
+CGItemSpec >> addSocket: aLabel interface: anInterfaceName [
+	sockets
+		add: (CGSocketSpec
+				label: aLabel
+				interface: anInterfaceName
+				fixedMod: nil)
 ]
 
 { #category : 'talents' }
@@ -60,6 +70,16 @@ CGItemSpec >> itemClass [
 { #category : 'accessing' }
 CGItemSpec >> itemClass: aValue [
 	itemClass := aValue
+]
+
+{ #category : 'accessing' }
+CGItemSpec >> requiredSpecialization [
+	^ requiredSpecialization
+]
+
+{ #category : 'accessing' }
+CGItemSpec >> requiredSpecialization: aName [
+	requiredSpecialization := aName
 ]
 
 { #category : 'accessing' }

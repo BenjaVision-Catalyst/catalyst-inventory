@@ -65,6 +65,7 @@ CGThatGameShotguns >> customM870Mcs [
 		addFixed: #magazineCapacity magnitude: 5;
 		addFixed: #reloadTime magnitude: 3.35;
 		addFixed: #optimalRange magnitude: 11;
+		addSocket: 'Underbarrel' interface: #longUnderbarrelRail;
 		yourself
 ]
 
@@ -80,6 +81,7 @@ CGThatGameShotguns >> customM870McsReplica [
 		addFixed: #magazineCapacity magnitude: 5;
 		addFixed: #reloadTime magnitude: 3.35;
 		addFixed: #optimalRange magnitude: 11;
+		addSocket: 'Underbarrel' interface: #longUnderbarrelRail;
 		yourself
 ]
 
@@ -140,6 +142,7 @@ CGThatGameShotguns >> m870Express [
 		addFixed: #magazineCapacity magnitude: 5;
 		addFixed: #reloadTime magnitude: 3.35;
 		addFixed: #optimalRange magnitude: 11;
+		addSocket: 'Underbarrel' interface: #longUnderbarrelRail;
 		yourself
 ]
 
@@ -155,6 +158,7 @@ CGThatGameShotguns >> m870ExpressReplica [
 		addFixed: #magazineCapacity magnitude: 5;
 		addFixed: #reloadTime magnitude: 3.35;
 		addFixed: #optimalRange magnitude: 11;
+		addSocket: 'Underbarrel' interface: #longUnderbarrelRail;
 		yourself
 ]
 
@@ -185,6 +189,7 @@ CGThatGameShotguns >> militaryM870 [
 		addFixed: #magazineCapacity magnitude: 5;
 		addFixed: #reloadTime magnitude: 3.35;
 		addFixed: #optimalRange magnitude: 11;
+		addSocket: 'Underbarrel' interface: #longUnderbarrelRail;
 		yourself
 ]
 

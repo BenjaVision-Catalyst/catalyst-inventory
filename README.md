@@ -196,6 +196,7 @@ acr
 		addFixed: #magazineCapacity magnitude: 30;
 		addFixed: #reloadTime magnitude: 1.91;
 		addFixed: #optimalRange magnitude: 31;
+		addSocket: 'Underbarrel' interface: #longUnderbarrelRail;
 		yourself
 ```
 
@@ -210,7 +211,9 @@ with direct references and validates the resulting definitions.
 Use `CGPoolSpec` with `<poolDefinition>` for shared attributes or talents,
 and `<itemPoolDefinition>` for pools that reference items. Factory
 attachments are authored with `<modDefinition>`, then referenced from the
-item's socket by name. For an ordinary option such as an Auxiliary flag,
+item's socket by name. Use `addSocket:interface:` for a replaceable socket.
+A mod can declare `requiredSpecialization:` with the specialization method
+name. For an ordinary option such as an Auxiliary flag,
 `configure:` receives the new type or item and uses its existing setters.
 
 `validationErrors` lists catalog issues, and `validate` raises with the

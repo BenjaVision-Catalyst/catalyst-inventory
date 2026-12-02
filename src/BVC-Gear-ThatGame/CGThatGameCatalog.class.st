@@ -23,7 +23,14 @@ CGThatGameCatalog class >> definitionSources [
 		CGThatGameShotguns new.
 		CGThatGameRifles new.
 		CGThatGameMarksmanRifles new.
-		CGThatGamePistols new}
+		CGThatGamePistols new.
+		CGThatGameWeaponModTypes new.
+		CGThatGameWeaponModStats new.
+		CGThatGameOpticsMods new.
+		CGThatGameMagazineMods new.
+		CGThatGameMuzzleMods new.
+		CGThatGameUnderbarrelMods new.
+		CGThatGameWeaponGadgetMods new}
 ]
 
 { #category : 'catalog publishing' }

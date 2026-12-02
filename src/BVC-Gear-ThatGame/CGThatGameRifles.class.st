@@ -20,6 +20,7 @@ CGThatGameRifles >> acrSs [
 		addFixed: #magazineCapacity magnitude: 30;
 		addFixed: #reloadTime magnitude: 2.63;
 		addFixed: #optimalRange magnitude: 45;
+		addSocket: 'Underbarrel' interface: #longUnderbarrelRail;
 		yourself
 ]
 
@@ -35,6 +36,7 @@ CGThatGameRifles >> classicM1a [
 		addFixed: #magazineCapacity magnitude: 10;
 		addFixed: #reloadTime magnitude: 2.6;
 		addFixed: #optimalRange magnitude: 60;
+		addSocket: 'Underbarrel' interface: #longUnderbarrelRail;
 		yourself
 ]
 
@@ -65,6 +67,7 @@ CGThatGameRifles >> lightweightM4 [
 		addFixed: #magazineCapacity magnitude: 30;
 		addFixed: #reloadTime magnitude: 2.03;
 		addFixed: #optimalRange magnitude: 55;
+		addSocket: 'Underbarrel' interface: #longUnderbarrelRail;
 		yourself
 ]
 
@@ -80,6 +83,7 @@ CGThatGameRifles >> lvoaC [
 		addFixed: #magazineCapacity magnitude: 30;
 		addFixed: #reloadTime magnitude: 2.08;
 		addFixed: #optimalRange magnitude: 55;
+		addSocket: 'Underbarrel' interface: #longUnderbarrelRail;
 		yourself
 ]
 
@@ -95,6 +99,7 @@ CGThatGameRifles >> lvoaCReplica [
 		addFixed: #magazineCapacity magnitude: 30;
 		addFixed: #reloadTime magnitude: 2.08;
 		addFixed: #optimalRange magnitude: 55;
+		addSocket: 'Underbarrel' interface: #longUnderbarrelRail;
 		yourself
 ]
 
@@ -140,6 +145,7 @@ CGThatGameRifles >> m1aCqb [
 		addFixed: #magazineCapacity magnitude: 10;
 		addFixed: #reloadTime magnitude: 2.32;
 		addFixed: #optimalRange magnitude: 60;
+		addSocket: 'Underbarrel' interface: #longUnderbarrelRail;
 		yourself
 ]
 
@@ -155,6 +161,7 @@ CGThatGameRifles >> m1aCqbReplica [
 		addFixed: #magazineCapacity magnitude: 10;
 		addFixed: #reloadTime magnitude: 2.32;
 		addFixed: #optimalRange magnitude: 60;
+		addSocket: 'Underbarrel' interface: #longUnderbarrelRail;
 		yourself
 ]
 
@@ -170,6 +177,7 @@ CGThatGameRifles >> militaryMk17 [
 		addFixed: #magazineCapacity magnitude: 10;
 		addFixed: #reloadTime magnitude: 2.45;
 		addFixed: #optimalRange magnitude: 55;
+		addSocket: 'Underbarrel' interface: #longUnderbarrelRail;
 		yourself
 ]
 
@@ -185,6 +193,7 @@ CGThatGameRifles >> policeMk17 [
 		addFixed: #magazineCapacity magnitude: 10;
 		addFixed: #reloadTime magnitude: 2.45;
 		addFixed: #optimalRange magnitude: 55;
+		addSocket: 'Underbarrel' interface: #longUnderbarrelRail;
 		yourself
 ]
 
@@ -200,6 +209,7 @@ CGThatGameRifles >> policeMk17Replica [
 		addFixed: #magazineCapacity magnitude: 10;
 		addFixed: #reloadTime magnitude: 2.45;
 		addFixed: #optimalRange magnitude: 55;
+		addSocket: 'Underbarrel' interface: #longUnderbarrelRail;
 		yourself
 ]
 
@@ -240,6 +250,7 @@ CGThatGameRifles >> sig716 [
 		addFixed: #magazineCapacity magnitude: 20;
 		addFixed: #reloadTime magnitude: 2.68;
 		addFixed: #optimalRange magnitude: 45;
+		addSocket: 'Underbarrel' interface: #longUnderbarrelRail;
 		yourself
 ]
 
@@ -270,6 +281,7 @@ CGThatGameRifles >> sig716Replica [
 		addFixed: #magazineCapacity magnitude: 20;
 		addFixed: #reloadTime magnitude: 2.68;
 		addFixed: #optimalRange magnitude: 45;
+		addSocket: 'Underbarrel' interface: #longUnderbarrelRail;
 		yourself
 ]
 
@@ -285,6 +297,7 @@ CGThatGameRifles >> socomM1a [
 		addFixed: #magazineCapacity magnitude: 10;
 		addFixed: #reloadTime magnitude: 2.32;
 		addFixed: #optimalRange magnitude: 60;
+		addSocket: 'Underbarrel' interface: #longUnderbarrelRail;
 		yourself
 ]
 
@@ -315,6 +328,7 @@ CGThatGameRifles >> urbanMdr [
 		addFixed: #magazineCapacity magnitude: 20;
 		addFixed: #reloadTime magnitude: 2.85;
 		addFixed: #optimalRange magnitude: 60;
+		addSocket: 'Underbarrel' interface: #longUnderbarrelRail;
 		yourself
 ]
 
@@ -330,6 +344,7 @@ CGThatGameRifles >> urbanMdrReplica [
 		addFixed: #magazineCapacity magnitude: 20;
 		addFixed: #reloadTime magnitude: 2.85;
 		addFixed: #optimalRange magnitude: 60;
+		addSocket: 'Underbarrel' interface: #longUnderbarrelRail;
 		yourself
 ]
 
@@ -345,6 +360,7 @@ CGThatGameRifles >> usc45Acp [
 		addFixed: #magazineCapacity magnitude: 20;
 		addFixed: #reloadTime magnitude: 2.88;
 		addFixed: #optimalRange magnitude: 55;
+		addSocket: 'Underbarrel' interface: #longUnderbarrelRail;
 		yourself
 ]
 
@@ -360,5 +376,6 @@ CGThatGameRifles >> usc45AcpReplica [
 		addFixed: #magazineCapacity magnitude: 20;
 		addFixed: #reloadTime magnitude: 2.88;
 		addFixed: #optimalRange magnitude: 55;
+		addSocket: 'Underbarrel' interface: #longUnderbarrelRail;
 		yourself
 ]

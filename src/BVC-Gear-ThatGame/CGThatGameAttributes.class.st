@@ -251,6 +251,15 @@ CGThatGameAttributes >> weaponDamageBonus [
 		yourself
 ]
 
+{ #category : 'attributes' }
+CGThatGameAttributes >> weaponHandling [
+	<attributeDefinition>
+	^ CGAttribute new
+		label: 'Weapon Handling';
+		unit: #fraction;
+		yourself
+]
+
 { #category : 'pools' }
 CGThatGameAttributes >> weaponMinorAttributes [
 	<poolDefinition>

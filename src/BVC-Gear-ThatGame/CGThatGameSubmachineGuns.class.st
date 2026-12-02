@@ -20,6 +20,7 @@ CGThatGameSubmachineGuns >> augA3ParaXs [
 		addFixed: #magazineCapacity magnitude: 25;
 		addFixed: #reloadTime magnitude: 2.31;
 		addFixed: #optimalRange magnitude: 22;
+		addSocket: 'Underbarrel' interface: #longUnderbarrelRail;
 		yourself
 ]
 
@@ -125,6 +126,7 @@ CGThatGameSubmachineGuns >> enhancedAugA3p [
 		addFixed: #magazineCapacity magnitude: 25;
 		addFixed: #reloadTime magnitude: 2.31;
 		addFixed: #optimalRange magnitude: 22;
+		addSocket: 'Underbarrel' interface: #longUnderbarrelRail;
 		yourself
 ]
 
@@ -170,6 +172,7 @@ CGThatGameSubmachineGuns >> mp5N [
 		addFixed: #magazineCapacity magnitude: 30;
 		addFixed: #reloadTime magnitude: 1.79;
 		addFixed: #optimalRange magnitude: 21;
+		addSocket: 'Underbarrel' interface: #longUnderbarrelRail;
 		yourself
 ]
 
@@ -185,6 +188,7 @@ CGThatGameSubmachineGuns >> mp5St [
 		addFixed: #magazineCapacity magnitude: 30;
 		addFixed: #reloadTime magnitude: 1.79;
 		addFixed: #optimalRange magnitude: 21;
+		addSocket: 'Underbarrel' interface: #longUnderbarrelRail;
 		yourself
 ]
 
@@ -200,6 +204,7 @@ CGThatGameSubmachineGuns >> mp5StReplica [
 		addFixed: #magazineCapacity magnitude: 30;
 		addFixed: #reloadTime magnitude: 1.79;
 		addFixed: #optimalRange magnitude: 21;
+		addSocket: 'Underbarrel' interface: #longUnderbarrelRail;
 		yourself
 ]
 
@@ -305,6 +310,7 @@ CGThatGameSubmachineGuns >> policeUmp45 [
 		addFixed: #magazineCapacity magnitude: 25;
 		addFixed: #reloadTime magnitude: 1.67;
 		addFixed: #optimalRange magnitude: 16;
+		addSocket: 'Underbarrel' interface: #longUnderbarrelRail;
 		yourself
 ]
 
@@ -375,6 +381,7 @@ CGThatGameSubmachineGuns >> tacticalUmp45 [
 		addFixed: #magazineCapacity magnitude: 25;
 		addFixed: #reloadTime magnitude: 1.67;
 		addFixed: #optimalRange magnitude: 16;
+		addSocket: 'Underbarrel' interface: #longUnderbarrelRail;
 		yourself
 ]
 
@@ -390,6 +397,7 @@ CGThatGameSubmachineGuns >> tacticalUmp45Replica [
 		addFixed: #magazineCapacity magnitude: 25;
 		addFixed: #reloadTime magnitude: 1.67;
 		addFixed: #optimalRange magnitude: 16;
+		addSocket: 'Underbarrel' interface: #longUnderbarrelRail;
 		yourself
 ]
 
@@ -435,6 +443,7 @@ CGThatGameSubmachineGuns >> vectorSbr45Acp [
 		addFixed: #magazineCapacity magnitude: 25;
 		addFixed: #reloadTime magnitude: 2.06;
 		addFixed: #optimalRange magnitude: 15;
+		addSocket: 'Underbarrel' interface: #longUnderbarrelRail;
 		yourself
 ]
 
@@ -450,6 +459,7 @@ CGThatGameSubmachineGuns >> vectorSbr45AcpReplica [
 		addFixed: #magazineCapacity magnitude: 25;
 		addFixed: #reloadTime magnitude: 2.06;
 		addFixed: #optimalRange magnitude: 15;
+		addSocket: 'Underbarrel' interface: #longUnderbarrelRail;
 		yourself
 ]
 

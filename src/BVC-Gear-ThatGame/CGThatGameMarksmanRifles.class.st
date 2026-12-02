@@ -110,6 +110,7 @@ CGThatGameMarksmanRifles >> m700Carbon [
 		addFixed: #magazineCapacity magnitude: 7;
 		addFixed: #reloadTime magnitude: 3.98;
 		addFixed: #optimalRange magnitude: 50;
+		addSocket: 'Underbarrel' interface: #longUnderbarrelRail;
 		yourself
 ]
 
@@ -125,6 +126,7 @@ CGThatGameMarksmanRifles >> m700CarbonReplica [
 		addFixed: #magazineCapacity magnitude: 7;
 		addFixed: #reloadTime magnitude: 3.96;
 		addFixed: #optimalRange magnitude: 50;
+		addSocket: 'Underbarrel' interface: #longUnderbarrelRail;
 		yourself
 ]
 
@@ -210,6 +212,7 @@ CGThatGameMarksmanRifles >> socomMk20Ssr [
 		addFixed: #magazineCapacity magnitude: 20;
 		addFixed: #reloadTime magnitude: 4.99;
 		addFixed: #optimalRange magnitude: 55;
+		addSocket: 'Underbarrel' interface: #longUnderbarrelRail;
 		yourself
 ]
 
@@ -225,6 +228,7 @@ CGThatGameMarksmanRifles >> socomMk20SsrReplica [
 		addFixed: #magazineCapacity magnitude: 20;
 		addFixed: #reloadTime magnitude: 4.99;
 		addFixed: #optimalRange magnitude: 55;
+		addSocket: 'Underbarrel' interface: #longUnderbarrelRail;
 		yourself
 ]
 
@@ -270,6 +274,7 @@ CGThatGameMarksmanRifles >> srsA1 [
 		addFixed: #magazineCapacity magnitude: 7;
 		addFixed: #reloadTime magnitude: 4.29;
 		addFixed: #optimalRange magnitude: 60;
+		addSocket: 'Underbarrel' interface: #longUnderbarrelRail;
 		yourself
 ]
 
@@ -285,6 +290,7 @@ CGThatGameMarksmanRifles >> srsA1Replica [
 		addFixed: #magazineCapacity magnitude: 7;
 		addFixed: #reloadTime magnitude: 4.29;
 		addFixed: #optimalRange magnitude: 60;
+		addSocket: 'Underbarrel' interface: #longUnderbarrelRail;
 		yourself
 ]
 

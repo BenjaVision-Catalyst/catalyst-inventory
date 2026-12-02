@@ -20,6 +20,7 @@ CGThatGameLightMachineGuns >> blackMarketM60E6 [
 		addFixed: #magazineCapacity magnitude: 100;
 		addFixed: #reloadTime magnitude: 3.85;
 		addFixed: #optimalRange magnitude: 40;
+		addSocket: 'Underbarrel' interface: #longUnderbarrelRail;
 		yourself
 ]
 
@@ -35,6 +36,7 @@ CGThatGameLightMachineGuns >> blackMarketM60E6Replica [
 		addFixed: #magazineCapacity magnitude: 100;
 		addFixed: #reloadTime magnitude: 3.85;
 		addFixed: #optimalRange magnitude: 40;
+		addSocket: 'Underbarrel' interface: #longUnderbarrelRail;
 		yourself
 ]
 
@@ -80,6 +82,7 @@ CGThatGameLightMachineGuns >> classicM60 [
 		addFixed: #magazineCapacity magnitude: 100;
 		addFixed: #reloadTime magnitude: 3.75;
 		addFixed: #optimalRange magnitude: 40;
+		addSocket: 'Underbarrel' interface: #longUnderbarrelRail;
 		yourself
 ]
 
@@ -95,6 +98,7 @@ CGThatGameLightMachineGuns >> classicM60Replica [
 		addFixed: #magazineCapacity magnitude: 100;
 		addFixed: #reloadTime magnitude: 3.75;
 		addFixed: #optimalRange magnitude: 40;
+		addSocket: 'Underbarrel' interface: #longUnderbarrelRail;
 		yourself
 ]
 
@@ -125,6 +129,7 @@ CGThatGameLightMachineGuns >> customL86A2 [
 		addFixed: #magazineCapacity magnitude: 30;
 		addFixed: #reloadTime magnitude: 3.18;
 		addFixed: #optimalRange magnitude: 30;
+		addSocket: 'Underbarrel' interface: #longUnderbarrelRail;
 		yourself
 ]
 
@@ -140,6 +145,7 @@ CGThatGameLightMachineGuns >> customL86A2Replica [
 		addFixed: #magazineCapacity magnitude: 30;
 		addFixed: #reloadTime magnitude: 3.18;
 		addFixed: #optimalRange magnitude: 30;
+		addSocket: 'Underbarrel' interface: #longUnderbarrelRail;
 		yourself
 ]
 
@@ -288,6 +294,7 @@ CGThatGameLightMachineGuns >> m249B [
 		addFixed: #magazineCapacity magnitude: 100;
 		addFixed: #reloadTime magnitude: 4.54;
 		addFixed: #optimalRange magnitude: 35;
+		addSocket: 'Underbarrel' interface: #longUnderbarrelRail;
 		yourself
 ]
 
@@ -333,6 +340,7 @@ CGThatGameLightMachineGuns >> militaryM60E4 [
 		addFixed: #magazineCapacity magnitude: 100;
 		addFixed: #reloadTime magnitude: 3.85;
 		addFixed: #optimalRange magnitude: 40;
+		addSocket: 'Underbarrel' interface: #longUnderbarrelRail;
 		yourself
 ]
 
@@ -348,6 +356,7 @@ CGThatGameLightMachineGuns >> militaryMk46 [
 		addFixed: #magazineCapacity magnitude: 100;
 		addFixed: #reloadTime magnitude: 4.54;
 		addFixed: #optimalRange magnitude: 35;
+		addSocket: 'Underbarrel' interface: #longUnderbarrelRail;
 		yourself
 ]
 
@@ -363,6 +372,7 @@ CGThatGameLightMachineGuns >> militaryMk46Replica [
 		addFixed: #magazineCapacity magnitude: 100;
 		addFixed: #reloadTime magnitude: 4.54;
 		addFixed: #optimalRange magnitude: 35;
+		addSocket: 'Underbarrel' interface: #longUnderbarrelRail;
 		yourself
 ]
 
@@ -435,5 +445,6 @@ CGThatGameLightMachineGuns >> tacticalM249Para [
 		addFixed: #magazineCapacity magnitude: 100;
 		addFixed: #reloadTime magnitude: 4.54;
 		addFixed: #optimalRange magnitude: 35;
+		addSocket: 'Underbarrel' interface: #longUnderbarrelRail;
 		yourself
 ]

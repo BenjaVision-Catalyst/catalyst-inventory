@@ -80,6 +80,8 @@ CGCatalogBuilder >> buildItem: aSpec [
 				ifNotEmpty: [ :socketSpecs | item sockets: (socketSpecs collect: [ :spec | self buildSocket: spec ]) ].
 			aSpec talentSlots
 				ifNotEmpty: [ :slots | item talentSlots: (slots collect: [ :slot | self buildTalentSlot: slot ]) ].
+			aSpec requiredSpecialization
+				ifNotNil: [ :name | item requiredSpecialization: (self resolve: name) ].
 			aSpec configureDefinition: item ]
 ]
 
@@ -108,10 +110,13 @@ CGCatalogBuilder >> buildPool: aSpec [
 
 { #category : 'building' }
 CGCatalogBuilder >> buildSocket: aSpec [
-	| interface mod |
+	| interface mod socket |
 	interface := self resolve: aSpec interface.
-	mod := self resolve: aSpec fixedMod.
-	^ (CGItemSocket interface: interface fixedMod: mod)
+	mod := aSpec fixedMod ifNotNil: [ :name | self resolve: name ].
+	socket := mod
+			ifNil: [ CGItemSocket interface: interface ]
+			ifNotNil: [ CGItemSocket interface: interface fixedMod: mod ].
+	^ socket
 		label: aSpec label;
 		yourself
 ]

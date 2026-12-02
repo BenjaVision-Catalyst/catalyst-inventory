@@ -223,3 +223,201 @@ source-local Weapon Damage, and both factory fittings.
 | Pistol | X-45 Tactical | `Weapons!C315` |
 | Pistol | X-45 Tactical Replica | `Weapons!C316` |
 | Pistol | Kard-45 | `Weapons!C317` |
+
+## Weapon modifications
+
+Weapon Mods rows 2–95 supply 93 replaceable modifications and the HK GR9
+factory optic. The optic is represented by the existing locked fitting on
+the base weapon. Each replaceable modification has its own source method
+and refers to a reusable modification type with the documented interfaces.
+
+| Topic | Evidence and decision |
+| --- | --- |
+| Numeric effects | Carry over all 101 numeric changes on replaceable mods. Magazine Capacity adds the reported number of rounds. Range and rate-of-fire percentages apply to the supplied base in the Weapon Attachment Bonus group. The existing Weapon Damage group receives the weapon-damage percentage. Percentage values for fraction stats such as Stability and Reload Speed add to that fraction. Reload Time remains a separate seconds value. Contributions apply to the fitted weapon. |
+| Known and unresolved interfaces | The earlier audit resolved the typed mount groups, including rows with blank B cells. Seven replaceable mods have an unspecified interface and therefore have no eligible socket in this catalog. Generic Optics text, slot counts, and generic long-rail marks provide reference evidence. QDC's F72 restriction names Stoner and Dare. Stoner's muzzle is a locked factory fitting and Dare is a named weapon outside the base roster. |
+| Confirmed base sockets | The 70 base-weapon matches from the [earlier compatibility reconciliation](workbook-behavior-audit.md#long-underbarrel-rails-reconciled-with-the-compatibility-sheet) each receive a replaceable Long Underbarrel Rail. Each accepts the same eight documented mods. Weapons N118 and P17 establish the PP-19 rejection. The other 27 historical long-rail claims remain unresolved. The base Stoner muzzle and HK GR9 optic retain their locked fittings. |
+| Specialization and Pulse | Six explicit specialization perk rows point to the corresponding specialization definitions. As agreed for ThatGame, the fitted mod's contribution is active while that specialization is selected. Weapon Mods D87 and Specializations H35 support Pulse on confirmed aim at a target from the weapon with the fitted Linked Laser Pointer. The effect requests `#applyStatus` with `#pulse` and retains the originating event and fitting. Range, duration, and refresh remain unspecified in the source. |
+| Source-only details | The zoom notes in C3:F7 and the flashlight illumination note in C95:F95 remain presentation evidence. Acquisition details beyond the explicit specialization gates remain available in the source for a later acquisition batch. |
+
+The migration check compared each replaceable mod's numeric values, typed
+interfaces, and specialization reference. It also checked the 560 allowed
+weapon and mod combinations against the legacy catalog. GT tests exercise a
+live fitting, weapon-local math, specialization changes, and Pulse follow-on
+causality.
+
+### Modification row references
+
+| Modification | Reference | Interfaces | Specialization |
+| --- | --- | --- | --- |
+| Acog Scope (4x) | `Weapon Mods!C2:F2` | Unspecified | — |
+| 552 Holo Sight | `Weapon Mods!C3:F3` | Unspecified | — |
+| C79 Scope (3.4x) | `Weapon Mods!C4:F4` | Unspecified | — |
+| CQBSS Scope (8x) | `Weapon Mods!B5:F5` | Unspecified | — |
+| VX1 Scope  (12x) | `Weapon Mods!C6:F6` | Unspecified | — |
+| Digital Scope | `Weapon Mods!C7:F7` | Long Optics Rail | Sharpshooter |
+| Small RDS Scope | `Weapon Mods!C9:F9` | Unspecified | — |
+| T2 Micro Red Dot Sight | `Weapon Mods!B10:F10` | Long Optics Rail, Short Optics Rail | — |
+| Russian Red dot Sight | `Weapon Mods!C11:F11` | Long Optics Rail, Short Optics Rail | — |
+| EXPS3 Holo Sight | `Weapon Mods!C12:F12` | Long Optics Rail, Short Optics Rail | — |
+| PRO Red Dot Sight | `Weapon Mods!C13:F13` | Long Optics Rail, Short Optics Rail | — |
+| Reflex Sight | `Weapon Mods!C14:F14` | Long Optics Rail, Short Optics Rail | — |
+| Rugged Mini Reflex Sight | `Weapon Mods!B15:F15` | Long Optics Rail, Short Optics Rail, Micro Optics Rail | — |
+| Low Reflex Sight | `Weapon Mods!B16:F16` | Short Optics Rail, Micro Optics Rail | — |
+| Open Iron Sights | `Weapon Mods!B17:F17` | Iron Sights | — |
+| Streamlined Iron Sights | `Weapon Mods!C18:F18` | Iron Sights | — |
+| Weighted Iron Sights | `Weapon Mods!C19:F19` | Iron Sights | — |
+| Counter-Clockwise Tubular Spring | `Weapon Mods!B20:F20` | Tubular Magazine | — |
+| Hard Tubular Spring | `Weapon Mods!C21:F21` | Tubular Magazine | — |
+| Flexible tubular Spring | `Weapon Mods!C22:F22` | Tubular Magazine | — |
+| Non-Disruptive Link | `Weapon Mods!B23:F23` | Ammunition Belt | — |
+| Nimble Link Belt | `Weapon Mods!C24:F24` | Ammunition Belt | — |
+| Tactical Small Pouch | `Weapon Mods!C25:F25` | Ammunition Belt | — |
+| Large Pouch | `Weapon Mods!C26:F26` | Ammunition Belt | — |
+| Large Pouch (Gunner mag) | `Weapon Mods!C27:F27` | Ammunition Belt | Gunner |
+| Calibrated Link | `Weapon Mods!C28:F28` | Ammunition Belt | — |
+| Underbalanced Integrated Spring | `Weapon Mods!B29:F29` | Integrated Magazine | — |
+| Compensated Integrated Spring | `Weapon Mods!C30:F30` | Integrated Magazine | — |
+| Overbalanced Integrated Spring | `Weapon Mods!C31:F31` | Integrated Magazine | — |
+| Stiff Integrated Spring | `Weapon Mods!C32:F32` | Integrated Magazine | — |
+| Mended Marksman Mag | `Weapon Mods!B33:F33` | Marksman 7.62 Magazine | — |
+| Lightweight Marksman Mag | `Weapon Mods!C34:F34` | Marksman 7.62 Magazine | — |
+| Tightly Packed Marksman Mag | `Weapon Mods!C35:F35` | Marksman 7.62 Magazine | — |
+| Sturdy Marksman Mag | `Weapon Mods!C36:F36` | Marksman 7.62 Magazine | — |
+| Precision 7.62 Mag | `Weapon Mods!B37:F37` | 7.62 Magazine | — |
+| Thin 7.62 Mag | `Weapon Mods!C38:F38` | 7.62 Magazine | — |
+| Light Extended 7.62 Mag | `Weapon Mods!C39:F39` | 7.62 Magazine | — |
+| Sturdy Extended 7.62 Mag | `Weapon Mods!C40:F40` | 7.62 Magazine | — |
+| Weighted 7.62 Mag | `Weapon Mods!C41:F41` | 7.62 Magazine | — |
+| Tactical 5.56 Mag | `Weapon Mods!B42:F42` | 5.56 Magazine | — |
+| Infantry 5.56 Mag | `Weapon Mods!C43:F43` | 5.56 Magazine | Survivalist |
+| Light Extended 5.56 Mag | `Weapon Mods!C44:F44` | 5.56 Magazine | — |
+| Sturdy Extended 5.56 Mag | `Weapon Mods!C45:F45` | 5.56 Magazine | — |
+| Balanced Spring 5.56 Mag | `Weapon Mods!C46:F46` | 5.56 Magazine | — |
+| Force Feed .45 ACP Mag | `Weapon Mods!B47:F47` | .45 ACP Magazine | — |
+| Short Spring .45 ACP Mag | `Weapon Mods!C48:F48` | .45 ACP Magazine | — |
+| Extended .45 ACP Mag | `Weapon Mods!C49:F49` | .45 ACP Magazine | — |
+| Oversized .45 ACP Mag | `Weapon Mods!C50:F50` | .45 ACP Magazine | — |
+| Precision Feeding .45 Mag | `Weapon Mods!C51:F51` | .45 ACP Magazine | — |
+| Heavy Spring 9mm Mag | `Weapon Mods!B52:F52` | 9mm Magazine | — |
+| Oversized 9mm Mag | `Weapon Mods!C53:F53` | 9mm Magazine | — |
+| Extended 9mm Mag | `Weapon Mods!C54:F54` | 9mm Magazine | — |
+| Segmented 9mm Mag | `Weapon Mods!C55:F55` | 9mm Magazine | — |
+| Field Pistol Mag | `Weapon Mods!B56:F56` | Pistol Magazine | — |
+| Police Pistol Mag | `Weapon Mods!C57:F57` | Pistol Magazine | — |
+| Extended Pistol Mag | `Weapon Mods!C58:F58` | Pistol Magazine | — |
+| Speed Loading Revolver Drum | `Weapon Mods!B59:F59` | Revolver Drum | — |
+| Large Suppressor 7.62 | `Weapon Mods!B60:F60` | 7.62 Muzzle | — |
+| Muzzle Brake 7.62 | `Weapon Mods!C61:F61` | 7.62 Muzzle | — |
+| Flash Hider 7.62 | `Weapon Mods!C62:F62` | 7.62 Muzzle | — |
+| Loud Vent Brake 7.62 | `Weapon Mods!C63:F63` | 7.62 Muzzle | — |
+| Compensator 7.62 | `Weapon Mods!C64:F64` | 7.62 Muzzle | — |
+| Omega 7.62 Rifle Suppresor | `Weapon Mods!C65:F65` | 7.62 Muzzle | — |
+| Large Suppressor 5.56 | `Weapon Mods!B66:F66` | 5.56 Muzzle | — |
+| Muzzle Brake 5.56 | `Weapon Mods!C67:F67` | 5.56 Muzzle | — |
+| Flash Hider 5.56 | `Weapon Mods!C68:F68` | 5.56 Muzzle | — |
+| Loud Vent Brake 5.56 | `Weapon Mods!C69:F69` | 5.56 Muzzle | — |
+| Compensator 5.56 | `Weapon Mods!C70:F70` | 5.56 Muzzle | — |
+| Omega 5.56 Rifle Suppressor | `Weapon Mods!C71:F71` | 5.56 Muzzle | — |
+| QDC Sound Suppressor | `Weapon Mods!C72:F72` | Unspecified | — |
+| Small Suppressor .45 | `Weapon Mods!B73:F73` | .45 Muzzle | — |
+| Osprey 45 Suppressor | `Weapon Mods!C74:F74` | .45 Muzzle | — |
+| Flash Hider .45 | `Weapon Mods!C75:F75` | .45 Muzzle | — |
+| Muzzle Brake .45 | `Weapon Mods!C76:F76` | .45 Muzzle | — |
+| Loud Vent Brake .45 | `Weapon Mods!C77:F77` | .45 Muzzle | — |
+| Compensator .45 | `Weapon Mods!C78:F78` | .45 Muzzle | — |
+| Small Suppressor 9mm | `Weapon Mods!B79:F79` | 9mm Muzzle | — |
+| Osprey 9 Suppressor | `Weapon Mods!C80:F80` | 9mm Muzzle | — |
+| Flash Hider 9mm | `Weapon Mods!C81:F81` | 9mm Muzzle | — |
+| Muzzle Brake 9mm | `Weapon Mods!C82:F82` | 9mm Muzzle | — |
+| Loud Vent Brake 9mm | `Weapon Mods!C83:F83` | 9mm Muzzle | — |
+| Compensator 9mm | `Weapon Mods!C84:F84` | 9mm Muzzle | — |
+| Short Grip | `Weapon Mods!B85:F85` | Long Underbarrel Rail | — |
+| Tactical Short Grip | `Weapon Mods!C86:F86` | Long Underbarrel Rail | Firewall |
+| Linked Laser Pointer | `Weapon Mods!C87:F87` | Long Underbarrel Rail | Technician |
+| Handstop | `Weapon Mods!C88:F88` | Long Underbarrel Rail | — |
+| Vertical Grip | `Weapon Mods!B89:F89` | Long Underbarrel Rail, Short Underbarrel Rail | — |
+| Angled Grip | `Weapon Mods!C90:F90` | Long Underbarrel Rail, Short Underbarrel Rail | — |
+| Laser Pointer | `Weapon Mods!B91:F91` | Long Underbarrel Rail, Short Underbarrel Rail, Side Mount | — |
+| Small Laser Pointer | `Weapon Mods!C92:F92` | Long Underbarrel Rail, Short Underbarrel Rail | Demolitionist |
+| Compact Coupled Small  / Laser Pointer | `Weapon Mods!B93:F93` | Weapon Gadget | — |
+| Compact Coupled Laser Pointer | `Weapon Mods!C94:F94` | Weapon Gadget | — |
+| Pistol Flashlight | `Weapon Mods!C95:F95` | Weapon Gadget | — |
+| GR9 Built-in scope (8x), locked | `Weapon Mods!C8:F8` and `Weapons!P70` | Fixed Optic on HK GR9 | — |
+
+### Confirmed replaceable underbarrels
+
+The compatibility cells are from the Underbarrel column of the older
+Weapon Mods Compatibility sheet cited in the reconciliation.
+
+| Weapon | Weapons reference | Compatibility cell |
+| --- | --- | --- |
+| ACR | `Weapons!C2` | `L2` |
+| ACR-E | `Weapons!C3` | `L3` |
+| Military AK-M | `Weapons!C5` | `L7` |
+| Black Market AK-M | `Weapons!C6` | `L5` |
+| Black Market AK-M Replica | `Weapons!C7` | `L6` |
+| Carbine 7 | `Weapons!C13` | `L27` |
+| FAL | `Weapons!C19` | `L15` |
+| FAL SA-58 | `Weapons!C20` | `L16` |
+| FAL SA-58 Para | `Weapons!C21` | `L17` |
+| FAL SA-58 Para Replica | `Weapons!C22` | `L18` |
+| Military G36 | `Weapons!C29` | `L24` |
+| G36 Enhanced | `Weapons!C31` | `L22` |
+| G36 Enhanced Replica | `Weapons!C32` | `L23` |
+| Police M4 | `Weapons!C37` | `L25` |
+| Police M4 Replica | `Weapons!C38` | `L26` |
+| Mk16 | `Weapons!C42` | `L29` |
+| SOCOM Mk16 | `Weapons!C43` | `L30` |
+| Tactical Mk 16 | `Weapons!C44` | `L31` |
+| Tactical Mk 16 Replica | `Weapons!C45` | `L32` |
+| Military P416 | `Weapons!C48` | `L34` |
+| Custom P416 G3 | `Weapons!C49` | `L33` |
+| Custom L86 A2 | `Weapons!C67` | `L72` |
+| Custom L86 A2 Replica | `Weapons!C68` | `L73` |
+| M249 B | `Weapons!C73` | `L77` |
+| Tactical M249 Para | `Weapons!C74` | `L79` |
+| Military MK46 | `Weapons!C75` | `L81` |
+| Military MK46 Replica | `Weapons!C76` | `L82` |
+| Classic M60 | `Weapons!C81` | `L83` |
+| Military M60 E4 | `Weapons!C82` | `L87` |
+| Black Market M60 E6 | `Weapons!C83` | `L85` |
+| Classic M60 Replica | `Weapons!C84` | `L84` |
+| Black Market M60 E6 Replica | `Weapons!C85` | `L86` |
+| MP5 ST | `Weapons!C110` | `L43` |
+| MP5 ST Replica | `Weapons!C111` | `L44` |
+| MP5-N | `Weapons!C113` | `L42` |
+| AUG A3 Para XS | `Weapons!C121` | `L37` |
+| Enhanced AUG A3P | `Weapons!C122` | `L38` |
+| Vector SBR .45 ACP | `Weapons!C126` | `L67` |
+| Vector SBR .45 ACP Replica | `Weapons!C127` | `L68` |
+| Police UMP-45 | `Weapons!C139` | `L63` |
+| Tactical UMP-45 | `Weapons!C140` | `L64` |
+| Tactical UMP-45 Replica | `Weapons!C141` | `L65` |
+| Custom M870 MCS | `Weapons!C169` | `L158` |
+| Custom M870 MCS Replica | `Weapons!C170` | `L159` |
+| M870 Express | `Weapons!C171` | `L156` |
+| M870 Express Replica | `Weapons!C172` | `L157` |
+| Military M870 | `Weapons!C173` | `L160` |
+| ACR SS | `Weapons!C197` | `L101` |
+| Classic M1A | `Weapons!C205` | `L102` |
+| Socom M1A | `Weapons!C206` | `L103` |
+| M1A CQB | `Weapons!C207` | `L104` |
+| M1A CQB Replica | `Weapons!C208` | `L105` |
+| Lightweight M4 | `Weapons!C214` | `L106` |
+| LVOA-C | `Weapons!C215` | `L107` |
+| LVOA-C Replica | `Weapons!C216` | `L108` |
+| Urban MDR | `Weapons!C218` | `L120` |
+| Urban MDR Replica | `Weapons!C219` | `L121` |
+| Military MK17 | `Weapons!C221` | `L111` |
+| Police MK17 | `Weapons!C222` | `L112` |
+| Police MK17 Replica | `Weapons!C223` | `L113` |
+| SIG 716 | `Weapons!C225` | `L116` |
+| SIG 716 Replica | `Weapons!C226` | `L117` |
+| USC .45 ACP | `Weapons!C230` | `L122` |
+| USC .45 ACP Replica | `Weapons!C231` | `L123` |
+| SOCOM Mk20 SSR | `Weapons!C238` | `L137` |
+| SOCOM MK20 SSR Replica | `Weapons!C239` | `L138` |
+| M700 Carbon | `Weapons!C244` | `L134` |
+| M700 Carbon Replica | `Weapons!C245` | `L135` |
+| SRS A1 | `Weapons!C258` | `L145` |
+| SRS A1 Replica | `Weapons!C259` | `L146` |
