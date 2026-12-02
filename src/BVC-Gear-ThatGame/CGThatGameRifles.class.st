@@ -20,6 +20,14 @@ CGThatGameRifles >> acrSs [
 		range: 45
 ]
 
+{ #category : 'catalog building' }
+CGThatGameRifles >> attributeLayout [
+	^ attributes
+		layoutWithInnateHeadshotDamage: 0.80
+		classAttribute: 'Critical Hit Damage'
+		maximum: 0.34
+]
+
 { #category : 'weapons' }
 CGThatGameRifles >> classicM1a [
 	<weaponDefinition>
@@ -30,14 +38,6 @@ CGThatGameRifles >> classicM1a [
 		magazine: 10
 		reload: 2.6
 		range: 60
-]
-
-{ #category : 'catalog building' }
-CGThatGameRifles >> configureType [
-	self
-		useType: 'Rifle'
-		headshot: 0.80
-		classRoll: (attributes roll: 'Critical Hit Damage' maximum: 0.34)
 ]
 
 { #category : 'weapons' }
@@ -230,6 +230,11 @@ CGThatGameRifles >> socomM1a [
 		magazine: 10
 		reload: 2.32
 		range: 60
+]
+
+{ #category : 'catalog building' }
+CGThatGameRifles >> typeName [
+	^ 'Rifle'
 ]
 
 { #category : 'weapons' }

@@ -8,6 +8,14 @@ Class {
 	#package : 'BVC-Gear-ThatGame'
 }
 
+{ #category : 'catalog building' }
+CGThatGameMarksmanRifles >> attributeLayout [
+	^ attributes
+		layoutWithInnateHeadshotDamage: 0
+		classAttribute: 'Headshot Damage'
+		maximum: 1.11
+]
+
 { #category : 'weapons' }
 CGThatGameMarksmanRifles >> classicM44Carbine [
 	<weaponDefinition>
@@ -30,14 +38,6 @@ CGThatGameMarksmanRifles >> classicM44CarbineReplica [
 		magazine: 5
 		reload: 4.29
 		range: 50
-]
-
-{ #category : 'catalog building' }
-CGThatGameMarksmanRifles >> configureType [
-	self
-		useType: 'Marksman Rifle'
-		headshot: 0
-		classRoll: (attributes roll: 'Headshot Damage' maximum: 1.11)
 ]
 
 { #category : 'weapons' }
@@ -254,4 +254,9 @@ CGThatGameMarksmanRifles >> tactical308 [
 		magazine: 7
 		reload: 3.04
 		range: 50
+]
+
+{ #category : 'catalog building' }
+CGThatGameMarksmanRifles >> typeName [
+	^ 'Marksman Rifle'
 ]

@@ -14,6 +14,21 @@ Class {
 }
 
 { #category : 'instance creation' }
+CGAttributeSlot class >> attribute: anAttribute maximum: aMaximum [
+	^ self rules: {CGAttributeRollRule attribute: anAttribute maximum: aMaximum}
+]
+
+{ #category : 'instance creation' }
+CGAttributeSlot class >> pool: anAttributePool maximums: attributeMaximums [
+	"Each association holds a catalog attribute and its hard maximum in this slot."
+
+	^ self
+		pool: anAttributePool
+		rules: (attributeMaximums
+				collect: [ :entry | CGAttributeRollRule attribute: entry key maximum: entry value ])
+]
+
+{ #category : 'instance creation' }
 CGAttributeSlot class >> pool: anAttributePool rules: someRules [
 	^ self new initializePool: anAttributePool rules: someRules
 ]

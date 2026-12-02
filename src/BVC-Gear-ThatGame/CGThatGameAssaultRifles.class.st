@@ -44,6 +44,14 @@ CGThatGameAssaultRifles >> akM [
 		range: 27
 ]
 
+{ #category : 'catalog building' }
+CGThatGameAssaultRifles >> attributeLayout [
+	^ attributes
+		layoutWithInnateHeadshotDamage: 0.55
+		classAttribute: 'Health Damage'
+		maximum: 0.21
+]
+
 { #category : 'weapons' }
 CGThatGameAssaultRifles >> augA3Cqc [
 	<weaponDefinition>
@@ -90,14 +98,6 @@ CGThatGameAssaultRifles >> carbine7 [
 		magazine: 30
 		reload: 2.02
 		range: 28
-]
-
-{ #category : 'catalog building' }
-CGThatGameAssaultRifles >> configureType [
-	self
-		useType: 'Assault Rifle'
-		headshot: 0.55
-		classRoll: (attributes roll: 'Health Damage' maximum: 0.21)
 ]
 
 { #category : 'weapons' }
@@ -410,4 +410,9 @@ CGThatGameAssaultRifles >> tkb408 [
 		magazine: 30
 		reload: 1.87
 		range: 27
+]
+
+{ #category : 'catalog building' }
+CGThatGameAssaultRifles >> typeName [
+	^ 'Assault Rifle'
 ]

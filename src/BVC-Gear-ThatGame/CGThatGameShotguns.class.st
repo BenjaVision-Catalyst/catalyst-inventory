@@ -20,6 +20,14 @@ CGThatGameShotguns >> acs12 [
 		range: 16
 ]
 
+{ #category : 'catalog building' }
+CGThatGameShotguns >> attributeLayout [
+	^ attributes
+		layoutWithInnateHeadshotDamage: 0.45
+		classAttribute: 'Damage to Armour'
+		maximum: 0.12
+]
+
 { #category : 'weapons' }
 CGThatGameShotguns >> blackMarketSasg12S [
 	<weaponDefinition>
@@ -42,14 +50,6 @@ CGThatGameShotguns >> blackMarketSasg12SReplica [
 		magazine: 7
 		reload: 3.05
 		range: 14
-]
-
-{ #category : 'catalog building' }
-CGThatGameShotguns >> configureType [
-	self
-		useType: 'Shotgun'
-		headshot: 0.45
-		classRoll: (attributes roll: 'Damage to Armour' maximum: 0.12)
 ]
 
 { #category : 'weapons' }
@@ -278,4 +278,9 @@ CGThatGameShotguns >> tacticalSuper90SbsReplica [
 		magazine: 8
 		reload: 4.65
 		range: 11
+]
+
+{ #category : 'catalog building' }
+CGThatGameShotguns >> typeName [
+	^ 'Shotgun'
 ]

@@ -9,11 +9,8 @@ Class {
 }
 
 { #category : 'catalog building' }
-CGThatGamePistols >> configureType [
-	self
-		useType: 'Pistol'
-		headshot: 1.0
-		classRoll: nil
+CGThatGamePistols >> attributeLayout [
+	^ attributes layoutWithInnateHeadshotDamage: 1.0
 ]
 
 { #category : 'weapons' }
@@ -266,6 +263,11 @@ CGThatGamePistols >> tacticalM1911Replica [
 		magazine: 7
 		reload: 2.33
 		range: 12
+]
+
+{ #category : 'catalog building' }
+CGThatGamePistols >> typeName [
+	^ 'Pistol'
 ]
 
 { #category : 'weapons' }

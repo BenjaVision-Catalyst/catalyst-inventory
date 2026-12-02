@@ -34,7 +34,7 @@ CGThatGameBaseWeapons class >> weaponSelectors [
 ]
 
 { #category : 'catalog building' }
-CGThatGameBaseWeapons >> configureType [
+CGThatGameBaseWeapons >> attributeLayout [
 	^ self subclassResponsibility
 ]
 
@@ -42,7 +42,8 @@ CGThatGameBaseWeapons >> configureType [
 CGThatGameBaseWeapons >> defineIn: aCatalog attributes: sharedAttributes [
 	catalog := aCatalog.
 	attributes := sharedAttributes.
-	self configureType.
+	weaponType := catalog named: self typeName among: catalog itemTypes.
+	weaponType attributeLayout: self attributeLayout.
 	self class weaponSelectors do: [ :selector | self perform: selector ]
 ]
 
@@ -111,8 +112,6 @@ CGThatGameBaseWeapons >> factorySocket: aMountName forMod: aModName stat: aStatN
 ]
 
 { #category : 'catalog building' }
-CGThatGameBaseWeapons >> useType: aName headshot: aHeadshotBonus classRoll: aClassRoll [
-	weaponType := catalog named: aName among: catalog itemTypes.
-	weaponType
-		attributeLayout: (attributes layoutWithHeadshot: aHeadshotBonus classRoll: aClassRoll)
+CGThatGameBaseWeapons >> typeName [
+	^ self subclassResponsibility
 ]

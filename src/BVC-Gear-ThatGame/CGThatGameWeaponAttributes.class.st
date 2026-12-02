@@ -1,5 +1,5 @@
 "
-Provides the shared attributes, rolls and layouts used when authoring ThatGame base weapons.
+Provides the shared attributes, slot maximums and layouts for ThatGame base weapons.
 "
 Class {
 	#name : 'CGThatGameWeaponAttributes',
@@ -14,7 +14,7 @@ Class {
 		'headshotDamage',
 		'damageBonus',
 		'minorPool',
-		'minorRules',
+		'minorMaximums',
 		'damageRule'
 	],
 	#category : 'BVC-Gear-ThatGame',
@@ -50,23 +50,23 @@ CGThatGameWeaponAttributes >> defineDamageRule [
 
 { #category : 'rolls' }
 CGThatGameWeaponAttributes >> defineMinorPool [
-	minorRules := {self roll: 'Damage to Armour' maximum: 0.06.
-			self roll: 'Critical Hit Chance' maximum: 0.095.
-			self roll: 'Health Damage' maximum: 0.095.
-			self roll: 'Damage to Targets Out of Cover' maximum: 0.10.
-			self roll: 'Headshot Damage' maximum: 0.10.
-			self roll: 'Critical Hit Damage' maximum: 0.10.
-			self roll: 'Reload Speed' maximum: 0.12.
-			self roll: 'Stability' maximum: 0.12.
-			self roll: 'Accuracy' maximum: 0.12.
-			self roll: 'Optimal Range Bonus' maximum: 0.24.
-			self roll: 'Magazine Size Bonus' maximum: 0.125.
-			self roll: 'Rate of Fire Bonus' maximum: 0.05.
-			self roll: 'Swap Speed' maximum: 0.15}.
+	minorMaximums := {(self named: 'Damage to Armour') -> 0.06.
+			(self named: 'Critical Hit Chance') -> 0.095.
+			(self named: 'Health Damage') -> 0.095.
+			(self named: 'Damage to Targets Out of Cover') -> 0.10.
+			(self named: 'Headshot Damage') -> 0.10.
+			(self named: 'Critical Hit Damage') -> 0.10.
+			(self named: 'Reload Speed') -> 0.12.
+			(self named: 'Stability') -> 0.12.
+			(self named: 'Accuracy') -> 0.12.
+			(self named: 'Optimal Range Bonus') -> 0.24.
+			(self named: 'Magazine Size Bonus') -> 0.125.
+			(self named: 'Rate of Fire Bonus') -> 0.05.
+			(self named: 'Swap Speed') -> 0.15}.
 	minorPool := catalog
 			define: CGAttributePool
 			named: 'Weapon Minor Attributes'
-			configure: [ :pool | minorRules do: [ :rule | pool add: rule attribute ] ]
+			configure: [ :pool | minorMaximums do: [ :entry | pool add: entry key ] ]
 ]
 
 { #category : 'initialization' }
@@ -100,28 +100,30 @@ CGThatGameWeaponAttributes >> layoutFor: aType damage: damagePerHit rpm: roundsP
 		minor: typeLayout minorSlots
 ]
 
-{ #category : 'rolls' }
-CGThatGameWeaponAttributes >> layoutWithHeadshot: aHeadshotBonus classRoll: aClassRoll [
-	| major allowedMinorRules |
-	major := OrderedCollection
-			with: (CGAttributeSlot
-					rules: {CGAttributeRollRule attribute: damageBonus maximum: 0.15}).
-	aClassRoll ifNotNil: [ major add: (CGAttributeSlot rules: {aClassRoll}) ].
-	allowedMinorRules := aClassRoll
-			ifNil: [ minorRules ]
-			ifNotNil: [ minorRules reject: [ :rule | rule attribute == aClassRoll attribute ] ].
+{ #category : 'attributes' }
+CGThatGameWeaponAttributes >> layoutWithInnateHeadshotDamage: aBonus [
+	^ self
+		layoutWithInnateHeadshotDamage: aBonus
+		classAttribute: nil
+		maximum: nil
+]
+
+{ #category : 'attributes' }
+CGThatGameWeaponAttributes >> layoutWithInnateHeadshotDamage: aBonus classAttribute: aName maximum: aMaximum [
+	| majorSlots classAttribute minorLimits |
+	classAttribute := aName ifNotNil: [ self named: aName ].
+	majorSlots := OrderedCollection
+			with: (CGAttributeSlot attribute: damageBonus maximum: 0.15).
+	classAttribute
+		ifNotNil: [ majorSlots add: (CGAttributeSlot attribute: classAttribute maximum: aMaximum) ].
+	minorLimits := minorMaximums reject: [ :entry | entry key == classAttribute ].
 	^ CGAttributeLayout
-		fixed: {CGAttributeValue attribute: headshotDamage magnitude: aHeadshotBonus}
-		major: major
-		minor: {CGAttributeSlot pool: minorPool rules: allowedMinorRules}
+		fixed: {CGAttributeValue attribute: headshotDamage magnitude: aBonus}
+		major: majorSlots
+		minor: {CGAttributeSlot pool: minorPool maximums: minorLimits}
 ]
 
 { #category : 'attributes' }
 CGThatGameWeaponAttributes >> named: aName [
 	^ catalog named: aName among: catalog attributes
-]
-
-{ #category : 'rolls' }
-CGThatGameWeaponAttributes >> roll: aName maximum: aMaximum [
-	^ CGAttributeRollRule attribute: (self named: aName) maximum: aMaximum
 ]

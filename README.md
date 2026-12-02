@@ -202,7 +202,9 @@ Add one method per weapon to its family class in `BVC-Gear-ThatGame`.
 For example, a new assault rifle belongs in `CGThatGameAssaultRifles`.
 The builder discovers methods tagged `<weaponDefinition>` and runs them
 in selector order. The helper passes the weapon to the catalog API with
-its family's shared attributes and roll slots.
+its family's shared attribute layout. The family's `attributeLayout`
+declares fixed values, eligible attributes and slot maximums. The item
+factory uses that layout when generating carried items.
 
 ```smalltalk
 exampleRifle

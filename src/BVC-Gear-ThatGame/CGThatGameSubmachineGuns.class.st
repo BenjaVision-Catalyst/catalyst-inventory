@@ -8,6 +8,14 @@ Class {
 	#package : 'BVC-Gear-ThatGame'
 }
 
+{ #category : 'catalog building' }
+CGThatGameSubmachineGuns >> attributeLayout [
+	^ attributes
+		layoutWithInnateHeadshotDamage: 0.50
+		classAttribute: 'Critical Hit Chance'
+		maximum: 0.21
+]
+
 { #category : 'weapons' }
 CGThatGameSubmachineGuns >> augA3ParaXs [
 	<weaponDefinition>
@@ -54,14 +62,6 @@ CGThatGameSubmachineGuns >> cmmgBanshee [
 		magazine: 32
 		reload: 1.92
 		range: 21
-]
-
-{ #category : 'catalog building' }
-CGThatGameSubmachineGuns >> configureType [
-	self
-		useType: 'Submachine Gun'
-		headshot: 0.50
-		classRoll: (attributes roll: 'Critical Hit Chance' maximum: 0.21)
 ]
 
 { #category : 'weapons' }
@@ -338,6 +338,11 @@ CGThatGameSubmachineGuns >> tommyGun [
 		magazine: 50
 		reload: 1.54
 		range: 19
+]
+
+{ #category : 'catalog building' }
+CGThatGameSubmachineGuns >> typeName [
+	^ 'Submachine Gun'
 ]
 
 { #category : 'weapons' }

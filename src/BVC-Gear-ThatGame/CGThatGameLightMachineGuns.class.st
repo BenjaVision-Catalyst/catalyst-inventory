@@ -8,6 +8,14 @@ Class {
 	#package : 'BVC-Gear-ThatGame'
 }
 
+{ #category : 'catalog building' }
+CGThatGameLightMachineGuns >> attributeLayout [
+	^ attributes
+		layoutWithInnateHeadshotDamage: 0.65
+		classAttribute: 'Damage to Targets Out of Cover'
+		maximum: 0.12
+]
+
 { #category : 'weapons' }
 CGThatGameLightMachineGuns >> blackMarketM60E6 [
 	<weaponDefinition>
@@ -90,14 +98,6 @@ CGThatGameLightMachineGuns >> classicRpk74 [
 		magazine: 40
 		reload: 4
 		range: 30
-]
-
-{ #category : 'catalog building' }
-CGThatGameLightMachineGuns >> configureType [
-	self
-		useType: 'Light Machine Gun'
-		headshot: 0.65
-		classRoll: (attributes roll: 'Damage to Targets Out of Cover' maximum: 0.12)
 ]
 
 { #category : 'weapons' }
@@ -292,4 +292,9 @@ CGThatGameLightMachineGuns >> tacticalM249Para [
 		magazine: 100
 		reload: 4.54
 		range: 35
+]
+
+{ #category : 'catalog building' }
+CGThatGameLightMachineGuns >> typeName [
+	^ 'Light Machine Gun'
 ]
