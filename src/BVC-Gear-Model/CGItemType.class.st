@@ -6,7 +6,8 @@ Class {
 	#superclass : 'CFObject',
 	#instVars : [
 		'attributeLayout',
-		'talentSlots'
+		'talentSlots',
+		'sockets'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
@@ -32,6 +33,27 @@ CGItemType >> attributeLayoutDescription [
 		label: 'Attribute layout';
 		classes: {CGAttributeLayout};
 		priority: 40;
+		yourself
+]
+
+{ #category : 'accessing' }
+CGItemType >> sockets [
+	^ sockets ifNil: [ #() ] ifNotNil: [ sockets copy ]
+]
+
+{ #category : 'accessing' }
+CGItemType >> sockets: someSockets [
+	sockets := CGItemSocket validatedCopyOf: someSockets
+]
+
+{ #category : 'descriptions' }
+CGItemType >> socketsDescription [
+	<magritteDescription>
+	^ MAToManyRelationDescription new
+		accessor: #sockets;
+		label: 'Sockets';
+		classes: {CGItemSocket};
+		priority: 80;
 		yourself
 ]
 

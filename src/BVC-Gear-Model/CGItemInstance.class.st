@@ -8,7 +8,9 @@ Class {
 		'item',
 		'majorAttributeRolls',
 		'minorAttributeRolls',
-		'talents'
+		'talents',
+		'fittings',
+		'fittedTo'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
@@ -25,6 +27,91 @@ CGItemInstance class >> for: anItem using: aRandom requests: someRequests [
 		initializeFor: anItem
 		using: aRandom
 		requests: someRequests
+]
+
+{ #category : 'accessing' }
+CGItemInstance >> attributeValues [
+	^ self fixedAttributes , (self majorAttributeRolls collect: #value)
+		, (self minorAttributeRolls collect: #value)
+]
+
+{ #category : 'private - fittings' }
+CGItemInstance >> factoryFittingAt: aSocket [
+	^ CGFittedMod
+		host: self
+		socket: aSocket
+		modification: aSocket fixedMod
+]
+
+{ #category : 'private - fittings' }
+CGItemInstance >> factoryFittings [
+	^ (self sockets select: #isLocked)
+		collect: [ :socket | self factoryFittingAt: socket ]
+]
+
+{ #category : 'fittings' }
+CGItemInstance >> fit: aModification in: aSocket [
+	| current replacement |
+	current := self replaceableFittingAt: aSocket.
+	(current notNil and: [ current modification == aModification ])
+		ifTrue: [ ^ current ].
+	replacement := CGFittedMod
+			host: self
+			socket: aSocket
+			modification: aModification.
+	self validateReplaceableFitting: replacement.
+	current ifNotNil: [ self releaseFitting: current ].
+	self installedFittings add: replacement.
+	replacement modInstance
+		ifNotNil: [ :instance | instance fittedTo: replacement ].
+	^ replacement
+]
+
+{ #category : 'accessing' }
+CGItemInstance >> fittedTo [
+	^ fittedTo
+]
+
+{ #category : 'private - fittings' }
+CGItemInstance >> fittedTo: aFitting [
+	fittedTo := aFitting
+]
+
+{ #category : 'descriptions' }
+CGItemInstance >> fittedToDescription [
+	<magritteDescription>
+	^ MAToOneRelationDescription new
+		accessor: #fittedTo;
+		label: 'Fitted to';
+		classes: {CGFittedMod};
+		priority: 80;
+		beReadOnly;
+		yourself
+]
+
+{ #category : 'fittings' }
+CGItemInstance >> fittingAt: aSocket [
+	self requireSocket: aSocket.
+	^ self installedFittings
+		detect: [ :each | each socket == aSocket ]
+		ifNone: [ nil ]
+]
+
+{ #category : 'accessing' }
+CGItemInstance >> fittings [
+	^ self installedFittings copy
+]
+
+{ #category : 'descriptions' }
+CGItemInstance >> fittingsDescription [
+	<magritteDescription>
+	^ MAToManyRelationDescription new
+		accessor: #fittings;
+		label: 'Fitted mods';
+		classes: {CGFittedMod};
+		priority: 70;
+		beReadOnly;
+		yourself
 ]
 
 { #category : 'accessing' }
@@ -70,6 +157,19 @@ CGItemInstance >> initializeFor: anItem using: aRandom requests: someRequests [
 	talents := anItem selectTalentsUsing: aRandom indexedRequests: talentRequests.
 	item := anItem.
 	^ self
+]
+
+{ #category : 'private - fittings' }
+CGItemInstance >> installedFittings [
+	^ fittings ifNil: [ fittings := self factoryFittings asOrderedCollection ]
+]
+
+{ #category : 'private - fittings' }
+CGItemInstance >> isFittedAtOrUnder: anItem [
+	self == anItem ifTrue: [ ^ true ].
+	^ self fittedTo
+		ifNil: [ false ]
+		ifNotNil: [ :fitting | fitting host isFittedAtOrUnder: anItem ]
 ]
 
 { #category : 'accessing' }
@@ -123,6 +223,52 @@ CGItemInstance >> minorAttributeRollsDescription [
 		yourself
 ]
 
+{ #category : 'private - fittings' }
+CGItemInstance >> releaseFitting: aFitting [
+	self installedFittings remove: aFitting.
+	aFitting modInstance ifNotNil: [ :instance | instance fittedTo: nil ]
+]
+
+{ #category : 'fittings' }
+CGItemInstance >> removeFittingAt: aSocket [
+	| current |
+	current := self replaceableFittingAt: aSocket.
+	current ifNil: [ ^ nil ].
+	self releaseFitting: current.
+	^ current modification
+]
+
+{ #category : 'private - fittings' }
+CGItemInstance >> replaceableFittingAt: aSocket [
+	| current |
+	current := self fittingAt: aSocket.
+	aSocket isLocked ifTrue: [ self error: 'A factory fitting is locked' ].
+	^ current
+]
+
+{ #category : 'fittings' }
+CGItemInstance >> requireSocket: aSocket [
+	(self sockets anySatisfy: [ :each | each == aSocket ])
+		ifFalse: [ self error: 'The socket does not belong to this item' ]
+]
+
+{ #category : 'accessing' }
+CGItemInstance >> sockets [
+	^ self item sockets
+]
+
+{ #category : 'descriptions' }
+CGItemInstance >> socketsDescription [
+	<magritteDescription>
+	^ MAToManyRelationDescription new
+		accessor: #sockets;
+		label: 'Sockets';
+		classes: {CGItemSocket};
+		priority: 60;
+		beReadOnly;
+		yourself
+]
+
 { #category : 'accessing' }
 CGItemInstance >> talents [
 	^ talents ifNil: [ #() ] ifNotNil: [ talents copy ]
@@ -143,4 +289,20 @@ CGItemInstance >> talentsDescription [
 { #category : 'accessing' }
 CGItemInstance >> type [
 	^ self item type
+]
+
+{ #category : 'private - fittings' }
+CGItemInstance >> validateReplaceableFitting: aFitting [
+	| modInstance |
+	modInstance := aFitting modInstance.
+	aFitting modDefinition reusable
+		ifTrue: [ modInstance
+				ifNotNil: [ self error: 'Fit a reusable modification by its definition' ].
+			^ self ].
+	modInstance
+		ifNil: [ self error: 'Fit the actual carried modification instance' ].
+	modInstance fittedTo
+		ifNotNil: [ self error: 'This modification instance is already fitted' ].
+	(self isFittedAtOrUnder: modInstance)
+		ifTrue: [ self error: 'A modification cannot contain itself' ]
 ]

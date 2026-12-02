@@ -75,6 +75,40 @@ CGCatalog >> itemsDescription [
 ]
 
 { #category : 'accessing' }
+CGCatalog >> modificationTypes [
+	^ self itemTypes select: [ :type | type isKindOf: CGModificationType ]
+]
+
+{ #category : 'descriptions' }
+CGCatalog >> modificationTypesDescription [
+	<magritteDescription>
+	^ MAToManyRelationDescription new
+		accessor: #modificationTypes;
+		label: 'Modification types';
+		classes: {CGModificationType};
+		priority: 70;
+		beReadOnly;
+		yourself
+]
+
+{ #category : 'accessing' }
+CGCatalog >> modifications [
+	^ self items select: [ :item | item isKindOf: CGMod ]
+]
+
+{ #category : 'descriptions' }
+CGCatalog >> modificationsDescription [
+	<magritteDescription>
+	^ MAToManyRelationDescription new
+		accessor: #modifications;
+		label: 'Modifications';
+		classes: {CGMod};
+		priority: 60;
+		beReadOnly;
+		yourself
+]
+
+{ #category : 'accessing' }
 CGCatalog >> pools [
 	^ pools copy
 ]

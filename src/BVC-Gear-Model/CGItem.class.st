@@ -7,7 +7,8 @@ Class {
 	#instVars : [
 		'type',
 		'attributeLayout',
-		'talentSlots'
+		'talentSlots',
+		'sockets'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
@@ -122,6 +123,29 @@ CGItem >> recordTalentRequest: aRequest in: selections [
 CGItem >> selectTalentsUsing: aRandom indexedRequests: selections [
 	^ self talentSlots
 		collect: [ :slot | slot selectUsing: aRandom requested: (selections at: slot ifAbsent: [ nil ]) ]
+]
+
+{ #category : 'accessing' }
+CGItem >> sockets [
+	^ sockets
+		ifNil: [ (self type ifNotNil: #sockets) ifNil: [ #() ] ]
+		ifNotNil: [ sockets copy ]
+]
+
+{ #category : 'accessing' }
+CGItem >> sockets: someSockets [
+	sockets := someSockets ifNotNil: [ CGItemSocket validatedCopyOf: someSockets ]
+]
+
+{ #category : 'descriptions' }
+CGItem >> socketsDescription [
+	<magritteDescription>
+	^ MAToManyRelationDescription new
+		accessor: #sockets;
+		label: 'Sockets';
+		classes: {CGItemSocket};
+		priority: 80;
+		yourself
 ]
 
 { #category : 'accessing' }
