@@ -17,6 +17,7 @@ CGThatGameCatalog class >> buildCatalog [
 	self defineItemTypesIn: catalog.
 	self defineSocketInterfacesIn: catalog.
 	self defineSpecializationsIn: catalog.
+	CGThatGameBaseWeapons defineIn: catalog.
 	^ catalog validate
 ]
 

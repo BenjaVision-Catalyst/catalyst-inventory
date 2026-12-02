@@ -10,8 +10,9 @@ Class {
 
 { #category : 'tests' }
 CGThatGameCatalogTest >> testAuthoringRequiresRegisteredItemType [
-	| catalog foreignType |
+	| catalog foreignType itemCount |
 	catalog := CGThatGameCatalog buildCatalog.
+	itemCount := catalog items size.
 	foreignType := CGWeaponType new
 			label: 'Other Rifle';
 			yourself.
@@ -21,7 +22,7 @@ CGThatGameCatalogTest >> testAuthoringRequiresRegisteredItemType [
 				named: 'Test Rifle'
 				configure: [ :definition | definition type: foreignType ] ]
 		raise: Error.
-	self assert: catalog items isEmpty.
+	self assert: catalog items size equals: itemCount.
 	self deny: (catalog itemTypes identityIncludes: foreignType)
 ]
 

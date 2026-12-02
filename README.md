@@ -196,6 +196,21 @@ definitions and switching the server's active release. Record migration
 evidence and assumptions in the
 [ThatGame migration ledger](docs/thatgame-catalog-migration.md).
 
+### Base weapon definitions
+
+Add one method per weapon to its family class in `BVC-Gear-ThatGame`.
+For example, a new assault rifle belongs in `CGThatGameAssaultRifles`.
+The builder discovers methods tagged `<weaponDefinition>` and runs them
+in selector order. The helper passes the weapon to the catalog API with
+its family's shared attributes and roll slots.
+
+```smalltalk
+exampleRifle
+	<weaponDefinition>
+	^ self defineWeapon: 'Example Rifle' damage: 100 rpm: 600
+		magazine: 30 reload: 2 range: 25
+```
+
 ## Catalyst Gear catalog releases
 
 The server publishes a finished `CGCatalog` with `CGCatalogServer>>publish:`.
