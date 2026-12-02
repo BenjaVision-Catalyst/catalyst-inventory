@@ -1,0 +1,36 @@
+"
+An authored gameplay rule evaluated in the context of one equipped source.
+"
+Class {
+	#name : 'CGGameplayRule',
+	#superclass : 'CFObject',
+	#category : 'BVC-Gear-Model',
+	#package : 'BVC-Gear-Model'
+}
+
+{ #category : 'validation' }
+CGGameplayRule class >> validatedCopyOf: someRules [
+	(someRules allSatisfy: [ :rule | rule isKindOf: self ])
+		ifFalse: [ self error: 'Expected Gear gameplay rules' ].
+	(IdentitySet withAll: someRules) size = someRules size
+		ifFalse: [ self error: 'A definition cannot list the same rule twice' ].
+	^ someRules asArray copy
+]
+
+{ #category : 'evaluation' }
+CGGameplayRule >> effectsFor: anEvent in: aBuild origin: anOrigin [
+	^ self subclassResponsibility
+]
+
+{ #category : 'evaluation' }
+CGGameplayRule >> issuedEffectsFor: anEvent in: aBuild origin: anOrigin [
+	^ (self
+		effectsFor: anEvent
+		in: aBuild
+		origin: anOrigin)
+		collect: [ :effect | 
+			effect
+				issuedFrom: anEvent
+				origin: anOrigin
+				rule: self ]
+]

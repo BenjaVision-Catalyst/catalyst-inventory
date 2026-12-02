@@ -1,0 +1,135 @@
+"
+A confirmed gameplay fact, with the exact issued effect that caused it when applicable.
+"
+Class {
+	#name : 'CGGameplayEvent',
+	#superclass : 'CFObject',
+	#instVars : [
+		'kind',
+		'source',
+		'target',
+		'time',
+		'cause'
+	],
+	#category : 'BVC-Gear-Model',
+	#package : 'BVC-Gear-Model'
+}
+
+{ #category : 'instance creation' }
+CGGameplayEvent class >> confirmed: aKind source: aSource target: aTarget at: aTime [
+	^ self
+		confirmed: aKind
+		source: aSource
+		target: aTarget
+		at: aTime
+		cause: nil
+]
+
+{ #category : 'instance creation' }
+CGGameplayEvent class >> confirmed: aKind source: aSource target: aTarget at: aTime cause: anEffect [
+	^ self new
+		initializeKind: aKind
+		source: aSource
+		target: aTarget
+		time: aTime
+		cause: anEffect
+]
+
+{ #category : 'accessing' }
+CGGameplayEvent >> cause [
+	^ cause
+]
+
+{ #category : 'descriptions' }
+CGGameplayEvent >> causeDescription [
+	<magritteDescription>
+	^ MAToOneRelationDescription new
+		accessor: #cause;
+		label: 'Causing effect';
+		classes: {CGGameplayEffect};
+		priority: 50;
+		beReadOnly;
+		yourself
+]
+
+{ #category : 'initialization' }
+CGGameplayEvent >> initializeKind: aKind source: aSource target: aTarget time: aTime cause: anEffect [
+	aKind isSymbol
+		ifFalse: [ self error: 'A gameplay event needs a symbolic kind' ].
+	(aTime isNumber and: [ aTime isFloat not or: [ aTime isFinite ] ])
+		ifFalse: [ self error: 'A confirmed gameplay event needs a finite time' ].
+	(anEffect isNil or: [ anEffect isKindOf: CGGameplayEffect ])
+		ifFalse: [ self error: 'A follow-on cause must be a gameplay effect' ].
+	kind := aKind.
+	source := aSource.
+	target := aTarget.
+	time := aTime.
+	cause := anEffect.
+	^ self
+]
+
+{ #category : 'accessing' }
+CGGameplayEvent >> kind [
+	^ kind
+]
+
+{ #category : 'descriptions' }
+CGGameplayEvent >> kindDescription [
+	<magritteDescription>
+	^ MASymbolDescription new
+		accessor: #kind;
+		label: 'Event kind';
+		priority: 10;
+		beReadOnly;
+		yourself
+]
+
+{ #category : 'accessing' }
+CGGameplayEvent >> source [
+	^ source
+]
+
+{ #category : 'descriptions' }
+CGGameplayEvent >> sourceDescription [
+	<magritteDescription>
+	^ MAToOneRelationDescription new
+		accessor: #source;
+		label: 'Event source';
+		classes: {Object};
+		priority: 30;
+		beReadOnly;
+		yourself
+]
+
+{ #category : 'accessing' }
+CGGameplayEvent >> target [
+	^ target
+]
+
+{ #category : 'descriptions' }
+CGGameplayEvent >> targetDescription [
+	<magritteDescription>
+	^ MAToOneRelationDescription new
+		accessor: #target;
+		label: 'Event target';
+		classes: {Object};
+		priority: 40;
+		beReadOnly;
+		yourself
+]
+
+{ #category : 'accessing' }
+CGGameplayEvent >> time [
+	^ time
+]
+
+{ #category : 'descriptions' }
+CGGameplayEvent >> timeDescription [
+	<magritteDescription>
+	^ MANumberDescription new
+		accessor: #time;
+		label: 'Time';
+		priority: 20;
+		beReadOnly;
+		yourself
+]

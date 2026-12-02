@@ -9,7 +9,8 @@ Class {
 		'attributeLayout',
 		'talentSlots',
 		'sockets',
-		'setMembership'
+		'setMembership',
+		'gameplayRules'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
@@ -80,6 +81,27 @@ CGItem >> canSelectTalentsFor: someRequests [
 { #category : 'accessing' }
 CGItem >> classifiedSet [
 	^ (setMembership isKindOf: CGClassifiedSet) ifTrue: [ setMembership ]
+]
+
+{ #category : 'accessing' }
+CGItem >> gameplayRules [
+	^ gameplayRules ifNil: [ #() ] ifNotNil: [ gameplayRules copy ]
+]
+
+{ #category : 'accessing' }
+CGItem >> gameplayRules: someRules [
+	gameplayRules := CGGameplayRule validatedCopyOf: someRules
+]
+
+{ #category : 'descriptions' }
+CGItem >> gameplayRulesDescription [
+	<magritteDescription>
+	^ MAToManyRelationDescription new
+		accessor: #gameplayRules;
+		label: 'Gameplay rules';
+		classes: {CGGameplayRule};
+		priority: 100;
+		yourself
 ]
 
 { #category : 'generation' }

@@ -6,7 +6,8 @@ Class {
 	#superclass : 'CFLabelledObject',
 	#instVars : [
 		'scope',
-		'relatedTalents'
+		'relatedTalents',
+		'gameplayRules'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
@@ -19,6 +20,27 @@ CGTalent >> addRelatedTalent: aTalent [
 	(relatedTalents anySatisfy: [ :each | each == aTalent ])
 		ifFalse: [ relatedTalents add: aTalent ].
 	^ aTalent
+]
+
+{ #category : 'accessing' }
+CGTalent >> gameplayRules [
+	^ gameplayRules ifNil: [ #() ] ifNotNil: [ gameplayRules copy ]
+]
+
+{ #category : 'accessing' }
+CGTalent >> gameplayRules: someRules [
+	gameplayRules := CGGameplayRule validatedCopyOf: someRules
+]
+
+{ #category : 'descriptions' }
+CGTalent >> gameplayRulesDescription [
+	<magritteDescription>
+	^ MAToManyRelationDescription new
+		accessor: #gameplayRules;
+		label: 'Gameplay rules';
+		classes: {CGGameplayRule};
+		priority: 50;
+		yourself
 ]
 
 { #category : 'initialization' }

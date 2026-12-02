@@ -1,0 +1,183 @@
+"
+An effect for the game host, linked to the confirmed event and rule that issued it.
+"
+Class {
+	#name : 'CGGameplayEffect',
+	#superclass : 'CFObject',
+	#instVars : [
+		'kind',
+		'target',
+		'value',
+		'confirmationKind',
+		'event',
+		'origin',
+		'rule'
+	],
+	#category : 'BVC-Gear-Model',
+	#package : 'BVC-Gear-Model'
+}
+
+{ #category : 'instance creation' }
+CGGameplayEffect class >> kind: aKind target: aTarget value: aValue [
+	^ self
+		kind: aKind
+		target: aTarget
+		value: aValue
+		confirms: nil
+]
+
+{ #category : 'instance creation' }
+CGGameplayEffect class >> kind: aKind target: aTarget value: aValue confirms: aConfirmationKind [
+	^ self new
+		initializeKind: aKind
+		target: aTarget
+		value: aValue
+		confirmationKind: aConfirmationKind
+]
+
+{ #category : 'initialization' }
+CGGameplayEffect >> bindEvent: anEvent origin: anOrigin rule: aRule [
+	event := anEvent.
+	origin := anOrigin.
+	rule := aRule.
+	^ self
+]
+
+{ #category : 'accessing' }
+CGGameplayEffect >> confirmationKind [
+	^ confirmationKind
+]
+
+{ #category : 'descriptions' }
+CGGameplayEffect >> confirmationKindDescription [
+	<magritteDescription>
+	^ MASymbolDescription new
+		accessor: #confirmationKind;
+		label: 'Confirmation kind';
+		priority: 20;
+		beReadOnly;
+		yourself
+]
+
+{ #category : 'confirmation' }
+CGGameplayEffect >> confirmedAt: aTime [
+	(event notNil and: [ confirmationKind notNil ])
+		ifFalse: [ self error: 'The issued effect does not require a gameplay confirmation' ].
+	^ CGGameplayEvent
+		confirmed: confirmationKind
+		source: target
+		target: nil
+		at: aTime
+		cause: self
+]
+
+{ #category : 'accessing' }
+CGGameplayEffect >> event [
+	^ event
+]
+
+{ #category : 'descriptions' }
+CGGameplayEffect >> eventDescription [
+	<magritteDescription>
+	^ MAToOneRelationDescription new
+		accessor: #event;
+		label: 'Triggering event';
+		classes: {CGGameplayEvent};
+		priority: 40;
+		beReadOnly;
+		yourself
+]
+
+{ #category : 'initialization' }
+CGGameplayEffect >> initializeKind: aKind target: aTarget value: aValue confirmationKind: aConfirmationKind [
+	aKind isSymbol
+		ifFalse: [ self error: 'A gameplay effect needs a symbolic kind' ].
+	(aConfirmationKind isNil or: [ aConfirmationKind isSymbol ])
+		ifFalse: [ self error: 'Expected a symbolic confirmation kind' ].
+	kind := aKind.
+	target := aTarget.
+	value := aValue.
+	confirmationKind := aConfirmationKind.
+	^ self
+]
+
+{ #category : 'issuance' }
+CGGameplayEffect >> issuedFrom: anEvent origin: anOrigin rule: aRule [
+	kind isSymbol ifFalse: [ self error: 'Expected a configured gameplay effect' ].
+	^ self copy
+		bindEvent: anEvent
+		origin: anOrigin
+		rule: aRule
+]
+
+{ #category : 'accessing' }
+CGGameplayEffect >> kind [
+	^ kind
+]
+
+{ #category : 'descriptions' }
+CGGameplayEffect >> kindDescription [
+	<magritteDescription>
+	^ MASymbolDescription new
+		accessor: #kind;
+		label: 'Effect kind';
+		priority: 10;
+		beReadOnly;
+		yourself
+]
+
+{ #category : 'accessing' }
+CGGameplayEffect >> origin [
+	^ origin
+]
+
+{ #category : 'descriptions' }
+CGGameplayEffect >> originDescription [
+	<magritteDescription>
+	^ MAToOneRelationDescription new
+		accessor: #origin;
+		label: 'Equipped origin';
+		classes: {Object};
+		priority: 50;
+		beReadOnly;
+		yourself
+]
+
+{ #category : 'accessing' }
+CGGameplayEffect >> rule [
+	^ rule
+]
+
+{ #category : 'descriptions' }
+CGGameplayEffect >> ruleDescription [
+	<magritteDescription>
+	^ MAToOneRelationDescription new
+		accessor: #rule;
+		label: 'Issuing rule';
+		classes: {CGGameplayRule};
+		priority: 60;
+		beReadOnly;
+		yourself
+]
+
+{ #category : 'accessing' }
+CGGameplayEffect >> target [
+	^ target
+]
+
+{ #category : 'descriptions' }
+CGGameplayEffect >> targetDescription [
+	<magritteDescription>
+	^ MAToOneRelationDescription new
+		accessor: #target;
+		label: 'Effect target';
+		classes: {Object};
+		priority: 30;
+		beReadOnly;
+		yourself
+]
+
+{ #category : 'accessing' }
+CGGameplayEffect >> value [
+	^ value
+]

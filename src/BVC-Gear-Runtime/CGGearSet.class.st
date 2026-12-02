@@ -1,5 +1,5 @@
 "
-An equipped build that tracks equipment slots and active handheld roles and resolves catalog set bonuses.
+An equipped build that tracks active roles and set bonuses, evaluates confirmed gameplay events and records the resulting effects.
 "
 Class {
 	#name : 'CGGearSet',
@@ -8,7 +8,8 @@ Class {
 		'equippedItems',
 		'equipmentSlots',
 		'equipmentBySlot',
-		'activeHandheldSlots'
+		'activeHandheldSlots',
+		'gameplayOutcomes'
 	],
 	#category : 'BVC-Gear-Runtime',
 	#package : 'BVC-Gear-Runtime'
@@ -88,10 +89,84 @@ CGGearSet >> activeSetBonuses [
 	^ self setActivations flatCollect: #activeBonuses
 ]
 
+{ #category : 'private - gameplay' }
+CGGearSet >> collectEffectsFor: anEvent activation: anActivation into: effects [
+	| talents |
+	talents := anActivation activeBonuses flatCollect: #talents.
+	talents
+		do: [ :talent | 
+			self
+				collectEffectsFor: anEvent
+				definition: talent
+				origin: anActivation
+				into: effects ]
+]
+
+{ #category : 'private - gameplay' }
+CGGearSet >> collectEffectsFor: anEvent definition: aDefinition origin: anOrigin into: effects [
+	aDefinition gameplayRules
+		do: [ :rule | 
+			effects
+				addAll: (rule
+						issuedEffectsFor: anEvent
+						in: self
+						origin: anOrigin) ]
+]
+
+{ #category : 'private - gameplay' }
+CGGearSet >> collectEffectsFor: anEvent equipped: anInstance into: effects [
+	self
+		collectEffectsFor: anEvent
+		definition: anInstance item
+		origin: anInstance
+		into: effects.
+	anInstance talents
+		do: [ :talent | 
+			self
+				collectEffectsFor: anEvent
+				definition: talent
+				origin: anInstance
+				into: effects ].
+	anInstance fittings
+		do: [ :fitting | 
+			self
+				collectEffectsFor: anEvent
+				fitting: fitting
+				into: effects ]
+]
+
+{ #category : 'private - gameplay' }
+CGGearSet >> collectEffectsFor: anEvent fitting: aFitting into: effects [
+	self
+		collectEffectsFor: anEvent
+		definition: aFitting modDefinition
+		origin: aFitting
+		into: effects
+]
+
 { #category : 'activation' }
 CGGearSet >> deactivateHandheldAt: aSlot [
 	activeHandheldSlots := self activeHandheldSlots
 			reject: [ :each | each == aSlot ]
+]
+
+{ #category : 'private - gameplay' }
+CGGearSet >> effectsForConfirmedEvent: anEvent [
+	| effects |
+	effects := OrderedCollection new.
+	self equippedItems
+		do: [ :instance | 
+			self
+				collectEffectsFor: anEvent
+				equipped: instance
+				into: effects ].
+	self setActivations
+		do: [ :activation | 
+			self
+				collectEffectsFor: anEvent
+				activation: activation
+				into: effects ].
+	^ effects
 ]
 
 { #category : 'equipment' }
@@ -166,6 +241,23 @@ CGGearSet >> equippedItemsDescription [
 	^ description
 ]
 
+{ #category : 'gameplay' }
+CGGearSet >> gameplayOutcomes [
+	^ self recordedGameplayOutcomes copy
+]
+
+{ #category : 'descriptions' }
+CGGearSet >> gameplayOutcomesDescription [
+	<magritteDescription>
+	^ MAToManyRelationDescription new
+		accessor: #gameplayOutcomes;
+		label: 'Gameplay outcomes';
+		classes: {CGGameplayOutcome};
+		priority: 60;
+		beReadOnly;
+		yourself
+]
+
 { #category : 'sets' }
 CGGearSet >> includeMembershipOf: anItem in: sets [
 	| membership |
@@ -190,6 +282,27 @@ CGGearSet >> initializeEquipmentSlots: someSlots [
 	equipmentBySlot := IdentityDictionary new.
 	activeHandheldSlots := #().
 	^ self
+]
+
+{ #category : 'gameplay' }
+CGGearSet >> receiveConfirmedEvent: anEvent [
+	| outcome |
+	((anEvent isKindOf: CGGameplayEvent) and: [ anEvent kind isSymbol ])
+		ifFalse: [ self error: 'Expected a confirmed gameplay event' ].
+	(self recordedGameplayOutcomes anySatisfy: [ :entry | entry event == anEvent ])
+		ifTrue: [ ^ #() ].
+	self validateOrderOf: anEvent.
+	self validateCauseOf: anEvent.
+	outcome := CGGameplayOutcome
+			event: anEvent
+			effects: (self effectsForConfirmedEvent: anEvent).
+	self recordedGameplayOutcomes add: outcome.
+	^ outcome effects
+]
+
+{ #category : 'private - gameplay' }
+CGGearSet >> recordedGameplayOutcomes [
+	^ gameplayOutcomes ifNil: [ gameplayOutcomes := OrderedCollection new ]
 ]
 
 { #category : 'equipment' }
@@ -245,4 +358,28 @@ CGGearSet >> validateActiveSlot: aSlot [
 	item := self equippedItemAt: aSlot.
 	(aSlot isHandheld and: [ aSlot acceptsItem: item ])
 		ifFalse: [ self error: 'An active slot needs an eligible equipped handheld item' ]
+]
+
+{ #category : 'private - gameplay' }
+CGGearSet >> validateCauseOf: anEvent [
+	| cause history |
+	cause := anEvent cause.
+	cause ifNil: [ ^ self ].
+	history := self recordedGameplayOutcomes.
+	(history anySatisfy: [ :entry | entry issuedEffect: cause ])
+		ifFalse: [ self error: 'The follow-on cause was not issued by this equipped build' ].
+	anEvent kind == cause confirmationKind
+		ifFalse: [ self error: 'The confirmed action does not match its cause' ].
+	(cause target notNil and: [ anEvent source ~~ cause target ])
+		ifTrue: [ self error: 'The confirmed action identifies the wrong effect target' ].
+	(history anySatisfy: [ :entry | entry event cause == cause ])
+		ifTrue: [ self error: 'The follow-on effect has already been confirmed' ]
+]
+
+{ #category : 'private - gameplay' }
+CGGearSet >> validateOrderOf: anEvent [
+	| history |
+	history := self recordedGameplayOutcomes.
+	(history notEmpty and: [ anEvent time < history last event time ])
+		ifTrue: [ self error: 'Confirmed gameplay events must arrive in server time order' ]
 ]
