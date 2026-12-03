@@ -14,7 +14,7 @@ CGTGWeaponTalentPools >> assaultRifleTalents [
 	^ CGPoolSpec new
 		poolClass: CGTalentPool;
 		label: 'Assault Rifle Talents';
-		members: #(optimist inSync killer closeAndPersonal sadist eyeless ignited spike reformation flatline thunderStrike pressurePoint streamline immobilize headScratcher nearSighted onEmpty);
+		members: #(optimist inSync killer closeAndPersonal sadist eyeless ignited spike reformation flatline thunderStrike pressurePoint streamline immobilize headScratcher nearSighted onEmpty measured);
 		yourself
 ]
 
@@ -44,7 +44,7 @@ CGTGWeaponTalentPools >> lightMachineGunTalents [
 	^ CGPoolSpec new
 		poolClass: CGTalentPool;
 		label: 'Light Machine Gun Talents';
-		members: #(optimist killer closeAndPersonal sadist eyeless ignited spike reformation flatline thunderStrike pressurePoint streamline immobilize headScratcher unhinged overwhelm);
+		members: #(optimist killer closeAndPersonal sadist eyeless ignited spike reformation flatline thunderStrike pressurePoint streamline immobilize headScratcher measured unhinged overwhelm);
 		yourself
 ]
 
@@ -114,6 +114,6 @@ CGTGWeaponTalentPools >> submachineGunTalents [
 	^ CGPoolSpec new
 		poolClass: CGTalentPool;
 		label: 'Submachine Gun Talents';
-		members: #(optimist killer closeAndPersonal sadist eyeless ignited spike reformation flatline thunderStrike pressurePoint streamline immobilize headScratcher outsider);
+		members: #(optimist killer closeAndPersonal sadist eyeless ignited spike reformation flatline thunderStrike pressurePoint streamline immobilize headScratcher measured outsider);
 		yourself
 ]

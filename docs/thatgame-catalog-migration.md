@@ -644,3 +644,30 @@ Standard Streamline joins all seven shared family pools. The 21 curated
 weapons keep their narrower pools. Perfect Streamline is available for
 explicit assignment. Tests cover both mode profiles, exact cooldown
 expiry, overlapping deployment and cooldown, and removal and re-equipping.
+
+## Measured
+
+Weapon Talents D39 and E39 give both profiles and their calculation
+groups. In the first half, both gain 25% Rate of Fire. Measured has a
+25% Weapon Damage penalty and Perfectly Measured has a 30% penalty.
+In the second half, both have an 18% Rate of Fire penalty and gain
+30% or 38% Total Weapon Damage, respectively.
+
+Weapons Named + Exotics E29 and E44 corroborate the Perfect magnitudes
+for Gear Shift and The Apartment and label the lower-half bonus
+Weapon Damage. The general talent row explicitly assigns both
+variants' lower-half bonuses to Total Weapon Damage. Gear follows
+that row for both variants. Rate of Fire uses the Weapon Talent Bonus
+group, which multiplies separately from the attachment group.
+
+Use the equipped weapon's effective magazine capacity and the rounds
+remaining before firing, including the round about to be fired. The
+first and second halves each contain the same number of rounds, with
+the legacy neutral middle round for an odd capacity. An empty magazine
+or missing magazine facts also contribute no Measured modifier.
+
+Standard Measured joins the Assault Rifle, Submachine Gun and Light
+Machine Gun family pools, giving 76 eligible base weapons. The curated
+pools retain their eligibility. Perfectly Measured is available for
+explicit assignment. Tests check both damage groups, attachment
+composition, even and odd boundaries, and carried weapon attribution.

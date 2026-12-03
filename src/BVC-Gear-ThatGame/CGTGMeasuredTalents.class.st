@@ -1,0 +1,72 @@
+"
+Authors Measured and Perfectly Measured with the same magazine behavior.
+"
+Class {
+	#name : 'CGTGMeasuredTalents',
+	#superclass : 'Object',
+	#category : 'BVC-Gear-ThatGame',
+	#package : 'BVC-Gear-ThatGame'
+}
+
+{ #category : 'talents' }
+CGTGMeasuredTalents >> measured [
+	<talentDefinition>
+	^ CGTalentSpec new
+		label: 'Measured';
+		scope: 'Equipped weapon';
+		addGameplayRule: #measuredRule;
+		yourself
+]
+
+{ #category : 'gameplay rules' }
+CGTGMeasuredTalents >> measuredRule [
+	<gameplayRuleSpec>
+	^ self measuredRuleWithFirstHalfDamage: -0.25 secondHalfDamage: 0.30
+]
+
+{ #category : 'gameplay rules' }
+CGTGMeasuredTalents >> measuredRuleWithFirstHalfDamage: firstHalfDamage secondHalfDamage: secondHalfDamage [
+	^ CGGameplayRuleSpec
+		references: #(rateOfFire weaponTalentGroup weaponDamage weaponDamageGroup totalWeaponDamageGroup)
+		build: [ :rate :rateGroup :damage :damageGroup :totalDamageGroup | 
+			| scope |
+			scope := CGStatScope equippedItem.
+			CGTGMagazineHalfRule
+				firstHalf: {CGStatContribution
+							groupBonus: 0.25
+							to: rate
+							group: rateGroup
+							scope: scope.
+						CGStatContribution
+							groupBonus: firstHalfDamage
+							to: damage
+							group: damageGroup
+							scope: scope}
+				secondHalf: {CGStatContribution
+							groupBonus: -0.18
+							to: rate
+							group: rateGroup
+							scope: scope.
+						CGStatContribution
+							groupBonus: secondHalfDamage
+							to: damage
+							group: totalDamageGroup
+							scope: scope} ]
+]
+
+{ #category : 'talents' }
+CGTGMeasuredTalents >> perfectlyMeasured [
+	<talentDefinition>
+	^ CGTalentSpec new
+		label: 'Perfectly Measured';
+		scope: 'Equipped weapon';
+		addGameplayRule: #perfectlyMeasuredRule;
+		relatedTo: #measured;
+		yourself
+]
+
+{ #category : 'gameplay rules' }
+CGTGMeasuredTalents >> perfectlyMeasuredRule [
+	<gameplayRuleSpec>
+	^ self measuredRuleWithFirstHalfDamage: -0.30 secondHalfDamage: 0.38
+]

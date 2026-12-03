@@ -39,7 +39,8 @@ ThatGameCatalog class >> definitionSources [
 		CGTGStatusWeaponTalents new.
 		CGTGHeadshotGadgetTalents new.
 		CGTGInSyncTalents new.
-		CGTGStreamlineTalents new}
+		CGTGStreamlineTalents new.
+		CGTGMeasuredTalents new}
 ]
 
 { #category : 'catalog publishing' }
