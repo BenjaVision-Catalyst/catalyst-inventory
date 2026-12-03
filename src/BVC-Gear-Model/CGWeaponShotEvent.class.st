@@ -82,6 +82,11 @@ CGWeaponShotEvent >> missedFromCover [
 	^ hit == false and: [ inCover == true ]
 ]
 
+{ #category : 'testing' }
+CGWeaponShotEvent >> missedShot [
+	^ hit == false
+]
+
 { #category : 'shot observations' }
 CGWeaponShotEvent >> pelletHitFraction [
 	| fired hits |

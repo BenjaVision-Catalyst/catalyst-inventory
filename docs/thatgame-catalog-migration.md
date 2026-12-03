@@ -3204,3 +3204,32 @@ the confirmed maximum armor, and receives a revised capacity after
 decay or an upgrade change. It removes Heartstopper's remaining
 bonus armor when the stacks expire or the set drops below four pieces.
 The source row's LZ and DZ availability remains a loot migration input.
+
+
+### Hotshot
+
+`Gearsets!B27:I27` and `Gearsets!A28` define the five supported
+pieces, each with the shared Weapon Damage core and one basic minor.
+The mask, vest and backpack have gear mod sockets. Two pieces add
+30% Marksman Rifle Damage in PvE or 10% in PvP. Three add 30% Weapon
+Handling in either mode and 30% Headshot Damage in PvE or 14% in PvP.
+The workbook supplies the PvE profile and the That Game names
+Stand Tall and Lucky.
+[Ubisoft TUY8S3.2 PvP balance tables, p. 1](https://canopy.ubisoft.com/AssetLink/7nldd32j3808dc3253uf1lt2l685om77.pdf#page=1)
+
+Headache prepares one Marksman Rifle headshot amplifier on the first
+confirmed headshot. The second restores armor and the third refills
+the firing rifle. After the first three, a confirmed headshot kill
+does all three. The workbook's 80% PvE amplifier is kept. PvP uses
+20%. When armor is below maximum the repair is limited to the missing
+points. At full armor the reward is capped bonus armor with no fixed
+duration stated by the source. Base reward rates are 10% in PvE and
+6% in PvP, with 50% and 30% caps. Stand Tall raises those caps to 100%
+and 60%. Lucky permits one missed headshot per cycle, including misses
+separated by successful headshots, matching the workbook runtime.
+Confirmed misses and non-headshot hits from Marksman Rifles advance
+that allowance. Other weapon types do not affect it. The headshot
+amplifier is applied during stat calculation and consumed by the next
+confirmed Marksman Rifle headshot, so repeated stat reads do not spend
+it. The workbook's LZ and DZ availability remains a loot migration input.
+[Ubisoft PvP balance tables, p. 9](https://canopy.ubisoft.com/AssetLink/6y3a4x17720a766i5au6t0ersea7lq66.pdf#page=9)

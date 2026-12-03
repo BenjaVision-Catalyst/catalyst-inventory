@@ -186,6 +186,11 @@ CGGameplayEvent >> missedFromCover [
 	^ false
 ]
 
+{ #category : 'testing' }
+CGGameplayEvent >> missedShot [
+	^ false
+]
+
 { #category : 'gameplay observations' }
 CGGameplayEvent >> nearbyEnemiesOf: anActor [
 	^ nil
