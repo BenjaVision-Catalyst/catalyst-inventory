@@ -112,6 +112,11 @@ CGGameplayEvent >> isWeaponDefeatFrom: aWeapon [
 ]
 
 { #category : 'gameplay observations' }
+CGGameplayEvent >> isWearerDefeatIn: aBuild [
+	^ (self factAt: #wearerDefeat) == true and: [ self defeatedEnemy notNil ]
+]
+
+{ #category : 'gameplay observations' }
 CGGameplayEvent >> isWearerHeadshotDefeatIn: aBuild [
 	^ false
 ]

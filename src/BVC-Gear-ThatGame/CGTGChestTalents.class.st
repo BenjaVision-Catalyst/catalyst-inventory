@@ -43,7 +43,7 @@ CGTGChestTalents >> chestTalents [
 	^ CGPoolSpec new
 		poolClass: CGTalentPool;
 		label: 'Chest Talents';
-		members: #(braced focus glassCannon gunslinger obliterate skilled spark spotter tagTeam trauma unbreakable);
+		members: #(braced entrench focus glassCannon gunslinger headhunter intimidate obliterate reassigned skilled spark spotter tagTeam trauma unbreakable vanguard);
 		yourself
 ]
 

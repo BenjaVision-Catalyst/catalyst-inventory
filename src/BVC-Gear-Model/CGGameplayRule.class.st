@@ -32,6 +32,11 @@ CGGameplayRule >> encounterStateOwnerIn: aBuild origin: anOrigin [
 	^ anOrigin
 ]
 
+{ #category : 'gameplay' }
+CGGameplayRule >> headhunterDamageFor: anEvent in: aBuild origin: anOrigin [
+	^ nil
+]
+
 { #category : 'evaluation' }
 CGGameplayRule >> issuedEffectsFor: anEvent in: aBuild origin: anOrigin [
 	^ (self

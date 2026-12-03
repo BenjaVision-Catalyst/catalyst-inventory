@@ -2017,3 +2017,55 @@ The clean catalog check compares the five named vest rows to the workbook.
 `CGTGTriggeredChestTalentsTest` tests both modes on the same server timeline
 and exercises mark replacement, reduction composition, stale confirmations,
 and the one-reset bank.
+
+## Chest talents that use armor and weapon actions
+
+| Talents | Workbook evidence | Named vest |
+| --- | --- | --- |
+| Intimidate and Perfect Intimidate | `Gear Talents!D8:K8`, `Gear Named + Exotics!D29:G29` | Hunter-Killer, Golan Gear Ltd |
+| Headhunter and Perfect Headhunter | `Gear Talents!D9:K9`, `Gear Named + Exotics!D31:G31` | Chainkiller, Walker, Harris & Co. |
+| Vanguard and Perfect Vanguard | `Gear Talents!D15:K15`, `Gear Named + Exotics!D32:G32` | Pointman, Gila Guard |
+| Entrench and Perfect Entrench | `Gear Talents!D17:K17`, `Gear Named + Exotics!D42:G42` | Bober, Zwiadowka Sp. z o.o. |
+| Reassigned | `Gear Talents!D25:K25` | Standard only |
+
+All five Standard talents join the regular vest pool. The four named vests
+keep their brand, High-End tier, fixed Perfect talent, core bounds, two
+minor rolls and gear-mod socket.
+
+Intimidate follows the exponential correction in G8. The server records
+whether the wearer has bonus armor. The first bonus armor starts the
+ramp, further positive amounts preserve it, and loss of all bonus armor
+clears it. The stat query supplies the target distance, including the exact
+10-metre boundary.
+
+For Headhunter, the host records the resolved damage on a confirmed headshot
+defeat. The next confirmed enemy shot supplies its Weapon Damage and
+Headshot Damage inputs before the host settles the hit. Misses and shots
+without those inputs leave the charge available until its boundary. The
+engine resolves the capped bonus as damage after ordinary amplifiers.
+Shroud, Mantis and Busy Little Bee use the same resolved amount. A current
+Headhunter talent takes precedence over the older host-provided bonus fact.
+The host can then record the resulting hit and rearm on a qualifying defeat.
+
+Vanguard uses the full PvP profile from K15 and supplies separate Shield
+invulnerability and ally armor effects. The Shield deployment can carry
+the wearer's armor snapshot and allied recipients. Bonus armor points use
+the wearer's maximum armor and exclude the wearer. Duplicate observations
+of an ongoing deployment leave its cooldown intact.
+
+Entrench uses the item's two-second PvE cooldown for Perfect Entrench on
+Bober. The general PvE talent row lists one second. The host supplies the
+wearer's armor snapshot on the hit. Both armor thresholds are strict and
+the host settles the issued repair using the wearer's maximum armor.
+
+Reassigned asks the host to select a permitted ammo type for the equipped
+auxiliary weapon. While the choice is pending, additional defeats for that
+weapon issue no new request. A declined choice leaves the talent ready.
+The cooldown starts once the choice is confirmed. A choice for a replaced
+weapon is discarded. Ammo eligibility, selection and capacity are host
+responsibilities.
+
+The clean catalog check compares each named vest to its retained workbook
+row. `CGTGWeaponAndArmorTalentsTest` verifies both modes, strict thresholds,
+cooldown and expiry boundaries, shot amplifier composition and follow-on
+confirmation.

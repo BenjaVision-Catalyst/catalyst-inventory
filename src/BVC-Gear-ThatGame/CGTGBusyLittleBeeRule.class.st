@@ -27,7 +27,10 @@ CGTGBusyLittleBeeRule >> effectsFor: anEvent in: aBuild origin: aWeapon [
 			ifNil: [ CGTGBusyLittleBeeState empty ].
 	(anEvent kind == #weaponShot
 		and: [ aBuild includesEquippedWeapon: anEvent source ])
-		ifTrue: [ ^ self effectsForShot: anEvent state: state ].
+		ifTrue: [ ^ self
+				effectsForShot: anEvent
+				state: state
+				in: aBuild ].
 	swap := anEvent weaponSwap.
 	effects := OrderedCollection new.
 	swap
@@ -60,10 +63,10 @@ CGTGBusyLittleBeeRule >> effectsFor: anEvent in: aBuild origin: aWeapon [
 ]
 
 { #category : 'private' }
-CGTGBusyLittleBeeRule >> effectsForShot: anEvent state: state [
+CGTGBusyLittleBeeRule >> effectsForShot: anEvent state: state in: aBuild [
 	| factor bonus effects |
 	factor := state amplifierFor: anEvent source at: anEvent time.
-	bonus := (anEvent factAt: #headhunterBonus) ifNil: [ 0 ].
+	bonus := aBuild headhunterDamageFor: anEvent.
 	effects := OrderedCollection new.
 	factor = 1
 		ifFalse: [ effects

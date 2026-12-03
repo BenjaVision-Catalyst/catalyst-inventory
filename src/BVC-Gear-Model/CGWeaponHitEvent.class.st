@@ -83,6 +83,11 @@ CGWeaponHitEvent >> isDistanceListFact: aName [
 ]
 
 { #category : 'gameplay observations' }
+CGWeaponHitEvent >> isWearerDefeatIn: aBuild [
+	^ self defeatedEnemy notNil and: [ aBuild includesEquippedWeapon: self source ]
+]
+
+{ #category : 'gameplay observations' }
 CGWeaponHitEvent >> isWearerHeadshotDefeatIn: aBuild [
 	^ self defeatedEnemy notNil
 		and: [ self wasHeadshot and: [ aBuild includesEquippedWeapon: self source ] ]
@@ -123,6 +128,10 @@ CGWeaponHitEvent >> validateDistances: someDistances [
 
 { #category : 'validation' }
 CGWeaponHitEvent >> validateFact: aName value: aValue [
+	aName == #wearerArmor
+		ifTrue: [ aValue class == CGArmorSnapshot
+				ifFalse: [ self error: 'Expected confirmed wearer armor' ].
+			^ self ].
 	aName == #repairTargetKind
 		ifTrue: [ (#(ally gadget) includes: aValue)
 				ifFalse: [ self error: 'Expected an allied actor or gadget as a repair target' ].

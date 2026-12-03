@@ -9,6 +9,18 @@ Class {
 }
 
 { #category : 'named vests' }
+CGTGNamedVests >> bober [
+	<itemDefinition>
+	| piece |
+	piece := self
+			vestNamed: 'Bober'
+			brand: #zwiadowka
+			talent: #perfectEntrench.
+	self addWeaponDamageCoreTo: piece.
+	^ piece
+]
+
+{ #category : 'named vests' }
 CGTGNamedVests >> caesarsGuard [
 	<itemDefinition>
 	| piece |
@@ -17,6 +29,18 @@ CGTGNamedVests >> caesarsGuard [
 			brand: #empressInternational
 			talent: #perfectlySkilled.
 	self addUtilityCoreTo: piece.
+	^ piece
+]
+
+{ #category : 'named vests' }
+CGTGNamedVests >> chainkiller [
+	<itemDefinition>
+	| piece |
+	piece := self
+			vestNamed: 'Chainkiller'
+			brand: #walkerHarris
+			talent: #perfectHeadhunter.
+	self addWeaponDamageCoreTo: piece.
 	^ piece
 ]
 
@@ -65,6 +89,30 @@ CGTGNamedVests >> equalizer [
 			brand: #unitAlloys
 			talent: #perfectObliterate.
 	self addWeaponDamageCoreTo: piece.
+	^ piece
+]
+
+{ #category : 'named vests' }
+CGTGNamedVests >> hunterKiller [
+	<itemDefinition>
+	| piece |
+	piece := self
+			vestNamed: 'Hunter-Killer'
+			brand: #golanGear
+			talent: #perfectIntimidate.
+	self addArmourCoreTo: piece.
+	^ piece
+]
+
+{ #category : 'named vests' }
+CGTGNamedVests >> pointman [
+	<itemDefinition>
+	| piece |
+	piece := self
+			vestNamed: 'Pointman'
+			brand: #gilaGuard
+			talent: #perfectVanguard.
+	self addArmourCoreTo: piece.
 	^ piece
 ]
 

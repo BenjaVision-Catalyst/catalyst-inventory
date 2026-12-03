@@ -253,6 +253,14 @@ CGGearSet >> applyConfirmedServerTime: aTime [
 	confirmedServerTime := aTime
 ]
 
+{ #category : 'equipment' }
+CGGearSet >> auxiliaryWeapon [
+	| weapons |
+	weapons := self equippedItems
+			select: [ :item | item item isWeapon and: [ item type auxiliary ] ].
+	^ weapons size = 1 ifTrue: [ weapons first ]
+]
+
 { #category : 'stats' }
 CGGearSet >> calculateStat: aRule base: aBase context: aContext [
 	^ self
@@ -702,6 +710,20 @@ CGGearSet >> hasDeployedOrCoolingGadget [
 	time := self confirmedServerTime.
 	^ self gadgetCooldowns values
 		anySatisfy: [ :timer | (timer remainingAt: time) > 0 ]
+]
+
+{ #category : 'gameplay' }
+CGGearSet >> headhunterDamageFor: anEvent [
+	| resolved |
+	self
+		gameplayRulesFor: self setActivations
+		do: [ :rule :origin | 
+			(rule
+				headhunterDamageFor: anEvent
+				in: self
+				origin: origin)
+				ifNotNil: [ :amount | resolved := resolved ifNil: [ amount ] ifNotNil: [ resolved max: amount ] ] ].
+	^ resolved ifNil: [ (anEvent factAt: #headhunterBonus) ifNil: [ 0 ] ]
 ]
 
 { #category : 'sets' }

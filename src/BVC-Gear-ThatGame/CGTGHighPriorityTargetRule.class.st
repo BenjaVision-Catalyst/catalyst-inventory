@@ -32,7 +32,7 @@ CGTGHighPriorityTargetRule >> effectsFor: anEvent in: aBuild origin: aWeapon [
 	| factor effects bonus |
 	(anEvent source == aWeapon and: [ anEvent shotHitEnemy ]) ifFalse: [ ^ #() ].
 	factor := self amplifierOn: anEvent.
-	bonus := (anEvent factAt: #headhunterBonus) ifNil: [ 0 ].
+	bonus := aBuild headhunterDamageFor: anEvent.
 	effects := OrderedCollection new.
 	factor = 1
 		ifFalse: [ effects

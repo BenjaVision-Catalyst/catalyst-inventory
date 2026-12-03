@@ -112,9 +112,9 @@ CGWeaponShotEvent >> validateShotFact: aName value: aValue [
 			aValue <= 0
 				ifTrue: [ self error: 'A scoped shot needs positive magnification' ].
 			^ self ].
-	aName == #headhunterBonus
+	(#(headhunterBonus weaponDamage headshotDamage) includes: aName)
 		ifTrue: [ CGAttributeValue validateMagnitude: aValue.
-			aValue < 0 ifTrue: [ self error: 'Expected nonnegative Headhunter damage' ].
+			aValue < 0 ifTrue: [ self error: 'Expected nonnegative shot damage data' ].
 			^ self ].
 	aName == #hostilesInCombat
 		ifTrue: [ ((aValue respondsTo: #roleOf:) and: [ aValue respondsTo: #roles ])

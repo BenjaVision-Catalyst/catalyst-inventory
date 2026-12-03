@@ -36,7 +36,10 @@ CGTGInPlainSightRule >> effectsFor: anEvent in: aBuild origin: aWeapon [
 	state := (aBuild ruleStateFor: self origin: aWeapon)
 			ifNil: [ CGTGMantisState empty ].
 	(anEvent source == aWeapon and: [ anEvent shotHitEnemy ])
-		ifTrue: [ ^ self shotEffectsOn: anEvent origin: aWeapon ].
+		ifTrue: [ ^ self
+				shotEffectsOn: anEvent
+				origin: aWeapon
+				in: aBuild ].
 	(self leavesScopeOn: anEvent origin: aWeapon)
 		ifTrue: [ ^ state isScoped
 				ifTrue: [ {CGGameplayEffect
@@ -109,7 +112,7 @@ CGTGInPlainSightRule >> resetDecoy: aDecoy token: anObject [
 ]
 
 { #category : 'private' }
-CGTGInPlainSightRule >> shotEffectsOn: anEvent origin: aWeapon [
+CGTGInPlainSightRule >> shotEffectsOn: anEvent origin: aWeapon in: aBuild [
 	| effects bonus |
 	effects := OrderedCollection new.
 	((anEvent factAt: #targetingWearer) == false
@@ -121,7 +124,7 @@ CGTGInPlainSightRule >> shotEffectsOn: anEvent origin: aWeapon [
 								amplifier: 3 / 2
 								to: weaponDamage
 								scope: CGStatScope equippedItem)) ].
-	bonus := (anEvent factAt: #headhunterBonus) ifNil: [ 0 ].
+	bonus := aBuild headhunterDamageFor: anEvent.
 	bonus > 0
 		ifTrue: [ effects
 				add: (CGHeadhunterDamageEffect

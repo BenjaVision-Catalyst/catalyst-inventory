@@ -74,3 +74,8 @@ CGGadgetHitEvent >> initializeCombatMode: aMode defeated: didDefeat chanceSample
 	chanceSample := aSample.
 	^ self
 ]
+
+{ #category : 'gameplay observations' }
+CGGadgetHitEvent >> isWearerDefeatIn: aBuild [
+	^ self defeatedEnemy notNil and: [ aBuild includesEquippedGadget: self source ]
+]
