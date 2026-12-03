@@ -92,7 +92,7 @@ CGEnemyDefeatEvent >> nearbyEnemiesOf: anActor [
 { #category : 'initialization' }
 CGEnemyDefeatEvent >> validateDefeatFact: aName value: aValue [
 	(aName == #combatMode and: [ #(pve pvp) includes: aValue ]) ifTrue: [ ^ self ].
-	((#(headshot wearerDefeat) includes: aName)
+	((#(headshot inCover wearerDefeat) includes: aName)
 		and: [ #(true false) includes: aValue ]) ifTrue: [ ^ self ].
 	(aName == #wearerArmor and: [ aValue class == CGArmorSnapshot ])
 		ifTrue: [ ^ self ].

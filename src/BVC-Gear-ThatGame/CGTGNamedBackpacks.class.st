@@ -21,6 +21,18 @@ CGTGNamedBackpacks >> anarchistsCookbook [
 ]
 
 { #category : 'named backpacks' }
+CGTGNamedBackpacks >> axel [
+	<itemDefinition>
+	| piece |
+	piece := self
+			backpackNamed: 'Axel'
+			brand: #shinyMonkey
+			talent: #perfectEnergize.
+	self addUtilityCoreTo: piece.
+	^ piece
+]
+
+{ #category : 'named backpacks' }
 CGTGNamedBackpacks >> backbone [
 	<itemDefinition>
 	| piece |
@@ -40,6 +52,18 @@ CGTGNamedBackpacks >> backpackNamed: aLabel brand: aBrand talent: aTalent [
 		allowedTiers: {CGItemTier highEnd};
 		addTalent: aTalent;
 		yourself
+]
+
+{ #category : 'named backpacks' }
+CGTGNamedBackpacks >> batteryPack [
+	<itemDefinition>
+	| piece |
+	piece := self
+			backpackNamed: 'Battery Pack'
+			brand: #empressInternational
+			talent: #perfectlyCalculated.
+	self addUtilityCoreTo: piece.
+	^ piece
 ]
 
 { #category : 'named backpacks' }
@@ -79,6 +103,18 @@ CGTGNamedBackpacks >> devilsDue [
 ]
 
 { #category : 'named backpacks' }
+CGTGNamedBackpacks >> festiveDelivery [
+	<itemDefinition>
+	| piece |
+	piece := self
+			backpackNamed: 'Festive Delivery'
+			brand: #grupoSombra
+			talent: #fireworksShow.
+	self addWeaponDamageCoreTo: piece.
+	^ piece
+]
+
+{ #category : 'named backpacks' }
 CGTGNamedBackpacks >> forceMultiplier [
 	<itemDefinition>
 	| piece |
@@ -87,6 +123,18 @@ CGTGNamedBackpacks >> forceMultiplier [
 			brand: #hanaU
 			talent: #perfectCombinedArms.
 	self addUtilityCoreTo: piece.
+	^ piece
+]
+
+{ #category : 'named backpacks' }
+CGTGNamedBackpacks >> hermano [
+	<itemDefinition>
+	| piece |
+	piece := self
+			backpackNamed: 'Hermano'
+			brand: #brazosDeArcabuz
+			talent: #perfectOverclock.
+	self addArmourCoreTo: piece.
 	^ piece
 ]
 
@@ -175,6 +223,18 @@ CGTGNamedBackpacks >> strategicAlignment [
 ]
 
 { #category : 'named backpacks' }
+CGTGNamedBackpacks >> theCourier [
+	<itemDefinition>
+	| piece |
+	piece := self
+			backpackNamed: 'The Courier'
+			brand: #habsburgGuard
+			talent: #perfectCreepingDeath.
+	self addArmourCoreTo: piece.
+	^ piece
+]
+
+{ #category : 'named backpacks' }
 CGTGNamedBackpacks >> theGift [
 	<itemDefinition>
 	| piece |
@@ -183,6 +243,18 @@ CGTGNamedBackpacks >> theGift [
 			brand: #providenceDefense
 			talent: #perfectVigilance.
 	self addWeaponDamageCoreTo: piece.
+	^ piece
+]
+
+{ #category : 'named backpacks' }
+CGTGNamedBackpacks >> theSetup [
+	<itemDefinition>
+	| piece |
+	piece := self
+			backpackNamed: 'The Setup'
+			brand: #uzinaGetica
+			talent: #perfectlyOpportunistic.
+	self addArmourCoreTo: piece.
 	^ piece
 ]
 

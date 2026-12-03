@@ -27,6 +27,12 @@ CGGadgetCooldown >> applyReduction: seconds at: aTime token: aToken [
 	^ self
 ]
 
+{ #category : 'timing' }
+CGGadgetCooldown >> coolingSecondsFrom: intervalStart until: intervalEnd [
+	startedAt ifNil: [ ^ 0 ].
+	^ intervalEnd - (intervalStart max: startedAt) max: 0
+]
+
 { #category : 'initialization' }
 CGGadgetCooldown >> initializeDuration: aDuration [
 	duration := aDuration.

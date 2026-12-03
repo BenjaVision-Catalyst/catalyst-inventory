@@ -478,6 +478,7 @@ CGGearSet >> effectsForConfirmedEvent: anEvent [
 						origin: origin) ].
 	anEvent cause
 		ifNotNil: [ :cause | effects addAll: (cause issuedEffectsForConfirmation: anEvent) ].
+	effects addAll: (anEvent encounterEffectsIn: self).
 	^ effects
 ]
 

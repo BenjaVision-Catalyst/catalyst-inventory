@@ -146,6 +146,11 @@ CGGameplayEffect >> cooldownReductionSeconds [
 	^ nil
 ]
 
+{ #category : 'cooldown effects' }
+CGGameplayEffect >> cooldownSupportSeconds [
+	^ nil
+]
+
 { #category : 'accessing' }
 CGGameplayEffect >> durationSeconds [
 	^ durationSeconds
@@ -197,6 +202,11 @@ CGGameplayEffect >> initializeKind: aKind target: aTarget value: aValue confirma
 
 { #category : 'testing' }
 CGGameplayEffect >> isHeadhunterDamage [
+	^ false
+]
+
+{ #category : 'testing' }
+CGGameplayEffect >> isStatusSpread [
 	^ false
 ]
 

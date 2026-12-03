@@ -6,7 +6,8 @@ Class {
 	#superclass : 'CGGameplayEvent',
 	#instVars : [
 		'chanceSample',
-		'combatMode'
+		'combatMode',
+		'gadgetTier'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
@@ -23,10 +24,21 @@ CGArmorKitUseEvent class >> confirmedFor: aWearer kit: aKit chanceSample: aRoll 
 		at: aTime) initializeChanceSample: aRoll combatMode: aMode
 ]
 
+{ #category : 'instance creation' }
+CGArmorKitUseEvent class >> confirmedFor: aWearer kit: aKit chanceSample: aRoll gadgetTier: aTier combatMode: aMode at: aTime [
+	^ (self
+		confirmedFor: aWearer
+		kit: aKit
+		chanceSample: aRoll
+		combatMode: aMode
+		at: aTime) initializeGadgetTier: aTier
+]
+
 { #category : 'facts' }
 CGArmorKitUseEvent >> factAt: aName [
 	aName == #chanceSample ifTrue: [ ^ chanceSample ].
 	aName == #combatMode ifTrue: [ ^ combatMode ].
+	aName == #gadgetTier ifTrue: [ ^ gadgetTier ].
 	^ super factAt: aName
 ]
 
@@ -39,5 +51,13 @@ CGArmorKitUseEvent >> initializeChanceSample: aRoll combatMode: aMode [
 		ifFalse: [ self error: 'Expected PvE or PvP for the kit use' ].
 	chanceSample := aRoll.
 	combatMode := aMode.
+	^ self
+]
+
+{ #category : 'initialization' }
+CGArmorKitUseEvent >> initializeGadgetTier: aTier [
+	(aTier == #overcharge or: [ aTier isInteger and: [ aTier between: 0 and: 6 ] ])
+		ifFalse: [ self error: 'Expected a confirmed gadget tier or Overcharge' ].
+	gadgetTier := aTier.
 	^ self
 ]

@@ -11,7 +11,9 @@ Class {
 		'targetIsEnemy',
 		'combatMode',
 		'armorSnapshot',
-		'alliedDistances'
+		'alliedDistances',
+		'statusDuration',
+		'nearbyStatusEnemies'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
@@ -64,6 +66,33 @@ CGStatusAppliedEvent class >> confirmed: aStatus from: anActor target: aTarget a
 ]
 
 { #category : 'instance creation' }
+CGStatusAppliedEvent class >> confirmed: aStatus from: anActor target: anEnemy duration: seconds nearbyEnemies: someDistances armor: anArmorSnapshot allyDistances: allyDistances combatMode: aMode at: aTime cause: anEffect [
+	^ (self
+		confirmed: aStatus
+		from: anActor
+		target: anEnemy
+		duration: seconds
+		nearbyEnemies: someDistances
+		combatMode: aMode
+		at: aTime
+		cause: anEffect) initializeArmor: anArmorSnapshot allyDistances: allyDistances
+]
+
+{ #category : 'instance creation' }
+CGStatusAppliedEvent class >> confirmed: aStatus from: anActor target: anEnemy duration: seconds nearbyEnemies: someDistances combatMode: aMode at: aTime cause: anEffect [
+	^ (self
+		confirmed: aStatus
+		from: anActor
+		target: anEnemy
+		enemy: true
+		combatMode: aMode
+		at: aTime
+		cause: anEffect)
+		initializeStatusDuration: seconds
+		nearbyEnemies: someDistances
+]
+
+{ #category : 'instance creation' }
 CGStatusAppliedEvent class >> confirmed: aStatus from: anActor target: aTarget enemy: isEnemy combatMode: aMode at: aTime cause: anEffect [
 	^ (self
 		confirmed: aStatus
@@ -89,6 +118,10 @@ CGStatusAppliedEvent >> factAt: aName [
 	aName == #alliedDistances
 		ifTrue: [ ^ alliedDistances
 				ifNotNil: [ alliedDistances collect: [ :entry | entry key -> entry value ] ] ].
+	aName == #statusDuration ifTrue: [ ^ statusDuration ].
+	aName == #nearbyEnemies
+		ifTrue: [ ^ nearbyStatusEnemies
+				ifNotNil: [ nearbyStatusEnemies collect: [ :entry | entry key -> entry value ] ] ].
 	^ super factAt: aName
 ]
 
@@ -115,6 +148,17 @@ CGStatusAppliedEvent >> initializeEnemy: isEnemy combatMode: aMode [
 { #category : 'initialization' }
 CGStatusAppliedEvent >> initializeStatus: aStatus [
 	status := aStatus.
+	^ self
+]
+
+{ #category : 'initialization' }
+CGStatusAppliedEvent >> initializeStatusDuration: seconds nearbyEnemies: someDistances [
+	seconds
+		ifNotNil: [ CGAttributeValue validateMagnitude: seconds.
+			seconds <= 0
+				ifTrue: [ self error: 'Expected a positive confirmed status duration' ] ].
+	statusDuration := seconds.
+	nearbyStatusEnemies := CGNearbyEnemies validatedDistances: someDistances.
 	^ self
 ]
 

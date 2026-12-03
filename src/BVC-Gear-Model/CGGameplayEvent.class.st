@@ -73,6 +73,11 @@ CGGameplayEvent >> defeatedEnemy [
 	^ nil
 ]
 
+{ #category : 'gameplay' }
+CGGameplayEvent >> encounterEffectsIn: aBuild [
+	^ #()
+]
+
 { #category : 'facts' }
 CGGameplayEvent >> factAt: aName [
 	^ nil

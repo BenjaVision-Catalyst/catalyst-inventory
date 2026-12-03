@@ -2361,3 +2361,62 @@ The clean model check verifies all six named rows. GT tests exercise
 scaling, exact armor and distance thresholds, recipient scope, simultaneous
 and staggered stacks, PvP profiles, cooldowns, and the confirmation of an
 issued bonus armor effect.
+
+## Support backpack talents
+
+| Talents | Workbook evidence | Named backpack |
+| --- | --- | --- |
+| Opportunistic and Perfectly Opportunistic | `Gear Talents!D36:G36`, `Gear Named + Exotics!D20:K20` | The Setup |
+| Energize and Perfect Energize | `Gear Talents!D44:G44`, `Gear Named + Exotics!D23:K23` | Axel |
+| Calculated and Perfectly Calculated | `Gear Talents!D45:G45`, `Gear Named + Exotics!D19:K19` | Battery Pack |
+| Overclock and Perfect Overclock | `Gear Talents!D46:G46`, `Gear Named + Exotics!D8:K8` | Hermano |
+| Creeping Death and Perfect Creeping Death | `Gear Talents!D47:G47`, `Gear Named + Exotics!D9:K9` | The Courier |
+| Fireworks Show | `Gear Named + Exotics!D27:K27` | Festive Delivery |
+
+The regular pool contains all 22 Standard backpack talents. The exported
+catalog compares all 21 named backpack rows with their wearable type,
+brand, core, two minor slots, socket, and fixed talent. All 37 regular
+brand backpacks share the Standard pool.
+
+Opportunistic marks each confirmed enemy hit by an equipped Shotgun or
+Marksman Rifle. The enemy's damage calculation receives the effect
+regardless of damage source. A new mark from the same backpack refreshes
+that recipient's timer. Marks from different wearers contribute independent
+amplifiers using the existing stat calculation rules.
+
+Energize takes the Gadget Tier confirmed at kit use. It grants one tier
+for 15 seconds below tier 6, or a 15-second Overcharge at tier 6. The
+workbook specifies the tier grant's duration and leaves the Overcharge
+duration open. Overcharge uses the same 15-second window, consistent
+with the catalog's existing Overcharge effect. Kit use with an unknown
+tier or while already Overcharged leaves the cooldown unchanged. The
+carried backpack keeps its cooldown across re-equipping. Its temporary
+tier bonus lasts only through the continuous equipment period.
+
+Calculated uses confirmed cover, with a hit's explicit cover fact
+taking precedence over the latest cover observation. The workbook leaves
+the reduction basis open. The percentage applies to each active cooldown's
+remaining time. Multiple confirmed defeats from one grenade compound the
+percentage per defeat. The reduction targets the observed timer token and
+the timer changes only when the game host confirms the reduction.
+
+Overclock observes ordered distances around deployed gadgets and applies
+one reload-speed grant per recipient and worn source. Cooldown credit
+uses the confirmed interval during which the same deployment covered
+the recipient at both observations, restricted to the portion during
+which that timer was running. Two simultaneous gadgets from the same
+wearer do not duplicate the credit. An ally's build receives an issued
+support effect and calculates reductions against its own cooldown
+tokens. Forwarding the same offer again grants no additional reduction.
+Separate wearers' grants use the existing effect-composition rules. The
+game reports movement and deployment changes to withdraw obsolete grants.
+
+Creeping Death copies the applied status and its known or unspecified
+duration. It excludes the original target and includes enemies exactly
+at the radius. A successful spread starts the cooldown. An effect
+produced by a spread cannot trigger another spread. Fireworks Show
+selects up to two eligible secondary targets in confirmed observation
+order. Its PvE explosions use the host's reference explosion damage in
+full, and PvP uses the documented 15% of that same reference. The
+other five talents use their documented profiles in both modes where
+the workbook leaves PvP blank.

@@ -14,6 +14,6 @@ CGTGBackpackTalents >> backpackTalents [
 	^ CGPoolSpec new
 		poolClass: CGTalentPool;
 		label: 'Backpack Talents';
-		members: #(adrenalineRush bloodsucker clutch combinedArms companion composure concussion galvanize leadership protector safeguard shockAndAwe techSupport unstoppableForce versatile vigilance wicked);
+		members: #(adrenalineRush bloodsucker calculated clutch combinedArms companion composure concussion creepingDeath energize galvanize leadership opportunistic overclock protector safeguard shockAndAwe techSupport unstoppableForce versatile vigilance wicked);
 		yourself
 ]
