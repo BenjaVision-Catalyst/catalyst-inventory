@@ -62,6 +62,8 @@ ThatGameCatalog class >> definitionSources [
 		CGTGOngoingDirective new.
 		CGTGOrtizExuro new.
 		CGTGOrtizReficere new.
+		CGTGRefactor new.
+		CGTGRigger new.
 		CGTGNamedKneepadTalents new.
 		CGTGNamedWearableStats new.
 		CGTGGearStats new.

@@ -3398,3 +3398,49 @@ in PvP. Each healed ally has a separate cooldown equal to the
 effect duration. The workbook's LZ and DZ availability remains
 a loot migration input.
 [Ubisoft PvP balance tables, p. 11](https://canopy.ubisoft.com/AssetLink/6y3a4x17720a766i5au6t0ersea7lq66.pdf#page=11)
+
+
+### Refactor
+
+`Gearsets!B41:I41` and `Gearsets!A42:B42` define the five
+supported pieces. The mask and vest have Utility cores. The
+backpack, gloves and kneepads use the shared Armor core. Each
+piece rolls one basic minor. Two pieces add 15% Status Effects
+and three add 25% to the Gadget Damage calculation.
+
+Return to Sender uses actual confirmed damage dealt by an equipped
+gadget. The worksheet gives wearer and ally repair rates of 10%
+and 20% in PvE, and 5% and 10% in PvP. Increased Interest makes
+those 25% and 35% in PvE and 15% and 20% in PvP. The workbook's
+rates and 80% bonus-armor cap are retained for That Game. Its
+ally radius is unspecified. The published game mechanics supply
+45 metres from the wearer in PvE and 30 in PvP. The confirmed
+damage event carries the allied distances and the wearer's armor
+snapshot. Regular wearer repairs stop at their missing armor.
+At full armor, Over-engineered grants capped bonus armor using the
+confirmed bonus armor already present. Effects retain the damage
+event as their cause. The workbook's LZ and DZ availability remains
+a loot migration input.
+[Ubisoft PvP balance tables, p. 11](https://canopy.ubisoft.com/AssetLink/6y3a4x17720a766i5au6t0ersea7lq66.pdf#page=11)
+
+### Rigger
+
+`Gearsets!B43:I43` and `Gearsets!A44` define the five supported
+pieces with Utility cores and one basic minor each. The mask,
+vest and backpack have gear mod sockets. Two pieces grant 15%
+Gadget Haste and three grant 15% Gadget Duration.
+
+A confirmed deployment, use, retargeting or repair activates Tend
+and Befriend for that gadget. Interactions during its window leave
+the original expiry intact. PvE grants 25% Gadget Damage for
+ten seconds, or 50% with Best Buds. PvP grants 14% for five
+seconds, or 18% with the chest. The buff uses the ordinary
+Gadget Damage calculation group and ends when its deployment ends.
+
+Complete Uptime applies to confirmed cancellation of an equipped,
+deployed gadget. It resets an existing cooldown using its current
+token, or waits for the first confirmed cooldown start for that
+gadget after cancellation. A new deployment clears a pending reset.
+Breakage and other deployment endings follow the normal cooldown.
+The workbook's LZ and DZ availability remains a loot migration input.
+[Ubisoft PvP balance tables, p. 11](https://canopy.ubisoft.com/AssetLink/6y3a4x17720a766i5au6t0ersea7lq66.pdf#page=11)
