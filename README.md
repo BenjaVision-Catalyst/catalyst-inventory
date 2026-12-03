@@ -316,6 +316,11 @@ Confirm completed cover-to-cover moves with `#coverToCoverCompleted`
 and use the active weapon as the event source for Swift. Bellringer
 returns a `#playWeaponCue` effect with `#bellringerHolidayMusic` when
 it fires. The host maps the cue to its audio asset.
+For Primer Rounds, include the confirmed positive `#damage` in Firestarter's
+hit facts. Pass its timed effect to the target's Burn Resistance stat
+calculation. Gear uses the latest active application for that target.
+The Mop emits `#restoreArmor` with the fraction of maximum armour to
+restore immediately. The host can confirm it with `#armorRestored`.
 
 `validationErrors` lists catalog issues, and `validate` raises with the
 complete list. ThatGame revalidates at publication before sealing the

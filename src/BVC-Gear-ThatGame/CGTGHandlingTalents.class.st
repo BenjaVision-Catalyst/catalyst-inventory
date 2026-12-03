@@ -136,6 +136,31 @@ CGTGHandlingTalents >> perfectlyAccurateRule [
 ]
 
 { #category : 'talents' }
+CGTGHandlingTalents >> perfectlyExtra [
+	<talentDefinition>
+	^ CGTalentSpec new
+		label: 'Perfectly Extra';
+		comment: 'Increases Magazine Capacity by 50%.';
+		scope: 'Equipped weapon';
+		addGameplayRule: #perfectlyExtraRule;
+		yourself
+]
+
+{ #category : 'gameplay rules' }
+CGTGHandlingTalents >> perfectlyExtraRule [
+	<gameplayRuleSpec>
+	^ CGGameplayRuleSpec
+		references: #(magazineCapacity weaponTalentGroup)
+		build: [ :capacity :group | 
+			CGStatModifierRule
+				contributions: {CGStatContribution
+							groupBonus: 0.50
+							to: capacity
+							group: group
+							scope: CGStatScope equippedItem} ]
+]
+
+{ #category : 'talents' }
 CGTGHandlingTalents >> perfectlyNearSighted [
 	<talentDefinition>
 	^ CGTalentSpec new

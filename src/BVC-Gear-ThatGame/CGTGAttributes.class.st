@@ -44,6 +44,24 @@ CGTGAttributes >> armour [
 ]
 
 { #category : 'attributes' }
+CGTGAttributes >> armourOnKill [
+	<attributeDefinition>
+	^ CGAttribute new
+		label: 'Armour on Kill';
+		unit: #fraction;
+		yourself
+]
+
+{ #category : 'attributes' }
+CGTGAttributes >> burnResistance [
+	<attributeDefinition>
+	^ CGAttribute new
+		label: 'Burn Resistance';
+		unit: #fraction;
+		yourself
+]
+
+{ #category : 'attributes' }
 CGTGAttributes >> criticalHitChance [
 	<attributeDefinition>
 	^ CGAttribute new

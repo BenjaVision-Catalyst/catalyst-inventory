@@ -11,7 +11,9 @@ Class {
 		'gameplayRules',
 		'requiredSpecialization',
 		'allowedTiers',
-		'explicitTalentSlots'
+		'explicitTalentSlots',
+		'majorPresets',
+		'minorPreset'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
@@ -72,9 +74,30 @@ CGItemSpec >> itemClass: aValue [
 	itemClass := aValue
 ]
 
+{ #category : 'attributes' }
+CGItemSpec >> majorPresets [
+	^ majorPresets ifNil: [ Dictionary new ] ifNotNil: #copy
+]
+
+{ #category : 'attributes' }
+CGItemSpec >> minorPreset [
+	^ minorPreset ifNotNil: #copy
+]
+
 { #category : 'talents' }
 CGItemSpec >> overridesTypeTalentSlots [
 	^ explicitTalentSlots == true or: [ talentSlots notEmpty ]
+]
+
+{ #category : 'attributes' }
+CGItemSpec >> replaceMajorSlotFor: anAttributeName withPreset: aMagnitude [
+	majorPresets ifNil: [ majorPresets := Dictionary new ].
+	majorPresets at: anAttributeName put: aMagnitude
+]
+
+{ #category : 'attributes' }
+CGItemSpec >> replaceMinorSlotWith: anAttributeName magnitude: aMagnitude [
+	minorPreset := anAttributeName -> aMagnitude
 ]
 
 { #category : 'accessing' }

@@ -24,6 +24,7 @@ ThatGameCatalog class >> definitionSources [
 		CGTGSubmachineGuns new.
 		CGTGNamedSubmachineGuns new.
 		CGTGShotguns new.
+		CGTGNamedShotguns new.
 		CGTGRifles new.
 		CGTGMarksmanRifles new.
 		CGTGPistols new.

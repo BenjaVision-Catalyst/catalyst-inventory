@@ -208,6 +208,11 @@ CGGameplayEffect >> timedStatContributionsFor: aRecipient at: aTime [
 	^ #()
 ]
 
+{ #category : 'stats' }
+CGGameplayEffect >> timedStatReplacementKey [
+	^ nil
+]
+
 { #category : 'accessing' }
 CGGameplayEffect >> value [
 	^ value

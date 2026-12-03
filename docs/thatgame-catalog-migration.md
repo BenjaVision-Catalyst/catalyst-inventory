@@ -1162,3 +1162,49 @@ Hidden Rock issues Confuse on a confirmed headshot from The Sleigher
 and starts the 20-second cooldown. The host's application confirmation
 can refer back to the issued effect. The source leaves Confuse duration
 and status stacking to the gameplay status system.
+
+## Named Shotguns
+
+`CGTGNamedShotguns` authors all 13 named Shotgun detail rows and Stack
+Broker, which has a statistics row only. Each uses the High-End tier and
+the shared Shotgun layout. Backup Boomstick and Firestarter use the
+Auxiliary Shotgun type. The other Sawed-Off Double Barrel retains its
+ordinary handheld role.
+
+| Definition | Weapons Named + Exotics | Weapons | Fixed talent or stat |
+| --- | --- | --- | --- |
+| Rock n' Roll | C52 | C159 | Perfectly Extra |
+| Lefty | C53 | C158 | Perfect Sledgehammer |
+| Boomstick | C54 | C162 | Perfect Pumped Up |
+| The Send-Off | C55 | C167 | Perfect Distance |
+| Cuélebre | C56 | C175 | Perfect Jazz Hands |
+| Lockdown | C57 | C174 | Perfect Immobilize |
+| Tsunami | C58 | C180 | Perfect Pummel |
+| Backup Boomstick | C59 | C165 | Preset 17% Weapon Damage Bonus in the major core |
+| Firestarter | C60 | C164 | Primer Rounds and Firewall eligibility |
+| Like Glue | C61 | C191 | Perfect Brazen |
+| Enforcer | C62 | C193 | Perfect Pummel |
+| Thorn | C63 | C183 | Perfect Brazen |
+| The Mop | C64 | C195 | Preset 10% Armour on Kill in the minor slot |
+| Stack Broker |  | C157 | Statistics-only definition with an empty talent layout |
+
+Use the chassis before the talent for three rows. Rock n' Roll starts
+with 20 rounds and Perfectly Extra produces 30. The Send-Off starts at
+16 metres and Perfect Distance produces 32. Cuélebre starts with a
+3.35-second reload and Perfect Jazz Hands grants 50% Reload Speed.
+Dividing the base by one plus the speed fraction reproduces the
+recorded 2.23 seconds after rounding. Cuélebre and Lockdown have
+long-rail notation and matching corroborated chassis interfaces.
+
+Firestarter keeps the retained Auxiliary assignment and requires
+Firewall as identified in its acquisition row. The assignment stays
+configured while Firewall is inactive. Primer Rounds halves the
+target's Burn Resistance for five seconds after a damaging hit. The
+latest application refreshes the window across sources. The workbook
+leaves stacking and the precise calculation stage unspecified.
+
+Backup Boomstick's preset replaces its inherited damage core and
+keeps the other major and minor slots. The Mop's preset replaces its
+minor roll and restores 10% of maximum armour immediately after it
+defeats an enemy. The workbook supplies no repair duration. Stack
+Broker has no retained talent or independently identified mount.

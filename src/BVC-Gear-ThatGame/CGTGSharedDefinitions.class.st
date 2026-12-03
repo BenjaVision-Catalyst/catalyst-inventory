@@ -25,6 +25,18 @@ CGTGSharedDefinitions >> backpack [
 		yourself
 ]
 
+{ #category : 'stat calculation' }
+CGTGSharedDefinitions >> burnResistanceStat [
+	<statRuleDefinition>
+	^ CGStatRuleSpec
+		attribute: #burnResistance
+		groups: #()
+		caps: {CGStatCap
+					at: #final
+					minimum: 0
+					maximum: 1}
+]
+
 { #category : 'item types' }
 CGTGSharedDefinitions >> chemLauncher [
 	<itemTypeDefinition>

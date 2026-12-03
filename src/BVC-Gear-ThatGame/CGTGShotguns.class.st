@@ -24,6 +24,15 @@ CGTGShotguns >> acs12 [
 		yourself
 ]
 
+{ #category : 'weapon type' }
+CGTGShotguns >> auxiliaryShotgun [
+	<itemTypeDefinition>
+	^ self shotgunType
+		label: 'Auxiliary Shotgun';
+		configure: [ :type | type auxiliary: true ];
+		yourself
+]
+
 { #category : 'weapons' }
 CGTGShotguns >> blackMarketSasg12S [
 	<itemDefinition>
@@ -228,8 +237,14 @@ CGTGShotguns >> sawedOffDoubleBarrel [
 { #category : 'weapon type' }
 CGTGShotguns >> shotgun [
 	<itemTypeDefinition>
-	^ self baseWeaponType
+	^ self shotgunType
 		label: 'Shotgun';
+		yourself
+]
+
+{ #category : 'weapon type' }
+CGTGShotguns >> shotgunType [
+	^ self baseWeaponType
 		addFixed: #headshotDamage magnitude: 0.45;
 		addMajor: #damageToArmour maximum: 0.12;
 		addTalentPool: #shotgunTalents;

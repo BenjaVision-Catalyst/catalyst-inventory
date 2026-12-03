@@ -139,6 +139,35 @@ CGGearSet >> activeSpecializationDescription [
 ]
 
 { #category : 'private - stats' }
+CGGearSet >> activeTimedStatEffects: someEffects for: aRecipient [
+	| active latest seen time |
+	someEffects isEmpty ifTrue: [ ^ #() ].
+	active := OrderedCollection new.
+	latest := IdentityDictionary new.
+	seen := IdentitySet new.
+	time := self confirmedServerTime.
+	someEffects
+		do: [ :effect | 
+			(seen includes: effect)
+				ifFalse: [ | bonuses |
+					seen add: effect.
+					bonuses := effect timedStatContributionsFor: aRecipient at: time.
+					bonuses
+						ifNotEmpty: [ active add: effect -> bonuses.
+							effect timedStatReplacementKey
+								ifNotNil: [ :key | 
+									| previous |
+									previous := latest at: key ifAbsent: [ nil ].
+									(previous isNil or: [ effect event time >= previous event time ])
+										ifTrue: [ latest at: key put: effect ] ] ] ] ].
+	^ active
+		select: [ :entry | 
+			entry key timedStatReplacementKey
+				ifNil: [ true ]
+				ifNotNil: [ :key | (latest at: key) == entry key ] ]
+]
+
+{ #category : 'private - stats' }
 CGGearSet >> addStatContributions: someContributions for: anAttribute context: aContext origin: anOrigin source: aSource to: applied [
 	| sourceItem scoped |
 	sourceItem := self statSourceItemOf: anOrigin.
@@ -153,22 +182,17 @@ CGGearSet >> addStatContributions: someContributions for: anAttribute context: a
 
 { #category : 'private - stats' }
 CGGearSet >> addTimedStatEffects: someEffects for: anAttribute context: aContext to: contributions [
-	| seen time |
-	seen := IdentitySet new.
-	time := self confirmedServerTime.
-	someEffects
-		do: [ :effect | 
-			(seen includes: effect)
-				ifFalse: [ seen add: effect.
-					self
-						addStatContributions: (effect
-								timedStatContributionsFor: aContext recipient
-								at: time)
-						for: anAttribute
-						context: aContext
-						origin: effect origin
-						source: effect rule
-						to: contributions ] ]
+	(self activeTimedStatEffects: someEffects for: aContext recipient)
+		do: [ :entry | 
+			| effect |
+			effect := entry key.
+			self
+				addStatContributions: entry value
+				for: anAttribute
+				context: aContext
+				origin: effect origin
+				source: effect rule
+				to: contributions ]
 ]
 
 { #category : 'server time' }

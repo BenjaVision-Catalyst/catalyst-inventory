@@ -84,7 +84,7 @@ CGCatalogBuilder >> buildItem: aSpec [
 		configure: [ :item | 
 			item
 				type: type;
-				attributeLayout: (self layoutFor: aSpec inheriting: type attributeLayout);
+				attributeLayout: (self itemLayoutFor: aSpec inheriting: type attributeLayout);
 				gameplayRules: (typeRules at: type) , (self resolveAll: aSpec gameplayRules).
 			aSpec sockets
 				ifNotEmpty: [ :socketSpecs | item sockets: (socketSpecs collect: [ :spec | self buildSocket: spec ]) ].
@@ -181,6 +181,21 @@ CGCatalogBuilder >> define: aDefinitionClass from: aSpec configure: aBlock [
 ]
 
 { #category : 'attributes' }
+CGCatalogBuilder >> itemLayoutFor: aSpec inheriting: aLayout [
+	| majors minor |
+	majors := aSpec majorPresets.
+	minor := aSpec minorPreset.
+	(majors isEmpty and: [ minor isNil ])
+		ifTrue: [ ^ self layoutFor: aSpec inheriting: aLayout ].
+	^ self
+		layoutFor: aSpec
+		inheriting: (CGAttributeLayout
+				fixed: aLayout fixedValues
+				major: (self majorSlotsFrom: aLayout replacing: majors)
+				minor: (self minorSlotsFrom: aLayout replacingWith: minor))
+]
+
+{ #category : 'attributes' }
 CGCatalogBuilder >> layoutFor: aSpec inheriting: aLayout [
 	| fixed fixedAttributes major majorAttributes minor |
 	fixed := aSpec fixedAttributes
@@ -219,6 +234,36 @@ CGCatalogBuilder >> linkTalents [
 					related addRelatedTalent: talent ] ]
 				on: Error
 				do: [ :error | self error: link third , ': ' , error messageText ] ]
+]
+
+{ #category : 'attributes' }
+CGCatalogBuilder >> majorSlotsFrom: aLayout replacing: presets [
+	| slots |
+	slots := aLayout majorSlots.
+	presets
+		keysAndValuesDo: [ :name :magnitude | 
+			| attribute matches |
+			attribute := self resolve: name.
+			matches := slots
+					select: [ :slot | slot rules size = 1 and: [ slot rules first attribute == attribute ] ].
+			matches size = 1
+				ifFalse: [ self error: 'Expected a single inherited major slot for ' , attribute label ].
+			slots
+				at: (slots identityIndexOf: matches first)
+				put: (CGAttributeSlot
+						preset: (CGAttributeValue attribute: attribute magnitude: magnitude)) ].
+	^ slots
+]
+
+{ #category : 'attributes' }
+CGCatalogBuilder >> minorSlotsFrom: aLayout replacingWith: aPreset [
+	aPreset ifNil: [ ^ aLayout minorSlots ].
+	aLayout minorSlots size = 1
+		ifFalse: [ self error: 'Expected a single inherited minor slot' ].
+	^ {CGAttributeSlot
+			preset: (CGAttributeValue
+					attribute: (self resolve: aPreset key)
+					magnitude: aPreset value)}
 ]
 
 { #category : 'building' }

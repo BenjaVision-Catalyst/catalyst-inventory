@@ -322,6 +322,30 @@ CGTGStatusWeaponTalents >> perfectlyIgnitedRule [
 ]
 
 { #category : 'talents' }
+CGTGStatusWeaponTalents >> primerRounds [
+	<talentDefinition>
+	^ CGTalentSpec new
+		label: 'Primer Rounds';
+		comment: 'Targets damaged by this weapon lose 50% of their Burn Resistance for 5 seconds.';
+		scope: 'Equipped weapon';
+		addGameplayRule: #primerRoundsRule;
+		yourself
+]
+
+{ #category : 'gameplay rules' }
+CGTGStatusWeaponTalents >> primerRoundsRule [
+	<gameplayRuleSpec>
+	^ CGGameplayRuleSpec
+		references: #(burnResistance)
+		build: [ :resistance | 
+			CGTGPrimerRoundsRule
+				contributions: {CGStatContribution
+							amplifier: 0.50
+							to: resistance
+							scope: CGStatScope unrestricted} ]
+]
+
+{ #category : 'talents' }
 CGTGStatusWeaponTalents >> sadist [
 	<talentDefinition>
 	^ CGTalentSpec new
