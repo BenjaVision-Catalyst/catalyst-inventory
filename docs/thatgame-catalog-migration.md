@@ -1719,6 +1719,8 @@ their fixed talents, and the documented factory fittings.
 | Sacrum Imperium | C164, E163 and F163 | C243 | The Trap | 20% Headshot Damage on the optic, 10% Headshot Damage on the magazine, 20% Optimal Range, 20% Stability |
 | Dread Edict | C166, E165 and F165 | C256 | Full Stop | 40% Headshot Damage, 15% Weapon Handling, 10% Critical Hit Chance, 10% Stability |
 | Nemesis | C168, E167 and F167 | C276 | Electromagnetic Accelerator | 45% Headshot Damage, 10% Reload Speed, 5% Critical Hit Damage, 5% Weapon Handling |
+| Shroud | C169, E169, F169 and J169 | C251 | High Priority Target | 25% Headshot Damage on the optic, 25% Reload Speed, 20% Headshot Damage on the muzzle, 5% Critical Hit Chance |
+| Mantis | C172, E171, F171 and J171 | C261 | In Plain Sight | 40% Headshot Damage, 10% Reload Speed, 5% Critical Hit Chance, 10% Stability |
 
 The weapon rows give these marksman rifles zero fixed Headshot
 Damage. They inherit the marksman Headshot Damage roll and add
@@ -1755,3 +1757,34 @@ the pending charge. The supplied resolved fraction applies
 from 0% through 100% of Weapon Damage, with both endpoints
 inclusive. The workbook leaves the duration and charge curve
 open, so the confirmed shot carries the resolved fraction.
+
+Shroud uses the three workbook priority tiers, with Tier 1
+highest. The confirmed hostile roster supplies eligible enemy
+references and roles. A hit amplifies damage by 2.25× when
+the target ties for the highest tier currently in combat.
+Targets outside that roster retain ordinary damage. The
+editor's note includes the resolved Headhunter bonus in the
+amplifier. The ordinary Weapon Damage calculation runs in its
+normal order, then the received Headhunter component is added
+with Shroud's factor. The source leaves the interaction with
+other damage amplifiers open.
+
+Mantis displays red for enemies targeting the wearer and
+orange for those focused elsewhere when observed through its
+scope. Scope exit or swapping away clears the display.
+An enemy hit observed as a headshot or weakpoint hit while
+the target is focused elsewhere receives a 1.5× shot damage
+amplifier. The resolved Headhunter component is added at its
+original value, following the editor's note.
+
+A Mantis headshot defeat requests a reset for a cooling
+Decoy. An active Decoy retains one pending reset until its
+next positive cooldown starts. The pending reset can settle
+after Mantis is unequipped, provided that Decoy remains
+equipped. When several Decoys are equipped, the host reports
+the affected carried Decoy. A confirmed reset applies only
+to the cooldown it originally referenced. The source leaves
+equipment-change handling and multiple Decoys open.
+
+All five Exotic Marksman Rifle detail rows have definitions,
+their fixed talents, and the documented factory fittings.

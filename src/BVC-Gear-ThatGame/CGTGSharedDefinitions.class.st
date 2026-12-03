@@ -68,7 +68,7 @@ CGTGSharedDefinitions >> damageTakenStat [
 CGTGSharedDefinitions >> decoy [
 	<itemTypeDefinition>
 	^ CGItemTypeSpec new
-		typeClass: CGGadgetType;
+		typeClass: CGDecoyType;
 		label: 'Decoy';
 		yourself
 ]

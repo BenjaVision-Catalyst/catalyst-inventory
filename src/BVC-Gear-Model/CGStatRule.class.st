@@ -154,7 +154,7 @@ CGStatRule >> validateCaps: someCaps [
 
 { #category : 'evaluation' }
 CGStatRule >> valueFrom: aBase contributions: someContributions [
-	| value flat |
+	| value flat resolved |
 	CGAttributeValue validateMagnitude: aBase.
 	(someContributions
 		allSatisfy: [ :contribution | self acceptsContribution: contribution ])
@@ -172,5 +172,9 @@ CGStatRule >> valueFrom: aBase contributions: someContributions [
 					to: value
 					contributions: someContributions ].
 	value := self amplify: value contributions: someContributions.
-	^ self applyCapAt: #final to: value
+	resolved := someContributions
+			select: [ :contribution | contribution operation == #flatAfterAmplifiers ].
+	^ self
+		applyCapAt: #final
+		to: value + (resolved inject: 0 into: [ :total :bonus | total + bonus magnitude ])
 ]

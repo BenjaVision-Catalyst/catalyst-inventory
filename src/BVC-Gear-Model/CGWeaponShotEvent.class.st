@@ -112,6 +112,14 @@ CGWeaponShotEvent >> validateShotFact: aName value: aValue [
 			aValue <= 0
 				ifTrue: [ self error: 'A scoped shot needs positive magnification' ].
 			^ self ].
+	aName == #headhunterBonus
+		ifTrue: [ CGAttributeValue validateMagnitude: aValue.
+			aValue < 0 ifTrue: [ self error: 'Expected nonnegative Headhunter damage' ].
+			^ self ].
+	aName == #hostilesInCombat
+		ifTrue: [ ((aValue respondsTo: #roleOf:) and: [ aValue respondsTo: #roles ])
+				ifFalse: [ self error: 'Expected a confirmed hostile roster' ].
+			^ self ].
 	aName == #chargedDamageFraction
 		ifTrue: [ CGAttributeValue validateMagnitude: aValue.
 			(aValue between: 0 and: 1)
@@ -136,7 +144,7 @@ CGWeaponShotEvent >> validateShotFact: aName value: aValue [
 		ifTrue: [ (aValue isInteger and: [ aValue >= 0 ])
 				ifFalse: [ self error: 'A pellet count must be a nonnegative integer' ].
 			^ self ].
-	((#(targetIsEnemy atNight inCombat) includes: aName)
-		and: [ #(true false) includes: aValue ])
+	((#(targetIsEnemy atNight inCombat targetingWearer headshot weakpoint)
+		includes: aName) and: [ #(true false) includes: aValue ])
 		ifFalse: [ self error: 'Invalid confirmed shot fact' ]
 ]

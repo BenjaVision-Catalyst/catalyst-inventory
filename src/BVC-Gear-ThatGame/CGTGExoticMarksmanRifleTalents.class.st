@@ -53,6 +53,50 @@ CGTGExoticMarksmanRifleTalents >> fullStopRule [
 ]
 
 { #category : 'definitions' }
+CGTGExoticMarksmanRifleTalents >> highPriorityTarget [
+	<talentDefinition>
+	^ CGTalentSpec new
+		label: 'High Priority Target';
+		comment: 'Amplifies Weapon Damage by 125% against enemies tied for the highest priority currently in combat. Priority uses three tiers, with Tier 1 highest. The 2.25× multiplier includes the Headhunter bonus.';
+		scope: 'Equipped weapon';
+		addGameplayRule: #highPriorityTargetRule;
+		yourself
+]
+
+{ #category : 'definitions' }
+CGTGExoticMarksmanRifleTalents >> highPriorityTargetRule [
+	<gameplayRuleSpec>
+	^ CGGameplayRuleSpec
+		references: #(weaponDamage)
+		build: [ :damage | 
+			CGTGHighPriorityTargetRule new
+				weaponDamage: damage;
+				yourself ]
+]
+
+{ #category : 'definitions' }
+CGTGExoticMarksmanRifleTalents >> inPlainSight [
+	<talentDefinition>
+	^ CGTalentSpec new
+		label: 'In Plain Sight';
+		comment: 'While scoped, enemies targeting you show red and other enemies show orange. Headshot and weakpoint hits on enemies who are not targeting you gain 50% amplified Weapon Damage. The amplifier excludes the Headhunter bonus. Headshot defeats reset the Decoy cooldown immediately, or when the current Decoy deployment next enters cooldown.';
+		scope: 'Equipped weapon';
+		addGameplayRule: #inPlainSightRule;
+		yourself
+]
+
+{ #category : 'definitions' }
+CGTGExoticMarksmanRifleTalents >> inPlainSightRule [
+	<gameplayRuleSpec>
+	^ CGGameplayRuleSpec
+		references: #(weaponDamage)
+		build: [ :damage | 
+			CGTGInPlainSightRule new
+				weaponDamage: damage;
+				yourself ]
+]
+
+{ #category : 'definitions' }
 CGTGExoticMarksmanRifleTalents >> theTrap [
 	<talentDefinition>
 	^ CGTalentSpec new

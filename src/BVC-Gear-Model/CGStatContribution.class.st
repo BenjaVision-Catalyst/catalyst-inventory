@@ -48,6 +48,16 @@ CGStatContribution class >> flat: aMagnitude to: anAttribute scope: aScope [
 ]
 
 { #category : 'instance creation' }
+CGStatContribution class >> flatAfterAmplifiers: aMagnitude to: anAttribute scope: aScope [
+	^ self
+		attribute: anAttribute
+		operation: #flatAfterAmplifiers
+		group: nil
+		magnitude: aMagnitude
+		scope: aScope
+]
+
+{ #category : 'instance creation' }
 CGStatContribution class >> groupBonus: aFraction to: anAttribute group: aGroup scope: aScope [
 	^ self
 		attribute: anAttribute
@@ -61,7 +71,7 @@ CGStatContribution class >> groupBonus: aFraction to: anAttribute group: aGroup 
 CGStatContribution class >> validateAttribute: anAttribute operation: anOperation group: aGroup scope: aScope [
 	(anAttribute isKindOf: CGAttribute)
 		ifFalse: [ self error: 'Expected a Gear attribute' ].
-	(#(flat groupBonus amplifier) includes: anOperation)
+	(#(flat groupBonus amplifier flatAfterAmplifiers) includes: anOperation)
 		ifFalse: [ self error: 'Unknown stat contribution operation' ].
 	(anOperation == #groupBonus
 		ifTrue: [ aGroup isKindOf: CGCalculationGroup ]

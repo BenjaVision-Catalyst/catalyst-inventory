@@ -488,6 +488,22 @@ Check `canFireOnTriggerEdge:of:` before releasing and supply
 `#triggerEdge` and `#chargedDamageFraction` on the confirmed
 shot.
 
+For Shroud, supply a `CGHostileRoster` of enemy objects and
+their roles as `#hostilesInCombat` on a confirmed enemy shot.
+For Mantis, report scope entry and exit, send
+`CGWeaponFocusEvent` for observed targets, and include
+`#targetingWearer`, `#headshot`, or `#weakpoint` on shots as
+observed. For either weapon, pass the separate resolved
+`#headhunterBonus` on the shot and give the shot stat query
+the ordinary Weapon Damage base. The rule applies the
+workbook's treatment of each component.
+
+Mantis issues `#resetGadgetCooldown` for the selected Decoy.
+When more than one is equipped, include `#decoy` on the
+confirmed headshot defeat. As with other gadget actions,
+report the deployment end and the cooldown start. Confirm
+the issued reset with its original effect as cause.
+
 `validationErrors` lists catalog issues, and `validate` raises with the
 complete list. ThatGame revalidates at publication before sealing the
 definitions and switching the server's active release. Record migration

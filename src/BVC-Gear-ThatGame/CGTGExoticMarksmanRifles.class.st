@@ -34,6 +34,33 @@ CGTGExoticMarksmanRifles >> dreadEdict [
 ]
 
 { #category : 'definitions' }
+CGTGExoticMarksmanRifles >> mantis [
+	<itemDefinition>
+	^ (self exoticWeaponOfType: #marksmanRifle)
+		label: 'Mantis';
+		comment: 'An Exotic marksman rifle that shows enemy attention while scoped and rewards precision hits against enemies focused elsewhere.';
+		addFixed: #weaponDamage magnitude: 409357;
+		addFixed: #rateOfFire magnitude: 60;
+		addFixed: #magazineCapacity magnitude: 7;
+		addFixed: #reloadTime magnitude: 3.9;
+		addFixed: #optimalRange magnitude: 60;
+		addTalent: #inPlainSight;
+		addFactorySocket: 'Fixed Optic'
+			interface: #fixedOptic
+			mod: #mantisFactoryOptic;
+		addFactorySocket: 'Fixed Magazine'
+			interface: #fixedMagazine
+			mod: #mantisFactoryMagazine;
+		addFactorySocket: 'Fixed Muzzle'
+			interface: #fixedMuzzle
+			mod: #mantisFactoryMuzzle;
+		addFactorySocket: 'Fixed Underbarrel'
+			interface: #fixedUnderbarrel
+			mod: #mantisFactoryUnderbarrel;
+		yourself
+]
+
+{ #category : 'definitions' }
 CGTGExoticMarksmanRifles >> nemesis [
 	<itemDefinition>
 	^ (self exoticWeaponOfType: #marksmanRifle)
@@ -84,5 +111,32 @@ CGTGExoticMarksmanRifles >> sacrumImperium [
 		addFactorySocket: 'Fixed Underbarrel'
 			interface: #fixedUnderbarrel
 			mod: #sacrumImperiumFactoryUnderbarrel;
+		yourself
+]
+
+{ #category : 'definitions' }
+CGTGExoticMarksmanRifles >> shroud [
+	<itemDefinition>
+	^ (self exoticWeaponOfType: #marksmanRifle)
+		label: 'Shroud';
+		comment: 'An Exotic marksman rifle that amplifies damage against the highest-priority enemies currently in combat.';
+		addFixed: #weaponDamage magnitude: 412516;
+		addFixed: #rateOfFire magnitude: 55;
+		addFixed: #magazineCapacity magnitude: 7;
+		addFixed: #reloadTime magnitude: 3.316666667;
+		addFixed: #optimalRange magnitude: 50;
+		addTalent: #highPriorityTarget;
+		addFactorySocket: 'Fixed Optic'
+			interface: #fixedOptic
+			mod: #shroudFactoryOptic;
+		addFactorySocket: 'Fixed Magazine'
+			interface: #fixedMagazine
+			mod: #shroudFactoryMagazine;
+		addFactorySocket: 'Fixed Muzzle'
+			interface: #fixedMuzzle
+			mod: #shroudFactoryMuzzle;
+		addFactorySocket: 'Fixed Underbarrel'
+			interface: #fixedUnderbarrel
+			mod: #shroudFactoryUnderbarrel;
 		yourself
 ]

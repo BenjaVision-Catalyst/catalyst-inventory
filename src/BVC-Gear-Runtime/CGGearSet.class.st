@@ -411,6 +411,11 @@ CGGearSet >> confirmedServerTime [
 	^ history ifEmpty: [ nil ] ifNotEmpty: [ history last event time ]
 ]
 
+{ #category : 'gadget deployment' }
+CGGearSet >> currentGadgetCooldownFor: aGadget [
+	^ self gadgetCooldowns at: aGadget ifAbsent: [ nil ]
+]
+
 { #category : 'activation' }
 CGGearSet >> deactivateHandheldAt: aSlot [
 	activeHandheldSlots := self activeHandheldSlots
@@ -544,9 +549,22 @@ CGGearSet >> fittedMagazineCapacityFor: aWeapon rule: aStatRule [
 		context: (CGStatContext sourceItem: aWeapon recipient: nil)) value
 ]
 
+{ #category : 'private - cooldowns' }
+CGGearSet >> gadgetCooldownAfterReset: anEvent [
+	| cause cooldown |
+	cause := anEvent cause.
+	(cause notNil and: [ cause kind == #resetGadgetCooldown ])
+		ifFalse: [ self error: 'A confirmed cooldown reset needs an issued reset effect' ].
+	cooldown := (self currentGadgetCooldownFor: anEvent source) ifNil: [ ^ nil ].
+	(cooldown matchesResetToken: cause value) ifFalse: [ ^ nil ].
+	^ CGGadgetCooldown duration: 0
+]
+
 { #category : 'private - gadgets' }
 CGGearSet >> gadgetCooldownForEvent: anEvent [
 	| remaining |
+	anEvent kind == #gadgetCooldownReset
+		ifTrue: [ ^ self gadgetCooldownAfterReset: anEvent ].
 	(#(gadgetDeployed gadgetCooldownStarted) includes: anEvent kind)
 		ifFalse: [ ^ nil ].
 	remaining := self gadgetCooldownRemainingFor: anEvent source at: anEvent time.
@@ -554,7 +572,7 @@ CGGearSet >> gadgetCooldownForEvent: anEvent [
 		ifNil: [ self error: 'The confirmed action needs an equipped gadget' ].
 	remaining > 0 ifTrue: [ self error: 'The equipped gadget is on cooldown' ].
 	anEvent kind == #gadgetDeployed ifTrue: [ ^ nil ].
-	^ self newGadgetCooldownFor: anEvent source
+	^ (self newGadgetCooldownFor: anEvent source) startedBy: anEvent
 ]
 
 { #category : 'gadgets' }

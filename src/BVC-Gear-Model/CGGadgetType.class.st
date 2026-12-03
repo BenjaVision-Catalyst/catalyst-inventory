@@ -9,6 +9,11 @@ Class {
 }
 
 { #category : 'testing' }
+CGGadgetType >> isDecoy [
+	^ false
+]
+
+{ #category : 'testing' }
 CGGadgetType >> isShield [
 	^ false
 ]

@@ -19,6 +19,16 @@ Class {
 }
 
 { #category : 'instance creation' }
+CGGameplayEffect class >> addResolvedShotDamage: anAmount to: aWeapon attribute: anAttribute [
+	^ self
+		modifyShotDamageOf: aWeapon
+		with: (CGStatContribution
+				flatAfterAmplifiers: anAmount
+				to: anAttribute
+				scope: CGStatScope equippedItem)
+]
+
+{ #category : 'instance creation' }
 CGGameplayEffect class >> applyStatus: aStatus to: aTarget forSeconds: aDuration [
 	^ (self
 		kind: #applyStatus

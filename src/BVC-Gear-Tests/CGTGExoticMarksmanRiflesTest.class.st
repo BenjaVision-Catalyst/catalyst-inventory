@@ -33,6 +33,23 @@ CGTGExoticMarksmanRiflesTest >> crosshairFor: aWeapon enemy: anEnemy endsAt: aTi
 ]
 
 { #category : 'private' }
+CGTGExoticMarksmanRiflesTest >> gadgetEvent: aKind for: aGadget at: aTime [
+	^ CGGameplayEvent
+		confirmed: aKind
+		source: aGadget
+		target: nil
+		at: aTime
+]
+
+{ #category : 'private' }
+CGTGExoticMarksmanRiflesTest >> gadgetNamed: aLabel cooldown: aDuration [
+	^ CGGadget new
+		type: (catalog named: aLabel among: catalog itemTypes);
+		cooldownDuration: aDuration;
+		newInstance
+]
+
+{ #category : 'private' }
 CGTGExoticMarksmanRiflesTest >> generate: aLabel [
 	| item |
 	item := catalog named: aLabel among: catalog items.
@@ -45,6 +62,16 @@ CGTGExoticMarksmanRiflesTest >> generate: aLabel [
 					slot: item attributeLayout majorSlots first
 					minimum: 0
 					maximum: 0}
+]
+
+{ #category : 'private' }
+CGTGExoticMarksmanRiflesTest >> mantisDefeatFrom: aWeapon at: aTime [
+	^ CGWeaponHitEvent
+		confirmedFrom: aWeapon
+		target: #enemy
+		at: aTime
+		facts: {#headshot -> true.
+				#defeatedTarget -> true}
 ]
 
 { #category : 'private' }
@@ -67,6 +94,15 @@ CGTGExoticMarksmanRiflesTest >> setUp [
 ]
 
 { #category : 'private' }
+CGTGExoticMarksmanRiflesTest >> shotDamage: aShot in: aBuild [
+	^ (aBuild
+		calculateStat: (self stat: 'Weapon Damage')
+		base: 100
+		context: (CGStatContext sourceItem: aShot source recipient: #wearer)
+		forShot: aShot) value
+]
+
+{ #category : 'private' }
 CGTGExoticMarksmanRiflesTest >> shotFrom: aWeapon at: aTime [
 	^ CGWeaponShotEvent
 		confirmedFrom: aWeapon
@@ -75,6 +111,17 @@ CGTGExoticMarksmanRiflesTest >> shotFrom: aWeapon at: aTime [
 		inCover: false
 		at: aTime
 		facts: {#targetIsEnemy -> true}
+]
+
+{ #category : 'private' }
+CGTGExoticMarksmanRiflesTest >> shotFrom: aWeapon target: anEnemy facts: someFacts at: aTime [
+	^ CGWeaponShotEvent
+		confirmedFrom: aWeapon
+		target: anEnemy
+		hit: true
+		inCover: false
+		at: aTime
+		facts: {#targetIsEnemy -> true} , someFacts
 ]
 
 { #category : 'private' }
@@ -186,6 +233,195 @@ CGTGExoticMarksmanRiflesTest >> testDreadEdictSnapshotsBothBonusesAndConvertsSta
 ]
 
 { #category : 'tests' }
+CGTGExoticMarksmanRiflesTest >> testMantisDelayedConfirmationDoesNotResetALaterDecoyCooldown [
+	| weapon decoy build effect newEffect |
+	weapon := self generate: 'Mantis'.
+	decoy := self gadgetNamed: 'Decoy' cooldown: 10.
+	build := CGGearSet
+			equippedItems: {weapon.
+					decoy}
+			confirmedAt: 0.
+	effect := (build receiveConfirmedEvent: (self mantisDefeatFrom: weapon at: 2))
+			first.
+	build
+		receiveConfirmedEvent: (CGGadgetDeployedEvent
+				confirmedFor: decoy
+				at: 10
+				nearby: nil).
+	build
+		receiveConfirmedEvent: (self
+				gadgetEvent: #gadgetDeploymentEnded
+				for: decoy
+				at: 11).
+	build
+		receiveConfirmedEvent: (self
+				gadgetEvent: #gadgetCooldownStarted
+				for: decoy
+				at: 11).
+	build receiveConfirmedEvent: (effect confirmedAt: 12).
+	self assert: (build gadgetCooldownRemainingFor: decoy) equals: 9.
+	newEffect := (build
+			receiveConfirmedEvent: (self mantisDefeatFrom: weapon at: 13)) first.
+	build receiveConfirmedEvent: (newEffect confirmedAt: 13).
+	self assert: (build gadgetCooldownRemainingFor: decoy) equals: 0
+]
+
+{ #category : 'tests' }
+CGTGExoticMarksmanRiflesTest >> testMantisImmediatelyResetsTheCoolingDecoyAndLeavesAnotherGadgetAlone [
+	| weapon decoy shield build effect |
+	weapon := self generate: 'Mantis'.
+	decoy := self gadgetNamed: 'Decoy' cooldown: 10.
+	shield := self gadgetNamed: 'Shield' cooldown: 10.
+	build := CGGearSet
+			equippedItems: {weapon.
+					decoy.
+					shield}
+			confirmedAt: 0.
+	effect := (build receiveConfirmedEvent: (self mantisDefeatFrom: weapon at: 2))
+			first.
+	self assert: effect kind equals: #resetGadgetCooldown.
+	self assert: effect target identicalTo: decoy.
+	self assert: (build gadgetCooldownRemainingFor: decoy) equals: 8.
+	self assert: (build receiveConfirmedEvent: (effect confirmedAt: 2)) isEmpty.
+	self assert: (build gadgetCooldownRemainingFor: decoy) equals: 0.
+	self assert: (build gadgetCooldownRemainingFor: shield) equals: 8.
+	self
+		assert: (build receiveConfirmedEvent: (self mantisDefeatFrom: weapon at: 3)) isEmpty
+]
+
+{ #category : 'tests' }
+CGTGExoticMarksmanRiflesTest >> testMantisKeepsOneDeferredResetAfterUnequippingTheRifle [
+	| weapon decoy build start effect |
+	weapon := self generate: 'Mantis'.
+	decoy := self gadgetNamed: 'Decoy' cooldown: 5.
+	build := CGGearSet
+			equippedItems: {weapon.
+					decoy}
+			confirmedAt: 0.
+	build
+		receiveConfirmedEvent: (CGGadgetDeployedEvent
+				confirmedFor: decoy
+				at: 5
+				nearby: nil).
+	self
+		assert: (build receiveConfirmedEvent: (self mantisDefeatFrom: weapon at: 6)) isEmpty.
+	self
+		assert: (build receiveConfirmedEvent: (self mantisDefeatFrom: weapon at: 7)) isEmpty.
+	build equippedItems: {decoy} confirmedAt: 7.
+	build
+		receiveConfirmedEvent: (self
+				gadgetEvent: #gadgetDeploymentEnded
+				for: decoy
+				at: 8).
+	start := self
+			gadgetEvent: #gadgetCooldownStarted
+			for: decoy
+			at: 8.
+	effect := (build receiveConfirmedEvent: start) first.
+	self assert: effect kind equals: #resetGadgetCooldown.
+	self assert: effect value identicalTo: start.
+	self assert: (build gadgetCooldownRemainingFor: decoy) equals: 5.
+	self assert: (build receiveConfirmedEvent: (effect confirmedAt: 8)) isEmpty.
+	self assert: (build gadgetCooldownRemainingFor: decoy) equals: 0.
+	build
+		receiveConfirmedEvent: (CGGadgetDeployedEvent
+				confirmedFor: decoy
+				at: 8
+				nearby: nil).
+	build
+		receiveConfirmedEvent: (self
+				gadgetEvent: #gadgetDeploymentEnded
+				for: decoy
+				at: 9).
+	self
+		assert: (build
+				receiveConfirmedEvent: (self
+						gadgetEvent: #gadgetCooldownStarted
+						for: decoy
+						at: 9)) isEmpty.
+	self assert: (build gadgetCooldownRemainingFor: decoy) equals: 5
+]
+
+{ #category : 'tests' }
+CGTGExoticMarksmanRiflesTest >> testMantisReportsScopedFocusAndAmplifiesPrecisionOutsideHeadhunter [
+	| weapon build shot indicators |
+	weapon := self generate: 'Mantis'.
+	build := CGGearSet equippedItems: {weapon}.
+	self
+		assert: (build
+				receiveConfirmedEvent: (CGWeaponFocusEvent
+						confirmedFor: weapon
+						enemy: #enemy
+						targetingWearer: true
+						at: 1)) isEmpty.
+	build
+		receiveConfirmedEvent: (CGGameplayEvent
+				confirmed: #weaponScoped
+				source: weapon
+				target: nil
+				at: 1).
+	indicators := #(true false)
+			collect: [ :each | 
+				(build
+					receiveConfirmedEvent: (CGWeaponFocusEvent
+							confirmedFor: weapon
+							enemy: #enemy
+							targetingWearer: each
+							at: 2)) first value ].
+	self assert: indicators equals: #(red orange).
+	shot := self
+			shotFrom: weapon
+			target: #enemy
+			facts: {#targetingWearer -> false.
+					#headshot -> true.
+					#headhunterBonus -> 40}
+			at: 3.
+	build receiveConfirmedEvent: shot.
+	self assert: (self shotDamage: shot in: build) closeTo: 190.
+	shot := self
+			shotFrom: weapon
+			target: #enemy
+			facts: {#targetingWearer -> true.
+					#weakpoint -> true.
+					#headhunterBonus -> 40}
+			at: 4.
+	build receiveConfirmedEvent: shot.
+	self assert: (self shotDamage: shot in: build) closeTo: 140.
+	shot := self
+			shotFrom: weapon
+			target: #enemy
+			facts: {#targetingWearer -> false.
+					#weakpoint -> true.
+					#headhunterBonus -> 40}
+			at: 5.
+	build receiveConfirmedEvent: shot.
+	self assert: (self shotDamage: shot in: build) closeTo: 190.
+	shot := self
+			shotFrom: weapon
+			target: #enemy
+			facts: {#targetingWearer -> false.
+					#headhunterBonus -> 40}
+			at: 6.
+	build receiveConfirmedEvent: shot.
+	self assert: (self shotDamage: shot in: build) closeTo: 140.
+	self
+		assert: (build
+				receiveConfirmedEvent: (CGGameplayEvent
+						confirmed: #weaponUnscoped
+						source: weapon
+						target: nil
+						at: 7)) first kind
+		equals: #clearMantisFocus.
+	self
+		assert: (build
+				receiveConfirmedEvent: (CGWeaponFocusEvent
+						confirmedFor: weapon
+						enemy: #enemy
+						targetingWearer: false
+						at: 8)) isEmpty
+]
+
+{ #category : 'tests' }
 CGTGExoticMarksmanRiflesTest >> testNemesisRejectsOutOfRangeChargeAndCancelsOnSwap [
 	| weapon other build |
 	weapon := self generate: 'Nemesis'.
@@ -257,6 +493,54 @@ CGTGExoticMarksmanRiflesTest >> testNemesisReleasesOnlyWhenChargingAndUsesBothDa
 						forShot: shot) value
 				closeTo: fraction * 100.
 			self deny: (build canFireOnTriggerEdge: #release of: weapon) ]
+]
+
+{ #category : 'tests' }
+CGTGExoticMarksmanRiflesTest >> testShroudAmplifiesTheHighestTierAndIncludesResolvedHeadhunter [
+	| weapon build roster shot cases |
+	weapon := self generate: 'Shroud'.
+	build := CGGearSet equippedItems: {weapon}.
+	roster := CGHostileRoster
+			enemiesAndRoles: {#medic -> #medic.
+					#tank -> #tank.
+					#engineer -> #engineer.
+					#drone -> #gadgetProxy}.
+	cases := {#medic -> 315.
+			#tank -> 315.
+			#engineer -> 140.
+			#drone -> 140.
+			#absent -> 140}.
+	cases
+		do: [ :entry | 
+			shot := self
+					shotFrom: weapon
+					target: entry key
+					facts: {#hostilesInCombat -> roster.
+							#headhunterBonus -> 40}
+					at: 1.
+			build receiveConfirmedEvent: shot.
+			self assert: (self shotDamage: shot in: build) closeTo: entry value ].
+	roster := CGHostileRoster
+			enemiesAndRoles: {#engineer -> #engineer.
+					#drone -> #gadgetProxy}.
+	shot := self
+			shotFrom: weapon
+			target: #engineer
+			facts: {#hostilesInCombat -> roster.
+					#headhunterBonus -> 40}
+			at: 2.
+	build receiveConfirmedEvent: shot.
+	self assert: (self shotDamage: shot in: build) closeTo: 315.
+	roster := CGHostileRoster
+			enemiesAndRoles: {#drone -> #gadgetProxy.
+					#other -> #assault}.
+	shot := self
+			shotFrom: weapon
+			target: #drone
+			facts: {#hostilesInCombat -> roster}
+			at: 3.
+	build receiveConfirmedEvent: shot.
+	self assert: (self shotDamage: shot in: build) closeTo: 225
 ]
 
 { #category : 'tests' }

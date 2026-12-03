@@ -47,6 +47,46 @@ CGTGExoticMarksmanRifleMods >> dreadEdictFactoryUnderbarrel [
 ]
 
 { #category : 'definitions' }
+CGTGExoticMarksmanRifleMods >> mantisFactoryMagazine [
+	<modDefinition>
+	^ (self factoryAttachmentOfType: #fixedMagazineType)
+		label: 'Mantis Factory Magazine';
+		addFixed: #reloadSpeed magnitude: 0.1;
+		addGameplayRule: #attachmentReloadSpeedRule;
+		yourself
+]
+
+{ #category : 'definitions' }
+CGTGExoticMarksmanRifleMods >> mantisFactoryMuzzle [
+	<modDefinition>
+	^ (self factoryAttachmentOfType: #fixedMuzzleType)
+		label: 'Mantis Factory Muzzle';
+		addFixed: #criticalHitChance magnitude: 0.05;
+		addGameplayRule: #attachmentCriticalHitChanceRule;
+		yourself
+]
+
+{ #category : 'definitions' }
+CGTGExoticMarksmanRifleMods >> mantisFactoryOptic [
+	<modDefinition>
+	^ (self factoryAttachmentOfType: #fixedOpticType)
+		label: 'Mantis Factory Optic';
+		addFixed: #headshotDamage magnitude: 0.4;
+		addGameplayRule: #attachmentHeadshotDamageRule;
+		yourself
+]
+
+{ #category : 'definitions' }
+CGTGExoticMarksmanRifleMods >> mantisFactoryUnderbarrel [
+	<modDefinition>
+	^ (self factoryAttachmentOfType: #fixedUnderbarrelType)
+		label: 'Mantis Factory Underbarrel';
+		addFixed: #stability magnitude: 0.1;
+		addGameplayRule: #attachmentStabilityRule;
+		yourself
+]
+
+{ #category : 'definitions' }
 CGTGExoticMarksmanRifleMods >> nemesisFactoryMagazine [
 	<modDefinition>
 	^ (self factoryAttachmentOfType: #fixedMagazineType)
@@ -123,5 +163,45 @@ CGTGExoticMarksmanRifleMods >> sacrumImperiumFactoryUnderbarrel [
 		label: 'Sacrum Imperium Factory Underbarrel';
 		addFixed: #stability magnitude: 0.2;
 		addGameplayRule: #attachmentStabilityRule;
+		yourself
+]
+
+{ #category : 'definitions' }
+CGTGExoticMarksmanRifleMods >> shroudFactoryMagazine [
+	<modDefinition>
+	^ (self factoryAttachmentOfType: #fixedMagazineType)
+		label: 'Shroud Factory Magazine';
+		addFixed: #reloadSpeed magnitude: 0.25;
+		addGameplayRule: #attachmentReloadSpeedRule;
+		yourself
+]
+
+{ #category : 'definitions' }
+CGTGExoticMarksmanRifleMods >> shroudFactoryMuzzle [
+	<modDefinition>
+	^ (self factoryAttachmentOfType: #fixedMuzzleType)
+		label: 'Shroud Factory Muzzle';
+		addFixed: #headshotDamage magnitude: 0.2;
+		addGameplayRule: #attachmentHeadshotDamageRule;
+		yourself
+]
+
+{ #category : 'definitions' }
+CGTGExoticMarksmanRifleMods >> shroudFactoryOptic [
+	<modDefinition>
+	^ (self factoryAttachmentOfType: #fixedOpticType)
+		label: 'Shroud Factory Optic';
+		addFixed: #headshotDamage magnitude: 0.25;
+		addGameplayRule: #attachmentHeadshotDamageRule;
+		yourself
+]
+
+{ #category : 'definitions' }
+CGTGExoticMarksmanRifleMods >> shroudFactoryUnderbarrel [
+	<modDefinition>
+	^ (self factoryAttachmentOfType: #fixedUnderbarrelType)
+		label: 'Shroud Factory Underbarrel';
+		addFixed: #criticalHitChance magnitude: 0.05;
+		addGameplayRule: #attachmentCriticalHitChanceRule;
 		yourself
 ]

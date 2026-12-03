@@ -6,7 +6,8 @@ Class {
 	#superclass : 'Object',
 	#instVars : [
 		'duration',
-		'startedAt'
+		'startedAt',
+		'startEvent'
 	],
 	#category : 'BVC-Gear-Runtime',
 	#package : 'BVC-Gear-Runtime'
@@ -23,6 +24,11 @@ CGGadgetCooldown >> initializeDuration: aDuration [
 	^ self
 ]
 
+{ #category : 'testing' }
+CGGadgetCooldown >> matchesResetToken: aToken [
+	^ aToken == self or: [ aToken notNil and: [ aToken == startEvent ] ]
+]
+
 { #category : 'timing' }
 CGGadgetCooldown >> remainingAt: aTime [
 	(aTime isNil or: [ startedAt isNil ]) ifTrue: [ ^ duration ].
@@ -32,4 +38,11 @@ CGGadgetCooldown >> remainingAt: aTime [
 { #category : 'timing' }
 CGGadgetCooldown >> startAt: aTime [
 	startedAt ifNil: [ startedAt := aTime ]
+]
+
+{ #category : 'initialization' }
+CGGadgetCooldown >> startedBy: anEvent [
+	startEvent ifNotNil: [ self error: 'The cooldown start is already recorded' ].
+	startEvent := anEvent.
+	^ self
 ]
