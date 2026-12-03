@@ -129,3 +129,50 @@ CGTGWeaponSwapTalents >> perfectFinisherRule [
 	<gameplayRuleSpec>
 	^ self finisherRuleWithCriticalHitChance: 0.35 criticalHitDamage: 0.40
 ]
+
+{ #category : 'talents' }
+CGTGWeaponSwapTalents >> perfectUnwavering [
+	<talentDefinition>
+	^ CGTalentSpec new
+		label: 'Perfect Unwavering';
+		comment: 'Swapping to this weapon grants 400% Weapon Handling for 5 seconds. Defeats with it refresh the active bonus. Swapping away disables Unwavering on all your weapons for 5 seconds.';
+		scope: 'Equipped weapon';
+		addGameplayRule: #perfectUnwaveringRule;
+		relatedTo: #unwavering;
+		yourself
+]
+
+{ #category : 'gameplay rules' }
+CGTGWeaponSwapTalents >> perfectUnwaveringRule [
+	<gameplayRuleSpec>
+	^ self unwaveringRuleWithHandling: 4
+]
+
+{ #category : 'talents' }
+CGTGWeaponSwapTalents >> unwavering [
+	<talentDefinition>
+	^ CGTalentSpec new
+		label: 'Unwavering';
+		comment: 'Swapping to this weapon grants 300% Weapon Handling for 5 seconds. Defeats with it refresh the active bonus. Swapping away disables Unwavering on all your weapons for 5 seconds.';
+		scope: 'Equipped weapon';
+		addGameplayRule: #unwaveringRule;
+		yourself
+]
+
+{ #category : 'gameplay rules' }
+CGTGWeaponSwapTalents >> unwaveringRule [
+	<gameplayRuleSpec>
+	^ self unwaveringRuleWithHandling: 3
+]
+
+{ #category : 'gameplay rules' }
+CGTGWeaponSwapTalents >> unwaveringRuleWithHandling: aBonus [
+	^ CGGameplayRuleSpec
+		references: #(weaponHandling)
+		build: [ :handling | 
+			CGTGUnwaveringRule
+				contributions: {CGStatContribution
+							flat: aBonus
+							to: handling
+							scope: CGStatScope equippedItem} ]
+]

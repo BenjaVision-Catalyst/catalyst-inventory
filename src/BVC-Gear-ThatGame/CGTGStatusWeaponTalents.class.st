@@ -81,6 +81,23 @@ CGTGStatusWeaponTalents >> headScratcherRule [
 ]
 
 { #category : 'talents' }
+CGTGStatusWeaponTalents >> hiddenRock [
+	<talentDefinition>
+	^ CGTalentSpec new
+		label: 'Hidden Rock';
+		comment: 'A headshot inflicts Confuse on the target. Cooldown is 20 seconds.';
+		scope: 'Equipped weapon';
+		addGameplayRule: #hiddenRockRule;
+		yourself
+]
+
+{ #category : 'gameplay rules' }
+CGTGStatusWeaponTalents >> hiddenRockRule [
+	<gameplayRuleDefinition>
+	^ CGTGHiddenRockRule new
+]
+
+{ #category : 'talents' }
 CGTGStatusWeaponTalents >> ignited [
 	<talentDefinition>
 	^ CGTalentSpec new

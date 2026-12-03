@@ -1118,3 +1118,47 @@ Bellringer keeps the 66% innate Headshot Damage recorded in Weapons
 O91 and the source's empty talent pool. Its item rule records a
 presentation cue on each confirmed Bellringer shot. Playback depends on
 the host's audio mapping.
+
+## Named Submachine Guns
+
+`CGTGNamedSubmachineGuns` authors all 14 named Submachine Guns as
+High-End definitions with the shared Submachine Gun attribute slots.
+Slingshot keeps the workbook's empty talent pool and its fixed 60-metre
+Optimal Range. The named text reports +45 metres, while the Tactical
+UMP-45 has 16 metres. The recorded total takes precedence.
+
+| Definition | Weapons Named + Exotics | Weapons | Fixed talent or stat |
+| --- | --- | --- | --- |
+| The Grudge | C38 | C116 | Perfectly Vindictive |
+| Interchange | C39 | C125 | Perfect Back and Forth |
+| Cabaret | C40 | C114 | Perfect Thunder Strike |
+| Grown Great | C41 | C146 | Perfect Stabilize |
+| Swap Chain | C42 | C134 | Perfect Unwavering |
+| Safety Distance | C43 | C153 | Perfect Outsider |
+| The Apartment | C44 | C154 | Perfectly Measured |
+| Emeline's Guard | C45 | C150 | Perfect Preservation |
+| Purist | C46 | C109 | Perfect Streamline |
+| The Sleigher | C47 | C145 | Hidden Rock |
+| Cold Relations | C48 | C120 | Perfectly Strained |
+| Slingshot | C49 | C142 | 60-metre Optimal Range |
+| Froth | C50 | C130 | Perfect Immobilize |
+| Dark Winter | C51 | C131 | Perfect Killer |
+
+Cabaret and Slingshot combine the named row's long-rail notation with
+corroborated base-chassis compatibility. Dark Winter has independent
+evidence for the same Long Underbarrel Rail. Cabaret uses the shared
+Perfect Thunder Strike rule from Weapon Talents D21 and the retained
+importer. It retains the shock-on-hit trigger after three defeats.
+
+Weapon Talents B54:D54 and Weapons Named + Exotics E42 give Unwavering's
+300% and 400% Weapon Handling values. A confirmed swap to the weapon
+starts the five-second bonus. A defeat with that weapon refreshes the
+bonus while it is active. A confirmed swap away clears it and starts a
+five-second lockout for the build, including swaps between the two
+profiles. Standard Unwavering can be authored explicitly. The retained
+ordinary SMG pools stay as recorded.
+
+Hidden Rock issues Confuse on a confirmed headshot from The Sleigher
+and starts the 20-second cooldown. The host's application confirmation
+can refer back to the issued effect. The source leaves Confuse duration
+and status stacking to the gameplay status system.

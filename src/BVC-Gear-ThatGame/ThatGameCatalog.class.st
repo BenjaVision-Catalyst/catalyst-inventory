@@ -22,6 +22,7 @@ ThatGameCatalog class >> definitionSources [
 		CGTGLightMachineGuns new.
 		CGTGNamedLightMachineGuns new.
 		CGTGSubmachineGuns new.
+		CGTGNamedSubmachineGuns new.
 		CGTGShotguns new.
 		CGTGRifles new.
 		CGTGMarksmanRifles new.
