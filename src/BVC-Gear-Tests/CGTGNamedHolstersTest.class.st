@@ -32,7 +32,8 @@ CGTGNamedHolstersTest >> testAllNamedHolstersUseTheCanonicalEquipmentType [
 	catalog := ThatGameCatalog buildCatalog.
 	release := CGCatalogServer new publish: catalog.
 	holster := catalog named: 'Holster' among: catalog itemTypes.
-	pieces := catalog itemsOfType: holster.
+	pieces := (catalog itemsOfType: holster)
+			select: [ :item | item allowsTier: CGItemTier highEnd ].
 	self
 		assert: (pieces collect: #label) asSet
 		equals: #('Ammo Dump' 'Claws Out' 'Forge' 'Picaros Holster' 'Salvo' 'Spot-On') asSet.

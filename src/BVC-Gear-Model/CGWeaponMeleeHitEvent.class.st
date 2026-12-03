@@ -2,7 +2,8 @@ Class {
 	#name : 'CGWeaponMeleeHitEvent',
 	#superclass : 'CGGameplayEvent',
 	#instVars : [
-		'elite'
+		'elite',
+		'nearbyEnemies'
 	],
 	#category : 'BVC-Gear-Model-Gameplay',
 	#package : 'BVC-Gear-Model',
@@ -20,9 +21,21 @@ CGWeaponMeleeHitEvent class >> confirmedFrom: aWeapon target: anEnemy elite: isE
 		at: aTime) initializeElite: isElite
 ]
 
+{ #category : 'instance creation' }
+CGWeaponMeleeHitEvent class >> confirmedFrom: aWeapon target: anEnemy elite: isElite nearbyEnemies: distances at: aTime [
+	^ (self
+		confirmedFrom: aWeapon
+		target: anEnemy
+		elite: isElite
+		at: aTime) initializeNearbyEnemies: distances
+]
+
 { #category : 'accessing' }
 CGWeaponMeleeHitEvent >> factAt: aName [
 	aName == #elite ifTrue: [ ^ elite ].
+	aName == #nearbyEnemies
+		ifTrue: [ ^ nearbyEnemies
+				ifNotNil: [ nearbyEnemies collect: [ :entry | entry key -> entry value ] ] ].
 	^ super factAt: aName
 ]
 
@@ -31,5 +44,11 @@ CGWeaponMeleeHitEvent >> initializeElite: aBoolean [
 	(elite isNil and: [ #(true false) includes: aBoolean ])
 		ifFalse: [ self error: 'Expected a confirmed enemy classification' ].
 	elite := aBoolean.
+	^ self
+]
+
+{ #category : 'initialization' }
+CGWeaponMeleeHitEvent >> initializeNearbyEnemies: distances [
+	nearbyEnemies := CGNearbyEnemies validatedDistances: distances.
 	^ self
 ]

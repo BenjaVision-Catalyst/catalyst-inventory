@@ -7,7 +7,8 @@ Class {
 	#instVars : [
 		'armor',
 		'enemyDistances',
-		'combatMode'
+		'combatMode',
+		'inCombat'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
@@ -27,12 +28,22 @@ CGEnemyProximityEvent class >> confirmedWithArmor: anArmorSnapshot enemies: some
 		combatMode: aMode
 ]
 
+{ #category : 'instance creation' }
+CGEnemyProximityEvent class >> confirmedWithArmor: anArmorSnapshot enemies: distances inCombat: fighting combatMode: aMode at: aTime [
+	^ (self
+		confirmedWithArmor: anArmorSnapshot
+		enemies: distances
+		combatMode: aMode
+		at: aTime) initializeCombatState: fighting
+]
+
 { #category : 'facts' }
 CGEnemyProximityEvent >> factAt: aName [
 	aName == #wearerArmor ifTrue: [ ^ armor ].
 	aName == #enemyDistances
 		ifTrue: [ ^ enemyDistances collect: [ :entry | entry key -> entry value ] ].
 	aName == #combatMode ifTrue: [ ^ combatMode ].
+	aName == #inCombat ifTrue: [ ^ inCombat ].
 	^ super factAt: aName
 ]
 
@@ -43,5 +54,13 @@ CGEnemyProximityEvent >> initializeArmor: anArmorSnapshot enemies: someDistances
 	armor := anArmorSnapshot.
 	enemyDistances := CGNearbyEnemies validatedDistances: someDistances.
 	combatMode := aMode.
+	^ self
+]
+
+{ #category : 'initialization' }
+CGEnemyProximityEvent >> initializeCombatState: fighting [
+	(#(true false) includes: fighting)
+		ifFalse: [ self error: 'Expected the confirmed combat state' ].
+	inCombat := fighting.
 	^ self
 ]

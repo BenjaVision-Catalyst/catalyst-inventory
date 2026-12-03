@@ -2517,3 +2517,69 @@ preset minors and seven basic roll slots. The GT tests generate each
 holster from a published catalog, equip it in the typed slot, and verify
 High-End core ceilings, reserve capacity, pistol scope and Shield scope. Acquisition annotations in column M
 remain workbook evidence for the loot migration.
+
+## Exotic holsters
+
+| Gear | Workbook evidence | Talent |
+| --- | --- | --- |
+| Centurion Scabbard | `Gear Named + Exotics!F109:K109` | Counter |
+| Dodge City Gunslinger's Holster | `Gear Named + Exotics!F111:K111` | Quick Draw |
+| Imperial Dynasty | `Gear Named + Exotics!F113:K113` | Dragon's Glare |
+| Shocker Punch | `Gear Named + Exotics!F115:K115` | Defibrillator |
+| Waveform | `Gear Named + Exotics!F117:K117` | Alternating Current |
+| Nimble Holster | `Gear Named + Exotics!F119:K119` | Bob and Weave |
+
+Each piece uses the Exotic tier, the documented core and two independently
+rolled, typed minor attributes. These holsters have no brand or mod socket.
+Unknown Weapon Handling minima use zero. Waveform’s unnamed bounds use
+zero as the minimum and the regular minor caps of 10% Gadget Damage Bonus
+and 12% Gadget Haste. The Dodge City talent label corrects the workbook’s
+“Ouick Draw” typo.
+
+Counter alternates its two bonus profiles on eligible swaps during a
+continuous holster equip period. The bonuses apply to the weapon being
+drawn. Drawing the Auxiliary weapon ends the active bonus and leaves the
+next profile available. Drawing an eligible weapon from Auxiliary counts
+as a swap. PvE uses 20% rate of fire and weapon damage or 50% magazine
+capacity and reload speed for 12 seconds. PvP uses 10% rate of fire and
+weapon damage or 25% magazine capacity and 50% reload speed for 10 seconds.
+[Ubisoft Shades of Red](https://www.ubisoft.com/en-gb/game/the-division/the-division-2/news-updates/6xHUrSJ9z828rDyJSwzG2V/year-6-season-2-shades-of-red)
+
+Quick Draw charges the realized Auxiliary pistol while holstered at one
+stack per 0.3 seconds up to 100. An initially inactive pistol can begin
+charging once both pistol and holster are equipped. Its first confirmed
+shot spends the charge even on a miss. An enemy hit applies the damage
+amplifier and issues the force-headshot effect for the host to confirm.
+
+Dragon’s Glare uses confirmed combat and enemy distances. It picks the
+nearest enemy within 20 metres, using host observation order for ties.
+Issuing Burn starts the 35-second cooldown. The host supplies the Burn
+duration. Defibrillator halves confirmed incoming Shock duration before
+application. A deployed Shield and the canonical St. Elmo’s Engine each
+add 100% melee damage in the wearable melee group. A confirmed melee hit
+with that rifle can issue Shock every 15 seconds. With the Shield deployed,
+Shock also reaches eligible targets within five metres of the struck enemy.
+The host supplies the Shock duration. The area condition follows the
+workbook’s more specific wording.
+[Ubisoft Broken Wings](https://www.ubisoft.com/en-us/game/the-division/news-updates/2ds4tuZY2fS5x4qSzfmqjX/year-5-season-1-broken-wings)
+
+Alternating Current grants 3% gadget damage per stack, up to ten stacks
+on the first equipped gadget. It builds one stack per second, holds ten
+seconds at the cap, then transfers the full stack instantly and alternates
+ten-second holds. A lone gadget stays at the cap. Replacing the holster or
+a participating gadget starts a new cycle at the latest equipment time.
+The workbook describes a transfer without specifying its timing, so the
+instant transfer is an interpretation.
+
+Bob and Weave accumulates confirmed cover travel in metres, including
+fractional observations during the same move. Each full metre repairs 5%
+of maximum armor in PvE and 3% in PvP. Confirmed damage during movement
+issues a matching repair over ten seconds. The host applies repair limits
+and confirms outcome causality. Where the other talents omit a PvP
+profile, the catalog uses their workbook values in both modes.
+[Ubisoft Crossroads](https://www.ubisoft.com/en-us/game/the-division/news-updates/HP67k5N5kneQmSCVlVMmi/the-division-2-crossroads)
+
+The clean catalog comparison checks the six workbook rows, twelve minor
+rules and six fixed talent references. GT tests cover generated equipment,
+confirmed action timing, scoped contributions, cooldowns and follow-on
+effects.
