@@ -17,7 +17,8 @@ Class {
 		'catalogRelease',
 		'ruleStates',
 		'deployedGadgets',
-		'retainedRuleOrigins'
+		'retainedRuleOrigins',
+		'gadgetDeploymentTimes'
 	],
 	#category : 'BVC-Gear-Runtime',
 	#package : 'BVC-Gear-Runtime'
@@ -224,12 +225,18 @@ CGGearSet >> advanceConfirmedTimeTo: aTime [
 
 { #category : 'private - gadgets' }
 CGGearSet >> applyConfirmedGadgetDeployment: anEvent [
+	| gadget |
+	gadget := anEvent source.
 	anEvent kind == #gadgetDeployed
 		ifTrue: [ deployedGadgets ifNil: [ deployedGadgets := IdentitySet new ].
-			deployedGadgets add: anEvent source ].
+			gadgetDeploymentTimes
+				ifNil: [ gadgetDeploymentTimes := IdentityDictionary new ].
+			gadgetDeploymentTimes at: gadget ifAbsentPut: [ anEvent time ].
+			deployedGadgets add: gadget ].
 	anEvent kind == #gadgetDeploymentEnded
-		ifTrue: [ deployedGadgets
-				ifNotNil: [ deployedGadgets remove: anEvent source ifAbsent: [  ] ] ]
+		ifTrue: [ deployedGadgets ifNotNil: [ deployedGadgets remove: gadget ifAbsent: [  ] ].
+			gadgetDeploymentTimes
+				ifNotNil: [ gadgetDeploymentTimes removeKey: gadget ifAbsent: [  ] ] ]
 ]
 
 { #category : 'private - gameplay' }
@@ -337,6 +344,12 @@ CGGearSet >> configuredItems [
 	^ (equipmentSlots
 		collect: [ :slot | equipmentBySlot at: slot ifAbsent: [ nil ] ])
 		reject: #isNil
+]
+
+{ #category : 'gadget deployment' }
+CGGearSet >> confirmedGadgetDeploymentStartedAt: aGadget [
+	^ gadgetDeploymentTimes
+		ifNotNil: [ gadgetDeploymentTimes at: aGadget ifAbsent: [ nil ] ]
 ]
 
 { #category : 'server time' }
@@ -946,6 +959,9 @@ CGGearSet >> updateEquippedGadgets: someItems confirmedAt: aTime [
 	deployedGadgets
 		ifNotNil: [ deployedGadgets := deployedGadgets
 					select: [ :item | updated includesKey: item ] ].
+	gadgetDeploymentTimes
+		ifNotNil: [ gadgetDeploymentTimes keys
+				do: [ :item | (updated includesKey: item) ifFalse: [ gadgetDeploymentTimes removeKey: item ] ] ].
 	aTime ifNotNil: [ self applyConfirmedServerTime: aTime ]
 ]
 

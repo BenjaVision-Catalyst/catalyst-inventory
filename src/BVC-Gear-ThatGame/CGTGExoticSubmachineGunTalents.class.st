@@ -31,6 +31,28 @@ CGTGExoticSubmachineGunTalents >> breatheFreeRule [
 ]
 
 { #category : 'definitions' }
+CGTGExoticSubmachineGunTalents >> ganglandHit [
+	<talentDefinition>
+	^ CGTalentSpec new
+		label: 'Gangland Hit';
+		comment: 'An enemy hit marks its target or transfers the agent’s existing mark. Each agent can mark one enemy, and each enemy can hold up to four marks. Damage to marked targets is amplified by 20%, plus 5 percentage points for each other agent’s mark.';
+		scope: 'Equipped weapon';
+		addGameplayRule: #ganglandHitRule;
+		yourself
+]
+
+{ #category : 'definitions' }
+CGTGExoticSubmachineGunTalents >> ganglandHitRule [
+	<gameplayRuleSpec>
+	^ CGGameplayRuleSpec
+		references: #(weaponDamage)
+		build: [ :damage | 
+			CGTGGanglandHitRule new
+				weaponDamage: damage;
+				yourself ]
+]
+
+{ #category : 'definitions' }
 CGTGExoticSubmachineGunTalents >> incessantChatter [
 	<talentDefinition>
 	^ CGTalentSpec new
@@ -73,4 +95,43 @@ CGTGExoticSubmachineGunTalents >> paymentInKindRule [
 			CGTGPaymentInKindRule new
 				criticalHitDamage: damage;
 				yourself ]
+]
+
+{ #category : 'definitions' }
+CGTGExoticSubmachineGunTalents >> ruleThemAll [
+	<talentDefinition>
+	^ CGTalentSpec new
+		label: 'Rule Them All';
+		comment: 'A status effect applied to the wearer in combat charges half the rounds in the next magazine. Charged rounds apply that status to enemies hit during combat.';
+		scope: 'Equipped weapon';
+		addGameplayRule: #ruleThemAllRule;
+		yourself
+]
+
+{ #category : 'definitions' }
+CGTGExoticSubmachineGunTalents >> ruleThemAllRule [
+	<gameplayRuleSpec>
+	^ CGGameplayRuleSpec
+		references: #(magazineCapacityStat)
+		build: [ :capacity | 
+			CGTGRuleThemAllRule new
+				magazineCapacity: capacity;
+				yourself ]
+]
+
+{ #category : 'definitions' }
+CGTGExoticSubmachineGunTalents >> symbiosis [
+	<talentDefinition>
+	^ CGTalentSpec new
+		label: 'Symbiosis';
+		comment: 'A deployed Shield loses 10% Shield Health per second. While it is deployed, damage dealt by this weapon repairs the Shield for 25% of the damage dealt.';
+		scope: 'Equipped weapon';
+		addGameplayRule: #symbiosisRule;
+		yourself
+]
+
+{ #category : 'definitions' }
+CGTGExoticSubmachineGunTalents >> symbiosisRule [
+	<gameplayRuleSpec>
+	^ CGGameplayRuleSpec references: #() build: [ CGTGSymbiosisRule new ]
 ]

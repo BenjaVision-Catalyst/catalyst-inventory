@@ -86,3 +86,64 @@ CGTGExoticSubmachineGuns >> ladyDeath [
 			mod: #ladyDeathFactoryUnderbarrel;
 		yourself
 ]
+
+{ #category : 'definitions' }
+CGTGExoticSubmachineGuns >> ouroboros [
+	<itemDefinition>
+	^ (self exoticWeaponOfType: #submachineGun)
+		label: 'Ouroboros';
+		comment: 'An Exotic SMG that carries a status effect applied to its wearer into the next magazine.';
+		addFixed: #weaponDamage magnitude: 38300.5;
+		addFixed: #rateOfFire magnitude: 1402.5;
+		addFixed: #magazineCapacity magnitude: 50;
+		addFixed: #reloadTime magnitude: 1.65;
+		addFixed: #optimalRange magnitude: 15;
+		addTalent: #ruleThemAll;
+		addFactorySocket: 'Fixed Optic'
+			interface: #fixedOptic
+			mod: #ouroborosFactoryOptic;
+		addFactorySocket: 'Fixed Magazine'
+			interface: #fixedMagazine
+			mod: #ouroborosFactoryMagazine;
+		addFactorySocket: 'Fixed Muzzle'
+			interface: #fixedMuzzle
+			mod: #ouroborosFactoryMuzzle;
+		addFactorySocket: 'Fixed Underbarrel'
+			interface: #fixedUnderbarrel
+			mod: #ouroborosFactoryUnderbarrel;
+		yourself
+]
+
+{ #category : 'definitions' }
+CGTGExoticSubmachineGuns >> oxpecker [
+	<itemDefinition>
+	^ (self exoticWeaponOfType: #submachineGun)
+		label: 'Oxpecker';
+		comment: 'An Exotic SMG that drains a deployed Shield and repairs it when the weapon deals damage.';
+		addFixed: #weaponDamage magnitude: 46405.5;
+		addFixed: #rateOfFire magnitude: 950;
+		addFixed: #magazineCapacity magnitude: 40;
+		addFixed: #reloadTime magnitude: 1.6;
+		addFixed: #optimalRange magnitude: 21;
+		addTalent: #symbiosis;
+		addFactorySocket: 'Fixed Optic'
+			interface: #fixedOptic
+			mod: #oxpeckerFactoryOptic;
+		addFactorySocket: 'Fixed Muzzle'
+			interface: #fixedMuzzle
+			mod: #oxpeckerFactoryMuzzle;
+		addFactorySocket: 'Fixed Underbarrel'
+			interface: #fixedUnderbarrel
+			mod: #oxpeckerFactoryUnderbarrel;
+		yourself
+]
+
+{ #category : 'definitions' }
+CGTGExoticSubmachineGuns >> underboss [
+	<itemDefinition>
+	^ (self exoticWeaponOfType: #submachineGun)
+		label: 'Underboss (PTS)';
+		comment: 'A TU 28 PTS Exotic SMG that marks targets and gains more damage against targets marked by other agents.';
+		addTalent: #ganglandHit;
+		yourself
+]

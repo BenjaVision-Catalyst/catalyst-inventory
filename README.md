@@ -395,6 +395,26 @@ For Lady Death, confirm movement intervals with
 stat query for its recorded damage and the regular Movement Speed
 query for its current defeat bonus.
 
+For Ouroboros, identify the wearer and combat state on
+`CGStatusAppliedEvent`. Supply `#inCombat` on confirmed magazine
+loads and shots. `#chargeMagazineStatus` describes the status and
+number of charged rounds. Confirm any copied status with its issued
+effect as cause.
+
+Use one `CGTGGanglandMarks` object per server encounter. Route
+Underboss enemy hits through
+`confirmHitFrom:agent:target:inCover:at:in:` with the player's gear
+encounter. The returned outcome contains the recorded shot for
+`calculateStat:base:context:forShot:`. Report enemy defeats to that
+same mark collection.
+
+For Oxpecker, submit a `CGShieldDeploymentIntervalEvent` for the
+weapon and deployed Shield. End each confirmed interval before
+ending the deployment. Apply `#drainShieldHealth` as a fraction of
+maximum health and `#repairShieldHealth` as points. When more than
+one Shield is deployed, identify the affected one in
+`#deployedShield` on the confirmed enemy hit.
+
 `validationErrors` lists catalog issues, and `validate` raises with the
 complete list. ThatGame revalidates at publication before sealing the
 definitions and switching the server's active release. Record migration

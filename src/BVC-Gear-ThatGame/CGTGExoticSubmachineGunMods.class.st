@@ -125,3 +125,73 @@ CGTGExoticSubmachineGunMods >> ladyDeathFactoryUnderbarrel [
 		addGameplayRule: #attachmentMeleeDamageRule;
 		yourself
 ]
+
+{ #category : 'definitions' }
+CGTGExoticSubmachineGunMods >> ouroborosFactoryMagazine [
+	<modDefinition>
+	^ (self factoryAttachmentOfType: #fixedMagazineType)
+		label: 'Ouroboros Factory Magazine';
+		addFixed: #reloadSpeed magnitude: 0.25;
+		addGameplayRule: #attachmentReloadSpeedRule;
+		yourself
+]
+
+{ #category : 'definitions' }
+CGTGExoticSubmachineGunMods >> ouroborosFactoryMuzzle [
+	<modDefinition>
+	^ (self factoryAttachmentOfType: #fixedMuzzleType)
+		label: 'Ouroboros Factory Muzzle';
+		addFixed: #rateOfFireBonus magnitude: 0.1;
+		addGameplayRule: #attachmentRateOfFireRule;
+		yourself
+]
+
+{ #category : 'definitions' }
+CGTGExoticSubmachineGunMods >> ouroborosFactoryOptic [
+	<modDefinition>
+	^ (self factoryAttachmentOfType: #fixedOpticType)
+		label: 'Ouroboros Factory Optic';
+		addFixed: #criticalHitDamage magnitude: 0.1;
+		addGameplayRule: #attachmentCriticalHitDamageRule;
+		yourself
+]
+
+{ #category : 'definitions' }
+CGTGExoticSubmachineGunMods >> ouroborosFactoryUnderbarrel [
+	<modDefinition>
+	^ (self factoryAttachmentOfType: #fixedUnderbarrelType)
+		label: 'Ouroboros Factory Underbarrel';
+		addFixed: #criticalHitChance magnitude: 0.1;
+		addGameplayRule: #attachmentCriticalHitChanceRule;
+		yourself
+]
+
+{ #category : 'definitions' }
+CGTGExoticSubmachineGunMods >> oxpeckerFactoryMuzzle [
+	<modDefinition>
+	^ (self factoryAttachmentOfType: #fixedMuzzleType)
+		label: 'Oxpecker Factory Muzzle';
+		addFixed: #magazineCapacity magnitude: 10;
+		addGameplayRule: #attachmentMagazineCapacityRule;
+		yourself
+]
+
+{ #category : 'definitions' }
+CGTGExoticSubmachineGunMods >> oxpeckerFactoryOptic [
+	<modDefinition>
+	^ (self factoryAttachmentOfType: #fixedOpticType)
+		label: 'Oxpecker Factory Optic';
+		addFixed: #optimalRangeBonus magnitude: 0.5;
+		addGameplayRule: #attachmentRangeRule;
+		yourself
+]
+
+{ #category : 'definitions' }
+CGTGExoticSubmachineGunMods >> oxpeckerFactoryUnderbarrel [
+	<modDefinition>
+	^ (self factoryAttachmentOfType: #fixedUnderbarrelType)
+		label: 'Oxpecker Factory Underbarrel';
+		addFixed: #criticalHitChance magnitude: 0.15;
+		addGameplayRule: #attachmentCriticalHitChanceRule;
+		yourself
+]

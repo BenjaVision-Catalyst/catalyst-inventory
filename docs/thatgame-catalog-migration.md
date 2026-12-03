@@ -1497,6 +1497,9 @@ its fixed talent, and the documented factory fittings.
 | Backfire | C129, E128, F128 and J128 | C155 | Payment in Kind | 15% Critical Hit Chance, 20 magazine rounds, 15% Critical Hit Damage, 10% Stability |
 | The Chatterbox | C131, E130 and F130 | C151 | Incessant Chatter | 15% Critical Hit Chance, 10 magazine rounds, 15% Critical Hit Damage, 10% Weapon Handling |
 | Lady Death | C133, E132 and F132 | C117 | Breathe Free | 15% Critical Hit Chance, 10% Reload Speed, 10% Critical Hit Damage, 500% Melee Damage |
+| Ouroboros | C135, E134 and F134 | C132 | Rule Them All | 10% Critical Hit Damage, 25% Reload Speed, 10% Rate of Fire, 10% Critical Hit Chance |
+| Underboss (PTS) | C136, E136:H136 | C147 | Gangland Hit | Source specifies no factory attachments |
+| Oxpecker | C138, E138 and F138 | C135 | Symbiosis | 50% Optimal Range, 10 magazine rounds on its muzzle, 15% Critical Hit Chance |
 
 Backfire grants 2% Critical Hit Damage for each confirmed positive
 enemy damage event. Stacks expire individually ten seconds after
@@ -1528,3 +1531,37 @@ Each confirmed enemy defeat refreshes the single 20% Movement Speed
 bonus for ten seconds. The retained encounter leaves reload and swap
 behavior open. The catalog preserves charge across a reload or
 holster and keeps recording it for eligible confirmed movement.
+
+Ouroboros remembers the first qualifying status applied to its
+wearer in combat before the next magazine load. The next load
+replaces any old charge and consumes the pending status, even
+outside combat. During combat it charges half of the confirmed
+rounds loaded, 25 for a full factory magazine. Odd loads round
+down. When the loaded count is unavailable, the rule uses the
+reported capacity or the fitted capacity. Charged rounds are
+spent first, including on a miss or outside combat. Copying the
+status requires an enemy hit in combat. The host supplies its
+duration and strength, which the workbook leaves open.
+
+Underboss retains the TU 28 PTS designation. The workbook leaves
+its weapon-specific base statistics blank. It inherits the SMG
+type's 50% Headshot Damage and attribute slots, with no guessed
+weapon profile or factory fittings. Gangland Hit enters its mark
+before resolving the recorded shot's damage. Each agent can mark
+one enemy and each enemy can hold four marks. A full target blocks
+transfer and keeps the agent's old mark. A fifth agent still gains
+40% damage against the target from the four other agents' marks.
+The server serializes updates through one mark collection per
+encounter and clears marks on a confirmed enemy defeat.
+
+Oxpecker requests a drain of 10% of maximum Shield Health per
+confirmed deployed second while using the weapon. It requests
+repair of 25% of confirmed enemy damage dealt while a Shield is
+deployed. A 2.5-second interval requests 25% drain and 200 damage
+requests 50 repair. The host reports deployed intervals and
+applies health limits and break behaviour. The workbook leaves
+the health basis, clamping and cadence open.
+
+All six Exotic Submachine Gun detail rows now have their fixed
+talents and documented factory fittings. Underboss's five missing
+weapon-specific base stats remain a PTS data gap.

@@ -5,7 +5,9 @@ Class {
 	#name : 'CGStatusAppliedEvent',
 	#superclass : 'CGGameplayEvent',
 	#instVars : [
-		'status'
+		'status',
+		'wearer',
+		'inCombat'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
@@ -35,6 +37,16 @@ CGStatusAppliedEvent class >> confirmed: aStatus from: anActor target: aTarget a
 		cause: anEffect) initializeStatus: aStatus
 ]
 
+{ #category : 'instance creation' }
+CGStatusAppliedEvent class >> confirmed: aStatus from: anActor target: aTarget at: aTime wearer: theWearer inCombat: aBoolean cause: anEffect [
+	^ (self
+		confirmed: aStatus
+		from: anActor
+		target: aTarget
+		at: aTime
+		cause: anEffect) initializeWearer: theWearer inCombat: aBoolean
+]
+
 { #category : 'confirmation' }
 CGStatusAppliedEvent >> confirmationTarget [
 	^ self target
@@ -43,11 +55,22 @@ CGStatusAppliedEvent >> confirmationTarget [
 { #category : 'facts' }
 CGStatusAppliedEvent >> factAt: aName [
 	aName == #status ifTrue: [ ^ status ].
+	aName == #wearer ifTrue: [ ^ wearer ].
+	aName == #inCombat ifTrue: [ ^ inCombat ].
 	^ super factAt: aName
 ]
 
 { #category : 'initialization' }
 CGStatusAppliedEvent >> initializeStatus: aStatus [
 	status := aStatus.
+	^ self
+]
+
+{ #category : 'initialization' }
+CGStatusAppliedEvent >> initializeWearer: anActor inCombat: aBoolean [
+	(wearer isNil and: [ anActor notNil and: [ #(true false) includes: aBoolean ] ])
+		ifFalse: [ self error: 'Expected the wearer and confirmed combat state' ].
+	wearer := anActor.
+	inCombat := aBoolean.
 	^ self
 ]

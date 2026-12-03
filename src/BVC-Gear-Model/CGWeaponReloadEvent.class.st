@@ -146,7 +146,7 @@ CGWeaponReloadEvent >> validatedReloadFact: aName value: aValue [
 	aName == #wearer
 		ifTrue: [ aValue ifNil: [ self error: 'Expected the wearer on reload' ].
 			^ aValue ].
-	(aName == #viaParkour and: [ #(true false) includes: aValue ])
-		ifTrue: [ ^ aValue ].
+	((#(viaParkour inCombat) includes: aName)
+		and: [ #(true false) includes: aValue ]) ifTrue: [ ^ aValue ].
 	self error: 'Invalid confirmed reload fact'
 ]
