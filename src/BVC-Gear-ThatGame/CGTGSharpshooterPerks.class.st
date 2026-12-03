@@ -53,10 +53,18 @@ CGTGSharpshooterPerks >> sharpshooterDigitalScopePerk [
 { #category : 'catalog definitions' }
 CGTGSharpshooterPerks >> sharpshooterEmergencyCleansePerk [
 	<specializationPerkDefinition>
-	^ self
+	^ (self
 		perkNamed: 'Emergency Cleanse'
 		category: #armorKit
-		comment: 'Armor kits repair 100%, remove status effects and increases resistance / to bleed, posion, and burn for 20s.'
+		comment: 'Armor kits repair 100%, remove status effects and increases resistance / to bleed, posion, and burn for 20s.')
+		addGameplayRule: #sharpshooterEmergencyCleansePerkRule;
+		yourself
+]
+
+{ #category : 'catalog definitions' }
+CGTGSharpshooterPerks >> sharpshooterEmergencyCleansePerkRule [
+	<gameplayRuleDefinition>
+	^ CGTGEmergencyCleanseRule new
 ]
 
 { #category : 'catalog definitions' }

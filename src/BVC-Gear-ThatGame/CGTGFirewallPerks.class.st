@@ -49,10 +49,18 @@ CGTGFirewallPerks >> firewallEnrichedMagnesiumFormulaPerkRule [
 { #category : 'catalog definitions' }
 CGTGFirewallPerks >> firewallExtracellularMatrixMeshPerk [
 	<specializationPerkDefinition>
-	^ self
+	^ (self
 		perkNamed: 'Extracellular Matrix Mesh'
 		category: #armorKit
-		comment: 'Your armor kit recovers 200% armor and 200% health over 10 seconds.'
+		comment: 'Your armor kit recovers 200% armor and 200% health over 10 seconds.')
+		addGameplayRule: #firewallExtracellularMatrixMeshPerkRule;
+		yourself
+]
+
+{ #category : 'catalog definitions' }
+CGTGFirewallPerks >> firewallExtracellularMatrixMeshPerkRule [
+	<gameplayRuleDefinition>
+	^ CGTGExtracellularMatrixMeshRule new
 ]
 
 { #category : 'catalog definitions' }

@@ -17,6 +17,11 @@ CGArmorRepair class >> fraction: aFraction durationSeconds: seconds [
 	^ self new initializeFraction: aFraction durationSeconds: seconds
 ]
 
+{ #category : 'instance creation' }
+CGArmorRepair class >> instantFraction: aFraction [
+	^ self new initializeInstantFraction: aFraction
+]
+
 { #category : 'accessing' }
 CGArmorRepair >> durationSeconds [
 	^ durationSeconds
@@ -36,5 +41,16 @@ CGArmorRepair >> initializeFraction: aFraction durationSeconds: seconds [
 		ifFalse: [ self error: 'An armor repair needs a positive fraction and duration' ].
 	fraction := aFraction.
 	durationSeconds := seconds.
+	^ self
+]
+
+{ #category : 'initialization' }
+CGArmorRepair >> initializeInstantFraction: aFraction [
+	fraction ifNotNil: [ self error: 'The armor repair is already configured' ].
+	CGAttributeValue validateMagnitude: aFraction.
+	aFraction <= 0
+		ifTrue: [ self error: 'An armor repair needs a positive fraction' ].
+	fraction := aFraction.
+	durationSeconds := 0.
 	^ self
 ]

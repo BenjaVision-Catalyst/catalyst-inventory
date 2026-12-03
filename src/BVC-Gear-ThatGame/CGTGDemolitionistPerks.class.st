@@ -193,10 +193,23 @@ CGTGDemolitionistPerks >> demolitionistSmallLaserPointerPerk [
 { #category : 'catalog definitions' }
 CGTGDemolitionistPerks >> demolitionistStimulantPatchPerk [
 	<specializationPerkDefinition>
-	^ self
+	^ (self
 		perkNamed: 'Stimulant Patch'
 		category: #armorKit
-		comment: 'Armor kits repair 100% damage and boost weapon handling by 30% for 15s.'
+		comment: 'Armor kits repair 100% damage and boost weapon handling by 30% for 15s.')
+		addGameplayRule: #demolitionistStimulantPatchPerkRule;
+		yourself
+]
+
+{ #category : 'catalog definitions' }
+CGTGDemolitionistPerks >> demolitionistStimulantPatchPerkRule [
+	<gameplayRuleSpec>
+	^ CGGameplayRuleSpec
+		references: #(weaponHandling)
+		build: [ :handling | 
+			CGTGStimulantPatchRule new
+				weaponHandling: handling;
+				yourself ]
 ]
 
 { #category : 'catalog definitions' }

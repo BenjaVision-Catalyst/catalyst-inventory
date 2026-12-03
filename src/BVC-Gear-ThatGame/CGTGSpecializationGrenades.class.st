@@ -81,6 +81,7 @@ CGTGSpecializationGrenades >> grenadeNamed: aLabel comment: aComment requires: a
 		label: aLabel;
 		comment: aComment;
 		type: #specializationGrenade;
+		addGameplayRule: #specializationGrenadeEffects;
 		requiredSpecialization: aSpecialization;
 		yourself
 ]
@@ -126,4 +127,10 @@ CGTGSpecializationGrenades >> specializationGrenade [
 		typeClass: CGGrenadeType;
 		label: 'Specialization Grenade';
 		yourself
+]
+
+{ #category : 'catalog definitions' }
+CGTGSpecializationGrenades >> specializationGrenadeEffects [
+	<gameplayRuleDefinition>
+	^ CGTGSpecializationGrenadeRule new
 ]

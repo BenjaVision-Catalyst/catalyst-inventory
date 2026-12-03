@@ -18,6 +18,11 @@ CGGrenade class >> itemTypeClass [
 	^ CGGrenadeType
 ]
 
+{ #category : 'testing' }
+CGGrenade >> acceptsImpactKind: aKind [
+	^ targetKind == #anyTarget or: [ targetKind == aKind ]
+]
+
 { #category : 'accessing' }
 CGGrenade >> damages [
 	^ damages

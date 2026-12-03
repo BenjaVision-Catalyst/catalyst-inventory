@@ -3820,3 +3820,39 @@ new accrual window.
 
 Clean GT verification passes 538 Development tests and finds the three
 ordinary and 12 signature ammunition perks.
+
+## Specialization armor kits and grenades
+
+The six selected armor kit perks now generate their documented repair,
+status and timed effects when the host confirms kit use. The build exposes
+the selected armor kit perk so the host can choose the specialized effect
+path and apply the returned effects.
+
+| Armor kit perk | Effect | Workbook |
+| --- | --- | --- |
+| Emergency Cleanse | Full instant armor repair, status cleanse and 20 seconds of bleed, poison and burn resistance | `Specializations!G4:H4` |
+| Distributed Repair | Full armor repair spread over five seconds for the wearer and party members within 20 metres | `Specializations!K4:L4` |
+| Emergency Patch | The base kit applies to the wearer and friendly skill proxies within 10 metres | `Specializations!G23:H23` |
+| Hardened Armor Kits | Full instant repair and 30% bonus armor for ten seconds | `Specializations!K23:L23` |
+| Stimulant Patch | Full instant repair and +30% Weapon Handling for 15 seconds | `Specializations!G43:H43` |
+| Extracellular Matrix Mesh | Armor and health recovery, each 200% over ten seconds | `Specializations!K43:L43` |
+
+Distributed Repair retains a full ordinary kit repair over the stated
+duration. The workbook describes a different delivery window and no reduced
+amount. Emergency Cleanse supplies the three resistance categories and
+duration. Its resistance magnitude is unspecified and uses the host's
+status resistance effect value. Repair caps are applied to the recipient's
+actual health and armor by the host.
+
+Confirmed equipped grenade impacts issue the portable status effects for
+Flashbang, Incendiary, EMP, Riot Foam and Fragmentation. EMP checks the
+confirmed electrical target kind and Riot Foam carries the three-second
+duration documented in the legacy audit. Other status durations use the
+host's standard durations. The Cluster Grenade issues secondary detonation
+resolution from the confirmed blast location. The host supplies geometry
+and damage, and confirms the secondary action with the issued effect as
+its cause. Source coordinates are `Specializations!G16:H16,K16:L16,
+G36:H36,K35:L35,G55:H55,K55:L55`.
+
+Clean GT verification covers six armor kit perks and six grenade profiles
+and passes 543 Development tests.

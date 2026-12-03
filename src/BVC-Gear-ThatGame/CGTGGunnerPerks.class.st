@@ -82,10 +82,18 @@ CGTGGunnerPerks >> gunnerGroupSignatureAmmoAcquisitionPerkRule [
 { #category : 'catalog definitions' }
 CGTGGunnerPerks >> gunnerHardenedArmorKitsPerk [
 	<specializationPerkDefinition>
-	^ self
+	^ (self
 		perkNamed: 'Hardened Armor Kits'
 		category: #armorKit
-		comment: 'Armor kits repair 100% armor and grant 30% bonus armor for 10s.'
+		comment: 'Armor kits repair 100% armor and grant 30% bonus armor for 10s.')
+		addGameplayRule: #gunnerHardenedArmorKitsPerkRule;
+		yourself
+]
+
+{ #category : 'catalog definitions' }
+CGTGGunnerPerks >> gunnerHardenedArmorKitsPerkRule [
+	<gameplayRuleDefinition>
+	^ CGTGHardenedArmorKitsRule new
 ]
 
 { #category : 'catalog definitions' }

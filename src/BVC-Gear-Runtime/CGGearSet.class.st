@@ -81,6 +81,13 @@ CGGearSet >> activationFor: anItemSet among: equipment [
 		substitutingPieces: substitutes
 ]
 
+{ #category : 'accessing' }
+CGGearSet >> activeArmorKitPerk [
+	^ self activeSpecializationPerks
+		detect: [ :perk | perk category == #armorKit ]
+		ifNone: [ nil ]
+]
+
 { #category : 'equipment' }
 CGGearSet >> activeFittingAt: aSocket in: anItem [
 	(self equippedItems anySatisfy: [ :item | item == anItem ]) ifFalse: [ ^ nil ].

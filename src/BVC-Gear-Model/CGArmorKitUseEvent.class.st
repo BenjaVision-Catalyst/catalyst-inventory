@@ -7,7 +7,9 @@ Class {
 	#instVars : [
 		'chanceSample',
 		'combatMode',
-		'gadgetTier'
+		'gadgetTier',
+		'alliedDistances',
+		'friendlyProxyDistances'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
@@ -39,6 +41,12 @@ CGArmorKitUseEvent >> factAt: aName [
 	aName == #chanceSample ifTrue: [ ^ chanceSample ].
 	aName == #combatMode ifTrue: [ ^ combatMode ].
 	aName == #gadgetTier ifTrue: [ ^ gadgetTier ].
+	aName == #alliedDistances
+		ifTrue: [ ^ (alliedDistances ifNil: [ #() ])
+				collect: [ :entry | entry key -> entry value ] ].
+	aName == #friendlyProxyDistances
+		ifTrue: [ ^ (friendlyProxyDistances ifNil: [ #() ])
+				collect: [ :entry | entry key -> entry value ] ].
 	^ super factAt: aName
 ]
 
@@ -59,5 +67,33 @@ CGArmorKitUseEvent >> initializeGadgetTier: aTier [
 	(aTier == #overcharge or: [ aTier isInteger and: [ aTier between: 0 and: 6 ] ])
 		ifFalse: [ self error: 'Expected a confirmed gadget tier or Overcharge' ].
 	gadgetTier := aTier.
+	^ self
+]
+
+{ #category : 'initialization' }
+CGArmorKitUseEvent >> snapshotDistances: someDistances [
+	| known |
+	known := IdentitySet new.
+	^ someDistances asArray
+		collect: [ :entry | 
+			| actor distance |
+			actor := entry key.
+			distance := entry value.
+			CGAttributeValue validateMagnitude: distance.
+			(actor isNil or: [ (known includes: actor) or: [ distance < 0 ] ])
+				ifTrue: [ self error: 'Expected distinct nearby recipients and nonnegative distances' ].
+			known add: actor.
+			actor -> distance ]
+]
+
+{ #category : 'configuration' }
+CGArmorKitUseEvent >> withNearbyAllies: someAllies friendlyProxies: someProxies [
+	| allies proxies |
+	(alliedDistances notNil or: [ friendlyProxyDistances notNil ])
+		ifTrue: [ self error: 'The armor kit event already has its nearby recipients' ].
+	allies := self snapshotDistances: someAllies.
+	proxies := self snapshotDistances: someProxies.
+	alliedDistances := allies.
+	friendlyProxyDistances := proxies.
 	^ self
 ]

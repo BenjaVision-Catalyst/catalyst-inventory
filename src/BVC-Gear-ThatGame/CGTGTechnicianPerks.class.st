@@ -54,10 +54,18 @@ CGTGTechnicianPerks >> technicianDismantlingPerk [
 { #category : 'catalog definitions' }
 CGTGTechnicianPerks >> technicianEmergencyPatchPerk [
 	<specializationPerkDefinition>
-	^ self
+	^ (self
 		perkNamed: 'Emergency Patch'
 		category: #armorKit
-		comment: 'Armor kit also applies to all friendly skill proxies within 10m.'
+		comment: 'Armor kit also applies to all friendly skill proxies within 10m.')
+		addGameplayRule: #technicianEmergencyPatchPerkRule;
+		yourself
+]
+
+{ #category : 'catalog definitions' }
+CGTGTechnicianPerks >> technicianEmergencyPatchPerkRule [
+	<gameplayRuleDefinition>
+	^ CGTGEmergencyPatchRule new
 ]
 
 { #category : 'catalog definitions' }

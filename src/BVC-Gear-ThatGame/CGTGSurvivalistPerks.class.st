@@ -54,10 +54,18 @@ CGTGSurvivalistPerks >> survivalistCrunchTimePerkRule [
 { #category : 'catalog definitions' }
 CGTGSurvivalistPerks >> survivalistDistributedRepairPerk [
 	<specializationPerkDefinition>
-	^ self
+	^ (self
 		perkNamed: 'Distributed Repair'
 		category: #armorKit
-		comment: 'Armor kits now repair over 5 seconds instead of instantly, but also applies to group members within 20 meters.'
+		comment: 'Armor kits now repair over 5 seconds instead of instantly, but also applies to group members within 20 meters.')
+		addGameplayRule: #survivalistDistributedRepairPerkRule;
+		yourself
+]
+
+{ #category : 'catalog definitions' }
+CGTGSurvivalistPerks >> survivalistDistributedRepairPerkRule [
+	<gameplayRuleDefinition>
+	^ CGTGDistributedRepairRule new
 ]
 
 { #category : 'catalog definitions' }
