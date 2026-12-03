@@ -57,6 +57,7 @@ ThatGameCatalog class >> definitionSources [
 		CGTGHeartbreaker new.
 		CGTGHotshot new.
 		CGTGHuntersFury new.
+		CGTGMeasuredAssembly new.
 		CGTGNamedKneepadTalents new.
 		CGTGNamedWearableStats new.
 		CGTGGearStats new.

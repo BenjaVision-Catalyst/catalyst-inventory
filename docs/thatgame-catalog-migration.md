@@ -3258,3 +3258,37 @@ Overwhelming Force. It uses the existing Confuse status and its
 host-defined duration because the source gives no disorient duration.
 The workbook's LZ and DZ availability remains a loot migration input.
 [Ubisoft PvP balance tables, p. 9](https://canopy.ubisoft.com/AssetLink/6y3a4x17720a766i5au6t0ersea7lq66.pdf#page=9)
+
+
+### Measured Assembly
+
+`Gearsets!B31:I31` and `Gearsets!A32` define the five supported
+pieces, each with a Utility core and one basic minor. The mask,
+vest and backpack have gear mod sockets. Two pieces grant 15%
+Gadget Haste in PvE and 10% in PvP. Three grant 60% Gadget Repair
+and 40% Explosive Resistance in PvE, or 50% Explosive Resistance
+in PvP. The repair bonus feeds the existing Gadget Repair calculation.
+[Ubisoft TUY8S3.1 PvP balance tables, p. 2](https://canopy.ubisoft.com/AssetLink/1t5e63ru15mk53x7w64c351lcm7661kh.pdf#page=2)
+
+Huddle counts distinct allies across the wearer's confirmed deployed
+Hives and Smart Cover. It contributes one Gadget Tier per ally
+through the existing tier rule, which caps the result at six.
+Coverage observations supply the confirmed tier before Huddle and
+are refreshed by the host when occupancy or that tier changes. A
+PvE build needs at least one ally and an effective tier of six for
+four continuous seconds. Overcharge lasts 15 seconds and can begin
+again after 40 seconds, or 25 with Hivemind. The PvP notes identify
+Overcharge as having no gameplay functionality in that mode, so
+Huddle emits no PvP Overcharge effect.
+
+Interception uses one cooldown across eligible fields. A confirmed
+mortar or hostile gadget entering a field can trigger an effect
+for the host to apply, with the entry preserved as the cause.
+The base cooldown is ten seconds, or one in PvE and five in PvP
+with Smart Cooperation. The workbook specifies a 20% recovery
+speed increase per distinct covered ally. The rule divides the base
+cooldown by `1 + (0.20 × allies)`, using the ally count when the
+interception is issued. Coverage stops contributing when the field
+ends or the set drops below four pieces. The workbook's LZ and DZ
+availability remains a loot migration input.
+[Ubisoft PvP balance tables, p. 10](https://canopy.ubisoft.com/AssetLink/6y3a4x17720a766i5au6t0ersea7lq66.pdf#page=10)
