@@ -529,3 +529,40 @@ narrower pools. The Perfect variants are distinct definitions for
 explicit selection. The migration check compares the expanded eligible
 subset across all 174 base weapons. GT tests compare expiry at cap,
 staggered expiry, reactivation, and the three Perfect stack totals.
+
+## Status weapon talents
+
+| Talent | Target status | Standard and Perfect damage bonuses | Defeats to arm | Workbook evidence |
+| --- | --- | --- | --- | --- |
+| Sadist | Bleed | 30% and 35% ordinary Weapon Damage | 4 and 3 | Weapon Talents D9 and Weapons Named + Exotics E33 (Carnage) |
+| Eyeless | Blind | 30% and 35% amplified | 4 and 3 | Weapon Talents D10 and Weapons Named + Exotics E79 |
+| Ignited and Perfectly Ignited | Burn | 25% and 30% amplified | 4 and 3 | Weapon Talents D11 and Weapons Named + Exotics E14 |
+| Flatline | Pulse | 15% and 20% amplified | 4 and 3 | Weapon Talents D19 and Weapons Named + Exotics E20 and E23 |
+| Thunder Strike | Shock | 30% and 35% amplified | 4 and 3 | Weapon Talents D21 and Weapons Named + Exotics E31 and E40 |
+| Immobilize | Ensnare | 20% and 25% amplified | 4 and 3 | Weapon Talents D25 and Weapons Named + Exotics E50 and E57 |
+| Head Scratcher | Confuse | 30% and 35% amplified | 4 and 4 | Weapon Talents D27 supplies both variants |
+
+The damage rules follow the legacy encounter calculations. Thunder
+Strike uses the legacy multiplier for the workbook's “extra damage.”
+Perfect Sadist uses Carnage's values. The Survivalist D50 has a separate
+legacy profile with a 25% bonus and remains pending with specialization
+weapons.
+
+The source leaves the ordering of damage and status application on the
+same hit unspecified. Damage uses the target status supplied by the
+host for the calculation. A confirmed hit evaluates the armed state
+before counting its defeat. A hit that spends the status and defeats
+its target starts the next count at one. The host receives an
+`applyStatus` effect linked to the hit and can confirm it with
+`statusApplied`. The source gives no duration for the armed state or
+these status applications. The rule keeps the armed state until it is
+spent in the encounter and leaves the target's status lifetime to the
+host.
+
+The seven standard talents extend the shared family pools. The 21
+curated base weapons keep their narrower pools. The seven Perfect
+talents are separate definitions available for explicit assignment.
+Pool membership was compared against the migrated subset for all 174
+base weapons. GT tests check the thresholds and damage for all variants,
+application on the next hit, separate state per carried copy and
+encounter, and the cause of the host's confirmation.

@@ -227,6 +227,9 @@ use `CGWeaponShotEvent`. Timed talents read confirmed hit facts from
 weapon and evaluates its expiry against confirmed server time.
 Stacking talents also use the headshot fact on `CGWeaponHitEvent` and the
 previous suppression fact on `CGWeaponSuppressionEvent`.
+Status talents use `CGWeaponStatContext>>targetStatuses:` for damage
+calculations and the defeat fact on `CGWeaponHitEvent` to arm a status.
+The next confirmed hit issues an `applyStatus` effect for the host.
 
 `validationErrors` lists catalog issues, and `validate` raises with the
 complete list. ThatGame revalidates at publication before sealing the

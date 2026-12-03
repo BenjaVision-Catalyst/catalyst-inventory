@@ -9,7 +9,8 @@ Class {
 		'magazineCapacity',
 		'roundsRemaining',
 		'targetingWearer',
-		'statusAffected'
+		'statusAffected',
+		'targetStatuses'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
@@ -57,6 +58,24 @@ CGWeaponStatContext >> statusAffected: answer [
 	(#(nil true false) includes: answer)
 		ifFalse: [ self error: 'A target fact must be true, false or unknown' ].
 	statusAffected := answer
+]
+
+{ #category : 'testing' }
+CGWeaponStatContext >> targetHasStatus: aStatus [
+	^ targetStatuses
+		ifNil: [ false ]
+		ifNotNil: [ :statuses | statuses includes: aStatus ]
+]
+
+{ #category : 'accessing' }
+CGWeaponStatContext >> targetStatuses: someStatuses [
+	| statuses |
+	statuses := Set new.
+	someStatuses
+		do: [ :each | 
+			each isSymbol ifFalse: [ self error: 'Expected a target status symbol' ].
+			statuses add: each ].
+	targetStatuses := statuses
 ]
 
 { #category : 'accessing' }
