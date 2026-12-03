@@ -420,7 +420,7 @@ CGTGGearStats >> healthStat [
 	<statRuleDefinition>
 	^ CGStatRuleSpec
 		attribute: #health
-		groups: #()
+		groups: #(totalHealthGroup)
 		caps: #()
 ]
 
@@ -517,5 +517,13 @@ CGTGGearStats >> totalArmourGroup [
 	<calculationGroupDefinition>
 	^ CGCalculationGroup new
 		label: 'Total Armour Bonuses';
+		yourself
+]
+
+{ #category : 'catalog building' }
+CGTGGearStats >> totalHealthGroup [
+	<calculationGroupDefinition>
+	^ CGCalculationGroup new
+		label: 'Total Health Bonuses';
 		yourself
 ]

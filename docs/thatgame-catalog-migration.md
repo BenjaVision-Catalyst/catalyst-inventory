@@ -2881,3 +2881,28 @@ Overflow cards are discarded and a newly confirmed hand replaces
 unspent shots from the preceding hand.
 [Ubisoft PvP balance tables, p. 7](https://canopy.ubisoft.com/AssetLink/6y3a4x17720a766i5au6t0ersea7lq66.pdf#page=7),
 [Ubisoft TUY8S3.2 PvP balance tables, p. 1](https://canopy.ubisoft.com/AssetLink/7nldd32j3808dc3253uf1lt2l685om77.pdf#page=1)
+
+### Aegis
+
+`Gearsets!B4:I4` defines the Armour core, the two- and three-piece
+bonuses, Stoic, Deceit, and Polyethylene Plating. The five supported
+pieces roll one 16,594–170,000 Armour core and one basic minor. The
+mask, vest, and backpack have gear mod sockets. The chest and
+backpack upgrade talents activate through actual set pieces at four.
+
+| Threshold | PvE | PvP |
+| --- | --- | --- |
+| Two pieces | 70% Health | 100% Health |
+| Three pieces | 15% Total Armour | 21% Total Armour |
+| Four pieces | 4% resistance per enemy targeting the wearer, or 5% with Polyethylene Plating | 5% resistance per enemy firing at the wearer, or 7% with Polyethylene Plating |
+
+Stoic multiplies the accumulated resistance by the workbook's
+`1.X` group multiplier. The game host supplies the group count and
+confirmed hostile actors. At four pieces, Deceit counts hostile
+actors targeting the wearer's deployed Decoy. Actor references are
+deduplicated across both lists. The workbook gives no cap or
+composition rule. Stoic multiplies incoming damage independently
+and caps its own reduction at 100% so a large group of attackers
+cannot turn damage into healing.
+[Ubisoft PvP balance tables, p. 7](https://canopy.ubisoft.com/AssetLink/6y3a4x17720a766i5au6t0ersea7lq66.pdf#page=7),
+[Ubisoft TUY8S3.2 PvP balance tables, p. 1](https://canopy.ubisoft.com/AssetLink/7nldd32j3808dc3253uf1lt2l685om77.pdf#page=1)
