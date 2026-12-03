@@ -47,7 +47,7 @@ CGWeaponHitEvent >> validateFact: aName value: aValue [
 		ifTrue: [ CGAttributeValue validateMagnitude: aValue.
 			aValue < 0 ifTrue: [ self error: 'Target distance must be nonnegative' ].
 			^ self ].
-	((#(critical defeatedTarget targetArmored) includes: aName)
+	((#(critical defeatedTarget targetArmored headshot) includes: aName)
 		and: [ #(true false) includes: aValue ])
 		ifFalse: [ self error: 'Invalid confirmed hit fact' ]
 ]

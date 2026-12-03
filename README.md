@@ -225,6 +225,8 @@ use `CGWeaponShotEvent`. Timed talents read confirmed hit facts from
 `CGWeaponHitEvent` and the pre-reload round count from
 `CGWeaponReloadEvent`. `CGGearSet` tracks each window for the carried
 weapon and evaluates its expiry against confirmed server time.
+Stacking talents also use the headshot fact on `CGWeaponHitEvent` and the
+previous suppression fact on `CGWeaponSuppressionEvent`.
 
 `validationErrors` lists catalog issues, and `validate` raises with the
 complete list. ThatGame revalidates at publication before sealing the

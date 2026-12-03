@@ -27,14 +27,18 @@ CGTGTimedWeaponTalentRule >> durationSeconds: seconds [
 	durationSeconds := seconds
 ]
 
+{ #category : 'gameplay' }
+CGTGTimedWeaponTalentRule >> matchesTrigger: anEvent origin: anOrigin [
+	^ anEvent kind == triggerKind
+		and: [ anEvent source == anOrigin
+				and: [ conditions allSatisfy: [ :condition | condition matches: anEvent ] ] ]
+]
+
 { #category : 'encounter state' }
 CGTGTimedWeaponTalentRule >> nextStateAfter: anEvent state: previousState origin: anOrigin [
-	(anEvent kind == triggerKind and: [ anEvent source == anOrigin ])
-		ifFalse: [ ^ previousState ].
+	(self matchesTrigger: anEvent origin: anOrigin) ifFalse: [ ^ previousState ].
 	(previousState notNil and: [ anEvent time < previousState ])
 		ifTrue: [ ^ previousState ].
-	(conditions allSatisfy: [ :condition | condition matches: anEvent ])
-		ifFalse: [ ^ previousState ].
 	^ anEvent time + durationSeconds
 ]
 

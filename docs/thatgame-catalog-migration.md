@@ -506,3 +506,26 @@ SMGs a distinct pool from shotguns. The 21 curated launch weapons retain
 their narrower pools. The migration check matched the expanded eligible
 subset for all 174 base weapons. GT tests cover trigger attribution, timer
 isolation between weapons and encounters, exact expiry, and reactivation.
+
+## Stacking weapon talents
+
+| Talent | Evidence and implemented behavior |
+| --- | --- |
+| Rifleman and Perfect Rifleman | Weapon Talents D29 and Weapons Named + Exotics E73. A confirmed headshot grants 10% Weapon Damage per stack up to five, or 11% per stack up to six for Perfect. Every qualifying headshot refreshes the shared five-second expiry, including at cap. |
+| Overwhelm and Perfect Overwhelm | Weapon Talents D62 and Weapons Named + Exotics E37. Confirmed suppression of an enemy that was previously unsuppressed grants 10% or 12% Weapon Damage for twelve seconds, up to four independently expiring stacks. |
+| Pumped Up and Perfect Pumped Up | Weapon Talents D68 and Weapons Named + Exotics E54. A confirmed reload grants 1.2% Weapon Damage per stack up to 25, or 6% per stack up to five for Perfect. Each stack lasts ten seconds. Both empty and partial confirmed reloads qualify in the legacy rule. |
+
+The rules contribute to ordinary Weapon Damage. At cap, Overwhelm and
+Pumped Up retain their existing expiry times, following the legacy
+interpretation of unspecified refresh and replacement behavior. Each
+expiry is exclusive, and the state belongs to the rule and carried
+weapon in the current encounter. Rifleman's triggering-hit damage
+ordering remains unspecified in the source. The window starts when
+the server confirms the headshot.
+
+The Standard talents extend the workbook-derived Rifle, Light Machine
+Gun, and Shotgun pools respectively. The 21 curated weapons keep their
+narrower pools. The Perfect variants are distinct definitions for
+explicit selection. The migration check compares the expanded eligible
+subset across all 174 base weapons. GT tests compare expiry at cap,
+staggered expiry, reactivation, and the three Perfect stack totals.

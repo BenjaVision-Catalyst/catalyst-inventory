@@ -24,7 +24,7 @@ CGTGWeaponTalentPools >> lightMachineGunTalents [
 	^ CGPoolSpec new
 		poolClass: CGTalentPool;
 		label: 'Light Machine Gun Talents';
-		members: #(optimist killer closeAndPersonal pressurePoint unhinged);
+		members: #(optimist killer closeAndPersonal pressurePoint unhinged overwhelm);
 		yourself
 ]
 
@@ -84,7 +84,7 @@ CGTGWeaponTalentPools >> rifleTalents [
 	^ CGPoolSpec new
 		poolClass: CGTalentPool;
 		label: 'Rifle Talents';
-		members: #(optimist ranger killer closeAndPersonal pressurePoint luckyShot behindYou);
+		members: #(optimist ranger killer closeAndPersonal pressurePoint rifleman luckyShot behindYou);
 		yourself
 ]
 
@@ -94,7 +94,7 @@ CGTGWeaponTalentPools >> shotgunTalents [
 	^ CGPoolSpec new
 		poolClass: CGTalentPool;
 		label: 'Shotgun Talents';
-		members: #(optimist killer closeAndPersonal pressurePoint);
+		members: #(optimist killer closeAndPersonal pressurePoint pumpedUp);
 		yourself
 ]
 
