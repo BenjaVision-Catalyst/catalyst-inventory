@@ -6,11 +6,26 @@ Class {
 	#superclass : 'CGGameplayEvent',
 	#instVars : [
 		'nearestAllyMetres',
-		'nearestEligibleGadgetMetres'
+		'nearestEligibleGadgetMetres',
+		'alliedDistances'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
 }
+
+{ #category : 'instance creation' }
+CGProximityChangedEvent class >> confirmedFor: aWearer allies: someDistances nearestEligibleGadgetMetres: gadgetDistance at: aTime [
+	| distances nearest |
+	distances := CGNearbyEnemies validatedDistances: someDistances.
+	(distances anySatisfy: [ :entry | entry key == aWearer ])
+		ifTrue: [ self error: 'Allied distances must name other actors' ].
+	nearest := distances ifNotEmpty: [ (distances collect: #value) min ].
+	^ (self
+		confirmedFor: aWearer
+		nearestAllyMetres: nearest
+		nearestEligibleGadgetMetres: gadgetDistance
+		at: aTime) initializeAlliedDistances: distances
+]
 
 { #category : 'instance creation' }
 CGProximityChangedEvent class >> confirmedFor: aWearer nearestAllyMetres: allyDistance nearestEligibleGadgetMetres: gadgetDistance at: aTime [
@@ -28,6 +43,10 @@ CGProximityChangedEvent class >> confirmedFor: aWearer nearestAllyMetres: allyDi
 CGProximityChangedEvent >> factAt: aName [
 	aName == #nearestAllyMetres ifTrue: [ ^ nearestAllyMetres ].
 	aName == #nearestEligibleGadgetMetres ifTrue: [ ^ nearestEligibleGadgetMetres ].
+	aName == #alliedDistances
+		ifTrue: [ ^ alliedDistances
+				ifNil: [ #() ]
+				ifNotNil: [ alliedDistances collect: [ :entry | entry key -> entry value ] ] ].
 	^ super factAt: aName
 ]
 
@@ -36,6 +55,12 @@ CGProximityChangedEvent >> hasEligibleCompanionWithin: metres [
 	^ (nearestAllyMetres notNil and: [ nearestAllyMetres <= metres ])
 		or: [ nearestEligibleGadgetMetres notNil
 				and: [ nearestEligibleGadgetMetres <= metres ] ]
+]
+
+{ #category : 'initialization' }
+CGProximityChangedEvent >> initializeAlliedDistances: distances [
+	alliedDistances := distances.
+	^ self
 ]
 
 { #category : 'initialization' }

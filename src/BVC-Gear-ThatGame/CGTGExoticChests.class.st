@@ -1,0 +1,80 @@
+Class {
+	#name : 'CGTGExoticChests',
+	#superclass : 'CGTGExoticWearableGear',
+	#category : 'BVC-Gear-ThatGame',
+	#package : 'BVC-Gear-ThatGame'
+}
+
+{ #category : 'catalog building' }
+CGTGExoticChests >> armoredChestNamed: aLabel talent: aTalent [
+	| piece |
+	piece := self exoticNamed: aLabel type: #chest.
+	self addArmourCoreTo: piece.
+	piece
+		addMinor: #armourRegeneration
+		minimum: 1689
+		maximum: 4925.
+	piece addTalent: aTalent.
+	^ piece
+]
+
+{ #category : 'catalog building' }
+CGTGExoticChests >> beacon [
+	<itemDefinition>
+	^ self offensiveChestNamed: 'Beacon' talent: #bond
+]
+
+{ #category : 'catalog building' }
+CGTGExoticChests >> collector [
+	<itemDefinition>
+	^ self offensiveChestNamed: 'Collector' talent: #hoarder
+]
+
+{ #category : 'catalog building' }
+CGTGExoticChests >> offensiveChestNamed: aLabel talent: aTalent [
+	| piece |
+	piece := self exoticNamed: aLabel type: #chest.
+	self addWeaponDamageCoreTo: piece.
+	piece
+		addMinor: #criticalHitChance
+		minimum: 0.012
+		maximum: 0.06.
+	piece
+		addMinor: #criticalHitDamage
+		minimum: 0.06
+		maximum: 0.12.
+	piece addTalent: aTalent.
+	^ piece
+]
+
+{ #category : 'catalog building' }
+CGTGExoticChests >> provocator [
+	<itemDefinition>
+	| piece |
+	piece := self armoredChestNamed: 'Provocator' talent: #challenger.
+	piece
+		addMinor: #hazardProtection
+		minimum: 0.05
+		maximum: 0.10.
+	^ piece
+]
+
+{ #category : 'catalog building' }
+CGTGExoticChests >> ridgewaysPride [
+	<itemDefinition>
+	^ self offensiveChestNamed: 'Ridgeway''s Pride' talent: #bleedingEdge
+]
+
+{ #category : 'catalog building' }
+CGTGExoticChests >> tardigradeArmorSystem [
+	<itemDefinition>
+	| piece |
+	piece := self
+			armoredChestNamed: 'Tardigrade Armor System'
+			talent: #ablativeNanoPlating.
+	piece
+		addMinor: #explosiveResistance
+		minimum: 0.01
+		maximum: 0.10.
+	^ piece
+]

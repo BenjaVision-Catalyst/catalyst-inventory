@@ -2637,3 +2637,71 @@ in the new cycle. Partial hit groups reset on conversion because the
 source does not say how to carry them over. The talent uses the
 workbook's Harrier Pride label. Ubisoft calls it Rebalance.
 [Ubisoft PvP balance tables, p. 20](https://canopy.ubisoft.com/AssetLink/6y3a4x17720a766i5au6t0ersea7lq66.pdf#page=20)
+
+
+## Exotic chest pieces
+
+| Gear | Workbook evidence | Talent |
+| --- | --- | --- |
+| Collector | `Gear Named + Exotics!D90,F89:K89` | Hoarder |
+| Provocator | `Gear Named + Exotics!D92,F91:K91` | Challenger |
+| Beacon | `Gear Named + Exotics!D94,F93:K93` | Bond |
+| Tardigrade Armor System | `Gear Named + Exotics!D96,F95:K95` | Ablative Nano-Plating |
+| Ridgeway's Pride | `Gear Named + Exotics!D98,F97:K97` | Bleeding Edge |
+
+Each piece has its documented core, two independently rolled minors,
+one gear-mod socket, and a fixed talent. Collector, Beacon, and
+Ridgeway use the Weapon Damage core and Critical Hit Chance and
+Damage minors. Provocator and Tardigrade use the Armour core,
+Armour Regeneration, and their respective Hazard Protection and
+Explosive Resistance minors.
+
+Hoarder contributes three grenade slots and reads the blast target
+count when calculating Grenade Damage. All extra enemies add 25
+percentage points each to the mode's grenade damage bonus. In PvE
+radius increases 50% and damage 35%. PvP uses 30% and 22%. The
+30-second recovery interval starts on a confirmed count below two.
+Each eligible tick can request one grenade. Outstanding requests
+reserve their places until inventory acknowledges them with a
+confirmed stock event. A confirmed count of two or more resets the
+timer. The workbook gives the interval and threshold. The catalog
+uses one grant per eligible tick if observations skip an interval.
+[Ubisoft PvP balance tables, p. 19](https://canopy.ubisoft.com/AssetLink/6y3a4x17720a766i5au6t0ersea7lq66.pdf#page=19)
+
+Challenger uses the distance to the enemy making the attack. PvE
+reduces that attack's damage by 25% within 20 metres. PvP reduces
+it by 20% within 14 metres. Both limits include the boundary.
+[Ubisoft PvP balance tables, p. 19](https://canopy.ubisoft.com/AssetLink/6y3a4x17720a766i5au6t0ersea7lq66.pdf#page=19)
+
+Bond gives the ally profile priority over the owned-gadget profile.
+One nearby ally enables the ally profile for the wearer and allies
+reported in the same observation. The gadget profile applies to
+the wearer. This follows the workbook wording that a nearby ally
+enables the group. A proximity report containing distances alone
+identifies the wearer for the grant. PvE uses ten metres for both
+profiles. PvP uses six metres for both and the published values for
+Critical Hit Damage, Gadget Efficiency, and Armour Regeneration Rate.
+An updated observation, a combat mode change, or a confirmed action
+following unequip can replace or revoke the grants.
+[Ubisoft PvP balance tables, p. 19](https://canopy.ubisoft.com/AssetLink/6y3a4x17720a766i5au6t0ersea7lq66.pdf#page=19)
+
+Ablative Nano-Plating grants absolute bonus armor points based on the
+wearer's maximum armor in the confirmed armor-break event. PvE uses
+80% for ten seconds and a 45-second cooldown per recipient. PvP uses
+30% for five seconds and a 30-second cooldown. A defeat with the
+active specialization's canonical signature weapon clears the
+recipient cooldowns. The model resolves this through the
+specialization's signature-weapon reference. The signature item
+rows will populate those references during specialization migration.
+[Ubisoft TUY8S3.1 PvP balance tables, p. 6](https://canopy.ubisoft.com/AssetLink/1t5e63ru15mk53x7w64c351lcm7661kh.pdf#page=6)
+
+Bleeding Edge requests the standard Bleed status on a confirmed
+weapon hit within 15 metres in PvE or 12 metres in PvP. The host
+supplies the standard Bleed duration. A confirmed enemy status
+snapshot determines the wearer's armor repair rate. For one through
+five bleeding enemies in range, PvE adds 3%, 6%, 12%, 24%, or 48%
+of maximum armor per second. PvP adds 2%, 4%, 8%, 16%, or 32%.
+Five or more count at the top published step. The armor calculation
+uses the rate through Armour Regeneration Rate, and the gear rule
+reports rate changes for the host.
+[Ubisoft TUY8S3.2 PvP balance tables, p. 7](https://canopy.ubisoft.com/AssetLink/7nldd32j3808dc3253uf1lt2l685om77.pdf#page=7)

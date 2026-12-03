@@ -47,8 +47,18 @@ CGStatContext >> damageLayer: aLayer [
 ]
 
 { #category : 'accessing' }
+CGStatContext >> distanceFromAttackingEnemy [
+	^ nil
+]
+
+{ #category : 'accessing' }
 CGStatContext >> effectiveCombatMode [
 	^ self combatMode ifNil: [ #pve ]
+]
+
+{ #category : 'accessing' }
+CGStatContext >> grenadeTargetCount [
+	^ 0
 ]
 
 { #category : 'movement facts' }
