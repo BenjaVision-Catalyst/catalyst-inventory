@@ -3444,3 +3444,54 @@ gadget after cancellation. A new deployment clears a pending reset.
 Breakage and other deployment endings follow the normal cooldown.
 The workbook's LZ and DZ availability remains a loot migration input.
 [Ubisoft PvP balance tables, p. 11](https://canopy.ubisoft.com/AssetLink/6y3a4x17720a766i5au6t0ersea7lq66.pdf#page=11)
+
+
+### Striker's Battlegear
+
+`Gearsets!B45:I45` and `Gearsets!A46` define the five supported
+pieces. Each uses a Weapon Damage core and one basic minor. Two
+pieces add 15% Weapon Handling. Three add 15% to the additive
+Rate of Fire calculation group.
+
+Each confirmed enemy hit by an equipped weapon grants one stack.
+The workbook specifies one independent multiplier whose per-stack
+increments add together. In PvE each stack contributes 0.65%,
+or 0.9% with Risk Management. The PvP table supplies 0.35% or
+0.5%. The cap is 100, or 200 with Press the Advantage. Confirmed
+server time removes one stack per second at 50 or fewer stacks,
+two through 100, and three in PvE or five in PvP above 100.
+The decay clock continues while hits are arriving. At the same
+confirmed time, decay is processed before the hit. Removing the
+chest caps the existing contribution at 100. The workbook's
+LZ and DZ availability remains a loot migration input.
+[Ubisoft TUY8S3.1 PvP balance tables, p. 5](https://canopy.ubisoft.com/AssetLink/1t5e63ru15mk53x7w64c351lcm7661kh.pdf#page=5)
+
+### System Corruption
+
+`Gearsets!B47:I47` and `Gearsets!A48:B48` define the five
+supported pieces. The mask and gloves use Weapon Damage cores.
+The vest, backpack and kneepads use Armor cores. Each item has
+one basic minor. Two pieces grant 15% Armour on Kill in PvE,
+or 12% in PvP. Three grant 40% Disrupt and 40% Pulse Resistance
+in PvE, or 50% Disrupt and 40% Pulse Resistance in PvP.
+[Ubisoft TUY8S3.1 PvP balance tables, p. 2](https://canopy.ubisoft.com/AssetLink/1t5e63ru15mk53x7w64c351lcm7661kh.pdf#page=2)
+
+The equipped build exposes Hackstep as the armor-kit replacement
+and accepts a confirmed ability event with the wearer's armor
+snapshot. It rejects ordinary kit use while Hackstep is equipped.
+The ability uses no kit charges. Confirmed use repairs 20% armor
+in PvE or 30% in PvP, limited by the missing regular armor. It hides
+the nameplate for five seconds and grants five seconds of bonus
+armor. The PvE amount is 50% or 100% with Multithreaded Execution.
+The PvP amount is 30% or 50%. Cooldown is 20 or 15 seconds in PvE
+and 18 or 14 in PvP, with Compiler Optimization supplying the
+shorter time. The recorded deadline survives a gear swap.
+
+Hackstep amplifies Weapon, Gadget, Melee, and Grenade Damage from
+the wearer's confirmed current bonus armor as a fraction of
+maximum regular armor. Each complete five-point bonus armor step
+grants 2% in PvE, up to 20%. Each complete four-point step grants
+2% in PvP, up to 26%. Damage uses the actual remaining bonus
+armor, which can come from other sources. Dark Zone and Seasonal
+Cache availability remain loot migration inputs.
+[Ubisoft TUY8S3.1 PvP balance tables, p. 6](https://canopy.ubisoft.com/AssetLink/1t5e63ru15mk53x7w64c351lcm7661kh.pdf#page=6)

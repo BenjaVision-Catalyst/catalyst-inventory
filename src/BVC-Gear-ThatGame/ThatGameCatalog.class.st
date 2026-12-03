@@ -64,6 +64,8 @@ ThatGameCatalog class >> definitionSources [
 		CGTGOrtizReficere new.
 		CGTGRefactor new.
 		CGTGRigger new.
+		CGTGStrikersBattlegear new.
+		CGTGSystemCorruption new.
 		CGTGNamedKneepadTalents new.
 		CGTGNamedWearableStats new.
 		CGTGGearStats new.

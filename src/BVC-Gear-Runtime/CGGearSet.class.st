@@ -309,6 +309,17 @@ CGGearSet >> applyConfirmedServerTime: aTime [
 	confirmedServerTime := aTime
 ]
 
+{ #category : 'gameplay' }
+CGGearSet >> armorKitReplacement [
+	self
+		gameplayRulesFor: self setActivations
+		do: [ :rule :origin | 
+			| replacement |
+			replacement := rule armorKitReplacementIn: self origin: origin.
+			replacement ifNotNil: [ ^ replacement ] ].
+	^ nil
+]
+
 { #category : 'equipment' }
 CGGearSet >> auxiliaryWeapon [
 	| weapons |
@@ -1430,6 +1441,22 @@ CGGearSet >> validateActiveSlot: aSlot [
 		ifFalse: [ self error: 'An active slot needs an eligible equipped handheld item' ]
 ]
 
+{ #category : 'validation' }
+CGGearSet >> validateArmorKitAction: anEvent [
+	| replacement snapshot |
+	replacement := self armorKitReplacement.
+	anEvent kind == #armorKitUsed
+		ifTrue: [ replacement
+				ifNotNil: [ self error: 'An equipped ability replaces the armor kit' ].
+			^ self ].
+	replacement ifNil: [ self error: 'No armor kit replacement is equipped' ].
+	(replacement remainingAt: anEvent time) > 0
+		ifTrue: [ self error: 'The armor kit replacement is on cooldown' ].
+	snapshot := anEvent factAt: #wearerArmor.
+	(snapshot notNil and: [ snapshot wearer == anEvent source ])
+		ifFalse: [ self error: 'Expected confirmed armor for the ability wearer' ]
+]
+
 { #category : 'private - gameplay' }
 CGGearSet >> validateCauseOf: anEvent [
 	| cause history |
@@ -1460,6 +1487,8 @@ CGGearSet >> validateConfirmedServerTime: aTime [
 
 { #category : 'private - progression' }
 CGGearSet >> validateConfirmedUse: anEvent [
+	(#(armorKitUsed armorKitAbilityUsed) includes: anEvent kind)
+		ifTrue: [ self validateArmorKitAction: anEvent ].
 	anEvent itemUseAmount ifNil: [ ^ self ].
 	(self equippedItems anySatisfy: [ :item | item == anEvent source ])
 		ifFalse: [ self error: 'Confirmed use needs the instance to be equipped' ].

@@ -11,7 +11,8 @@ Class {
 		'damageLayer',
 		'inCover',
 		'targetStatusSet',
-		'wearerArmor'
+		'wearerArmor',
+		'wearerBonusArmorFraction'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
@@ -180,4 +181,17 @@ CGStatContext >> wearerArmor: anArmorSnapshot [
 	(anArmorSnapshot isNil or: [ anArmorSnapshot class == CGArmorSnapshot ])
 		ifFalse: [ self error: 'Expected the wearer’s confirmed regular armor' ].
 	wearerArmor := anArmorSnapshot
+]
+
+{ #category : 'accessing' }
+CGStatContext >> wearerBonusArmorFraction [
+	^ wearerBonusArmorFraction ifNil: [ 0 ]
+]
+
+{ #category : 'accessing' }
+CGStatContext >> wearerBonusArmorFraction: aFraction [
+	CGAttributeValue validateMagnitude: aFraction.
+	aFraction < 0
+		ifTrue: [ self error: 'Expected a nonnegative wearer bonus armor fraction' ].
+	wearerBonusArmorFraction := aFraction
 ]

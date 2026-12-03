@@ -17,6 +17,11 @@ CGGameplayRule class >> validatedCopyOf: someRules [
 	^ someRules asArray copy
 ]
 
+{ #category : 'gameplay' }
+CGGameplayRule >> armorKitReplacementIn: aBuild origin: anOrigin [
+	^ nil
+]
+
 { #category : 'evaluation' }
 CGGameplayRule >> effectsFor: anEvent in: aBuild origin: anOrigin [
 	^ self subclassResponsibility
