@@ -36,6 +36,8 @@ ThatGameCatalog class >> definitionSources [
 		CGTGNamedKneepads new.
 		CGTGNamedKneepadTalents new.
 		CGTGNamedWearableStats new.
+		CGTGNamedHolsters new.
+		CGTGHolsterStats new.
 		CGTGGearStats new.
 		CGTGGearMods new.
 		CGTGStatusResistance new.

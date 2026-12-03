@@ -181,7 +181,7 @@ CGTGWeaponModStats >> meleeDamageStat [
 	<statRuleDefinition>
 	^ CGStatRuleSpec
 		attribute: #meleeDamage
-		groups: #(weaponAttachmentGroup)
+		groups: #(weaponAttachmentGroup wearableMeleeDamageGroup)
 		caps: #()
 ]
 

@@ -229,6 +229,15 @@ CGTGSharedDefinitions >> hive [
 		yourself
 ]
 
+{ #category : 'item types' }
+CGTGSharedDefinitions >> holster [
+	<itemTypeDefinition>
+	^ CGItemTypeSpec new
+		typeClass: CGGearType;
+		label: 'Holster';
+		yourself
+]
+
 { #category : 'socket interfaces' }
 CGTGSharedDefinitions >> integratedMagazine [
 	<socketInterfaceDefinition>

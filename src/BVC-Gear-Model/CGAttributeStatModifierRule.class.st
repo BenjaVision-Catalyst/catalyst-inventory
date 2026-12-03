@@ -56,6 +56,17 @@ CGAttributeStatModifierRule >> initializeFrom: aSourceAttribute to: anAttribute 
 	^ self
 ]
 
+{ #category : 'configuring' }
+CGAttributeStatModifierRule >> scope: aScope [
+	self requireCatalogDraft.
+	CGStatContribution
+		validateAttribute: attribute
+		operation: operation
+		group: group
+		scope: aScope.
+	scope := aScope
+]
+
 { #category : 'evaluating' }
 CGAttributeStatModifierRule >> statContributionsFor: aContext in: aBuild origin: anOrigin [
 	| values |

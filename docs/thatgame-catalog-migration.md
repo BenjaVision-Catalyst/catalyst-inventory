@@ -2478,3 +2478,42 @@ values, full rollable attribute limits, socket counts, and fixed talents.
 GT tests cover the named stat scopes, the two independent Chill Out
 fittings, confirmation of both talent effects, Snowfall loop prevention,
 and redirect confirmation replay rejection.
+
+## Named holsters
+
+The catalog now has a Holster equipment type. A dedicated Holster slot can
+reference that type directly, and the six named holsters generate at
+High-End with their documented brand, core and minor slots. The regular
+brand roster still follows the five slots defined by the retained
+workbook code.
+
+| Gear | Workbook evidence | Authored layout |
+| --- | --- | --- |
+| Forge | `Gear Named + Exotics!C55:K55` | Utility core, 50% Shield Health and one basic minor |
+| Ammo Dump | `Gear Named + Exotics!C56:K56` | Armour core, 10% Ammunition Capacity and two basic minors |
+| Picaros Holster | `Gear Named + Exotics!C57:K57` | Armour core, 10% Weapon Damage minor and one basic minor |
+| Spot-On | `Gear Named + Exotics!C58:K58` | Weapon Damage core, 38% Accuracy and one basic minor |
+| Salvo | `Gear Named + Exotics!C59:K59` | Weapon Damage core, 5% Rate of Fire and one basic minor |
+| Claws Out | `Gear Named + Exotics!C60:K60` | Utility core, 500% Melee Damage, one basic minor and 11% Pistol Damage |
+
+Forge resolves the workbook’s Richter & Kaiser spelling to Richter &
+Kaiser GmbH. Its health bonus applies to queries for Shield gadgets.
+Ammo Dump contributes to the reserve Ammunition Capacity calculation.
+Picaros Holster contributes Weapon Damage through the existing wearable
+damage rule despite the Armour core. Spot-On uses the documented
+1.5–15% High-End core range. The parenthetical 15–22.5% figures lack a
+tier assignment in the row and remain in the evidence for future tier
+authoring.
+
+Salvo adds its fixed Rate of Fire bonus in the same group as the
+Unit Alloys brand bonus. Claws Out uses a wearable melee multiplier of
+six at the documented value and its 11% Pistol Damage contributes
+through the existing Weapon Damage group, scoped to the canonical
+pistol type. The workbook supplies one layout per holster. The static
+bonuses use those values in both combat modes.
+
+The clean catalog comparison checks all six rows, including seven
+preset minors and seven basic roll slots. The GT tests generate each
+holster from a published catalog, equip it in the typed slot, and verify
+High-End core ceilings, reserve capacity, pistol scope and Shield scope. Acquisition annotations in column M
+remain workbook evidence for the loot migration.
