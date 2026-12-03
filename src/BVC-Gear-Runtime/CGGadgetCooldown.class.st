@@ -7,7 +7,8 @@ Class {
 	#instVars : [
 		'duration',
 		'startedAt',
-		'startEvent'
+		'startEvent',
+		'initialToken'
 	],
 	#category : 'BVC-Gear-Runtime',
 	#package : 'BVC-Gear-Runtime'
@@ -18,6 +19,14 @@ CGGadgetCooldown class >> duration: aDuration [
 	^ self new initializeDuration: aDuration
 ]
 
+{ #category : 'private - timing' }
+CGGadgetCooldown >> applyReduction: seconds at: aTime token: aToken [
+	duration := duration - seconds max: 0.
+	initialToken := aToken.
+	self startAt: aTime.
+	^ self
+]
+
 { #category : 'initialization' }
 CGGadgetCooldown >> initializeDuration: aDuration [
 	duration := aDuration.
@@ -26,13 +35,26 @@ CGGadgetCooldown >> initializeDuration: aDuration [
 
 { #category : 'testing' }
 CGGadgetCooldown >> matchesResetToken: aToken [
-	^ aToken == self or: [ aToken notNil and: [ aToken == startEvent ] ]
+	^ aToken == self or: [ aToken == self resetToken ]
+]
+
+{ #category : 'timing' }
+CGGadgetCooldown >> reducedBy: seconds at: aTime [
+	^ self copy
+		applyReduction: seconds
+		at: aTime
+		token: self resetToken
 ]
 
 { #category : 'timing' }
 CGGadgetCooldown >> remainingAt: aTime [
 	(aTime isNil or: [ startedAt isNil ]) ifTrue: [ ^ duration ].
 	^ duration - (aTime - startedAt) max: 0
+]
+
+{ #category : 'timing' }
+CGGadgetCooldown >> resetToken [
+	^ startEvent ifNil: [ initialToken ifNil: [ self ] ]
 ]
 
 { #category : 'timing' }

@@ -81,6 +81,15 @@ CGGameplayEffect class >> replaceShotStatOf: aWeapon with: contribution [
 ]
 
 { #category : 'instance creation' }
+CGGameplayEffect class >> resetGadgetCooldownOf: aGadget token: aToken [
+	^ self
+		kind: #resetGadgetCooldown
+		target: aGadget
+		value: aToken
+		confirms: #gadgetCooldownReset
+]
+
+{ #category : 'instance creation' }
 CGGameplayEffect class >> restoreMagazineRoundOf: aWeapon [
 	^ self restoreMagazineRounds: 1 to: aWeapon
 ]
@@ -130,6 +139,11 @@ CGGameplayEffect >> confirmedAt: aTime [
 		target: nil
 		at: aTime
 		cause: self
+]
+
+{ #category : 'cooldown effects' }
+CGGameplayEffect >> cooldownReductionSeconds [
+	^ nil
 ]
 
 { #category : 'accessing' }

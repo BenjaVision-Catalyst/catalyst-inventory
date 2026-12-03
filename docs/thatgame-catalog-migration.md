@@ -1975,3 +1975,45 @@ regular vests share the Standard pool. `CGTGChestTalentsTest` exercises both
 variants and modes, including confirmed swaps, cap and expiry boundaries, and
 the two damage directions for Glass Cannon. The remaining chest and backpack
 talents and their named pieces still need migration.
+
+## Chest talents triggered by confirmed actions
+
+| Talents | Workbook evidence | Named vest |
+| --- | --- | --- |
+| Focus and Perfect Focus | `Gear Talents!D5:K5`, `Gear Named + Exotics!D43:G43` | Pristine Example, Airaldi Holdings |
+| Spark and Perfect Spark | `Gear Talents!D6:K6`, `Gear Named + Exotics!D37:G37` | Door-Kicker’s Knock, Grupo Sombra S.A. |
+| Unbreakable and Perfect Unbreakable | `Gear Talents!D14:K14`, `Gear Named + Exotics!D35:G35` and the retained PvP reconciliation | Zero F’s, Badger Tuff |
+| Skilled and Perfectly Skilled | `Gear Talents!D21:K21`, `Gear Named + Exotics!D38:G38` | Caesar's Guard, Empress International |
+| Tag Team | `Gear Talents!D22:K22`, including the unchanged PvP profile and absence of a Perfect variant | Standard only |
+| Trauma and Perfect Trauma | `Gear Talents!D23:K23`, `Gear Named + Exotics!D40:G40` | Cherished, Habsburg Guard |
+
+The six Standard talents join the shared pool used by all 37 regular brand
+vests. The named vests retain their fixed Perfect talents, High-End tier and
+usual minor and gear-mod slots. Caesar's Guard has a fixed Utility core.
+
+Focus uses full elapsed seconds in uninterrupted scoped aim at 8× or higher.
+The confirmed aim change or weapon swap clears the relevant ramp. Spark
+applies only to enemy damage from an equipped gadget and preserves its
+original expiry on repeated hits. Both contributions use the Total Weapon
+Damage group.
+
+Unbreakable uses the retained resolved PvP profile of 20% or 35% maximum armor,
+on a shared 30-second cooldown. The host supplies the wearer's maximum armor
+on confirmed depletion and settles the issued repair. Trauma requires a head
+or specifically confirmed chest hit, so the older generic body-hit fact
+doesn't imply Bleed. Blind and Bleed recharge independently. Status duration
+and Bleed damage remain the host's responsibility.
+
+Skilled takes the server's recorded chance sample on confirmed gadget defeat.
+A sample equal to the chance does not trigger a reset. A successful roll with
+no active cooldown banks one reset for the next positive cooldown. Tag Team
+replaces the mark with the most recently damaged enemy, and a qualifying
+weapon hit consumes it only when a gadget is cooling. The four-second
+cooldown begins when the mark is consumed. The host confirms each issued
+cooldown effect. Pending reductions can compose on the same cooldown and
+a stale effect leaves a later cooldown intact.
+
+The clean catalog check compares the five named vest rows to the workbook.
+`CGTGTriggeredChestTalentsTest` tests both modes on the same server timeline
+and exercises mark replacement, reduction composition, stale confirmations,
+and the one-reset bank.

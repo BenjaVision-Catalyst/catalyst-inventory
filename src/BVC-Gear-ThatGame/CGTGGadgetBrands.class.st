@@ -30,7 +30,7 @@ CGTGGadgetBrands >> alpsSummit [
 CGTGGadgetBrands >> brandNamed: aLabel [
 	^ self
 		brandNamed: aLabel
-		configureCore: [ :piece | piece addFixed: #utility magnitude: 1 ]
+		configureCore: [ :piece | self addUtilityCoreTo: piece ]
 ]
 
 { #category : 'brand sets' }

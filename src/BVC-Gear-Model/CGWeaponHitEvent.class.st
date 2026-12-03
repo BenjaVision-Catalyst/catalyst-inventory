@@ -136,8 +136,8 @@ CGWeaponHitEvent >> validateFact: aName value: aValue [
 				ifFalse: [ self error: 'Expected PvE or PvP for a confirmed hit' ].
 			^ self ].
 	aName == #hitZone
-		ifTrue: [ (#(head body leg) includes: aValue)
-				ifFalse: [ self error: 'Expected a head, body or leg hit zone' ].
+		ifTrue: [ (#(head chest body leg) includes: aValue)
+				ifFalse: [ self error: 'Expected a head, chest, body or leg hit zone' ].
 			^ self ].
 	(#(damage weaponDamage) includes: aName)
 		ifTrue: [ CGAttributeValue validateMagnitude: aValue.

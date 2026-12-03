@@ -417,6 +417,15 @@ CGGearSet >> confirmedServerTime [
 	^ history ifEmpty: [ nil ] ifNotEmpty: [ history last event time ]
 ]
 
+{ #category : 'gadgets' }
+CGGearSet >> coolingGadgetsAt: aTime [
+	^ self equippedItems
+		select: [ :item | 
+			(self gadgetCooldownRemainingFor: item at: aTime)
+				ifNil: [ false ]
+				ifNotNil: [ :remaining | remaining > 0 ] ]
+]
+
 { #category : 'gadget deployment' }
 CGGearSet >> currentGadgetCooldownFor: aGadget [
 	^ self gadgetCooldowns at: aGadget ifAbsent: [ nil ]
@@ -556,6 +565,19 @@ CGGearSet >> fittedMagazineCapacityFor: aWeapon rule: aStatRule [
 ]
 
 { #category : 'private - cooldowns' }
+CGGearSet >> gadgetCooldownAfterReduction: anEvent [
+	| cause timer seconds |
+	cause := anEvent cause.
+	seconds := cause ifNotNil: #cooldownReductionSeconds.
+	(cause notNil
+		and: [ cause kind == #reduceGadgetCooldown and: [ seconds notNil ] ])
+		ifFalse: [ self error: 'A confirmed cooldown reduction needs an issued reduction effect' ].
+	timer := self currentGadgetCooldownFor: anEvent source.
+	(timer notNil and: [ timer matchesResetToken: cause value ]) ifFalse: [ ^ nil ].
+	^ timer reducedBy: seconds at: anEvent time
+]
+
+{ #category : 'private - cooldowns' }
 CGGearSet >> gadgetCooldownAfterReset: anEvent [
 	| cause cooldown |
 	cause := anEvent cause.
@@ -569,6 +591,8 @@ CGGearSet >> gadgetCooldownAfterReset: anEvent [
 { #category : 'private - gadgets' }
 CGGearSet >> gadgetCooldownForEvent: anEvent [
 	| remaining |
+	anEvent kind == #gadgetCooldownReduced
+		ifTrue: [ ^ self gadgetCooldownAfterReduction: anEvent ].
 	anEvent kind == #gadgetCooldownReset
 		ifTrue: [ ^ self gadgetCooldownAfterReset: anEvent ].
 	(#(gadgetDeployed gadgetCooldownStarted) includes: anEvent kind)

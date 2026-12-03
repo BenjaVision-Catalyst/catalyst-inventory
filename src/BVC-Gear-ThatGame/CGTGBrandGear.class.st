@@ -17,6 +17,11 @@ CGTGBrandGear >> addArmourCoreTo: aPiece [
 ]
 
 { #category : 'gear core' }
+CGTGBrandGear >> addUtilityCoreTo: aPiece [
+	aPiece addFixed: #utility magnitude: 1
+]
+
+{ #category : 'gear core' }
 CGTGBrandGear >> addWeaponDamageCoreTo: aPiece [
 	aPiece
 		addMajor: #weaponDamageBonus

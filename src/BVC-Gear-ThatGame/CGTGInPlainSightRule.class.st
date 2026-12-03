@@ -63,7 +63,9 @@ CGTGInPlainSightRule >> effectsFor: anEvent in: aBuild origin: aWeapon [
 	(aBuild isGadgetDeployed: decoy) ifTrue: [ ^ #() ].
 	(aBuild gadgetCooldownRemainingFor: decoy at: anEvent time) = 0
 		ifTrue: [ ^ #() ].
-	^ {self resetDecoy: decoy token: (aBuild currentGadgetCooldownFor: decoy)}
+	^ {self
+			resetDecoy: decoy
+			token: (aBuild currentGadgetCooldownFor: decoy) resetToken}
 ]
 
 { #category : 'private' }
@@ -103,11 +105,7 @@ CGTGInPlainSightRule >> receivesEventsWhileUnequipped [
 
 { #category : 'private' }
 CGTGInPlainSightRule >> resetDecoy: aDecoy token: anObject [
-	^ CGGameplayEffect
-		kind: #resetGadgetCooldown
-		target: aDecoy
-		value: anObject
-		confirms: #gadgetCooldownReset
+	^ CGGameplayEffect resetGadgetCooldownOf: aDecoy token: anObject
 ]
 
 { #category : 'private' }

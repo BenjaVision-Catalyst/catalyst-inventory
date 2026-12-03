@@ -9,6 +9,30 @@ Class {
 }
 
 { #category : 'named vests' }
+CGTGNamedVests >> caesarsGuard [
+	<itemDefinition>
+	| piece |
+	piece := self
+			vestNamed: 'Caesar''s Guard'
+			brand: #empressInternational
+			talent: #perfectlySkilled.
+	self addUtilityCoreTo: piece.
+	^ piece
+]
+
+{ #category : 'named vests' }
+CGTGNamedVests >> cherished [
+	<itemDefinition>
+	| piece |
+	piece := self
+			vestNamed: 'Cherished'
+			brand: #habsburgGuard
+			talent: #perfectTrauma.
+	self addArmourCoreTo: piece.
+	^ piece
+]
+
+{ #category : 'named vests' }
 CGTGNamedVests >> closer [
 	<itemDefinition>
 	| piece |
@@ -21,6 +45,18 @@ CGTGNamedVests >> closer [
 ]
 
 { #category : 'named vests' }
+CGTGNamedVests >> doorKickersKnock [
+	<itemDefinition>
+	| piece |
+	piece := self
+			vestNamed: 'Door-Kicker’s Knock'
+			brand: #grupoSombra
+			talent: #perfectSpark.
+	self addWeaponDamageCoreTo: piece.
+	^ piece
+]
+
+{ #category : 'named vests' }
 CGTGNamedVests >> equalizer [
 	<itemDefinition>
 	| piece |
@@ -28,6 +64,18 @@ CGTGNamedVests >> equalizer [
 			vestNamed: 'Equalizer'
 			brand: #unitAlloys
 			talent: #perfectObliterate.
+	self addWeaponDamageCoreTo: piece.
+	^ piece
+]
+
+{ #category : 'named vests' }
+CGTGNamedVests >> pristineExample [
+	<itemDefinition>
+	| piece |
+	piece := self
+			vestNamed: 'Pristine Example'
+			brand: #airaldiHoldings
+			talent: #perfectFocus.
 	self addWeaponDamageCoreTo: piece.
 	^ piece
 ]
@@ -76,4 +124,16 @@ CGTGNamedVests >> vestNamed: aLabel brand: aBrand talent: aTalent [
 		allowedTiers: {CGItemTier highEnd};
 		addTalent: aTalent;
 		yourself
+]
+
+{ #category : 'named vests' }
+CGTGNamedVests >> zeroFs [
+	<itemDefinition>
+	| piece |
+	piece := self
+			vestNamed: 'Zero F’s'
+			brand: #badgerTuff
+			talent: #perfectUnbreakable.
+	self addArmourCoreTo: piece.
+	^ piece
 ]
