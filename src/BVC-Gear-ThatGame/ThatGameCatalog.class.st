@@ -54,6 +54,7 @@ ThatGameCatalog class >> definitionSources [
 		CGTGFoundryBulwark new.
 		CGTGFutureInitiative new.
 		CGTGHardWired new.
+		CGTGHeartbreaker new.
 		CGTGNamedKneepadTalents new.
 		CGTGNamedWearableStats new.
 		CGTGGearStats new.

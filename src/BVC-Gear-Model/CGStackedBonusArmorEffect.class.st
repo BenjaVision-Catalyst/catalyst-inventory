@@ -24,6 +24,14 @@ CGStackedBonusArmorEffect class >> on: anActor capacity: maximumPoints adding: n
 		duration: duration
 ]
 
+{ #category : 'instance creation' }
+CGStackedBonusArmorEffect class >> removeFrom: anActor [
+	^ (self
+		kind: #removeStackedBonusArmor
+		target: anActor
+		value: 0) initializeRemovedArmor
+]
+
 { #category : 'accessing' }
 CGStackedBonusArmorEffect >> addedArmorPoints [
 	^ addedArmorPoints
@@ -39,6 +47,13 @@ CGStackedBonusArmorEffect >> initializeAddedArmor: newPoints stacks: count durat
 	addedArmorPoints := newPoints.
 	stackCount := count.
 	^ self initializeDurationSeconds: duration
+]
+
+{ #category : 'initialization' }
+CGStackedBonusArmorEffect >> initializeRemovedArmor [
+	addedArmorPoints := 0.
+	stackCount := 0.
+	^ self
 ]
 
 { #category : 'accessing' }

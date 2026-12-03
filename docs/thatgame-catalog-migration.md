@@ -3178,3 +3178,29 @@ there is no eligible cooling alternate. A reduction carries the
 active cooldown token so a delayed confirmation cannot shorten a
 different cooldown.
 [Ubisoft PvP balance tables, p. 9](https://canopy.ubisoft.com/AssetLink/6y3a4x17720a766i5au6t0ersea7lq66.pdf#page=9)
+
+
+### Heartbreaker
+
+`Gearsets!B25:I25` and `Gearsets!A26` define the five supported
+Heartbreaker pieces, the Armor core, the weapon-type bonuses and
+the damage multiplier. Each piece uses the shared classified Armor
+layout, including the basic minor slot and sockets on mask, vest
+and backpack. Two pieces add 15% Weapon Damage for either Assault
+Rifles or LMGs. Three add 15% Weapon Handling. Four activate
+Heartstopper. The workbook gives the PvE profile. The published PvP
+table supplies the 0.6% damage and armor rates and the 1.4% Cold
+armor rate. Max BPM raises the stack cap from 50 to 100 in both modes.
+[Ubisoft PvP balance tables, p. 9](https://canopy.ubisoft.com/AssetLink/6y3a4x17720a766i5au6t0ersea7lq66.pdf#page=9)
+
+A confirmed weapon headshot causes a five-second Pulse. A hit must
+observe Pulse on its target before the hit to award a stack. The
+five-second stack window refreshes on qualifying hits. The decay clock
+begins with the first stack and removes two stacks per confirmed
+second even when a hit refreshes the window. Damage uses one
+independent multiplier, with the per-stack contributions added
+together. The host applies only the new stack's bonus armor against
+the confirmed maximum armor, and receives a revised capacity after
+decay or an upgrade change. It removes Heartstopper's remaining
+bonus armor when the stacks expire or the set drops below four pieces.
+The source row's LZ and DZ availability remains a loot migration input.
