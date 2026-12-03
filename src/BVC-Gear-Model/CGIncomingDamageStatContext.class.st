@@ -2,7 +2,8 @@ Class {
 	#name : 'CGIncomingDamageStatContext',
 	#superclass : 'CGStatContext',
 	#instVars : [
-		'distanceFromAttackingEnemy'
+		'distanceFromAttackingEnemy',
+		'attackingActor'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
@@ -13,6 +14,16 @@ CGIncomingDamageStatContext class >> recipient: aRecipient enemyDistanceMetres: 
 	^ (self sourceItem: nil recipient: aRecipient)
 		distanceFromAttackingEnemy: distance;
 		yourself
+]
+
+{ #category : 'accessing' }
+CGIncomingDamageStatContext >> attackingActor [
+	^ attackingActor
+]
+
+{ #category : 'accessing' }
+CGIncomingDamageStatContext >> attackingActor: anActor [
+	attackingActor := anActor
 ]
 
 { #category : 'accessing' }

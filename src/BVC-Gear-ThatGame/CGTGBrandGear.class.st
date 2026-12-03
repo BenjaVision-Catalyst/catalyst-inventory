@@ -25,6 +25,15 @@ CGTGBrandGear >> addBasicMinorTo: aPiece excluding: anAttributeName [
 		excludingMajor: true
 ]
 
+{ #category : 'catalog building' }
+CGTGBrandGear >> addMinorFrom: aPool allowing: someAttributes to: aPiece [
+	aPiece
+		addMinorPool: aPool
+		maximums: (self minorAttributeMaximums
+				select: [ :entry | someAttributes includes: entry key ])
+		excludingMajor: true
+]
+
 { #category : 'gear core' }
 CGTGBrandGear >> addUtilityCoreTo: aPiece [
 	aPiece addFixed: #utility magnitude: 1
@@ -87,6 +96,21 @@ CGTGBrandGear >> gearCoreAttributes [
 		yourself
 ]
 
+{ #category : 'catalog building' }
+CGTGBrandGear >> gearDefensiveMinorAttributeNames [
+	^ #(armourRegeneration explosiveResistance hazardProtection health)
+]
+
+{ #category : 'catalog building' }
+CGTGBrandGear >> gearDefensiveMinorAttributes [
+	<poolDefinition>
+	^ CGPoolSpec new
+		poolClass: CGAttributePool;
+		label: 'Gear Defensive Minor Attributes';
+		members: self gearDefensiveMinorAttributeNames;
+		yourself
+]
+
 { #category : 'attributes' }
 CGTGBrandGear >> gearMinorAttributes [
 	<poolDefinition>
@@ -126,6 +150,21 @@ CGTGBrandGear >> gearNamed: aLabel type: aTypeName withModSocket: hasModSocket [
 	#(gearArmourRule gearArmourRegenerationRule gearCriticalHitChanceRule gearCriticalHitDamageRule gearExplosiveResistanceRule gearHazardProtectionRule gearHeadshotDamageRule gearHealthRule gearGadgetHasteRule gearStatusEffectsRule gearWeaponHandlingRule gearGadgetDamageBonusRule gearGadgetRepairBonusRule gearUtilityRule gearWeaponDamageBonusRule)
 		do: [ :rule | piece addGameplayRule: rule ].
 	^ piece
+]
+
+{ #category : 'catalog building' }
+CGTGBrandGear >> gearOffensiveMinorAttributeNames [
+	^ #(criticalHitChance criticalHitDamage headshotDamage weaponHandling)
+]
+
+{ #category : 'catalog building' }
+CGTGBrandGear >> gearOffensiveMinorAttributes [
+	<poolDefinition>
+	^ CGPoolSpec new
+		poolClass: CGAttributePool;
+		label: 'Gear Offensive Minor Attributes';
+		members: self gearOffensiveMinorAttributeNames;
+		yourself
 ]
 
 { #category : 'attributes' }

@@ -26,6 +26,7 @@ CGCoverMoveCompletedEvent class >> confirmedWithArmor: anArmorSnapshot nearestEn
 
 { #category : 'facts' }
 CGCoverMoveCompletedEvent >> factAt: aName [
+	aName == #traversalAction ifTrue: [ ^ #coverToCover ].
 	aName == #completedCoverMove ifTrue: [ ^ true ].
 	aName == #wearerArmor ifTrue: [ ^ armor ].
 	aName == #nearestEnemyMetres ifTrue: [ ^ nearestEnemyMetres ].

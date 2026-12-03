@@ -2767,3 +2767,76 @@ Iron Grip multiplies the weapon's recoil penalty by one half while
 hip-firing or blind-firing from cover in PvE. In PvP it grants 20%
 Weapon Handling.
 [Ubisoft TUY8S3.2 PvP balance tables, p. 3](https://canopy.ubisoft.com/AssetLink/7nldd32j3808dc3253uf1lt2l685om77.pdf#page=3)
+
+## Exotic kneepads
+
+| Item | Fixed talent | Workbook cells |
+| --- | --- | --- |
+| Sawyer's Kneepads | Stand Your Ground | `Gear Named + Exotics!F121:K121` |
+| Acosta Kneepads | Escape Plan | `Gear Named + Exotics!F123:K123` |
+| Blacklisters | Ostracize | `Gear Named + Exotics!F125:K125` |
+| Nurse's Kneepads | Impervious | `Gear Named + Exotics!F127:K127` |
+| NinjaBike Messenger Kneepads | Parkour! | `Gear Named + Exotics!F129:K129` |
+
+Sawyer's and Acosta Kneepads have an Armour core with bounds of
+16,594–170,000. Sawyer's roll 1–10% Explosive Resistance and
+8,405–18,935 Health. Acosta draws one minor from the shared offensive
+pool and one from the shared defensive pool. Those pools use the
+offensive and defensive entries from the basic gear attributes and
+their existing maxima. The three remaining pieces have 1.5–15%
+Weapon Damage Bonus, 1.2–6% Critical Hit Chance, and 6–12% Critical
+Hit Damage. Each has one fixed talent and zero sockets. All five are
+Exotic and have no set membership.
+
+Stand Your Ground calculates stacks from full confirmed stationary
+seconds and uses the Total Weapon Damage group. The workbook clears
+stacks after ten seconds of motion. The published table also describes
+gradual decay, implemented here as one stack lost per full second of
+motion. Stopping early resumes from the surviving stacks. The host
+consults Explosive Stagger Resistance for ordinary explosions. The
+workbook identifies the Morozova mortar as a scripted exception to
+that protection.
+[Ubisoft balance tables, p. 23](https://canopy.ubisoft.com/AssetLink/6y3a4x17720a766i5au6t0ersea7lq66.pdf#page=23)
+
+Escape Plan uses confirmed traversal, motion and incoming status
+application. The five-second stationary threshold triggers once per
+stationary interval. The speed bonus lasts five seconds after it
+triggers even if the wearer resumes moving. The strongest active
+internal speed bonus applies and caps at 20%. Another active movement
+speed bonus suppresses the PvE speed effect. The published PvP change
+replaces the timed speed bonuses with 6% flat Movement Speed. The
+30% PvP status movement penalty reduction is carried forward from the
+previous profile and the legacy audit. The updated PvP speed cell
+does not restate that penalty reduction.
+[Ubisoft balance tables, p. 22](https://canopy.ubisoft.com/AssetLink/6y3a4x17720a766i5au6t0ersea7lq66.pdf#page=22),
+[Ubisoft TUY8S3.2 PvP balance tables, p. 3](https://canopy.ubisoft.com/AssetLink/7nldd32j3808dc3253uf1lt2l685om77.pdf#page=3)
+
+Ostracize uses the confirmed hostile roster and the actual attacking
+actor for incoming damage. The first qualifying hit creates the mark.
+A hit on a different target leaves the active mark in place. A defeat,
+expiry, or roster change leaving one hostile can clear it. The legacy
+audit interprets 600% as additional damage, so incoming damage from
+the marked actor uses a 7× multiplier in PvE and 3.2× in PvP. Outgoing
+damage to other active hostiles uses 1.20× in PvE and 1.22× in PvP.
+[Ubisoft balance tables, p. 22](https://canopy.ubisoft.com/AssetLink/6y3a4x17720a766i5au6t0ersea7lq66.pdf#page=22)
+
+Impervious issues 40% Hazard Protection for the wearer and each
+eligible ally in the confirmed proximity snapshot. The range includes
+ten metres in PvE and 30 metres in PvP. Each grant is replaced or
+revoked when the recipient list changes. Allies enter the snapshot
+with authoritative actor references and confirmed distances.
+[Ubisoft TUY8S3.1 PvP balance tables, p. 6](https://canopy.ubisoft.com/AssetLink/1t5e63ru15mk53x7w64c351lcm7661kh.pdf#page=6)
+
+Parkour! uses confirmed vault or cover-to-cover completion. The host
+confirms the reload with observed magazine facts. The reload retains
+the traversal as its cause and carries the Parkour fact that exempts
+Backfire from self-Bleed. The typed traversal carries the drawn weapon,
+so only that instance reloads. A cover completion reported through the
+existing cover event can infer a drawn weapon when exactly one weapon
+is active. A confirmed armor snapshot provides the wearer's maximum
+armor for the bonus. PvE uses 25% for five seconds and PvP uses 30%
+for three seconds.
+[Ubisoft balance tables, p. 22](https://canopy.ubisoft.com/AssetLink/6y3a4x17720a766i5au6t0ersea7lq66.pdf#page=22)
+
+All 85 named and Exotic wearable rows in scope now resolve to
+ThatGame definitions. The 12 holster rows are excluded.

@@ -23,6 +23,11 @@ CGStatContext class >> sourceItem: anItem recipient: aRecipient [
 ]
 
 { #category : 'accessing' }
+CGStatContext >> attackingActor [
+	^ nil
+]
+
+{ #category : 'accessing' }
 CGStatContext >> combatMode [
 	^ combatMode
 ]
