@@ -59,10 +59,14 @@ CGGearSet class >> equippedItems: someItems confirmedAt: aTime [
 
 { #category : 'sets' }
 CGGearSet >> activationFor: anItemSet [
-	| equipment pieces substitutes |
+	^ self activationFor: anItemSet among: self equippedItems
+]
+
+{ #category : 'equipment' }
+CGGearSet >> activationFor: anItemSet among: equipment [
+	| pieces substitutes |
 	(CGItemSet isMembership: anItemSet)
 		ifFalse: [ self error: 'Expected a brand set or a classified set' ].
-	equipment := self equippedItems.
 	pieces := equipment select: [ :item | item setMembership == anItemSet ].
 	substitutes := pieces isEmpty
 			ifTrue: [ #() ]
@@ -544,6 +548,23 @@ CGGearSet >> discardEndedRuleGrants: previousGrants [
 								origin: ended recipient ] ] ]
 ]
 
+{ #category : 'encounter state' }
+CGGearSet >> discardInactiveClassifiedRuleStatesAmong: someItems [
+	ruleStates ifNil: [ ^ self ].
+	(ruleStates keys
+		select: [ :owner | (owner respondsTo: #isClassifiedSet) and: [ owner isClassifiedSet ] ])
+		do: [ :itemSet | 
+			| activeKeys states |
+			activeKeys := IdentitySet new.
+			self
+				gameplayRulesIn: (self activationFor: itemSet among: someItems)
+				do: [ :rule :origin | activeKeys add: rule encounterStateKey ].
+			states := ruleStates at: itemSet.
+			(states keys reject: [ :key | activeKeys includes: key ])
+				do: [ :key | states removeKey: key ].
+			states ifEmpty: [ ruleStates removeKey: itemSet ] ]
+]
+
 { #category : 'private - gameplay' }
 CGGearSet >> effectsForConfirmedEvent: anEvent [
 	| effects mode |
@@ -849,9 +870,7 @@ CGGearSet >> gameplayRulesFor: activations do: aBlock [
 
 { #category : 'private - gameplay' }
 CGGearSet >> gameplayRulesIn: anActivation do: aBlock [
-	| talents |
-	talents := anActivation activeBonuses flatCollect: #talents.
-	talents
+	anActivation activeTalents
 		do: [ :talent | 
 			self
 				gameplayRulesOf: talent
@@ -1331,6 +1350,7 @@ CGGearSet >> updateEquipment: someItems confirmedAt: aTime [
 		ifNotNil: [ gadgetDeploymentTimes keys
 				do: [ :item | (updated includesKey: item) ifFalse: [ gadgetDeploymentTimes removeKey: item ] ] ].
 	self updateEquipmentPeriodsFor: someItems confirmedAt: aTime.
+	self discardInactiveClassifiedRuleStatesAmong: someItems.
 	aTime ifNotNil: [ self applyConfirmedServerTime: aTime ]
 ]
 

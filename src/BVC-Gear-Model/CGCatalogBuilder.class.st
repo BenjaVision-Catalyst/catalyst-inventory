@@ -142,7 +142,13 @@ CGCatalogBuilder >> buildItemSet: aSpec [
 			from: aSpec
 			configure: [ :definition | 
 				definition
-					pieceBonuses: (aSpec thresholds collect: [ :threshold | self buildSetBonus: threshold ]) ].
+					pieceBonuses: (aSpec thresholds collect: [ :threshold | self buildSetBonus: threshold ]);
+					slotUpgrades: (aSpec slotUpgrades
+							collect: [ :entry | 
+								CGSetUpgrade
+									type: (self resolve: entry first)
+									talent: (self resolve: entry second)
+									atPieces: entry third ]) ].
 	aSpec pieces
 		do: [ :piece | 
 			setPieces
@@ -189,7 +195,7 @@ CGCatalogBuilder >> buildSetBonus: aSpec [
 	^ (CGSetBonus
 		pieces: aSpec pieceCount
 		attributes: #()
-		talents: #())
+		talents: (self resolveAll: aSpec talentNames))
 		statContributions: contributions;
 		yourself
 ]

@@ -71,7 +71,8 @@ CGTGBackpackDamageTalentsTest >> testBackpackPoolAndNamedPerfectDefinitions [
 				allSatisfy: [ :label | pool members anySatisfy: [ :talent | talent label = label ] ]).
 	backpacks := catalog items select: [ :item | item type label = 'Backpack' ].
 	self
-		assert: (backpacks count: [ :item | item talentSlots first talentPool == pool ])
+		assert: (backpacks
+				count: [ :item | item talentSlots anySatisfy: [ :slot | slot talentPool == pool ] ])
 		equals: 37.
 	#(#('Force Multiplier' 'Perfect Combined Arms' 'Combined Arms') #('Percussive Maintenance' 'Perfect Tech Support' 'Tech Support') #('Strategic Alignment' 'Perfect Shock and Awe' 'Shock and Awe') #('The Gift' 'Perfect Vigilance' 'Vigilance') #('Anarchist''s Cookbook' 'Perfectly Wicked' 'Wicked'))
 		do: [ :row | 

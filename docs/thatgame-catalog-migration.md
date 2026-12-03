@@ -2840,3 +2840,44 @@ for three seconds.
 
 All 85 named and Exotic wearable rows in scope now resolve to
 ThatGame definitions. The 12 holster rows are excluded.
+
+## Classified sets
+
+The Gearsets sheet contains 28 set rows. A classified set can award
+stat bonuses and a set talent at a piece threshold. It can also
+award a separate upgrade for an equipped piece of a particular
+type. The upgrade uses the actual chest or backpack from that set.
+A substitute such as NinjaBike Messenger Backpack can count towards
+the threshold without granting the backpack upgrade. Progress on
+an active set rule survives a change of equipped pieces while its
+threshold is still met. Falling below the threshold clears that
+rule's progress.
+
+### Aces & Eights
+
+`Gearsets!B2:I2` defines the Weapon Damage Bonus core, the two- and
+three-piece bonuses, Dead Man's Hand, No Limit, and Ace in the Sleeve.
+The five supported wearables have one 1.5–15% Weapon Damage Bonus
+core and one basic rollable minor. The mask, vest, and backpack
+have gear mod sockets. The classified chest and backpack have no
+rolled talents. Their effects come from the set and the equipped
+piece.
+
+| Threshold | PvE | PvP |
+| --- | --- | --- |
+| Two pieces | 30% Marksman Rifle Damage and 30% Rifle Damage | 10% Marksman Rifle Damage and 14% Rifle Damage |
+| Three pieces | 30% Headshot Damage and 30% Weapon Handling | 14% Headshot Damage and 15% Weapon Handling |
+| Four pieces | Dead Man's Hand amplifies damage by 75% or 100% with No Limit | Dead Man's Hand amplifies damage by 30% or 50% with No Limit |
+
+On a confirmed hit, a rifle or marksman rifle flips one card, or two
+for a headshot. At five cards the rule requests a confirmed hand from
+the game host. Four of a Kind grants four amplified shots, Full
+House three, Aces and Eights two, and other hands one. The backpack
+upgrade adds one shot when the hand is confirmed. The next equipped
+firearm shots spend those charges, including misses. The chest upgrade
+sets the amplifier based on equipment at the time of each shot.
+The workbook leaves overflow and an overlapping reveal unspecified.
+Overflow cards are discarded and a newly confirmed hand replaces
+unspent shots from the preceding hand.
+[Ubisoft PvP balance tables, p. 7](https://canopy.ubisoft.com/AssetLink/6y3a4x17720a766i5au6t0ersea7lq66.pdf#page=7),
+[Ubisoft TUY8S3.2 PvP balance tables, p. 1](https://canopy.ubisoft.com/AssetLink/7nldd32j3808dc3253uf1lt2l685om77.pdf#page=1)

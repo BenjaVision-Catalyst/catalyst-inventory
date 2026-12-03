@@ -7,7 +7,8 @@ Class {
 	#instVars : [
 		'pieceCount',
 		'pve',
-		'pvp'
+		'pvp',
+		'talentNames'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
@@ -42,4 +43,14 @@ CGSetBonusSpec >> pve [
 { #category : 'accessing' }
 CGSetBonusSpec >> pvp [
 	^ pvp
+]
+
+{ #category : 'accessing' }
+CGSetBonusSpec >> talentNames [
+	^ talentNames ifNil: [ #() ] ifNotNil: [ talentNames copy ]
+]
+
+{ #category : 'accessing' }
+CGSetBonusSpec >> talentNames: someNames [
+	talentNames := someNames asArray copy
 ]

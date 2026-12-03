@@ -7,7 +7,8 @@ Class {
 	#instVars : [
 		'setClass',
 		'thresholds',
-		'pieces'
+		'pieces',
+		'slotUpgrades'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
@@ -41,6 +42,17 @@ CGItemSetSpec >> bonusAt: aCount pve: pveStats pvp: pvpStats [
 				pvp: pvpStats)
 ]
 
+{ #category : 'authoring' }
+CGItemSetSpec >> bonusAt: aCount talents: someNames [
+	thresholds
+		add: ((CGSetBonusSpec
+				pieces: aCount
+				pve: #()
+				pvp: nil)
+				talentNames: someNames;
+				yourself)
+]
+
 { #category : 'bonuses' }
 CGItemSetSpec >> bonusAt: aCount with: someStats [
 	self
@@ -72,6 +84,20 @@ CGItemSetSpec >> setClass: aClass [
 ]
 
 { #category : 'accessing' }
+CGItemSetSpec >> slotUpgrades [
+	^ slotUpgrades ifNil: [ #() ] ifNotNil: [ slotUpgrades copy ]
+]
+
+{ #category : 'accessing' }
 CGItemSetSpec >> thresholds [
 	^ thresholds copy
+]
+
+{ #category : 'authoring' }
+CGItemSetSpec >> upgrade: aTalentName forType: aTypeName atPieces: aCount [
+	slotUpgrades ifNil: [ slotUpgrades := OrderedCollection new ].
+	slotUpgrades
+		add: {aTypeName.
+				aTalentName.
+				aCount}
 ]

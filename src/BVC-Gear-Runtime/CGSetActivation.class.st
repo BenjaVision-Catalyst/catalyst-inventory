@@ -42,6 +42,17 @@ CGSetActivation >> activeBonusesDescription [
 ]
 
 { #category : 'accessing' }
+CGSetActivation >> activeTalents [
+	^ (self activeBonuses flatCollect: #talents)
+		, (self activeUpgrades collect: #talent)
+]
+
+{ #category : 'accessing' }
+CGSetActivation >> activeUpgrades [
+	^ itemSet slotUpgrades select: [ :upgrade | upgrade appliesTo: self ]
+]
+
+{ #category : 'accessing' }
 CGSetActivation >> equippedPieces [
 	^ equippedPieces copy
 ]

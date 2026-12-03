@@ -26,6 +26,11 @@ CGItemSet >> catalogDependencies [
 	^ self pieceBonuses
 ]
 
+{ #category : 'testing' }
+CGItemSet >> isClassifiedSet [
+	^ false
+]
+
 { #category : 'accessing' }
 CGItemSet >> pieceBonuses [
 	^ pieceBonuses ifNil: [ #() ] ifNotNil: [ pieceBonuses copy ]
@@ -56,4 +61,15 @@ CGItemSet >> pieceBonusesDescription [
 { #category : 'catalog authoring' }
 CGItemSet >> registerInCatalog: aCatalog [
 	^ aCatalog registerItemSet: self
+]
+
+{ #category : 'accessing' }
+CGItemSet >> slotUpgrades [
+	^ #()
+]
+
+{ #category : 'accessing' }
+CGItemSet >> slotUpgrades: someUpgrades [
+	someUpgrades
+		ifNotEmpty: [ self error: 'Only classified sets have equipment upgrades' ]
 ]
