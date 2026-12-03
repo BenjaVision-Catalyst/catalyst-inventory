@@ -37,7 +37,8 @@ ThatGameCatalog class >> definitionSources [
 		CGTGTimedWeaponTalents new.
 		CGTGStackingWeaponTalents new.
 		CGTGStatusWeaponTalents new.
-		CGTGHeadshotGadgetTalents new}
+		CGTGHeadshotGadgetTalents new.
+		CGTGInSyncTalents new}
 ]
 
 { #category : 'catalog publishing' }

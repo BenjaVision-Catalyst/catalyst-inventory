@@ -144,10 +144,14 @@ CGTGWeaponTalentsTest >> testGenerationUsesSharedPoolsAndOverrides [
 		identicalTo: p90 talentSlots first talentPool.
 	self
 		assert: (self weaponNamed: 'D50') talentSlots first talentPool
-		identicalTo: m249 talentSlots first talentPool.
+		identicalTo: (self weaponNamed: 'AK-M') talentSlots first talentPool.
+	self
+		assert: ((self weaponNamed: 'D50') talentSlots first talentPool members collect: #label)
+				asArray
+		equals: #('Optimist' 'In Sync').
 	self
 		assert: (acr talentSlots first talentPool members collect: #label) asArray
-		equals: #('Optimist' 'Killer' 'Close & Personal' 'Sadist' 'Eyeless' 'Ignited' 'Spike' 'Reformation' 'Flatline' 'Thunder Strike' 'Pressure Point' 'Immobilize' 'Head Scratcher' 'Near Sighted' 'On Empty').
+		equals: #('Optimist' 'In Sync' 'Killer' 'Close & Personal' 'Sadist' 'Eyeless' 'Ignited' 'Spike' 'Reformation' 'Flatline' 'Thunder Strike' 'Pressure Point' 'Immobilize' 'Head Scratcher' 'Near Sighted' 'On Empty').
 	self
 		assert: (m249 talentSlots first talentPool members collect: #label) asArray
 		equals: #('Optimist').

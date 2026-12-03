@@ -588,3 +588,33 @@ variants are separate definitions for explicit assignment. GT tests
 check the two timer policies, source attribution, equipped gadget
 scope, both Perfect magnitudes and the eligible pools for all 174 base
 weapons.
+
+## In Sync
+
+Weapon Talents B22:D22 supplies In Sync. Weapons Named + Exotics E72
+confirms Perfectly In Sync on Harmony. A confirmed enemy hit from the
+talent weapon starts a five-second Gadget Damage bonus. A confirmed
+gadget deployment or enemy damage event starts a separate five-second
+Weapon Damage bonus. In Sync grants 15% per active bonus and Perfectly
+In Sync grants 20%. Each qualifying action refreshes its own window.
+While both windows overlap, both bonuses double. Each expires at its
+own boundary. These values and refresh rules follow the legacy encounter.
+
+The legacy gadget event was sent directly to a selected weapon encounter.
+The Gear rule uses the active handheld roles to choose which equipped
+talent weapons receive that trigger. Each eligible weapon in a valid
+active pair can start its own Weapon Damage window. For an unslotted build, the
+equipped weapons are the candidates. The source gives no reset rule
+for switching active roles, so a previously started window uses its
+absolute expiry. The gadget must be equipped when its action is
+confirmed. Gadget Damage applies to the wearer's equipped gadgets,
+and Weapon Damage applies to the specific talent weapon.
+
+The bonuses add within the existing Gadget Bonus and Weapon Damage
+groups. The workbook leaves composition with other effects unspecified.
+The standard talent joins five family pools and remains eligible on
+15 curated weapons within their narrower pools. Perfectly In Sync is
+a separate definition for explicit assignment. The migration check
+compares the eligible subset on all 174 base weapons. GT tests verify
+both triggers, independent refresh and expiry, both magnitudes, and
+eligibility for a single active weapon and a valid active pair.

@@ -442,6 +442,11 @@ CGGearSet >> includeMembershipOf: anItem in: sets [
 		ifFalse: [ sets add: membership ]
 ]
 
+{ #category : 'equipment' }
+CGGearSet >> includesEquippedGadget: anItem [
+	^ (self equippedItems identityIncludes: anItem) and: [ anItem item isGadget ]
+]
+
 { #category : 'initialization' }
 CGGearSet >> initializeCatalogRelease: aRelease [
 	| publishedCatalog |
@@ -596,6 +601,7 @@ CGGearSet >> ruleStateChangesFor: anEvent [
 			after := rule
 					nextStateAfter: anEvent
 					state: before
+					in: self
 					origin: origin.
 			after == before
 				ifFalse: [ changes

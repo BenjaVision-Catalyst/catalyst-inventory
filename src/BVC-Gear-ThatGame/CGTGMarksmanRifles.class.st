@@ -168,7 +168,7 @@ CGTGMarksmanRifles >> model700 [
 		addFixed: #magazineCapacity magnitude: 7;
 		addFixed: #reloadTime magnitude: 7.05;
 		addFixed: #optimalRange magnitude: 50;
-		addTalentPool: #rangerOnlyTalents;
+		addTalentPool: #curatedMarksmanRifleTalents;
 		yourself
 ]
 
@@ -199,7 +199,7 @@ CGTGMarksmanRifles >> paratrooperSvd [
 		addFixed: #magazineCapacity magnitude: 10;
 		addFixed: #reloadTime magnitude: 2.85;
 		addFixed: #optimalRange magnitude: 50;
-		addTalentPool: #rangerOnlyTalents;
+		addTalentPool: #curatedMarksmanRifleTalents;
 		yourself
 ]
 
@@ -247,7 +247,7 @@ CGTGMarksmanRifles >> sr1 [
 		addFixed: #magazineCapacity magnitude: 5;
 		addFixed: #reloadTime magnitude: 3.15;
 		addFixed: #optimalRange magnitude: 50;
-		addTalentPool: #rangerOnlyTalents;
+		addTalentPool: #curatedMarksmanRifleTalents;
 		yourself
 ]
 

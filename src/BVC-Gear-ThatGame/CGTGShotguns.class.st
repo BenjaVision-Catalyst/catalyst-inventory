@@ -20,7 +20,7 @@ CGTGShotguns >> acs12 [
 		addFixed: #magazineCapacity magnitude: 20;
 		addFixed: #reloadTime magnitude: 3.35;
 		addFixed: #optimalRange magnitude: 16;
-		addTalentPool: #optimistOnlyTalents;
+		addTalentPool: #optimistAndInSyncTalents;
 		yourself
 ]
 
@@ -144,7 +144,7 @@ CGTGShotguns >> m870Express [
 		addFixed: #reloadTime magnitude: 3.35;
 		addFixed: #optimalRange magnitude: 11;
 		addSocket: 'Underbarrel' interface: #longUnderbarrelRail;
-		addTalentPool: #optimistOnlyTalents;
+		addTalentPool: #optimistAndInSyncTalents;
 		yourself
 ]
 
@@ -293,7 +293,7 @@ CGTGShotguns >> super90 [
 		addFixed: #magazineCapacity magnitude: 8;
 		addFixed: #reloadTime magnitude: 4.65;
 		addFixed: #optimalRange magnitude: 11;
-		addTalentPool: #optimistOnlyTalents;
+		addTalentPool: #optimistAndInSyncTalents;
 		yourself
 ]
 

@@ -37,7 +37,7 @@ CGTGRifles >> classicM1a [
 		addFixed: #reloadTime magnitude: 2.6;
 		addFixed: #optimalRange magnitude: 60;
 		addSocket: 'Underbarrel' interface: #longUnderbarrelRail;
-		addTalentPool: #optimistAndRangerTalents;
+		addTalentPool: #curatedRifleTalents;
 		yourself
 ]
 
@@ -53,7 +53,7 @@ CGTGRifles >> leverAction1886 [
 		addFixed: #magazineCapacity magnitude: 8;
 		addFixed: #reloadTime magnitude: 3.46;
 		addFixed: #optimalRange magnitude: 35;
-		addTalentPool: #optimistAndRangerTalents;
+		addTalentPool: #curatedRifleTalents;
 		yourself
 ]
 
@@ -332,7 +332,7 @@ CGTGRifles >> urbanMdr [
 		addFixed: #reloadTime magnitude: 2.85;
 		addFixed: #optimalRange magnitude: 60;
 		addSocket: 'Underbarrel' interface: #longUnderbarrelRail;
-		addTalentPool: #optimistAndRangerTalents;
+		addTalentPool: #curatedRifleTalents;
 		yourself
 ]
 

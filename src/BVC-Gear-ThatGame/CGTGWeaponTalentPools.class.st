@@ -14,7 +14,27 @@ CGTGWeaponTalentPools >> assaultRifleTalents [
 	^ CGPoolSpec new
 		poolClass: CGTalentPool;
 		label: 'Assault Rifle Talents';
-		members: #(optimist killer closeAndPersonal sadist eyeless ignited spike reformation flatline thunderStrike pressurePoint immobilize headScratcher nearSighted onEmpty);
+		members: #(optimist inSync killer closeAndPersonal sadist eyeless ignited spike reformation flatline thunderStrike pressurePoint immobilize headScratcher nearSighted onEmpty);
+		yourself
+]
+
+{ #category : 'talent pools' }
+CGTGWeaponTalentPools >> curatedMarksmanRifleTalents [
+	<poolDefinition>
+	^ CGPoolSpec new
+		poolClass: CGTalentPool;
+		label: 'Curated Marksman Rifle Talents';
+		members: #(ranger inSync);
+		yourself
+]
+
+{ #category : 'talent pools' }
+CGTGWeaponTalentPools >> curatedRifleTalents [
+	<poolDefinition>
+	^ CGPoolSpec new
+		poolClass: CGTalentPool;
+		label: 'Curated Rifle Talents';
+		members: #(optimist ranger inSync);
 		yourself
 ]
 
@@ -34,17 +54,17 @@ CGTGWeaponTalentPools >> marksmanRifleTalents [
 	^ CGPoolSpec new
 		poolClass: CGTalentPool;
 		label: 'Marksman Rifle Talents';
-		members: #(ranger killer closeAndPersonal sadist eyeless ignited spike reformation flatline thunderStrike pressurePoint immobilize headScratcher luckyShot behindYou naked);
+		members: #(ranger inSync killer closeAndPersonal sadist eyeless ignited spike reformation flatline thunderStrike pressurePoint immobilize headScratcher luckyShot behindYou naked);
 		yourself
 ]
 
 { #category : 'talent pools' }
-CGTGWeaponTalentPools >> optimistAndRangerTalents [
+CGTGWeaponTalentPools >> optimistAndInSyncTalents [
 	<poolDefinition>
 	^ CGPoolSpec new
 		poolClass: CGTalentPool;
-		label: 'Optimist and Ranger';
-		members: #(optimist ranger);
+		label: 'Optimist and In Sync';
+		members: #(optimist inSync);
 		yourself
 ]
 
@@ -64,17 +84,7 @@ CGTGWeaponTalentPools >> pistolTalents [
 	^ CGPoolSpec new
 		poolClass: CGTalentPool;
 		label: 'Pistol Talents';
-		members: #(optimist killer closeAndPersonal sadist eyeless ignited spike reformation flatline thunderStrike pressurePoint immobilize headScratcher luckyShot);
-		yourself
-]
-
-{ #category : 'talent pools' }
-CGTGWeaponTalentPools >> rangerOnlyTalents [
-	<poolDefinition>
-	^ CGPoolSpec new
-		poolClass: CGTalentPool;
-		label: 'Ranger Only';
-		members: #(ranger);
+		members: #(optimist inSync killer closeAndPersonal sadist eyeless ignited spike reformation flatline thunderStrike pressurePoint immobilize headScratcher luckyShot);
 		yourself
 ]
 
@@ -84,7 +94,7 @@ CGTGWeaponTalentPools >> rifleTalents [
 	^ CGPoolSpec new
 		poolClass: CGTalentPool;
 		label: 'Rifle Talents';
-		members: #(optimist ranger killer closeAndPersonal sadist eyeless ignited spike reformation flatline thunderStrike pressurePoint immobilize headScratcher rifleman luckyShot behindYou);
+		members: #(optimist ranger inSync killer closeAndPersonal sadist eyeless ignited spike reformation flatline thunderStrike pressurePoint immobilize headScratcher rifleman luckyShot behindYou);
 		yourself
 ]
 
@@ -94,7 +104,7 @@ CGTGWeaponTalentPools >> shotgunTalents [
 	^ CGPoolSpec new
 		poolClass: CGTalentPool;
 		label: 'Shotgun Talents';
-		members: #(optimist killer closeAndPersonal sadist eyeless ignited spike reformation flatline thunderStrike pressurePoint immobilize headScratcher pumpedUp);
+		members: #(optimist inSync killer closeAndPersonal sadist eyeless ignited spike reformation flatline thunderStrike pressurePoint immobilize headScratcher pumpedUp);
 		yourself
 ]
 

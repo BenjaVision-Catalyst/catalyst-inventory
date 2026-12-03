@@ -10,7 +10,5 @@ Class {
 
 { #category : 'testing' }
 CGTGTimedGadgetBonusRule >> acceptsStatContext: aContext in: aBuild origin: aWeapon [
-	| gadget |
-	gadget := aContext sourceItem ifNil: [ ^ false ].
-	^ gadget item isGadget and: [ aBuild equippedItems identityIncludes: gadget ]
+	^ aBuild includesEquippedGadget: aContext sourceItem
 ]
