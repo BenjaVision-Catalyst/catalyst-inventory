@@ -51,13 +51,7 @@ CGTGSupportGadgets >> hiveBooster [
 					track: 'Buff Amount'
 					unit: nil
 					base: 0.2
-					tiers: {'+33% Stim Efficiency'.
-							'+66% Stim Efficiency'.
-							'+100% Stim Efficiency'.
-							'+133% Stim Efficiency'.
-							'+166% Stim Efficiency'.
-							'+200% Stim Efficiency'.
-							'+400% Stim Efficiency'}.
+					tiers: (self relativeTiers: #(0.33 0.66 1 1.33 1.66 2 4)).
 				self
 					track: 'Buff Duration'
 					unit: #seconds
@@ -175,13 +169,7 @@ CGTGSupportGadgets >> hiveReviver [
 					track: 'Revive Armor'
 					unit: nil
 					base: 0.25
-					tiers: {'+10% Reviver Armor Repair'.
-							'+20% Reviver Armor Repair'.
-							'+30% Reviver Armor Repair'.
-							'+40% Reviver Armor Repair'.
-							'+50% Reviver Armor Repair'.
-							'+60% Reviver Armor Repair'.
-							'+75% Reviver Armor Repair'}.
+					tiers: (self flatTiers: #(0.1 0.2 0.3 0.4 0.5 0.6 0.75)).
 				self
 					track: 'Drone Speed'
 					unit: nil
@@ -294,35 +282,17 @@ CGTGSupportGadgets >> smartCoverFortified [
 					track: 'Bonus Armor'
 					unit: nil
 					base: 0.5
-					tiers: {'+10% Bonus Armor'.
-							'+20% Bonus Armor'.
-							'+30% Bonus Armor'.
-							'+40% Bonus Armor'.
-							'+50% Bonus Armor'.
-							'+60% Bonus Armor'.
-							'+100% Bonus Armor'}.
+					tiers: (self flatTiers: #(0.1 0.2 0.3 0.4 0.5 0.6 1)).
 				self
 					track: 'Explosive Resistance'
 					unit: nil
 					base: 0.05
-					tiers: {'+10% Explosive Resistance'.
-							'+15% Explosive Resistance'.
-							'+20% Explosive Resistance'.
-							'+25% Explosive Resistance'.
-							'+35% Explosive Resistance'.
-							'+40% Explosive Resistance'.
-							'+60% Explosive Resistance'}.
+					tiers: (self flatTiers: #(0.1 0.15 0.2 0.25 0.35 0.4 0.6)).
 				self
 					track: 'Pulse Resistance'
 					unit: nil
 					base: 0.05
-					tiers: {'+5% Pulse Resistance'.
-							'+10% Pulse Resistance'.
-							'+15% Pulse Resistance'.
-							'+25% Pulse Resistance'.
-							'+35% Pulse Resistance'.
-							'+45% Pulse Resistance'.
-							'+45% Pulse Resistance'}.
+					tiers: (self flatTiers: #(0.05 0.1 0.15 0.25 0.35 0.45 0.45)).
 				self
 					track: 'Health'
 					unit: nil
@@ -360,24 +330,12 @@ CGTGSupportGadgets >> smartCoverPrecision [
 					track: 'Weapon Handling'
 					unit: nil
 					base: 0.15
-					tiers: {'+25% Weapon Handling'.
-							'+35% Weapon Handling'.
-							'+45% Weapon Handling'.
-							'+55% Weapon Handling'.
-							'+65% Weapon Handling'.
-							'+75% Weapon Handling'.
-							'+100% Weapon Handling'}.
+					tiers: (self flatTiers: #(0.25 0.35 0.45 0.55 0.65 0.75 1)).
 				self
 					track: 'Damage to targets out of cover'
 					unit: nil
 					base: 0.1
-					tiers: {'+7% Damage to targets out of cover'.
-							'+9% Damage to targets out of cover'.
-							'+12% Damage to targets out of cover'.
-							'+16% Damage to targets out of cover'.
-							'+21% Damage to targets out of cover'.
-							'+27% Damage to targets out of cover'.
-							'+35% Damage to targets out of cover'}.
+					tiers: (self flatTiers: #(0.07 0.09 0.12 0.16 0.21 0.27 0.35)).
 				self
 					track: 'Health'
 					unit: nil

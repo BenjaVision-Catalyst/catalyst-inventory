@@ -46,7 +46,7 @@ CGTGMobileGadgets >> droneBombardier [
 							#unchanged.
 							#unchanged.
 							#unchanged.
-							'+5 Blast Radius'}.
+							#(flat 5)}.
 				self
 					track: 'PvP Damage'
 					unit: nil
@@ -85,13 +85,7 @@ CGTGMobileGadgets >> droneDefender [
 					track: 'Damage Reduction'
 					unit: nil
 					base: 0.2
-					tiers: {'+5% Damage Reduction'.
-							'+10% Damage Reduction'.
-							'+15% Damage Reduction'.
-							'+20% Damage Reduction'.
-							'+25% Damage Reduction'.
-							'+30% Damage / Reduction'.
-							'+60% Damage / Reduction'}.
+					tiers: (self flatTiers: #(0.05 0.1 0.15 0.2 0.25 0.3 0.6)).
 				self
 					track: 'PvP Damge Reduction'
 					unit: nil

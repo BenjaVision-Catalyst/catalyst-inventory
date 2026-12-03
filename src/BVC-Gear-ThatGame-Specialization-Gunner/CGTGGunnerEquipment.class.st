@@ -131,13 +131,12 @@ CGTGGunnerEquipment >> pulseBanshee [
 					track: 'Cooldown'
 					unit: #seconds
 					base: 30
-					tiers: {#unchanged.
-							#unchanged.
-							#unchanged.
-							#unchanged.
-							#unchanged.
-							#unchanged.
-							'+100% Charge Speed'}.
+					tiers: self unchangedTiers.
+				self
+					track: 'Charge Speed'
+					unit: #multiplier
+					base: 1
+					tiers: (self relativeTiers: #(0 0 0 0 0 0 1)).
 				self
 					track: 'Duration'
 					unit: #seconds
@@ -157,13 +156,7 @@ CGTGGunnerEquipment >> pulseBanshee [
 					track: 'Cone Angle'
 					unit: nil
 					base: 20
-					tiers: {'+10% Cone Size'.
-							'+20% Cone Size'.
-							'+20% Cone Size'.
-							'+40% Cone Size'.
-							'+50% Cone Size'.
-							'+60% Cone Size'.
-							'+150% Cone Size'}})
+					tiers: (self relativeTiers: #(0.1 0.2 0.2 0.4 0.5 0.6 1.5))})
 		comment: 'Scans or disrupts targets using the selected Pulse variant.';
 		requiredSpecialization: #gunner;
 		addSocket: (self

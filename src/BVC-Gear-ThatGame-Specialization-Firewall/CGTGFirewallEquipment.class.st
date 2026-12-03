@@ -121,13 +121,8 @@ CGTGFirewallEquipment >> shieldStriker [
 					track: 'Damage bonus / (per enemy)'
 					unit: nil
 					base: 0.05
-					tiers: {'+1.0 Buff strength'.
-							'+1.2 Buff strength'.
-							'+1.4 Buff strength'.
-							'+1.6 Buff strength'.
-							'+1.8 Buff strength'.
-							'+2.0 Buff strength'.
-							'+2.5 Buff strength'}.
+					tiers: (self
+							relativeTiers: (#(1 1.2 1.4 1.6 1.8 2 2.5) collect: [ :multiplier | multiplier - 1 ])).
 				self
 					track: 'Buff Angle'
 					unit: nil

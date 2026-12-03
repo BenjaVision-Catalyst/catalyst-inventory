@@ -2166,8 +2166,7 @@ and independent stack caps and resets across gadgets.
 The catalog has all 43 variants from the workbook gadget sheets across 12
 families. The 270 stat tracks carry a base magnitude where the workbook
 provides one, and adjustments for gadget tiers 1–6 and Overcharge. An
-unchanged tier carries through the base value. Incomplete written adjustments
-remain descriptive. Seven unlabeled rows are named
+unchanged tier carries through the base value. Seven unlabeled rows are named
 Cone Angle, Rate of Fire or Drone Speed after their repeated tier text.
 Incinerator's second PvP Damage row (8,494) is interpreted as PvP Burn Damage
 alongside its first PvP Damage row (10,617). Mender's first Duration row
@@ -2179,6 +2178,18 @@ Sniper Turret cooldown is 20 seconds, and Incinerator Turret burn duration
 is 4 seconds. Reinforcer Chem Launcher uses 39,817 for Repair Over Time,
 99,543 for PvP Ally Repair, and 19,908 for PvP Repair Over Time. Applicable
 haste and other modifiers still apply. Missing base values remain unknown.
+
+The written Utility-tier and Overcharge adjustments from `Skill List` use
+the following launch interpretations. Defender Drone Damage Reduction,
+Fortified Smart Cover Bonus Armor, Explosive Resistance, and Pulse Resistance,
+Precision Smart Cover Weapon Handling and Damage to targets out of cover, and
+Reviver Hive Revive Armor all add percentage points. Banshee Pulse Cone Angle
+scales the base angle, including the repeated +20% at tiers 2 and 3. Bombardier
+Drone adds 5 metres to Blast Radius at Overcharge. Booster Hive Stim Efficiency
+scales the base buff and Striker Shield applies the listed strength as a
+multiplier on its base bonus per enemy. Banshee Pulse Charge Speed multiplies
+the host charge-up speed by 2 at Overcharge. Its cooldown stays at 30 seconds
+before haste at every tier.
 
 Hives use Refill Speed for the time to the first available charge. Chem
 Launchers use Ammo Cooldown. A confirmed cooldown event supplies the current

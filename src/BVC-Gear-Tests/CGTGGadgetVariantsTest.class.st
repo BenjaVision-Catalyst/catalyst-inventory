@@ -16,7 +16,7 @@ CGTGGadgetVariantsTest >> testCatalogPublishesEveryGadgetVariantAndItsOwnedTrack
 	gadgets := release catalog items select: #isGadget.
 	self assert: gadgets size equals: 43.
 	self assert: (gadgets collect: #type) asSet size equals: 12.
-	self assert: (gadgets sum: [ :item | item statTracks size ]) equals: 270.
+	self assert: (gadgets sum: [ :item | item statTracks size ]) equals: 271.
 	gadgets
 		do: [ :gadget | 
 			self assert: gadget cooldownDuration > 0.
@@ -105,4 +105,23 @@ CGTGGadgetVariantsTest >> testSpecializedGadgetsCarryTheAuthoritativeSpecializat
 			build selectSpecialization: required confirmedAt: 0.
 			build equippedItems: {gadget} confirmedAt: 0.
 			self assert: build equippedItems first identicalTo: gadget ]
+]
+
+{ #category : 'tests' }
+CGTGGadgetVariantsTest >> testWrittenGadgetAdjustmentsUseApprovedLaunchValues [
+	| catalog banshee cone |
+	catalog := ThatGameCatalog buildCatalog.
+	#(#('Banshee Pulse' 'Cooldown' 30 30) #('Banshee Pulse' 'Charge Speed' 1 2) #('Banshee Pulse' 'Cone Angle' 32 50) #('Bombardier Drone' 'Blast Radius' 4.5 9.5) #('Booster Hive' 'Buff Amount' 0.6 1) #('Defender Drone' 'Damage Reduction' 0.5 0.8) #('Fortified Smart Cover' 'Bonus Armor' 1.1 1.5) #('Fortified Smart Cover' 'Explosive Resistance' 0.45 0.65) #('Fortified Smart Cover' 'Pulse Resistance' 0.5 0.5) #('Precision Smart Cover' 'Weapon Handling' 0.9 1.15) #('Precision Smart Cover' 'Damage to targets out of cover' 0.37 0.45) #('Reviver Hive' 'Revive Armor' 0.85 1) #('Striker Shield' 'Damage bonus / (per enemy)' 0.1 0.125))
+		do: [ :entry | 
+			| track |
+			track := (catalog named: entry first among: catalog items)
+					statTrackNamed: entry second.
+			self assert: (track magnitudeAtTier: 6) closeTo: entry third.
+			self assert: (track magnitudeAtTier: #overcharge) closeTo: entry fourth ].
+	banshee := catalog named: 'Banshee Pulse' among: catalog items.
+	cone := banshee statTrackNamed: 'Cone Angle'.
+	self assert: (cone magnitudeAtTier: 2) equals: (cone magnitudeAtTier: 3).
+	self
+		assert: (banshee cooldownDurationAtTier: #overcharge additionalHaste: 0.5)
+		equals: 20
 ]
