@@ -162,9 +162,9 @@ requested tier alongside the existing attribute and talent requests.
 ## Authoring the ThatGame catalog
 
 Load the `CatalystGearThatGame` group to work on the catalog in GT.
-`CGThatGameCatalog buildCatalog` builds and validates a fresh catalog from
+`ThatGameCatalog buildCatalog` builds and validates a fresh catalog from
 source. Add each definition as a method in its authoring class. For example,
-the `healthDamage` method in `CGThatGameAttributes` defines a shared attribute.
+the `healthDamage` method in `CGTGAttributes` defines a shared attribute.
 
 ```smalltalk
 healthDamage
@@ -173,7 +173,7 @@ healthDamage
 ```
 
 A base weapon family declares the attributes its items inherit. For
-example, `CGThatGameAssaultRifles` defines its type and each of its weapons
+example, `CGTGAssaultRifles` defines its type and each of its weapons
 in separate methods.
 
 ```smalltalk
@@ -201,7 +201,7 @@ acr
 ```
 
 The builder discovers tagged methods in the classes listed in
-`CGThatGameCatalog class>>definitionSources`. It binds each method selector
+`ThatGameCatalog class>>definitionSources`. It binds each method selector
 to the object it builds, so `#healthDamage` resolves to that build's shared
 attribute and `#assaultRifle` resolves to its weapon type. Names must be
 unique in a build. Unknown and duplicate names report the source method.

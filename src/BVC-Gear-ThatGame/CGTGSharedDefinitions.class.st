@@ -1,0 +1,351 @@
+"
+Authors the shared ThatGame equipment types, interfaces, calculations and specializations.
+"
+Class {
+	#name : 'CGTGSharedDefinitions',
+	#superclass : 'CFObject',
+	#category : 'BVC-Gear-ThatGame',
+	#package : 'BVC-Gear-ThatGame'
+}
+
+{ #category : 'socket interfaces' }
+CGTGSharedDefinitions >> ammunitionBelt [
+	<socketInterfaceDefinition>
+	^ CGSocketInterface new
+		label: 'Ammunition Belt';
+		yourself
+]
+
+{ #category : 'item types' }
+CGTGSharedDefinitions >> backpack [
+	<itemTypeDefinition>
+	^ CGItemTypeSpec new
+		typeClass: CGGearType;
+		label: 'Backpack';
+		yourself
+]
+
+{ #category : 'item types' }
+CGTGSharedDefinitions >> chemLauncher [
+	<itemTypeDefinition>
+	^ CGItemTypeSpec new
+		typeClass: CGGadgetType;
+		label: 'Chem Launcher';
+		yourself
+]
+
+{ #category : 'item types' }
+CGTGSharedDefinitions >> chest [
+	<itemTypeDefinition>
+	^ CGItemTypeSpec new
+		typeClass: CGGearType;
+		label: 'Chest';
+		yourself
+]
+
+{ #category : 'item types' }
+CGTGSharedDefinitions >> decoy [
+	<itemTypeDefinition>
+	^ CGItemTypeSpec new
+		typeClass: CGGadgetType;
+		label: 'Decoy';
+		yourself
+]
+
+{ #category : 'specializations' }
+CGTGSharedDefinitions >> demolitionist [
+	<specializationDefinition>
+	^ CGSpecialization new
+		label: 'Demolitionist';
+		yourself
+]
+
+{ #category : 'item types' }
+CGTGSharedDefinitions >> drone [
+	<itemTypeDefinition>
+	^ CGItemTypeSpec new
+		typeClass: CGGadgetType;
+		label: 'Drone';
+		yourself
+]
+
+{ #category : 'item types' }
+CGTGSharedDefinitions >> firefly [
+	<itemTypeDefinition>
+	^ CGItemTypeSpec new
+		typeClass: CGGadgetType;
+		label: 'Firefly';
+		yourself
+]
+
+{ #category : 'specializations' }
+CGTGSharedDefinitions >> firewall [
+	<specializationDefinition>
+	^ CGSpecialization new
+		label: 'Firewall';
+		yourself
+]
+
+{ #category : 'item types' }
+CGTGSharedDefinitions >> gloves [
+	<itemTypeDefinition>
+	^ CGItemTypeSpec new
+		typeClass: CGGearType;
+		label: 'Gloves';
+		yourself
+]
+
+{ #category : 'specializations' }
+CGTGSharedDefinitions >> gunner [
+	<specializationDefinition>
+	^ CGSpecialization new
+		label: 'Gunner';
+		yourself
+]
+
+{ #category : 'item types' }
+CGTGSharedDefinitions >> hive [
+	<itemTypeDefinition>
+	^ CGItemTypeSpec new
+		typeClass: CGGadgetType;
+		label: 'Hive';
+		yourself
+]
+
+{ #category : 'socket interfaces' }
+CGTGSharedDefinitions >> integratedMagazine [
+	<socketInterfaceDefinition>
+	^ CGSocketInterface new
+		label: 'Integrated Magazine';
+		yourself
+]
+
+{ #category : 'socket interfaces' }
+CGTGSharedDefinitions >> ironSights [
+	<socketInterfaceDefinition>
+	^ CGSocketInterface new
+		label: 'Iron Sights';
+		yourself
+]
+
+{ #category : 'item types' }
+CGTGSharedDefinitions >> kneepads [
+	<itemTypeDefinition>
+	^ CGItemTypeSpec new
+		typeClass: CGGearType;
+		label: 'Kneepads';
+		yourself
+]
+
+{ #category : 'socket interfaces' }
+CGTGSharedDefinitions >> longOpticsRail [
+	<socketInterfaceDefinition>
+	^ CGSocketInterface new
+		label: 'Long Optics Rail';
+		yourself
+]
+
+{ #category : 'socket interfaces' }
+CGTGSharedDefinitions >> longUnderbarrelRail [
+	<socketInterfaceDefinition>
+	^ CGSocketInterface new
+		label: 'Long Underbarrel Rail';
+		yourself
+]
+
+{ #category : 'socket interfaces' }
+CGTGSharedDefinitions >> magazine556 [
+	<socketInterfaceDefinition>
+	^ CGSocketInterface new
+		label: '5.56 Magazine';
+		yourself
+]
+
+{ #category : 'socket interfaces' }
+CGTGSharedDefinitions >> magazine762 [
+	<socketInterfaceDefinition>
+	^ CGSocketInterface new
+		label: '7.62 Magazine';
+		yourself
+]
+
+{ #category : 'stat calculation' }
+CGTGSharedDefinitions >> magazineCapacityStat [
+	<statRuleDefinition>
+	^ CGStatRuleSpec
+		attribute: #magazineCapacity
+		groups: #(weaponTalentGroup)
+		caps: #()
+]
+
+{ #category : 'socket interfaces' }
+CGTGSharedDefinitions >> marksman762Magazine [
+	<socketInterfaceDefinition>
+	^ CGSocketInterface new
+		label: 'Marksman 7.62 Magazine';
+		yourself
+]
+
+{ #category : 'item types' }
+CGTGSharedDefinitions >> mask [
+	<itemTypeDefinition>
+	^ CGItemTypeSpec new
+		typeClass: CGGearType;
+		label: 'Mask';
+		yourself
+]
+
+{ #category : 'socket interfaces' }
+CGTGSharedDefinitions >> microOpticsRail [
+	<socketInterfaceDefinition>
+	^ CGSocketInterface new
+		label: 'Micro Optics Rail';
+		yourself
+]
+
+{ #category : 'item types' }
+CGTGSharedDefinitions >> pulse [
+	<itemTypeDefinition>
+	^ CGItemTypeSpec new
+		typeClass: CGGadgetType;
+		label: 'Pulse';
+		yourself
+]
+
+{ #category : 'item types' }
+CGTGSharedDefinitions >> seeker [
+	<itemTypeDefinition>
+	^ CGItemTypeSpec new
+		typeClass: CGGadgetType;
+		label: 'Seeker';
+		yourself
+]
+
+{ #category : 'specializations' }
+CGTGSharedDefinitions >> sharpshooter [
+	<specializationDefinition>
+	^ CGSpecialization new
+		label: 'Sharpshooter';
+		yourself
+]
+
+{ #category : 'item types' }
+CGTGSharedDefinitions >> shield [
+	<itemTypeDefinition>
+	^ CGItemTypeSpec new
+		typeClass: CGGadgetType;
+		label: 'Shield';
+		yourself
+]
+
+{ #category : 'socket interfaces' }
+CGTGSharedDefinitions >> shortOpticsRail [
+	<socketInterfaceDefinition>
+	^ CGSocketInterface new
+		label: 'Short Optics Rail';
+		yourself
+]
+
+{ #category : 'socket interfaces' }
+CGTGSharedDefinitions >> shortUnderbarrelRail [
+	<socketInterfaceDefinition>
+	^ CGSocketInterface new
+		label: 'Short Underbarrel Rail';
+		yourself
+]
+
+{ #category : 'item types' }
+CGTGSharedDefinitions >> smartCover [
+	<itemTypeDefinition>
+	^ CGItemTypeSpec new
+		typeClass: CGGadgetType;
+		label: 'Smart Cover';
+		yourself
+]
+
+{ #category : 'item types' }
+CGTGSharedDefinitions >> stickyBomb [
+	<itemTypeDefinition>
+	^ CGItemTypeSpec new
+		typeClass: CGGadgetType;
+		label: 'Sticky Bomb';
+		yourself
+]
+
+{ #category : 'specializations' }
+CGTGSharedDefinitions >> survivalist [
+	<specializationDefinition>
+	^ CGSpecialization new
+		label: 'Survivalist';
+		yourself
+]
+
+{ #category : 'specializations' }
+CGTGSharedDefinitions >> technician [
+	<specializationDefinition>
+	^ CGSpecialization new
+		label: 'Technician';
+		yourself
+]
+
+{ #category : 'stat calculation' }
+CGTGSharedDefinitions >> totalWeaponDamageGroup [
+	<calculationGroupDefinition>
+	^ CGCalculationGroup new
+		label: 'Total Weapon Damage';
+		yourself
+]
+
+{ #category : 'item types' }
+CGTGSharedDefinitions >> trap [
+	<itemTypeDefinition>
+	^ CGItemTypeSpec new
+		typeClass: CGGadgetType;
+		label: 'Trap';
+		yourself
+]
+
+{ #category : 'socket interfaces' }
+CGTGSharedDefinitions >> tubularMagazine [
+	<socketInterfaceDefinition>
+	^ CGSocketInterface new
+		label: 'Tubular Magazine';
+		yourself
+]
+
+{ #category : 'item types' }
+CGTGSharedDefinitions >> turret [
+	<itemTypeDefinition>
+	^ CGItemTypeSpec new
+		typeClass: CGGadgetType;
+		label: 'Turret';
+		yourself
+]
+
+{ #category : 'stat calculation' }
+CGTGSharedDefinitions >> weaponDamageBonusRule [
+	<attributeModifierDefinition>
+	^ CGAttributeModifierSpec
+		from: #weaponDamageBonus
+		to: #weaponDamage
+		operation: #groupBonus
+		group: #weaponDamageGroup
+		scope: CGStatScope equippedItem
+]
+
+{ #category : 'stat calculation' }
+CGTGSharedDefinitions >> weaponDamageGroup [
+	<calculationGroupDefinition>
+	^ CGCalculationGroup new
+		label: 'Weapon Damage';
+		yourself
+]
+
+{ #category : 'stat calculation' }
+CGTGSharedDefinitions >> weaponDamageStat [
+	<statRuleDefinition>
+	^ CGStatRuleSpec
+		attribute: #weaponDamage
+		groups: #(weaponDamageGroup totalWeaponDamageGroup)
+		caps: #()
+]

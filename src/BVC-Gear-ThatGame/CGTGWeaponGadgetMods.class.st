@@ -1,0 +1,40 @@
+"
+Authors ThatGame weapon-gadget modifications.
+"
+Class {
+	#name : 'CGTGWeaponGadgetMods',
+	#superclass : 'CGTGWeaponMods',
+	#category : 'BVC-Gear-ThatGame',
+	#package : 'BVC-Gear-ThatGame'
+}
+
+{ #category : 'weapon mods' }
+CGTGWeaponGadgetMods >> compactCoupledLaserPointer [
+	<modDefinition>
+	^ self weaponMod
+		type: #weaponGadgetMod;
+		label: 'Compact Coupled Laser Pointer';
+		addFixed: #headshotDamage magnitude: 0.1;
+		addGameplayRule: #attachmentHeadshotDamageRule;
+		yourself
+]
+
+{ #category : 'weapon mods' }
+CGTGWeaponGadgetMods >> compactCoupledSmallLaserPointer [
+	<modDefinition>
+	^ self weaponMod
+		type: #weaponGadgetMod;
+		label: 'Compact Coupled Small  / Laser Pointer';
+		addFixed: #criticalHitChance magnitude: 0.1;
+		addGameplayRule: #attachmentCriticalHitChanceRule;
+		yourself
+]
+
+{ #category : 'weapon mods' }
+CGTGWeaponGadgetMods >> pistolFlashlight [
+	<modDefinition>
+	^ self weaponMod
+		type: #weaponGadgetMod;
+		label: 'Pistol Flashlight';
+		yourself
+]

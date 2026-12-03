@@ -92,7 +92,7 @@ CGCatalogBuilderTest >> testDuplicateNameIdentifiesTheSource [
 { #category : 'tests' }
 CGCatalogBuilderTest >> testReadsAWeaponSpecDirectly [
 	| spec |
-	spec := CGThatGameAssaultRifles new acr.
+	spec := CGTGAssaultRifles new acr.
 	self assert: spec type equals: #assaultRifle.
 	self assert: spec label equals: 'ACR'.
 	self assert: spec fixedAttributes first equals: #weaponDamage -> 58896.5

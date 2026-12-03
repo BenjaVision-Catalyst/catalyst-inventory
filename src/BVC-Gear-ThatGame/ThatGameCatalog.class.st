@@ -1,0 +1,43 @@
+"
+Builds the ThatGame catalog from source using the Gear authoring API and validates it for publication.
+"
+Class {
+	#name : 'ThatGameCatalog',
+	#superclass : 'CGCatalog',
+	#category : 'BVC-Gear-ThatGame',
+	#package : 'BVC-Gear-ThatGame'
+}
+
+{ #category : 'catalog building' }
+ThatGameCatalog class >> buildCatalog [
+	^ CGCatalogBuilder build: self from: self definitionSources
+]
+
+{ #category : 'catalog building' }
+ThatGameCatalog class >> definitionSources [
+	^ {CGTGAttributes new.
+		CGTGSharedDefinitions new.
+		CGTGAssaultRifles new.
+		CGTGLightMachineGuns new.
+		CGTGSubmachineGuns new.
+		CGTGShotguns new.
+		CGTGRifles new.
+		CGTGMarksmanRifles new.
+		CGTGPistols new.
+		CGTGWeaponModTypes new.
+		CGTGWeaponModStats new.
+		CGTGOpticsMods new.
+		CGTGMagazineMods new.
+		CGTGMuzzleMods new.
+		CGTGUnderbarrelMods new.
+		CGTGWeaponGadgetMods new.
+		CGTGBallisticTalents new.
+		CGTGHandlingTalents new.
+		CGTGWeaponTalentPools new}
+]
+
+{ #category : 'catalog publishing' }
+ThatGameCatalog >> sealForRelease [
+	self isCatalogSealed ifFalse: [ self validate ].
+	^ super sealForRelease
+]
