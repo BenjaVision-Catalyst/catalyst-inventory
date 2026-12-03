@@ -863,3 +863,28 @@ weapons. Precision Strike joins the Assault Rifle, Rifle, Marksman Rifle
 and Light Machine Gun pools, covering 86. Perfect variants have their own
 comments and remain available for explicit assignment. The retained
 base-weapon pools now have 37 of their 49 distinct talents migrated.
+
+## Preservation and Salvage
+
+| Talent | Evidence and implemented behavior |
+| --- | --- |
+| Preservation and Perfect Preservation | Weapon Talents D4 gives 10% or 15% Armor repair over five seconds on a defeat and the same amount again on a headshot defeat. The P320 XCompact's item-specific 12% profile remains with the named weapon migration. |
+| Salvage and Perfect Salvage | Weapon Talents D72 and Weapons Named + Exotics E96 give a 70% or 85% chance to refill the magazine on a defeat. Lightning Rod uses the Perfect profile. |
+
+Preservation interprets the fraction against the wearer's maximum Armor.
+The effect targets the wearer through the equipped build. The host
+applies the repair over time and owns caps and overlap, which the
+workbook leaves unspecified. An absent headshot fact supplies the
+ordinary repair amount.
+
+Salvage uses the server-provided sample in the confirmed defeat so
+replaying the outcome preserves the decision. Samples are at least
+zero and below one. A sample below the talent's chance requests one
+refill. The workbook leaves reserve accounting unspecified, and the
+host applies its ammunition policy.
+
+Preservation is eligible on all 174 base weapons, including those with
+curated pools. Salvage joins the shared Pistol pool, covering 21 base
+weapons. Each Perfect variant has its own comment and is available
+for explicit assignment. The retained base-weapon pools now have 39
+of their 49 distinct talents migrated.

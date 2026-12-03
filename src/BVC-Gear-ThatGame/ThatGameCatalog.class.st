@@ -48,7 +48,8 @@ ThatGameCatalog class >> definitionSources [
 		CGTGOverflowingTalents new.
 		CGTGFrenzyTalents new.
 		CGTGFastHandsTalents new.
-		CGTGConditionalHitTalents new}
+		CGTGConditionalHitTalents new.
+		CGTGWeaponDefeatTalents new}
 ]
 
 { #category : 'catalog publishing' }

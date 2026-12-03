@@ -272,6 +272,12 @@ For Breadbasket, supply `headshot:` in the weapon stat context before
 confirming the hit. Report the hit region on the confirmed hit to award
 or spend stacks. Precision Strike uses the confirmed hit distance for
 its triggers and the stat context distance for its damage bonus.
+Preservation issues `#repairArmor` for the wearer represented by the
+equipped build. The value is a `CGArmorRepair` with a fraction and a
+duration in seconds. The host starts the repair and confirms
+`#armorRepairStarted` through the effect. For Salvage, include the
+server's `#refillSample` in the confirmed defeat facts. A successful
+check issues the shared `#refillMagazine` effect.
 
 `validationErrors` lists catalog issues, and `validate` raises with the
 complete list. ThatGame revalidates at publication before sealing the

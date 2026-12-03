@@ -78,6 +78,13 @@ CGGameplayEvent >> initializeKind: aKind source: aSource target: aTarget time: a
 	^ self
 ]
 
+{ #category : 'facts' }
+CGGameplayEvent >> isWeaponDefeatFrom: aWeapon [
+	^ self kind == #weaponHit
+		and: [ self source == aWeapon
+				and: [ self target notNil and: [ (self factAt: #defeatedTarget) == true ] ] ]
+]
+
 { #category : 'accessing' }
 CGGameplayEvent >> itemUseAmount [
 	^ nil
