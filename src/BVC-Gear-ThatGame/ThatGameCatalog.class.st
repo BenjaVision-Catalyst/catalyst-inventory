@@ -25,6 +25,8 @@ ThatGameCatalog class >> definitionSources [
 		CGTGShieldGadgets new.
 		CGTGGadgetPools new.
 		CGTGDeploymentTalents new.
+		CGTGBackpackTalents new.
+		CGTGBackpackDamageTalents new.
 		CGTGNamedBackpacks new.
 		CGTGGearStats new.
 		CGTGGearMods new.

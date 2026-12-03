@@ -22,6 +22,7 @@ CGTGSharedDefinitions >> backpack [
 	^ CGItemTypeSpec new
 		typeClass: CGGearType;
 		label: 'Backpack';
+		addTalentPool: #backpackTalents;
 		yourself
 ]
 

@@ -2216,3 +2216,43 @@ The clean catalog comparison covers all 2,160 gadget tier positions and
 both named items. `CGTGGadgetVariantsTest` and `CGTGDeploymentTalentsTest`
 exercise confirmed cooldowns, specialization eligibility, pulse timing,
 causation, distance boundaries and separate deployment cooldowns.
+
+## Damage and repair backpack talents
+
+| Talents | Workbook evidence | Named backpack |
+| --- | --- | --- |
+| Combined Arms and Perfect Combined Arms | `Gear Talents!D26:G26`, `Gear Named + Exotics!D21:K21` | Force Multiplier |
+| Tech Support and Perfect Tech Support | `Gear Talents!D27:G27`, `Gear Named + Exotics!D16:K16` | Percussive Maintenance |
+| Shock and Awe and Perfect Shock and Awe | `Gear Talents!D28:G28`, `Gear Named + Exotics!D12:K12` | Strategic Alignment |
+| Vigilance and Perfect Vigilance | `Gear Talents!D29:G29`, `Gear Named + Exotics!D15:K15` | The Gift |
+| Wicked and Perfectly Wicked | `Gear Talents!D35:G35`, `Gear Named + Exotics!D11:K11` | Anarchist's Cookbook |
+
+All 37 regular brand backpacks share the five Standard talents in the
+Backpack Talents pool. The five named backpacks carry their fixed Perfect
+talents. Each keeps its recorded core, two basic minor slots and a gear-mod
+socket. Three workbook brand spellings resolve to their existing catalog
+definitions for China Light Industries, Alps Summit Armaments and Golan
+Gear Ltd.
+
+Combined Arms uses a confirmed enemy hit by an equipped weapon. Tech Support
+uses a confirmed defeat by an equipped gadget. Shock and Awe and Wicked use
+a confirmed hostile status application routed to the applier's build. The
+new status observation can explicitly identify an ally or enemy and the
+combat mode. Existing status observations retain their default PvE mode and
+their hostile-target convention. A later qualifying event refreshes the
+window without stacking it. The window belongs to the continuous equipment
+period and uses confirmed server time. Activation emits the duration for
+the game UI.
+
+Combined Arms follows the earlier TUY8S3.2 reconciliation for its PvP
+duration and bonuses. Tech Support and Shock and Awe use the TUY8S3.1 PvP
+profiles retained in the workbook behavior audit. The workbook leaves PvP
+for Wicked and Vigilance empty. Both reuse their documented values in both
+modes. Vigilance receives actual damage from the game host, ignores a zero
+amount and measures its suppression from the most recent positive hit.
+A confirmed unequip ends the prior wear interval.
+
+The clean model check compares all five named rows. The GT tests cover
+regular and fixed selection, both combat modes, refresh, exact expiry,
+hostile eligibility, and the difference between keeping and restarting
+an equipment period.

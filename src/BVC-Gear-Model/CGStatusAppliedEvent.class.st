@@ -7,7 +7,9 @@ Class {
 	#instVars : [
 		'status',
 		'wearer',
-		'inCombat'
+		'inCombat',
+		'targetIsEnemy',
+		'combatMode'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
@@ -47,6 +49,16 @@ CGStatusAppliedEvent class >> confirmed: aStatus from: anActor target: aTarget a
 		cause: anEffect) initializeWearer: theWearer inCombat: aBoolean
 ]
 
+{ #category : 'instance creation' }
+CGStatusAppliedEvent class >> confirmed: aStatus from: anActor target: aTarget enemy: isEnemy combatMode: aMode at: aTime cause: anEffect [
+	^ (self
+		confirmed: aStatus
+		from: anActor
+		target: aTarget
+		at: aTime
+		cause: anEffect) initializeEnemy: isEnemy combatMode: aMode
+]
+
 { #category : 'confirmation' }
 CGStatusAppliedEvent >> confirmationTarget [
 	^ self target
@@ -57,7 +69,20 @@ CGStatusAppliedEvent >> factAt: aName [
 	aName == #status ifTrue: [ ^ status ].
 	aName == #wearer ifTrue: [ ^ wearer ].
 	aName == #inCombat ifTrue: [ ^ inCombat ].
+	aName == #targetIsEnemy ifTrue: [ ^ targetIsEnemy ].
+	aName == #combatMode ifTrue: [ ^ combatMode ].
 	^ super factAt: aName
+]
+
+{ #category : 'initialization' }
+CGStatusAppliedEvent >> initializeEnemy: isEnemy combatMode: aMode [
+	(#(true false) includes: isEnemy)
+		ifFalse: [ self error: 'Expected the target relationship' ].
+	(#(pve pvp) includes: aMode)
+		ifFalse: [ self error: 'Expected PvE or PvP for a confirmed status' ].
+	targetIsEnemy := isEnemy.
+	combatMode := aMode.
+	^ self
 ]
 
 { #category : 'initialization' }

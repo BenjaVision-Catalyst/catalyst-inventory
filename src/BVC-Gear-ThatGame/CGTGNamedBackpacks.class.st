@@ -9,6 +9,18 @@ Class {
 }
 
 { #category : 'named backpacks' }
+CGTGNamedBackpacks >> anarchistsCookbook [
+	<itemDefinition>
+	| piece |
+	piece := self
+			backpackNamed: 'Anarchist''s Cookbook'
+			brand: #golanGear
+			talent: #perfectlyWicked.
+	self addArmourCoreTo: piece.
+	^ piece
+]
+
+{ #category : 'named backpacks' }
 CGTGNamedBackpacks >> backpackNamed: aLabel brand: aBrand talent: aTalent [
 	^ (self pieceNamed: aLabel type: #backpack)
 		comment: 'A named brand backpack that always comes with its listed talent.';
@@ -16,6 +28,30 @@ CGTGNamedBackpacks >> backpackNamed: aLabel brand: aBrand talent: aTalent [
 		allowedTiers: {CGItemTier highEnd};
 		addTalent: aTalent;
 		yourself
+]
+
+{ #category : 'named backpacks' }
+CGTGNamedBackpacks >> forceMultiplier [
+	<itemDefinition>
+	| piece |
+	piece := self
+			backpackNamed: 'Force Multiplier'
+			brand: #hanaU
+			talent: #perfectCombinedArms.
+	self addUtilityCoreTo: piece.
+	^ piece
+]
+
+{ #category : 'named backpacks' }
+CGTGNamedBackpacks >> percussiveMaintenance [
+	<itemDefinition>
+	| piece |
+	piece := self
+			backpackNamed: 'Percussive Maintenance'
+			brand: #alpsSummit
+			talent: #perfectTechSupport.
+	self addUtilityCoreTo: piece.
+	^ piece
 ]
 
 { #category : 'named backpacks' }
@@ -27,5 +63,29 @@ CGTGNamedBackpacks >> proxy [
 			brand: #palisadeSteelworks
 			talent: #perfectlyTamperProof.
 	self addArmourCoreTo: piece.
+	^ piece
+]
+
+{ #category : 'named backpacks' }
+CGTGNamedBackpacks >> strategicAlignment [
+	<itemDefinition>
+	| piece |
+	piece := self
+			backpackNamed: 'Strategic Alignment'
+			brand: #chinaLight
+			talent: #perfectShockAndAwe.
+	self addUtilityCoreTo: piece.
+	^ piece
+]
+
+{ #category : 'named backpacks' }
+CGTGNamedBackpacks >> theGift [
+	<itemDefinition>
+	| piece |
+	piece := self
+			backpackNamed: 'The Gift'
+			brand: #providenceDefense
+			talent: #perfectVigilance.
+	self addWeaponDamageCoreTo: piece.
 	^ piece
 ]
