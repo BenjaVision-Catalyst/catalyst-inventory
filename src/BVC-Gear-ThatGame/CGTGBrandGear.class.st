@@ -8,6 +8,22 @@ Class {
 	#package : 'BVC-Gear-ThatGame'
 }
 
+{ #category : 'gear core' }
+CGTGBrandGear >> addArmourCoreTo: aPiece [
+	aPiece
+		addMajor: #armour
+		minimum: 16594
+		maximum: 170000
+]
+
+{ #category : 'gear core' }
+CGTGBrandGear >> addWeaponDamageCoreTo: aPiece [
+	aPiece
+		addMajor: #weaponDamageBonus
+		minimum: 0.015
+		maximum: 0.15
+]
+
 { #category : 'brand pieces' }
 CGTGBrandGear >> brandNamed: aLabel configureCore: aBlock [
 	| brand |

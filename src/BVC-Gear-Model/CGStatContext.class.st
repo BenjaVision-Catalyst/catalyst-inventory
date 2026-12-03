@@ -8,7 +8,9 @@ Class {
 		'sourceItem',
 		'recipient',
 		'combatMode',
-		'damageLayer'
+		'damageLayer',
+		'inCover',
+		'targetStatusSet'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
@@ -41,6 +43,23 @@ CGStatContext >> damageLayer: aLayer [
 	(#(armor armorPlate health) includes: aLayer)
 		ifFalse: [ self error: 'Expected armor, armor plate, or health damage' ].
 	damageLayer := aLayer
+]
+
+{ #category : 'accessing' }
+CGStatContext >> effectiveCombatMode [
+	^ self combatMode ifNil: [ #pve ]
+]
+
+{ #category : 'movement facts' }
+CGStatContext >> inCover [
+	^ inCover == true
+]
+
+{ #category : 'movement facts' }
+CGStatContext >> inCover: aBoolean [
+	(#(true false) includes: aBoolean)
+		ifFalse: [ self error: 'Expected a confirmed cover fact' ].
+	inCover := aBoolean
 ]
 
 { #category : 'initialization' }
@@ -95,6 +114,29 @@ CGStatContext >> sourceItemDescription [
 { #category : 'accessing' }
 CGStatContext >> sourceType [
 	^ sourceItem ifNotNil: #type
+]
+
+{ #category : 'target facts' }
+CGStatContext >> targetHasStatus: aStatus [
+	^ self targetStatusSet
+		ifNil: [ false ]
+		ifNotNil: [ :statuses | statuses includes: aStatus ]
+]
+
+{ #category : 'private - target facts' }
+CGStatContext >> targetStatusSet [
+	^ targetStatusSet
+]
+
+{ #category : 'target facts' }
+CGStatContext >> targetStatuses: someStatuses [
+	| statuses |
+	statuses := Set new.
+	someStatuses
+		do: [ :status | 
+			status isSymbol ifFalse: [ self error: 'Expected a target status symbol' ].
+			statuses add: status ].
+	targetStatusSet := statuses
 ]
 
 { #category : 'weapon context' }

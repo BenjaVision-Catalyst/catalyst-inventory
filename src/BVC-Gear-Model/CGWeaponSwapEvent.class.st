@@ -6,7 +6,8 @@ Class {
 	#superclass : 'CGGameplayEvent',
 	#instVars : [
 		'talentSource',
-		'talentSelectionInitialized'
+		'talentSelectionInitialized',
+		'combatMode'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
@@ -27,12 +28,35 @@ CGWeaponSwapEvent class >> confirmedFrom: outgoing to: incoming applyingTalentFr
 ]
 
 { #category : 'instance creation' }
+CGWeaponSwapEvent class >> confirmedFrom: outgoing to: incoming applyingTalentFrom: selectedWeapon combatMode: aMode at: aTime [
+	^ (self
+		confirmedFrom: outgoing
+		to: incoming
+		applyingTalentFrom: selectedWeapon
+		at: aTime) initializeCombatMode: aMode
+]
+
+{ #category : 'instance creation' }
 CGWeaponSwapEvent class >> confirmedFrom: outgoing to: incoming at: aTime [
 	^ self
 		confirmedFrom: outgoing
 		to: incoming
 		applyingTalentFrom: nil
 		at: aTime
+]
+
+{ #category : 'facts' }
+CGWeaponSwapEvent >> factAt: aName [
+	aName == #combatMode ifTrue: [ ^ combatMode ].
+	^ super factAt: aName
+]
+
+{ #category : 'initialization' }
+CGWeaponSwapEvent >> initializeCombatMode: aMode [
+	(#(pve pvp) includes: aMode)
+		ifFalse: [ self error: 'Expected PvE or PvP for a confirmed weapon swap' ].
+	combatMode := aMode.
+	^ self
 ]
 
 { #category : 'initialization' }

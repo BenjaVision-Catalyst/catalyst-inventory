@@ -52,6 +52,7 @@ CGTGSharedDefinitions >> chest [
 	^ CGItemTypeSpec new
 		typeClass: CGGearType;
 		label: 'Chest';
+		addTalentPool: #chestTalents;
 		yourself
 ]
 

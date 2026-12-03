@@ -58,6 +58,11 @@ CGGameplayEvent >> causeDescription [
 		yourself
 ]
 
+{ #category : 'facts' }
+CGGameplayEvent >> combatMode [
+	^ (self factAt: #combatMode) ifNil: [ #pve ]
+]
+
 { #category : 'confirmation' }
 CGGameplayEvent >> confirmationTarget [
 	^ self source

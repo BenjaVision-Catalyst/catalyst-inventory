@@ -28,11 +28,7 @@ CGTGWeaponBrands >> airaldiHoldings [
 CGTGWeaponBrands >> brandNamed: aLabel [
 	^ self
 		brandNamed: aLabel
-		configureCore: [ :piece | 
-			piece
-				addMajor: #weaponDamageBonus
-				minimum: 0.015
-				maximum: 0.15 ]
+		configureCore: [ :piece | self addWeaponDamageCoreTo: piece ]
 ]
 
 { #category : 'brand sets' }

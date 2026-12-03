@@ -1936,3 +1936,42 @@ The clean catalog check compares the 11 definitions with the retained rows,
 including 18 accepted attribute bounds on every regular gear socket.
 `CGTGGearModsTest` verifies fitting, generation, rejection of incompatible
 mods, and the effect of installing or removing the exact carried mod.
+
+## Chest talents and named vests
+
+| Talents | Workbook evidence | Named vest |
+| --- | --- | --- |
+| Braced and Perfect Braced | `Gear Talents!D20:K20`, `Gear Named + Exotics!D33:G33` | Vedmedytsya Vest, Petrov Defense Group |
+| Glass Cannon and Perfect Glass Cannon | `Gear Talents!D12:K12`, `Gear Named + Exotics!D34:G34` | The Sacrifice, Providence Defense |
+| Spotter and Perfect Spotter | `Gear Talents!D13:K13`, `Gear Named + Exotics!D39:G39` | Closer, Uzina Getica |
+| Gunslinger and Perfect Gunslinger | `Gear Talents!D4:K4`, `Gear Named + Exotics!D47:G47` | Robin, Royal Works |
+| Obliterate and Perfect Obliterate | `Gear Talents!D7:K7`, `Gear Named + Exotics!D49:G49` | Equalizer, Unit Alloys |
+
+The 37 regular brand vests draw from the shared Chest Talents pool. It contains
+the five migrated Standard talents. Each named vest comes with its fixed
+Perfect talent and joins the documented brand. The named vests use the
+High-End tier, retain the documented core and two basic minor rolls, and accept
+the wearable mods in their gear socket. Standard and Perfect comments give
+each talent's own values for both combat modes.
+
+Robin's row gives a 28% PvE Total Weapon Damage bonus, while the general Perfect
+Gunslinger row gives 30%. The retained catalog uses 28% for Robin after the previous
+workbook reconciliation. That value and the documented 20% PvP bonus are carried
+forward. Gunslinger accepts confirmed swaps between distinct equipped weapons
+and applies its activation and suppression windows in the confirmed event's
+mode. Swaps during suppression leave its expiry intact. For Obliterate, earlier
+stacks keep their individual expiries, including when another hit arrives at
+cap. Both rules place their bonuses in the Total Weapon Damage group.
+
+Glass Cannon contributes independent amplifiers to the Damage Dealt and Damage
+Taken settlement stats. The game host supplies the already calculated damage
+for that stage. Spotter uses the confirmed target pulse status on either a
+weapon or gadget stat query. Braced uses the wearer's confirmed cover fact
+and adds to Weapon Handling. Mode-dependent queries and swaps default to PvE
+when their existing callers omit the mode.
+
+The clean catalog check compares the five named rows and verifies that all 37
+regular vests share the Standard pool. `CGTGChestTalentsTest` exercises both
+variants and modes, including confirmed swaps, cap and expiry boundaries, and
+the two damage directions for Glass Cannon. The remaining chest and backpack
+talents and their named pieces still need migration.

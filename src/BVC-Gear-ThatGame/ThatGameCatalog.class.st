@@ -21,6 +21,8 @@ ThatGameCatalog class >> definitionSources [
 		CGTGGearMods new.
 		CGTGStatusResistance new.
 		CGTGBrandGear new.
+		CGTGChestTalents new.
+		CGTGNamedVests new.
 		CGTGArmourBrands new.
 		CGTGGadgetBrands new.
 		CGTGWeaponBrands new.

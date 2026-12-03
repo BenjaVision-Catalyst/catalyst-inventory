@@ -50,11 +50,7 @@ CGTGArmourBrands >> belstoneArmory [
 CGTGArmourBrands >> brandNamed: aLabel [
 	^ self
 		brandNamed: aLabel
-		configureCore: [ :piece | 
-			piece
-				addMajor: #armour
-				minimum: 16594
-				maximum: 170000 ]
+		configureCore: [ :piece | self addArmourCoreTo: piece ]
 ]
 
 { #category : 'brand sets' }

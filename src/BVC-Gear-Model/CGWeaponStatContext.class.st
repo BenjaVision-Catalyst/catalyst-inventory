@@ -126,22 +126,11 @@ CGWeaponStatContext >> targetArmourAndHealthRemaining: remaining maximum: total 
 	targetArmourAndHealthFraction := remaining / total
 ]
 
-{ #category : 'testing' }
-CGWeaponStatContext >> targetHasStatus: aStatus [
-	^ targetStatuses
-		ifNil: [ false ]
-		ifNotNil: [ :statuses | statuses includes: aStatus ]
-]
+{ #category : 'private - target facts' }
+CGWeaponStatContext >> targetStatusSet [
+	"Older weapon contexts kept their statuses on this subclass."
 
-{ #category : 'accessing' }
-CGWeaponStatContext >> targetStatuses: someStatuses [
-	| statuses |
-	statuses := Set new.
-	someStatuses
-		do: [ :each | 
-			each isSymbol ifFalse: [ self error: 'Expected a target status symbol' ].
-			statuses add: each ].
-	targetStatuses := statuses
+	^ super targetStatusSet ifNil: [ targetStatuses ]
 ]
 
 { #category : 'accessing' }
