@@ -13,6 +13,7 @@ CGTGHandlingTalents >> nearSighted [
 	<talentDefinition>
 	^ CGTalentSpec new
 		label: 'Near Sighted';
+		comment: 'Increases Stability by 80% and reduces Optimal Range by 35%.';
 		scope: 'Equipped weapon';
 		addGameplayRule: #nearSightedRule;
 		yourself
@@ -41,6 +42,7 @@ CGTGHandlingTalents >> perfectAllegro [
 	<talentDefinition>
 	^ CGTalentSpec new
 		label: 'Perfect Allegro';
+		comment: 'Increases Rate of Fire by 15%.';
 		scope: 'Equipped weapon';
 		addGameplayRule: #perfectAllegroRule;
 		yourself
@@ -65,6 +67,7 @@ CGTGHandlingTalents >> perfectDistance [
 	<talentDefinition>
 	^ CGTalentSpec new
 		label: 'Perfect Distance';
+		comment: 'Increases Optimal Range by 100%.';
 		scope: 'Equipped weapon';
 		addGameplayRule: #perfectDistanceRule;
 		yourself
@@ -89,6 +92,7 @@ CGTGHandlingTalents >> perfectJazzHands [
 	<talentDefinition>
 	^ CGTalentSpec new
 		label: 'Perfect Jazz Hands';
+		comment: 'Increases Reload Speed by 50%.';
 		scope: 'Equipped weapon';
 		addGameplayRule: #perfectJazzHandsRule;
 		yourself
@@ -112,6 +116,7 @@ CGTGHandlingTalents >> perfectlyAccurate [
 	<talentDefinition>
 	^ CGTalentSpec new
 		label: 'Perfectly Accurate';
+		comment: 'Increases Accuracy by 80%.';
 		scope: 'Equipped weapon';
 		addGameplayRule: #perfectlyAccurateRule;
 		yourself
@@ -135,6 +140,7 @@ CGTGHandlingTalents >> perfectlyNearSighted [
 	<talentDefinition>
 	^ CGTalentSpec new
 		label: 'Perfectly Near Sighted';
+		comment: 'Increases Stability by 100% and reduces Optimal Range by 35%.';
 		scope: 'Equipped weapon';
 		addGameplayRule: #perfectlyNearSightedRule;
 		relatedTo: #nearSighted;
@@ -164,6 +170,7 @@ CGTGHandlingTalents >> perfectlyOptimized [
 	<talentDefinition>
 	^ CGTalentSpec new
 		label: 'Perfectly Optimized';
+		comment: 'Increases Weapon Handling by 40%.';
 		scope: 'Equipped weapon';
 		addGameplayRule: #perfectlyOptimizedRule;
 		yourself
@@ -187,6 +194,7 @@ CGTGHandlingTalents >> perfectlyUnhinged [
 	<talentDefinition>
 	^ CGTalentSpec new
 		label: 'Perfectly Unhinged';
+		comment: 'Increases Weapon Damage by 22% and reduces both Stability and Accuracy by 25%.';
 		scope: 'Equipped weapon';
 		addGameplayRule: #perfectlyUnhingedRule;
 		relatedTo: #unhinged;
@@ -220,6 +228,7 @@ CGTGHandlingTalents >> unhinged [
 	<talentDefinition>
 	^ CGTalentSpec new
 		label: 'Unhinged';
+		comment: 'Increases Weapon Damage by 18% and reduces both Stability and Accuracy by 25%.';
 		scope: 'Equipped weapon';
 		addGameplayRule: #unhingedRule;
 		yourself

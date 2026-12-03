@@ -3,9 +3,8 @@ Declares a talent and refers to its rules and related talents by their source na
 "
 Class {
 	#name : 'CGTalentSpec',
-	#superclass : 'CFObject',
+	#superclass : 'CGLabelledDefinitionSpec',
 	#instVars : [
-		'label',
 		'scope',
 		'gameplayRules',
 		'relatedTalents'
@@ -34,16 +33,6 @@ CGTalentSpec >> initialize [
 	super initialize.
 	gameplayRules := OrderedCollection new.
 	relatedTalents := OrderedCollection new
-]
-
-{ #category : 'accessing' }
-CGTalentSpec >> label [
-	^ label
-]
-
-{ #category : 'accessing' }
-CGTalentSpec >> label: aValue [
-	label := aValue
 ]
 
 { #category : 'accessing' }

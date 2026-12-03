@@ -13,6 +13,7 @@ CGTGTimedWeaponTalents >> closeAndPersonal [
 	<talentDefinition>
 	^ CGTalentSpec new
 		label: 'Close & Personal';
+		comment: 'Defeating an enemy within 7 metres grants 30% Weapon Damage for 10 seconds.';
 		scope: 'Equipped weapon';
 		addGameplayRule: #closeAndPersonalRule;
 		yourself
@@ -42,6 +43,7 @@ CGTGTimedWeaponTalents >> killer [
 	<talentDefinition>
 	^ CGTalentSpec new
 		label: 'Killer';
+		comment: 'Defeating an enemy with a critical hit grants 70% Critical Hit Damage for 10 seconds.';
 		scope: 'Equipped weapon';
 		addGameplayRule: #killerRule;
 		yourself
@@ -70,6 +72,7 @@ CGTGTimedWeaponTalents >> naked [
 	<talentDefinition>
 	^ CGTalentSpec new
 		label: 'Naked';
+		comment: 'Hitting an unarmored enemy grants 50% Headshot Damage for 5 seconds.';
 		scope: 'Equipped weapon';
 		addGameplayRule: #nakedRule;
 		yourself
@@ -97,6 +100,7 @@ CGTGTimedWeaponTalents >> onEmpty [
 	<talentDefinition>
 	^ CGTalentSpec new
 		label: 'On Empty';
+		comment: 'Reloading an empty magazine grants 60% Weapon Handling for 10 seconds.';
 		scope: 'Equipped weapon';
 		addGameplayRule: #onEmptyRule;
 		yourself
@@ -124,6 +128,7 @@ CGTGTimedWeaponTalents >> outsider [
 	<talentDefinition>
 	^ CGTalentSpec new
 		label: 'Outsider';
+		comment: 'Defeating an enemy grants 100% Optimal Range and 100% Accuracy for 10 seconds.';
 		scope: 'Equipped weapon';
 		addGameplayRule: #outsiderRule;
 		yourself
@@ -156,6 +161,7 @@ CGTGTimedWeaponTalents >> perfectKiller [
 	<talentDefinition>
 	^ CGTalentSpec new
 		label: 'Perfect Killer';
+		comment: 'Defeating an enemy with a critical hit grants 90% Critical Hit Damage for 10 seconds.';
 		scope: 'Equipped weapon';
 		addGameplayRule: #perfectKillerRule;
 		relatedTo: #killer;
@@ -185,6 +191,7 @@ CGTGTimedWeaponTalents >> perfectOnEmpty [
 	<talentDefinition>
 	^ CGTalentSpec new
 		label: 'Perfect On Empty';
+		comment: 'Reloading an empty magazine grants 80% Weapon Handling for 10 seconds.';
 		scope: 'Equipped weapon';
 		addGameplayRule: #perfectOnEmptyRule;
 		relatedTo: #onEmpty;
@@ -213,6 +220,7 @@ CGTGTimedWeaponTalents >> perfectOutsider [
 	<talentDefinition>
 	^ CGTalentSpec new
 		label: 'Perfect Outsider';
+		comment: 'Defeating an enemy grants 150% Optimal Range and 125% Accuracy for 10 seconds.';
 		scope: 'Equipped weapon';
 		addGameplayRule: #perfectOutsiderRule;
 		relatedTo: #outsider;
@@ -246,6 +254,7 @@ CGTGTimedWeaponTalents >> perfectlyCloseAndPersonal [
 	<talentDefinition>
 	^ CGTalentSpec new
 		label: 'Perfectly Close & Personal';
+		comment: 'Defeating an enemy within 7 metres grants 38% Weapon Damage for 10 seconds.';
 		scope: 'Equipped weapon';
 		addGameplayRule: #perfectlyCloseAndPersonalRule;
 		relatedTo: #closeAndPersonal;
@@ -276,6 +285,7 @@ CGTGTimedWeaponTalents >> perfectlyNaked [
 	<talentDefinition>
 	^ CGTalentSpec new
 		label: 'Perfectly Naked';
+		comment: 'Hitting an unarmored enemy grants 50% Headshot Damage for 8 seconds.';
 		scope: 'Equipped weapon';
 		addGameplayRule: #perfectlyNakedRule;
 		relatedTo: #naked;

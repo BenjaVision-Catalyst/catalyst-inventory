@@ -13,6 +13,7 @@ CGTGInSyncTalents >> inSync [
 	<talentDefinition>
 	^ CGTalentSpec new
 		label: 'In Sync';
+		comment: 'Hitting an enemy grants 15% Gadget Damage for 5 seconds. While this weapon is active, deploying a gadget or damaging an enemy with one grants 15% Weapon Damage for 5 seconds. Each trigger refreshes its own bonus, and both bonuses double while active together.';
 		scope: 'Equipped weapon and gadgets';
 		addGameplayRule: #inSyncRule;
 		yourself
@@ -36,6 +37,7 @@ CGTGInSyncTalents >> perfectlyInSync [
 	<talentDefinition>
 	^ CGTalentSpec new
 		label: 'Perfectly In Sync';
+		comment: 'Hitting an enemy grants 20% Gadget Damage for 5 seconds. While this weapon is active, deploying a gadget or damaging an enemy with one grants 20% Weapon Damage for 5 seconds. Each trigger refreshes its own bonus, and both bonuses double while active together.';
 		scope: 'Equipped weapon and gadgets';
 		addGameplayRule: #perfectlyInSyncRule;
 		relatedTo: #inSync;

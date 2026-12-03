@@ -50,7 +50,10 @@ CGTGCatalogTest >> testDeveloperCanAuthorAndGenerateAnItemUsingSharedObjects [
 	weaponType := catalog named: 'Assault Rifle' among: catalog itemTypes.
 	damage := catalog named: 'Weapon Damage' among: catalog attributes.
 	rail := catalog named: 'Long Underbarrel Rail' among: catalog socketInterfaces.
-	talent := catalog define: CGTalent named: 'Test Passive'.
+	talent := catalog
+			define: CGTalent
+			named: 'Test Passive'
+			configure: [ :definition | definition comment: 'A passive talent used in the test rifle pool.' ].
 	pool := catalog
 			define: CGTalentPool
 			named: 'Test Rifle Talents'
@@ -104,10 +107,14 @@ CGTGCatalogTest >> testForeignReferencePreventsPublication [
 	server := CGCatalogServer new.
 	active := server publish: ThatGameCatalog buildCatalog.
 	catalog := ThatGameCatalog buildCatalog.
-	catalog define: CGTalent named: 'Test Talent'.
+	catalog
+		define: CGTalent
+		named: 'Test Talent'
+		configure: [ :definition | definition comment: 'Catalog talent.' ].
 	foreignTalent := ThatGameCatalog buildCatalog
 			define: CGTalent
-			named: 'Test Talent'.
+			named: 'Test Talent'
+			configure: [ :definition | definition comment: 'Talent from a different catalog.' ].
 	pool := catalog
 			define: CGTalentPool
 			named: 'Test Talents'
@@ -160,6 +167,40 @@ CGTGCatalogTest >> testRevisionCanKeepItsSealedExpertiseIdentity [
 					shareExpertiseWith: original ].
 	self assert: (server publish: updated) number equals: 2.
 	self assert: revision expertiseDefinition identicalTo: original
+]
+
+{ #category : 'tests' }
+CGTGCatalogTest >> testTalentCommentIsRequiredForPublication [
+	| catalog talent |
+	catalog := ThatGameCatalog buildCatalog.
+	talent := catalog define: CGTalent named: 'Test Talent'.
+	self
+		assert: catalog validationErrors
+		equals: #('Specify the comment for talent Test Talent').
+	talent comment: ' '.
+	self should: [ CGCatalogServer new publish: catalog ] raise: Error.
+	talent comment: 'A test talent.'.
+	self assert: catalog validationErrors isEmpty.
+	self assert: (CGCatalogServer new publish: catalog) number equals: 1
+]
+
+{ #category : 'tests' }
+CGTGCatalogTest >> testTalentCommentsAreSpecificToTheirDefinitionAndSealedOnPublish [
+	| catalog standard perfect commentCopy |
+	catalog := ThatGameCatalog buildCatalog.
+	standard := catalog named: 'Optimist' among: catalog talents.
+	perfect := catalog named: 'Perfect Optimist' among: catalog talents.
+	self
+		assert: standard comment
+		equals: 'Increases Weapon Damage by 3.5% for each full 10% of the magazine spent.'.
+	self
+		assert: perfect comment
+		equals: 'Increases Weapon Damage by 4.5% for each full 10% of the magazine spent.'.
+	CGCatalogServer new publish: catalog.
+	commentCopy := perfect comment.
+	commentCopy at: 1 put: $X.
+	self assert: perfect comment first equals: $I.
+	self should: [ perfect comment: 'Changed' ] raise: Error
 ]
 
 { #category : 'tests' }

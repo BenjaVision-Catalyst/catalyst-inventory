@@ -13,6 +13,7 @@ CGTGStreamlineTalents >> perfectStreamline [
 	<talentDefinition>
 	^ CGTalentSpec new
 		label: 'Perfect Streamline';
+		comment: 'Increases Weapon Damage by 47% in PvE and 37% in PvP while none of your equipped gadgets are deployed or on cooldown.';
 		scope: 'Equipped weapon';
 		addGameplayRule: #perfectStreamlineRule;
 		relatedTo: #streamline;
@@ -36,6 +37,7 @@ CGTGStreamlineTalents >> streamline [
 	<talentDefinition>
 	^ CGTalentSpec new
 		label: 'Streamline';
+		comment: 'Increases Weapon Damage by 42% in PvE and 32% in PvP while none of your equipped gadgets are deployed or on cooldown.';
 		scope: 'Equipped weapon';
 		addGameplayRule: #streamlineRule;
 		yourself

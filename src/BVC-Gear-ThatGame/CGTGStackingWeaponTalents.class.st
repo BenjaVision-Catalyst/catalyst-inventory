@@ -13,6 +13,7 @@ CGTGStackingWeaponTalents >> overwhelm [
 	<talentDefinition>
 	^ CGTalentSpec new
 		label: 'Overwhelm';
+		comment: 'Suppressing a previously unsuppressed enemy grants a stack of 10% Weapon Damage for 12 seconds. Up to 4 stacks can be active, each with its own timer.';
 		scope: 'Equipped weapon';
 		addGameplayRule: #overwhelmRule;
 		yourself
@@ -43,6 +44,7 @@ CGTGStackingWeaponTalents >> perfectOverwhelm [
 	<talentDefinition>
 	^ CGTalentSpec new
 		label: 'Perfect Overwhelm';
+		comment: 'Suppressing a previously unsuppressed enemy grants a stack of 12% Weapon Damage for 12 seconds. Up to 4 stacks can be active, each with its own timer.';
 		scope: 'Equipped weapon';
 		addGameplayRule: #perfectOverwhelmRule;
 		relatedTo: #overwhelm;
@@ -74,6 +76,7 @@ CGTGStackingWeaponTalents >> perfectPumpedUp [
 	<talentDefinition>
 	^ CGTalentSpec new
 		label: 'Perfect Pumped Up';
+		comment: 'Reloading grants a stack of 6% Weapon Damage for 10 seconds. Up to 5 stacks can be active, each with its own timer.';
 		scope: 'Equipped weapon';
 		addGameplayRule: #perfectPumpedUpRule;
 		relatedTo: #pumpedUp;
@@ -105,6 +108,7 @@ CGTGStackingWeaponTalents >> perfectRifleman [
 	<talentDefinition>
 	^ CGTalentSpec new
 		label: 'Perfect Rifleman';
+		comment: 'Headshots grant a stack of 11% Weapon Damage for 5 seconds, up to 6 stacks. Each headshot refreshes all stacks.';
 		scope: 'Equipped weapon';
 		addGameplayRule: #perfectRiflemanRule;
 		relatedTo: #rifleman;
@@ -136,6 +140,7 @@ CGTGStackingWeaponTalents >> pumpedUp [
 	<talentDefinition>
 	^ CGTalentSpec new
 		label: 'Pumped Up';
+		comment: 'Reloading grants a stack of 1.2% Weapon Damage for 10 seconds. Up to 25 stacks can be active, each with its own timer.';
 		scope: 'Equipped weapon';
 		addGameplayRule: #pumpedUpRule;
 		yourself
@@ -166,6 +171,7 @@ CGTGStackingWeaponTalents >> rifleman [
 	<talentDefinition>
 	^ CGTalentSpec new
 		label: 'Rifleman';
+		comment: 'Headshots grant a stack of 10% Weapon Damage for 5 seconds, up to 5 stacks. Each headshot refreshes all stacks.';
 		scope: 'Equipped weapon';
 		addGameplayRule: #riflemanRule;
 		yourself

@@ -13,6 +13,7 @@ CGTGBallisticTalents >> behindYou [
 	<talentDefinition>
 	^ CGTalentSpec new
 		label: 'Behind You';
+		comment: 'Amplifies Weapon Damage by 20% against enemies that are not targeting you.';
 		scope: 'Equipped weapon';
 		addGameplayRule: #behindYouRule;
 		yourself
@@ -35,6 +36,7 @@ CGTGBallisticTalents >> luckyShot [
 	<talentDefinition>
 	^ CGTalentSpec new
 		label: 'Lucky Shot';
+		comment: 'Increases Magazine Capacity by 20%. Missing a shot from cover restores one round to the magazine.';
 		scope: 'Equipped weapon';
 		addGameplayRule: #luckyShotRule;
 		yourself
@@ -59,6 +61,7 @@ CGTGBallisticTalents >> optimist [
 	<talentDefinition>
 	^ CGTalentSpec new
 		label: 'Optimist';
+		comment: 'Increases Weapon Damage by 3.5% for each full 10% of the magazine spent.';
 		scope: 'Equipped weapon';
 		addGameplayRule: #optimistRule;
 		yourself
@@ -82,6 +85,7 @@ CGTGBallisticTalents >> perfectLuckyShot [
 	<talentDefinition>
 	^ CGTalentSpec new
 		label: 'Perfect Lucky Shot';
+		comment: 'Increases Magazine Capacity by 30%. Missing a shot from cover restores one round to the magazine.';
 		scope: 'Equipped weapon';
 		addGameplayRule: #perfectLuckyShotRule;
 		relatedTo: #luckyShot;
@@ -107,6 +111,7 @@ CGTGBallisticTalents >> perfectOptimist [
 	<talentDefinition>
 	^ CGTalentSpec new
 		label: 'Perfect Optimist';
+		comment: 'Increases Weapon Damage by 4.5% for each full 10% of the magazine spent.';
 		scope: 'Equipped weapon';
 		addGameplayRule: #perfectOptimistRule;
 		relatedTo: #optimist;
@@ -131,6 +136,7 @@ CGTGBallisticTalents >> perfectRanger [
 	<talentDefinition>
 	^ CGTalentSpec new
 		label: 'Perfect Ranger';
+		comment: 'Amplifies Weapon Damage by 2% for every full 3 metres between you and the target.';
 		scope: 'Equipped weapon';
 		addGameplayRule: #perfectRangerRule;
 		relatedTo: #ranger;
@@ -155,6 +161,7 @@ CGTGBallisticTalents >> perfectlyBehindYou [
 	<talentDefinition>
 	^ CGTalentSpec new
 		label: 'Perfectly Behind You';
+		comment: 'Amplifies Weapon Damage by 25% against enemies that are not targeting you.';
 		scope: 'Equipped weapon';
 		addGameplayRule: #perfectlyBehindYouRule;
 		relatedTo: #behindYou;
@@ -178,6 +185,7 @@ CGTGBallisticTalents >> pressurePoint [
 	<talentDefinition>
 	^ CGTalentSpec new
 		label: 'Pressure Point';
+		comment: 'Amplifies Weapon Damage by 15% against enemies affected by a status effect.';
 		scope: 'Equipped weapon';
 		addGameplayRule: #pressurePointRule;
 		yourself
@@ -200,6 +208,7 @@ CGTGBallisticTalents >> ranger [
 	<talentDefinition>
 	^ CGTalentSpec new
 		label: 'Ranger';
+		comment: 'Amplifies Weapon Damage by 2% for every full 4 metres between you and the target.';
 		scope: 'Equipped weapon';
 		addGameplayRule: #rangerRule;
 		yourself

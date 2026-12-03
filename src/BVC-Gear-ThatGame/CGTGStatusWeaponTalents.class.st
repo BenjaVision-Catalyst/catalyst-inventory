@@ -13,6 +13,7 @@ CGTGStatusWeaponTalents >> eyeless [
 	<talentDefinition>
 	^ CGTalentSpec new
 		label: 'Eyeless';
+		comment: 'Amplifies Weapon Damage by 30% against blinded enemies. After defeating 4 enemies with this weapon, the next hit applies Blind.';
 		scope: 'Equipped weapon';
 		addGameplayRule: #eyelessRule;
 		yourself
@@ -36,6 +37,7 @@ CGTGStatusWeaponTalents >> flatline [
 	<talentDefinition>
 	^ CGTalentSpec new
 		label: 'Flatline';
+		comment: 'Amplifies Weapon Damage by 15% against pulsed enemies. After defeating 4 enemies with this weapon, the next hit applies Pulse.';
 		scope: 'Equipped weapon';
 		addGameplayRule: #flatlineRule;
 		yourself
@@ -59,6 +61,7 @@ CGTGStatusWeaponTalents >> headScratcher [
 	<talentDefinition>
 	^ CGTalentSpec new
 		label: 'Head Scratcher';
+		comment: 'Amplifies Weapon Damage by 30% against confused enemies. After defeating 4 enemies with this weapon, the next hit applies Confuse.';
 		scope: 'Equipped weapon';
 		addGameplayRule: #headScratcherRule;
 		yourself
@@ -82,6 +85,7 @@ CGTGStatusWeaponTalents >> ignited [
 	<talentDefinition>
 	^ CGTalentSpec new
 		label: 'Ignited';
+		comment: 'Amplifies Weapon Damage by 25% against burning enemies. After defeating 4 enemies with this weapon, the next hit applies Burn.';
 		scope: 'Equipped weapon';
 		addGameplayRule: #ignitedRule;
 		yourself
@@ -105,6 +109,7 @@ CGTGStatusWeaponTalents >> immobilize [
 	<talentDefinition>
 	^ CGTalentSpec new
 		label: 'Immobilize';
+		comment: 'Amplifies Weapon Damage by 20% against ensnared enemies. After defeating 4 enemies with this weapon, the next hit applies Ensnare.';
 		scope: 'Equipped weapon';
 		addGameplayRule: #immobilizeRule;
 		yourself
@@ -128,6 +133,7 @@ CGTGStatusWeaponTalents >> perfectEyeless [
 	<talentDefinition>
 	^ CGTalentSpec new
 		label: 'Perfect Eyeless';
+		comment: 'Amplifies Weapon Damage by 35% against blinded enemies. After defeating 3 enemies with this weapon, the next hit applies Blind.';
 		scope: 'Equipped weapon';
 		addGameplayRule: #perfectEyelessRule;
 		relatedTo: #eyeless;
@@ -152,6 +158,7 @@ CGTGStatusWeaponTalents >> perfectFlatline [
 	<talentDefinition>
 	^ CGTalentSpec new
 		label: 'Perfect Flatline';
+		comment: 'Amplifies Weapon Damage by 20% against pulsed enemies. After defeating 3 enemies with this weapon, the next hit applies Pulse.';
 		scope: 'Equipped weapon';
 		addGameplayRule: #perfectFlatlineRule;
 		relatedTo: #flatline;
@@ -176,6 +183,7 @@ CGTGStatusWeaponTalents >> perfectHeadScratcher [
 	<talentDefinition>
 	^ CGTalentSpec new
 		label: 'Perfect Head Scratcher';
+		comment: 'Amplifies Weapon Damage by 35% against confused enemies. After defeating 4 enemies with this weapon, the next hit applies Confuse.';
 		scope: 'Equipped weapon';
 		addGameplayRule: #perfectHeadScratcherRule;
 		relatedTo: #headScratcher;
@@ -200,6 +208,7 @@ CGTGStatusWeaponTalents >> perfectImmobilize [
 	<talentDefinition>
 	^ CGTalentSpec new
 		label: 'Perfect Immobilize';
+		comment: 'Amplifies Weapon Damage by 25% against ensnared enemies. After defeating 3 enemies with this weapon, the next hit applies Ensnare.';
 		scope: 'Equipped weapon';
 		addGameplayRule: #perfectImmobilizeRule;
 		relatedTo: #immobilize;
@@ -224,6 +233,7 @@ CGTGStatusWeaponTalents >> perfectSadist [
 	<talentDefinition>
 	^ CGTalentSpec new
 		label: 'Perfect Sadist';
+		comment: 'Increases Weapon Damage by 35% against bleeding enemies. After defeating 3 enemies with this weapon, the next hit applies Bleed.';
 		scope: 'Equipped weapon';
 		addGameplayRule: #perfectSadistRule;
 		relatedTo: #sadist;
@@ -249,6 +259,7 @@ CGTGStatusWeaponTalents >> perfectThunderStrike [
 	<talentDefinition>
 	^ CGTalentSpec new
 		label: 'Perfect Thunder Strike';
+		comment: 'Amplifies Weapon Damage by 35% against shocked enemies. After defeating 3 enemies with this weapon, the next hit applies Shock.';
 		scope: 'Equipped weapon';
 		addGameplayRule: #perfectThunderStrikeRule;
 		relatedTo: #thunderStrike;
@@ -273,6 +284,7 @@ CGTGStatusWeaponTalents >> perfectlyIgnited [
 	<talentDefinition>
 	^ CGTalentSpec new
 		label: 'Perfectly Ignited';
+		comment: 'Amplifies Weapon Damage by 30% against burning enemies. After defeating 3 enemies with this weapon, the next hit applies Burn.';
 		scope: 'Equipped weapon';
 		addGameplayRule: #perfectlyIgnitedRule;
 		relatedTo: #ignited;
@@ -297,6 +309,7 @@ CGTGStatusWeaponTalents >> sadist [
 	<talentDefinition>
 	^ CGTalentSpec new
 		label: 'Sadist';
+		comment: 'Increases Weapon Damage by 30% against bleeding enemies. After defeating 4 enemies with this weapon, the next hit applies Bleed.';
 		scope: 'Equipped weapon';
 		addGameplayRule: #sadistRule;
 		yourself
@@ -321,6 +334,7 @@ CGTGStatusWeaponTalents >> thunderStrike [
 	<talentDefinition>
 	^ CGTalentSpec new
 		label: 'Thunder Strike';
+		comment: 'Amplifies Weapon Damage by 30% against shocked enemies. After defeating 4 enemies with this weapon, the next hit applies Shock.';
 		scope: 'Equipped weapon';
 		addGameplayRule: #thunderStrikeRule;
 		yourself

@@ -218,6 +218,12 @@ A mod can declare `requiredSpecialization:` with the specialization method
 name. For an ordinary option such as an Auxiliary flag,
 `configure:` receives the new type or item and uses its existing setters.
 
+Use `comment:` for descriptive text on a labelled Gear definition. Item,
+item type, pool and talent specs carry that text into the built catalog.
+Give each ThatGame talent its own comment with the values of that
+definition. Publishing a ThatGame catalog requires a comment on every
+talent.
+
 Use `addTalentPool:` on a type to declare a shared talent slot for its
 items. An individual item's explicit talent slots supply its own selection
 policy. The factory accepts a `CGTalentSelectionRequest` for that slot.

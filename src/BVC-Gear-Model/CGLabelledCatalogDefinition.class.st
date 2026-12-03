@@ -5,7 +5,8 @@ Class {
 	#name : 'CGLabelledCatalogDefinition',
 	#superclass : 'CFLabelledObject',
 	#instVars : [
-		'catalogSealed'
+		'catalogSealed',
+		'comment'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
@@ -19,6 +20,28 @@ CGLabelledCatalogDefinition >> catalogDependencies [
 { #category : 'catalog validation' }
 CGLabelledCatalogDefinition >> catalogValidationErrors [
 	^ #()
+]
+
+{ #category : 'accessing' }
+CGLabelledCatalogDefinition >> comment [
+	^ comment ifNil: [ '' ] ifNotNil: [ comment copy ]
+]
+
+{ #category : 'accessing' }
+CGLabelledCatalogDefinition >> comment: aText [
+	self requireCatalogDraft.
+	aText isString ifFalse: [ self error: 'A catalog comment must be text' ].
+	comment := aText copy
+]
+
+{ #category : 'descriptions' }
+CGLabelledCatalogDefinition >> commentDescription [
+	<magritteDescription>
+	^ MAMemoDescription new
+		accessor: #comment;
+		label: 'Comment';
+		priority: 35;
+		yourself
 ]
 
 { #category : 'accessing' }

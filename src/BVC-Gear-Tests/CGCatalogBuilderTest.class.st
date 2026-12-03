@@ -28,6 +28,7 @@ CGCatalogBuilderTest >> exampleRifle [
 		itemClass: CGWeapon;
 		type: #rifleType;
 		label: 'Example Rifle';
+		comment: 'A general-purpose rifle.';
 		addTalentPool: #rifleTalents;
 		yourself
 ]
@@ -55,6 +56,7 @@ CGCatalogBuilderTest >> rifleTalents [
 	^ CGPoolSpec new
 		poolClass: CGTalentPool;
 		label: 'Rifle Talents';
+		comment: 'Talents available to rifles.';
 		members: #(rapid);
 		yourself
 ]
@@ -65,6 +67,7 @@ CGCatalogBuilderTest >> rifleType [
 	^ CGItemTypeSpec new
 		typeClass: CGWeaponType;
 		label: 'Example Rifle Type';
+		comment: 'The shared layout for rifles.';
 		addMajor: attributeName maximum: 0.21;
 		yourself
 ]
@@ -115,6 +118,9 @@ CGCatalogBuilderTest >> testResolvesNamesWithinEachBuild [
 	weapon := first items first.
 	pool := first named: 'Rifle Talents' among: first pools.
 	self assert: weapon type identicalTo: first itemTypes first.
+	self assert: weapon comment equals: 'A general-purpose rifle.'.
+	self assert: weapon type comment equals: 'The shared layout for rifles.'.
+	self assert: pool comment equals: 'Talents available to rifles.'.
 	self assert: weapon talentSlots first talentPool identicalTo: pool.
 	self assert: pool members first identicalTo: first talents first.
 	self

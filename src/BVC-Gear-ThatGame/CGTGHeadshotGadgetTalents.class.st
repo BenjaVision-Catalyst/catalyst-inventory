@@ -13,6 +13,7 @@ CGTGHeadshotGadgetTalents >> perfectReformation [
 	<talentDefinition>
 	^ CGTalentSpec new
 		label: 'Perfect Reformation';
+		comment: 'Headshots grant 80% Gadget Repair to equipped gadgets for 15 seconds. The first headshot sets the expiry for that window.';
 		scope: 'Equipped gadgets';
 		addGameplayRule: #perfectReformationRule;
 		relatedTo: #reformation;
@@ -43,6 +44,7 @@ CGTGHeadshotGadgetTalents >> perfectSpike [
 	<talentDefinition>
 	^ CGTalentSpec new
 		label: 'Perfect Spike';
+		comment: 'Headshots grant 25% Gadget Damage to equipped gadgets for 15 seconds. Each headshot refreshes the bonus.';
 		scope: 'Equipped gadgets';
 		addGameplayRule: #perfectSpikeRule;
 		relatedTo: #spike;
@@ -73,6 +75,7 @@ CGTGHeadshotGadgetTalents >> reformation [
 	<talentDefinition>
 	^ CGTalentSpec new
 		label: 'Reformation';
+		comment: 'Headshots grant 60% Gadget Repair to equipped gadgets for 15 seconds. The first headshot sets the expiry for that window.';
 		scope: 'Equipped gadgets';
 		addGameplayRule: #reformationRule;
 		yourself
@@ -102,6 +105,7 @@ CGTGHeadshotGadgetTalents >> spike [
 	<talentDefinition>
 	^ CGTalentSpec new
 		label: 'Spike';
+		comment: 'Headshots grant 20% Gadget Damage to equipped gadgets for 15 seconds. Each headshot refreshes the bonus.';
 		scope: 'Equipped gadgets';
 		addGameplayRule: #spikeRule;
 		yourself

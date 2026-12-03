@@ -671,3 +671,16 @@ Machine Gun family pools, giving 76 eligible base weapons. The curated
 pools retain their eligibility. Perfectly Measured is available for
 explicit assignment. Tests check both damage groups, attachment
 composition, even and odd boundaries, and carried weapon attribution.
+
+## Talent comments
+
+All 58 talent definitions present at this checkpoint have a comment
+authored with the definition. The text describes its own trigger,
+magnitudes, timing and limits where applicable. Standard and Perfect
+comments each use that definition's values. Streamline's separate PvE
+and PvP values both appear in each variant's comment.
+
+The audit compared the comments with the authored rules and the
+migration decisions above. The catalog stores the comment as text on
+the labelled Gear definition. The builder also accepts comments on
+item, item type and pool specs.

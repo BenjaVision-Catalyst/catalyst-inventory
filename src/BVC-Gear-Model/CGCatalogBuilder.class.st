@@ -78,9 +78,9 @@ CGCatalogBuilder >> buildAttributeSlot: aSpec excluding: someAttributes [
 CGCatalogBuilder >> buildItem: aSpec [
 	| type |
 	type := self resolve: aSpec type.
-	^ catalog
+	^ self
 		define: aSpec itemClass
-		named: aSpec label
+		from: aSpec
 		configure: [ :item | 
 			item
 				type: type;
@@ -98,9 +98,9 @@ CGCatalogBuilder >> buildItem: aSpec [
 { #category : 'building' }
 CGCatalogBuilder >> buildItemType: aSpec [
 	| definition |
-	definition := catalog
+	definition := self
 			define: aSpec typeClass
-			named: aSpec label
+			from: aSpec
 			configure: [ :type | 
 				type attributeLayout: (self layoutFor: aSpec inheriting: CGAttributeLayout new).
 				aSpec socketInterfaces
@@ -114,9 +114,9 @@ CGCatalogBuilder >> buildItemType: aSpec [
 
 { #category : 'building' }
 CGCatalogBuilder >> buildPool: aSpec [
-	^ catalog
+	^ self
 		define: aSpec poolClass
-		named: aSpec label
+		from: aSpec
 		configure: [ :pool | aSpec members do: [ :name | pool add: (self resolve: name) ] ]
 ]
 
@@ -144,9 +144,9 @@ CGCatalogBuilder >> buildStatRule: aSpec [
 { #category : 'talents' }
 CGCatalogBuilder >> buildTalent: aSpec [
 	| talent |
-	talent := catalog
+	talent := self
 			define: CGTalent
-			named: aSpec label
+			from: aSpec
 			configure: [ :definition | 
 				definition gameplayRules: (self resolveAll: aSpec gameplayRules).
 				aSpec scope ifNotNil: [ :scope | definition scope: scope ] ].
@@ -166,6 +166,16 @@ CGCatalogBuilder >> buildTalentSlot: aDeclaration [
 	^ aDeclaration key = #fixed
 		ifTrue: [ CGTalentSlot fixed: definition ]
 		ifFalse: [ CGTalentSlot pool: definition ]
+]
+
+{ #category : 'building' }
+CGCatalogBuilder >> define: aDefinitionClass from: aSpec configure: aBlock [
+	^ catalog
+		define: aDefinitionClass
+		named: aSpec label
+		configure: [ :definition | 
+			aSpec comment ifNotNil: [ :comment | definition comment: comment ].
+			aBlock value: definition ]
 ]
 
 { #category : 'attributes' }

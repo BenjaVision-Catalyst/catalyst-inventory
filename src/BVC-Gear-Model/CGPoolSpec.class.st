@@ -3,25 +3,14 @@ Declares a reusable pool of named catalog definitions.
 "
 Class {
 	#name : 'CGPoolSpec',
-	#superclass : 'CFObject',
+	#superclass : 'CGLabelledDefinitionSpec',
 	#instVars : [
 		'poolClass',
-		'label',
 		'members'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
 }
-
-{ #category : 'accessing' }
-CGPoolSpec >> label [
-	^ label
-]
-
-{ #category : 'accessing' }
-CGPoolSpec >> label: aValue [
-	label := aValue
-]
 
 { #category : 'accessing' }
 CGPoolSpec >> members [

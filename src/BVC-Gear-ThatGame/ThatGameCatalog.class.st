@@ -48,3 +48,14 @@ ThatGameCatalog >> sealForRelease [
 	self isCatalogSealed ifFalse: [ self validate ].
 	^ super sealForRelease
 ]
+
+{ #category : 'catalog validation' }
+ThatGameCatalog >> validationErrors [
+	| missingComments |
+	missingComments := self talents
+			select: [ :talent | talent comment trimBoth isEmpty ].
+	^ (super validationErrors
+		, (missingComments
+				collect: [ :talent | 'Specify the comment for talent ' , talent label asString ]))
+		asSortedCollection asArray
+]

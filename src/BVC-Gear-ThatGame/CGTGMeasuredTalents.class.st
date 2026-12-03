@@ -13,6 +13,7 @@ CGTGMeasuredTalents >> measured [
 	<talentDefinition>
 	^ CGTalentSpec new
 		label: 'Measured';
+		comment: 'The first half of the magazine grants 25% Rate of Fire and reduces Weapon Damage by 25%. The second half reduces Rate of Fire by 18% and grants 30% Total Weapon Damage. The middle round of an odd-capacity magazine uses the normal stats.';
 		scope: 'Equipped weapon';
 		addGameplayRule: #measuredRule;
 		yourself
@@ -59,6 +60,7 @@ CGTGMeasuredTalents >> perfectlyMeasured [
 	<talentDefinition>
 	^ CGTalentSpec new
 		label: 'Perfectly Measured';
+		comment: 'The first half of the magazine grants 25% Rate of Fire and reduces Weapon Damage by 30%. The second half reduces Rate of Fire by 18% and grants 38% Total Weapon Damage. The middle round of an odd-capacity magazine uses the normal stats.';
 		scope: 'Equipped weapon';
 		addGameplayRule: #perfectlyMeasuredRule;
 		relatedTo: #measured;

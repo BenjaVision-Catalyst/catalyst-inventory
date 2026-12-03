@@ -3,9 +3,8 @@ The source declaration shared by item types and items. Attribute names are resol
 "
 Class {
 	#name : 'CGEquipmentSpec',
-	#superclass : 'CFObject',
+	#superclass : 'CGLabelledDefinitionSpec',
 	#instVars : [
-		'label',
 		'fixedAttributes',
 		'majorSlots',
 		'minorSlots',
@@ -74,16 +73,6 @@ CGEquipmentSpec >> initialize [
 	majorSlots := OrderedCollection new.
 	minorSlots := OrderedCollection new.
 	talentSlots := OrderedCollection new
-]
-
-{ #category : 'accessing' }
-CGEquipmentSpec >> label [
-	^ label
-]
-
-{ #category : 'accessing' }
-CGEquipmentSpec >> label: aValue [
-	label := aValue
 ]
 
 { #category : 'accessing' }
