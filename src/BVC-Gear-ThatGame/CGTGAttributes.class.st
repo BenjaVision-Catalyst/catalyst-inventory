@@ -107,6 +107,15 @@ CGTGAttributes >> gadgetRepair [
 ]
 
 { #category : 'attributes' }
+CGTGAttributes >> gadgetTier [
+	<attributeDefinition>
+	^ CGAttribute new
+		label: 'Gadget Tier';
+		unit: #points;
+		yourself
+]
+
+{ #category : 'attributes' }
 CGTGAttributes >> headshotDamage [
 	<attributeDefinition>
 	^ CGAttribute new

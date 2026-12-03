@@ -39,7 +39,11 @@ CGWeaponHitEvent class >> confirmedFrom: aWeapon target: aTarget at: aTime facts
 
 { #category : 'facts' }
 CGWeaponHitEvent >> factAt: aName [
-	^ hitFacts ifNotNil: [ :facts | facts at: aName ifAbsent: [ nil ] ]
+	| value |
+	value := hitFacts ifNotNil: [ :facts | facts at: aName ifAbsent: [ nil ] ].
+	^ (aName == #allyDistances and: [ value notNil ])
+		ifTrue: [ self snapshotAllyDistances: value ]
+		ifFalse: [ value ]
 ]
 
 { #category : 'initialization' }
@@ -53,8 +57,35 @@ CGWeaponHitEvent >> initializeFacts: someFacts [
 			value := entry value.
 			(hitFacts includesKey: name) ifTrue: [ self error: 'Duplicate hit fact' ].
 			self validateFact: name value: value.
-			hitFacts at: name put: value ].
+			hitFacts
+				at: name
+				put: (name == #allyDistances
+						ifTrue: [ self snapshotAllyDistances: value ]
+						ifFalse: [ value ]) ].
 	^ self
+]
+
+{ #category : 'private - facts' }
+CGWeaponHitEvent >> snapshotAllyDistances: someDistances [
+	^ someDistances asArray collect: [ :entry | entry key -> entry value ]
+]
+
+{ #category : 'validation' }
+CGWeaponHitEvent >> validateAllyDistances: someDistances [
+	| seen |
+	someDistances isSequenceable
+		ifFalse: [ self error: 'Expected an ordered list of ally distances' ].
+	seen := IdentitySet new.
+	someDistances
+		do: [ :entry | 
+			| ally distance |
+			ally := entry key.
+			distance := entry value.
+			(ally isNil or: [ seen includes: ally ])
+				ifTrue: [ self error: 'Expected one distance per ally' ].
+			CGAttributeValue validateMagnitude: distance.
+			distance < 0 ifTrue: [ self error: 'Expected a nonnegative ally distance' ].
+			seen add: ally ]
 ]
 
 { #category : 'validation' }
@@ -68,7 +99,15 @@ CGWeaponHitEvent >> validateFact: aName value: aValue [
 			(aValue >= 0 and: [ aValue < 1 ])
 				ifFalse: [ self error: 'A refill sample must be at least zero and less than one' ].
 			^ self ].
-	((#(critical defeatedTarget targetArmored headshot) includes: aName)
-		and: [ #(true false) includes: aValue ])
+	aName == #gadgetTierBeforeDefeat
+		ifTrue: [ (aValue isInteger and: [ aValue between: 0 and: 6 ])
+				ifFalse: [ self error: 'Expected a gadget tier from zero through six' ].
+			^ self ].
+	aName == #attacker
+		ifTrue: [ aValue ifNil: [ self error: 'Expected the attacking actor' ].
+			^ self ].
+	aName == #allyDistances ifTrue: [ ^ self validateAllyDistances: aValue ].
+	((#(critical defeatedTarget targetArmored headshot targetStatusAffected)
+		includes: aName) and: [ #(true false) includes: aValue ])
 		ifFalse: [ self error: 'Invalid confirmed hit fact' ]
 ]

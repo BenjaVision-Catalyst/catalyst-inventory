@@ -112,6 +112,18 @@ CGTGSharedDefinitions >> gadgetRepairStat [
 		caps: #()
 ]
 
+{ #category : 'stat calculation' }
+CGTGSharedDefinitions >> gadgetTierStat [
+	<statRuleDefinition>
+	^ CGStatRuleSpec
+		attribute: #gadgetTier
+		groups: #()
+		caps: {CGStatCap
+					at: #final
+					minimum: 0
+					maximum: 6}
+]
+
 { #category : 'item types' }
 CGTGSharedDefinitions >> gloves [
 	<itemTypeDefinition>

@@ -151,6 +151,26 @@ CGGearSet >> addStatContributions: someContributions for: anAttribute context: a
 				collect: [ :contribution | contribution issuedFrom: anOrigin by: aSource ])
 ]
 
+{ #category : 'private - stats' }
+CGGearSet >> addTimedStatEffects: someEffects for: anAttribute context: aContext to: contributions [
+	| seen time |
+	seen := IdentitySet new.
+	time := self confirmedServerTime.
+	someEffects
+		do: [ :effect | 
+			(seen includes: effect)
+				ifFalse: [ seen add: effect.
+					self
+						addStatContributions: (effect
+								timedStatContributionsFor: aContext recipient
+								at: time)
+						for: anAttribute
+						context: aContext
+						origin: effect origin
+						source: effect rule
+						to: contributions ] ]
+]
+
 { #category : 'server time' }
 CGGearSet >> advanceConfirmedTimeTo: aTime [
 	self validateConfirmedServerTime: aTime.
@@ -184,12 +204,22 @@ CGGearSet >> calculateStat: aRule base: aBase context: aContext [
 
 { #category : 'private - stats' }
 CGGearSet >> calculateStat: aRule base: aBase context: aContext applyingShotEffects: someEffects [
+	^ self
+		calculateStat: aRule
+		base: aBase
+		context: aContext
+		applyingShotEffects: someEffects
+		applyingTimedEffects: #()
+]
+
+{ #category : 'private - stats' }
+CGGearSet >> calculateStat: aRule base: aBase context: aContext applyingShotEffects: shotEffects applyingTimedEffects: timedEffects [
 	| contributions value |
 	(aRule isKindOf: CGStatRule) ifFalse: [ self error: 'A stat rule is required' ].
 	(aContext isKindOf: CGStatContext)
 		ifFalse: [ self error: 'A stat context is required' ].
 	contributions := self statContributionsFor: aRule attribute context: aContext.
-	someEffects
+	shotEffects
 		do: [ :effect | 
 			(effect kind == #modifyShotDamage and: [ effect target == aContext sourceItem ])
 				ifTrue: [ self
@@ -199,6 +229,11 @@ CGGearSet >> calculateStat: aRule base: aBase context: aContext applyingShotEffe
 						origin: effect origin
 						source: effect rule
 						to: contributions ] ].
+	self
+		addTimedStatEffects: timedEffects
+		for: aRule attribute
+		context: aContext
+		to: contributions.
 	value := aRule valueFrom: aBase contributions: contributions.
 	^ CGStatResult
 		rule: aRule
@@ -206,6 +241,16 @@ CGGearSet >> calculateStat: aRule base: aBase context: aContext applyingShotEffe
 		base: aBase
 		value: value
 		contributions: contributions
+]
+
+{ #category : 'stats' }
+CGGearSet >> calculateStat: aRule base: aBase context: aContext applyingTimedEffects: someEffects [
+	^ self
+		calculateStat: aRule
+		base: aBase
+		context: aContext
+		applyingShotEffects: #()
+		applyingTimedEffects: someEffects
 ]
 
 { #category : 'stats' }

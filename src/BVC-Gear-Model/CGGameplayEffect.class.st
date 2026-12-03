@@ -203,6 +203,11 @@ CGGameplayEffect >> targetDescription [
 		yourself
 ]
 
+{ #category : 'stats' }
+CGGameplayEffect >> timedStatContributionsFor: aRecipient at: aTime [
+	^ #()
+]
+
 { #category : 'accessing' }
 CGGameplayEffect >> value [
 	^ value

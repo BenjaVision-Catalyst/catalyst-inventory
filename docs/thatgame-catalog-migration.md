@@ -994,3 +994,29 @@ Both standard talents join the ordinary pools across all seven weapon
 families, covering 152 base weapons each. Curated pools keep their own
 membership. Base-weapon pool coverage is now 47 of the 49 distinct
 retained talents.
+
+## Future Perfect and Vindictive
+
+| Talent | Evidence and implemented behavior |
+| --- | --- |
+| Future Perfect and Future Perfection | Weapon Talents D18 and Weapons Named + Exotics E16 give one Gadget Tier per qualifying defeat for 15 or 19 seconds, up to three or four stacks. A defeat already at Tier 6 grants 15 seconds of Overcharge with a 90-second cooldown. Gadget Tier is the Gear term for the workbook's Skill Tier. |
+| Scalpel's Future Perfection | Weapons Named + Exotics E85 and the retained Scalpel importer specify three stacks for 19 seconds. The catalog has a separate talent definition and comment for this profile. |
+| Vindictive and Perfectly Vindictive | Weapon Talents D12 and Weapons Named + Exotics E38 give the wearer and allies within 15 or 20 metres 16% or 21% Critical Hit Chance and Critical Hit Damage for 20 seconds after defeating a status-affected target. The Perfect display name follows The Grudge's retained definition. |
+
+Future Perfect follows the retained gadget encounter's independent stack
+expiries and cooldown. Existing stacks keep their expiries while the
+stack count is capped. The server reports the effective Gadget Tier
+immediately before the defeat. The encounter records the Overcharge
+effect and its duration for the host to apply to the player's gadgets.
+
+Vindictive snapshots recipients from the confirmed defeat. Its original
+20-second window stays in effect even if the same weapon qualifies again
+before expiry. Each recipient has a grant with the triggering defeat and
+rule as provenance. The recipient's build applies its grants through the
+normal critical stat calculations. Distinct issued grants add within the
+existing flat calculation stage. Repeating the same grant reference in a
+query applies it once.
+
+The standard talents each join 152 base weapons across all seven
+families. The named variants are available for explicit assignment.
+Base-weapon talent pool coverage is 49 of 49 distinct retained talents.

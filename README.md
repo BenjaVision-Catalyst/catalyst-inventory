@@ -301,6 +301,14 @@ weapon credited by the host. Sledgehammer's returned mark can be used by
 any source attacking that target. Resolve the latest mark through
 `CGTGSledgehammerMark class>>activeOn:at:fromEffects:` and query its damage
 or movement multiplier at the confirmed server time.
+For Future Perfect, use the build's Gadget Tier stat at the confirmed
+server time and pass its value as `#gadgetTierBeforeDefeat` on the hit.
+A returned `#overchargeGadgets` effect gives the duration in seconds from
+the triggering defeat. For Vindictive, report `#targetStatusAffected`,
+`#attacker` and an ordered list of `ally -> distanceInMetres` pairs in
+`#allyDistances`. Pass the resulting grants to the recipient build's
+`calculateStat:base:context:applyingTimedEffects:` at its confirmed server
+time for both critical-hit stats.
 
 `validationErrors` lists catalog issues, and `validate` raises with the
 complete list. ThatGame revalidates at publication before sealing the
