@@ -21,6 +21,8 @@ CGTGNamedKneepads >> cloak [
 	self addBasicMinorTo: piece excluding: nil.
 	piece addGameplayRule: #wearableReducedThreatRule.
 	^ piece
+		lootFrom: #(lootLightZone);
+		yourself
 ]
 
 { #category : 'named gear' }
@@ -36,6 +38,8 @@ CGTGNamedKneepads >> emperorsGuard [
 	self addBasicMinorTo: piece excluding: nil.
 	piece addGameplayRule: #wearableArmourRegenerationRateRule.
 	^ piece
+		lootFrom: #(lootDarkZone);
+		yourself
 ]
 
 { #category : 'named gear' }
@@ -51,6 +55,8 @@ CGTGNamedKneepads >> foxsPrayer [
 	self addBasicMinorTo: piece excluding: nil.
 	piece addGameplayRule: #wearableOutOfCoverDamageRule.
 	^ piece
+		lootFrom: #(lootLightZone);
+		yourself
 ]
 
 { #category : 'named gear' }
@@ -65,6 +71,8 @@ CGTGNamedKneepads >> grease [
 	piece addPresetMinor: #statusEffects magnitude: 0.16.
 	self addBasicMinorTo: piece excluding: nil.
 	^ piece
+		lootFrom: #(lootLightZone);
+		yourself
 ]
 
 { #category : 'named gear' }
@@ -79,6 +87,8 @@ CGTGNamedKneepads >> snowMachine [
 	3 timesRepeat: [ self addBasicMinorTo: piece excluding: nil ].
 	piece addTalent: #flurry.
 	^ piece
+		lootFrom: #(lootSpecialEventHoarder);
+		yourself
 ]
 
 { #category : 'named gear' }
@@ -95,4 +105,6 @@ CGTGNamedKneepads >> turmoil [
 		addPresetMinor: #criticalHitChance magnitude: 0.06;
 		addTalent: #bewildered.
 	^ piece
+		lootFrom: #(lootAprilFoolsEvent);
+		yourself
 ]

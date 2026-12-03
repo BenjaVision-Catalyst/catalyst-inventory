@@ -16,6 +16,7 @@ CGTGUnderbarrelMods >> angledGrip [
 		label: 'Angled Grip';
 		addFixed: #stability magnitude: 0.3;
 		addGameplayRule: #attachmentStabilityRule;
+		lootFrom: #(lootEastMallSideMissionWaterSourceBlueprint);
 		yourself
 ]
 
@@ -27,6 +28,7 @@ CGTGUnderbarrelMods >> handstop [
 		label: 'Handstop';
 		addFixed: #reloadSpeed magnitude: 0.14;
 		addGameplayRule: #attachmentReloadSpeedRule;
+		lootFrom: #(lootDowntownEastSideMissionOdeaRetailStoreBlueprint);
 		yourself
 ]
 
@@ -38,6 +40,7 @@ CGTGUnderbarrelMods >> laserPointer [
 		label: 'Laser Pointer';
 		addFixed: #criticalHitChance magnitude: 0.05;
 		addGameplayRule: #attachmentCriticalHitChanceRule;
+		lootFrom: #(lootConstitutionHallSideMissionTrueSonsBroadcastOutpostBlueprint);
 		yourself
 ]
 
@@ -49,6 +52,7 @@ CGTGUnderbarrelMods >> linkedLaserPointer [
 		label: 'Linked Laser Pointer';
 		requiredSpecialization: #technician;
 		addGameplayRule: #linkedLaserPulseRule;
+		lootFrom: #(lootTechnicianSpecializationRewards);
 		yourself
 ]
 
@@ -66,6 +70,7 @@ CGTGUnderbarrelMods >> shortGrip [
 		label: 'Short Grip';
 		addFixed: #criticalHitDamage magnitude: 0.1;
 		addGameplayRule: #attachmentCriticalHitDamageRule;
+		lootFrom: #(lootWhiteHouseStoryProgression);
 		yourself
 ]
 
@@ -78,6 +83,7 @@ CGTGUnderbarrelMods >> smallLaserPointer [
 		requiredSpecialization: #demolitionist;
 		addFixed: #criticalHitChance magnitude: 0.07;
 		addGameplayRule: #attachmentCriticalHitChanceRule;
+		lootFrom: #(lootDemolitionistSpecializationRewards);
 		yourself
 ]
 
@@ -90,6 +96,7 @@ CGTGUnderbarrelMods >> tacticalShortGrip [
 		requiredSpecialization: #firewall;
 		addFixed: #criticalHitDamage magnitude: 0.15;
 		addGameplayRule: #attachmentCriticalHitDamageRule;
+		lootFrom: #(lootFirewallSpecializationRewards);
 		yourself
 ]
 
@@ -101,5 +108,6 @@ CGTGUnderbarrelMods >> verticalGrip [
 		label: 'Vertical Grip';
 		addFixed: #accuracy magnitude: 0.3;
 		addGameplayRule: #attachmentAccuracyRule;
+		lootFrom: #(lootWeaponModBlueprintPool);
 		yourself
 ]

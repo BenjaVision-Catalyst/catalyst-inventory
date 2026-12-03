@@ -47,6 +47,7 @@ CGTGExoticLightMachineGuns >> bluescreen [
 		addFactorySocket: 'Fixed Underbarrel'
 			interface: #fixedUnderbarrel
 			mod: #bluescreenFactoryUnderbarrel;
+		lootFrom: #(lootTargetedLoot lootExoticCaches lootSeason9RewardTrack);
 		yourself
 ]
 
@@ -71,6 +72,7 @@ CGTGExoticLightMachineGuns >> bulletKing [
 		addFactorySocket: 'Fixed Underbarrel'
 			interface: #fixedUnderbarrel
 			mod: #bulletKingFactoryUnderbarrel;
+		lootFrom: #(lootTargetedLoot lootExoticCaches lootRikersBosses);
 		yourself
 ]
 
@@ -95,6 +97,7 @@ CGTGExoticLightMachineGuns >> ironLung [
 		addFactorySocket: 'Fixed Underbarrel'
 			interface: #fixedUnderbarrel
 			mod: #ironLungFactoryUnderbarrel;
+		lootFrom: #(lootTargetedLoot lootExoticCaches);
 		yourself
 ]
 
@@ -122,6 +125,7 @@ CGTGExoticLightMachineGuns >> pakhan [
 		addFactorySocket: 'Fixed Underbarrel'
 			interface: #fixedUnderbarrel
 			mod: #pakhanFactoryUnderbarrel;
+		lootFrom: #(lootTargetedLoot lootExoticCaches lootYear7Season1RewardTrack);
 		yourself
 ]
 
@@ -146,5 +150,9 @@ CGTGExoticLightMachineGuns >> pestilence [
 		addFactorySocket: 'Fixed Underbarrel'
 			interface: #fixedUnderbarrel
 			mod: #pestilenceFactoryUnderbarrel;
+		lootFrom: #(lootTargetedLoot lootExoticCaches lootDarkZoneLandmarkBosses);
+		lootFrom: #lootDarkZoneRoamingBosses
+			requiringBlueprint: false
+			chance: 0.01;
 		yourself
 ]

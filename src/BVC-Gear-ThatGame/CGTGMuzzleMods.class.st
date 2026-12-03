@@ -16,6 +16,7 @@ CGTGMuzzleMods >> compensator45 [
 		label: 'Compensator .45';
 		addFixed: #stability magnitude: 0.3;
 		addGameplayRule: #attachmentStabilityRule;
+		lootFrom: #(lootWeaponModBlueprintPool);
 		yourself
 ]
 
@@ -27,6 +28,7 @@ CGTGMuzzleMods >> compensator556 [
 		label: 'Compensator 5.56';
 		addFixed: #stability magnitude: 0.3;
 		addGameplayRule: #attachmentStabilityRule;
+		lootFrom: #(lootCampusProjectFoodAidOperationBlueprint);
 		yourself
 ]
 
@@ -38,6 +40,7 @@ CGTGMuzzleMods >> compensator762 [
 		label: 'Compensator 7.62';
 		addFixed: #stability magnitude: 0.3;
 		addGameplayRule: #attachmentStabilityRule;
+		lootFrom: #(lootWhiteHouseStoryProgression);
 		yourself
 ]
 
@@ -49,6 +52,7 @@ CGTGMuzzleMods >> compensator9mm [
 		label: 'Compensator 9mm';
 		addFixed: #stability magnitude: 0.3;
 		addGameplayRule: #attachmentStabilityRule;
+		lootFrom: #(lootFederalTriangleSideMissionNationalArchivesBlueprint);
 		yourself
 ]
 
@@ -60,6 +64,7 @@ CGTGMuzzleMods >> flashHider45 [
 		label: 'Flash Hider .45';
 		addFixed: #criticalHitDamage magnitude: 0.1;
 		addGameplayRule: #attachmentCriticalHitDamageRule;
+		lootFrom: #(lootWeaponModBlueprintPool);
 		yourself
 ]
 
@@ -71,6 +76,7 @@ CGTGMuzzleMods >> flashHider556 [
 		label: 'Flash Hider 5.56';
 		addFixed: #criticalHitDamage magnitude: 0.1;
 		addGameplayRule: #attachmentCriticalHitDamageRule;
+		lootFrom: #(lootWeaponModBlueprintPool);
 		yourself
 ]
 
@@ -82,6 +88,7 @@ CGTGMuzzleMods >> flashHider762 [
 		label: 'Flash Hider 7.62';
 		addFixed: #criticalHitDamage magnitude: 0.1;
 		addGameplayRule: #attachmentCriticalHitDamageRule;
+		lootFrom: #(lootDowntownEastSideMissionEmpireAutumnHotelBlueprint);
 		yourself
 ]
 
@@ -93,6 +100,7 @@ CGTGMuzzleMods >> flashHider9mm [
 		label: 'Flash Hider 9mm';
 		addFixed: #criticalHitDamage magnitude: 0.1;
 		addGameplayRule: #attachmentCriticalHitDamageRule;
+		lootFrom: #(lootWeaponModBlueprintPool);
 		yourself
 ]
 
@@ -104,6 +112,7 @@ CGTGMuzzleMods >> largeSuppressor556 [
 		label: 'Large Suppressor 5.56';
 		addFixed: #accuracy magnitude: 0.3;
 		addGameplayRule: #attachmentAccuracyRule;
+		lootFrom: #(lootWeaponModBlueprintPool);
 		yourself
 ]
 
@@ -115,6 +124,7 @@ CGTGMuzzleMods >> largeSuppressor762 [
 		label: 'Large Suppressor 7.62';
 		addFixed: #accuracy magnitude: 0.3;
 		addGameplayRule: #attachmentAccuracyRule;
+		lootFrom: #(lootWestEndSideMissionHistoricDistrictAttackBlueprint);
 		yourself
 ]
 
@@ -126,6 +136,7 @@ CGTGMuzzleMods >> loudVentBrake45 [
 		label: 'Loud Vent Brake .45';
 		addFixed: #optimalRangeBonus magnitude: 0.5;
 		addGameplayRule: #attachmentRangeRule;
+		lootFrom: #(lootWestMallSideMissionMedicalCampAttackBlueprint);
 		yourself
 ]
 
@@ -137,6 +148,7 @@ CGTGMuzzleMods >> loudVentBrake556 [
 		label: 'Loud Vent Brake 5.56';
 		addFixed: #optimalRangeBonus magnitude: 0.5;
 		addGameplayRule: #attachmentRangeRule;
+		lootFrom: #(lootWhiteHouseStoryProgression);
 		yourself
 ]
 
@@ -148,6 +160,7 @@ CGTGMuzzleMods >> loudVentBrake762 [
 		label: 'Loud Vent Brake 7.62';
 		addFixed: #optimalRangeBonus magnitude: 0.5;
 		addGameplayRule: #attachmentRangeRule;
+		lootFrom: #(lootWeaponModBlueprintPool);
 		yourself
 ]
 
@@ -159,6 +172,7 @@ CGTGMuzzleMods >> loudVentBrake9mm [
 		label: 'Loud Vent Brake 9mm';
 		addFixed: #optimalRangeBonus magnitude: 0.5;
 		addGameplayRule: #attachmentRangeRule;
+		lootFrom: #(lootWeaponModBlueprintPool);
 		yourself
 ]
 
@@ -170,6 +184,7 @@ CGTGMuzzleMods >> muzzleBrake45 [
 		label: 'Muzzle Brake .45';
 		addFixed: #headshotDamage magnitude: 0.1;
 		addGameplayRule: #attachmentHeadshotDamageRule;
+		lootFrom: #(lootFoggyBottomSideMissionGreenhouseCommunityBlueprint);
 		yourself
 ]
 
@@ -181,6 +196,7 @@ CGTGMuzzleMods >> muzzleBrake556 [
 		label: 'Muzzle Brake 5.56';
 		addFixed: #criticalHitChance magnitude: 0.05;
 		addGameplayRule: #attachmentCriticalHitChanceRule;
+		lootFrom: #(lootTheatreProjectReclaimerCrewBlueprint);
 		yourself
 ]
 
@@ -192,6 +208,7 @@ CGTGMuzzleMods >> muzzleBrake762 [
 		label: 'Muzzle Brake 7.62';
 		addFixed: #criticalHitChance magnitude: 0.05;
 		addGameplayRule: #attachmentCriticalHitChanceRule;
+		lootFrom: #(lootWeaponModBlueprintPool);
 		yourself
 ]
 
@@ -203,6 +220,7 @@ CGTGMuzzleMods >> muzzleBrake9mm [
 		label: 'Muzzle Brake 9mm';
 		addFixed: #headshotDamage magnitude: 0.1;
 		addGameplayRule: #attachmentHeadshotDamageRule;
+		lootFrom: #(lootWeaponModBlueprintPool);
 		yourself
 ]
 
@@ -216,6 +234,7 @@ CGTGMuzzleMods >> omega556RifleSuppressor [
 		addGameplayRule: #attachmentStabilityRule;
 		addFixed: #optimalRangeBonus magnitude: -0.1;
 		addGameplayRule: #attachmentRangeRule;
+		lootFrom: #(lootWestEndSideMissionPotomacReliefCampBlueprint);
 		yourself
 ]
 
@@ -229,6 +248,7 @@ CGTGMuzzleMods >> omega762RifleSuppresor [
 		addGameplayRule: #attachmentStabilityRule;
 		addFixed: #optimalRangeBonus magnitude: -0.1;
 		addGameplayRule: #attachmentRangeRule;
+		lootFrom: #(lootWeaponModBlueprintPool);
 		yourself
 ]
 
@@ -240,6 +260,7 @@ CGTGMuzzleMods >> osprey45Suppressor [
 		label: 'Osprey 45 Suppressor';
 		addFixed: #criticalHitChance magnitude: 0.05;
 		addGameplayRule: #attachmentCriticalHitChanceRule;
+		lootFrom: #(lootWhiteHouseStoryProgression);
 		yourself
 ]
 
@@ -251,6 +272,7 @@ CGTGMuzzleMods >> osprey9Suppressor [
 		label: 'Osprey 9 Suppressor';
 		addFixed: #criticalHitChance magnitude: 0.05;
 		addGameplayRule: #attachmentCriticalHitChanceRule;
+		lootFrom: #(lootJudiciarySquareSideMissionMissingWireScavengersBlueprint);
 		yourself
 ]
 
@@ -273,6 +295,7 @@ CGTGMuzzleMods >> smallSuppressor45 [
 		label: 'Small Suppressor .45';
 		addFixed: #accuracy magnitude: 0.3;
 		addGameplayRule: #attachmentAccuracyRule;
+		lootFrom: #(lootWeaponModBlueprintPool);
 		yourself
 ]
 
@@ -284,5 +307,6 @@ CGTGMuzzleMods >> smallSuppressor9mm [
 		label: 'Small Suppressor 9mm';
 		addFixed: #accuracy magnitude: 0.3;
 		addGameplayRule: #attachmentAccuracyRule;
+		lootFrom: #(lootWhiteHouseStoryProgression);
 		yourself
 ]

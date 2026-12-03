@@ -16,6 +16,7 @@ CGTGMagazineMods >> balancedSpring556Mag [
 		label: 'Balanced Spring 5.56 Mag';
 		addFixed: #stability magnitude: 0.3;
 		addGameplayRule: #attachmentStabilityRule;
+		lootFrom: #(lootWhiteHouseStoryProgression);
 		yourself
 ]
 
@@ -27,6 +28,7 @@ CGTGMagazineMods >> calibratedLink [
 		label: 'Calibrated Link';
 		addFixed: #stability magnitude: 0.3;
 		addGameplayRule: #attachmentStabilityRule;
+		lootFrom: #(lootEastMallSideMissionMissingCuratorsBlueprint);
 		yourself
 ]
 
@@ -38,6 +40,7 @@ CGTGMagazineMods >> compensatedIntegratedSpring [
 		label: 'Compensated Integrated Spring';
 		addFixed: #reloadSpeed magnitude: 0.2;
 		addGameplayRule: #attachmentReloadSpeedRule;
+		lootFrom: #(lootDowntownWestSideMissionWorksiteCommunityBlueprint);
 		yourself
 ]
 
@@ -49,6 +52,7 @@ CGTGMagazineMods >> counterClockwiseTubularSpring [
 		label: 'Counter-Clockwise Tubular Spring';
 		addFixed: #headshotDamage magnitude: 0.05;
 		addGameplayRule: #attachmentHeadshotDamageRule;
+		lootFrom: #(lootWeaponModBlueprintPool);
 		yourself
 ]
 
@@ -60,6 +64,7 @@ CGTGMagazineMods >> extended45AcpMag [
 		label: 'Extended .45 ACP Mag';
 		addFixed: #magazineCapacity magnitude: 15;
 		addGameplayRule: #attachmentMagazineCapacityRule;
+		lootFrom: #(lootDowntownEastSideMissionAgentEdwardsSupportBlueprint);
 		yourself
 ]
 
@@ -73,6 +78,7 @@ CGTGMagazineMods >> extended9mmMag [
 		addGameplayRule: #attachmentMagazineCapacityRule;
 		addFixed: #reloadSpeed magnitude: -0.1;
 		addGameplayRule: #attachmentReloadSpeedRule;
+		lootFrom: #(lootWestPotomacParkSideMissionMissingCampusPatrolBlueprint);
 		yourself
 ]
 
@@ -84,6 +90,7 @@ CGTGMagazineMods >> extendedPistolMag [
 		label: 'Extended Pistol Mag';
 		addFixed: #magazineCapacity magnitude: 11;
 		addGameplayRule: #attachmentMagazineCapacityRule;
+		lootFrom: #(lootDowntownWestSideMissionBeekeeperJeffBlueprint);
 		yourself
 ]
 
@@ -95,6 +102,7 @@ CGTGMagazineMods >> fieldPistolMag [
 		label: 'Field Pistol Mag';
 		addFixed: #optimalRangeBonus magnitude: 0.3;
 		addGameplayRule: #attachmentRangeRule;
+		lootFrom: #(lootWhiteHouseStoryProgression);
 		yourself
 ]
 
@@ -106,6 +114,7 @@ CGTGMagazineMods >> flexibleTubularSpring [
 		label: 'Flexible tubular Spring';
 		addFixed: #reloadSpeed magnitude: 0.2;
 		addGameplayRule: #attachmentReloadSpeedRule;
+		lootFrom: #(lootWeaponModBlueprintPool);
 		yourself
 ]
 
@@ -117,6 +126,7 @@ CGTGMagazineMods >> forceFeed45AcpMag [
 		label: 'Force Feed .45 ACP Mag';
 		addFixed: #rateOfFireBonus magnitude: 0.05;
 		addGameplayRule: #attachmentRateOfFireRule;
+		lootFrom: #(lootWestEndSideMissionGarageStashBlueprint);
 		yourself
 ]
 
@@ -128,6 +138,7 @@ CGTGMagazineMods >> hardTubularSpring [
 		label: 'Hard Tubular Spring';
 		addFixed: #rateOfFireBonus magnitude: 0.05;
 		addGameplayRule: #attachmentRateOfFireRule;
+		lootFrom: #(lootSouthwestSideMissionShdTechBeaconBlueprint);
 		yourself
 ]
 
@@ -139,6 +150,7 @@ CGTGMagazineMods >> heavySpring9mmMag [
 		label: 'Heavy Spring 9mm Mag';
 		addFixed: #criticalHitDamage magnitude: 0.1;
 		addGameplayRule: #attachmentCriticalHitDamageRule;
+		lootFrom: #(lootWeaponModBlueprintPool);
 		yourself
 ]
 
@@ -151,6 +163,7 @@ CGTGMagazineMods >> infantry556Mag [
 		requiredSpecialization: #survivalist;
 		addFixed: #optimalRangeBonus magnitude: 0.7;
 		addGameplayRule: #attachmentRangeRule;
+		lootFrom: #(lootSurvivalistSpecializationRewards);
 		yourself
 ]
 
@@ -162,6 +175,7 @@ CGTGMagazineMods >> largePouch [
 		label: 'Large Pouch';
 		addFixed: #magazineCapacity magnitude: 35;
 		addGameplayRule: #attachmentMagazineCapacityRule;
+		lootFrom: #(lootWeaponModBlueprintPool);
 		yourself
 ]
 
@@ -174,6 +188,7 @@ CGTGMagazineMods >> largePouchGunnerMag [
 		requiredSpecialization: #gunner;
 		addFixed: #magazineCapacity magnitude: 50;
 		addGameplayRule: #attachmentMagazineCapacityRule;
+		lootFrom: #(lootGunnerSpecializationRewards);
 		yourself
 ]
 
@@ -185,6 +200,7 @@ CGTGMagazineMods >> lightExtended556Mag [
 		label: 'Light Extended 5.56 Mag';
 		addFixed: #magazineCapacity magnitude: 15;
 		addGameplayRule: #attachmentMagazineCapacityRule;
+		lootFrom: #(lootFederalTriangleSideMissionDepartmentOfJusticeBlueprint);
 		yourself
 ]
 
@@ -196,6 +212,7 @@ CGTGMagazineMods >> lightExtended762Mag [
 		label: 'Light Extended 7.62 Mag';
 		addFixed: #magazineCapacity magnitude: 15;
 		addGameplayRule: #attachmentMagazineCapacityRule;
+		lootFrom: #(lootWeaponModBlueprintPool);
 		yourself
 ]
 
@@ -207,6 +224,7 @@ CGTGMagazineMods >> lightweightMarksmanMag [
 		label: 'Lightweight Marksman Mag';
 		addFixed: #reloadSpeed magnitude: 0.2;
 		addGameplayRule: #attachmentReloadSpeedRule;
+		lootFrom: #(lootWeaponModBlueprintPool);
 		yourself
 ]
 
@@ -218,6 +236,7 @@ CGTGMagazineMods >> mendedMarksmanMag [
 		label: 'Mended Marksman Mag';
 		addFixed: #optimalRangeBonus magnitude: 0.5;
 		addGameplayRule: #attachmentRangeRule;
+		lootFrom: #(lootFederalTriangleSideMissionBureauHeadquartersBlueprint);
 		yourself
 ]
 
@@ -229,6 +248,7 @@ CGTGMagazineMods >> nimbleLinkBelt [
 		label: 'Nimble Link Belt';
 		addFixed: #rateOfFireBonus magnitude: 0.05;
 		addGameplayRule: #attachmentRateOfFireRule;
+		lootFrom: #(lootFoggyBottomSideMissionNavyHillTransmissionBlueprint);
 		yourself
 ]
 
@@ -240,6 +260,7 @@ CGTGMagazineMods >> nonDisruptiveLink [
 		label: 'Non-Disruptive Link';
 		addFixed: #criticalHitDamage magnitude: 0.1;
 		addGameplayRule: #attachmentCriticalHitDamageRule;
+		lootFrom: #(lootWeaponModBlueprintPool);
 		yourself
 ]
 
@@ -251,6 +272,7 @@ CGTGMagazineMods >> overbalancedIntegratedSpring [
 		label: 'Overbalanced Integrated Spring';
 		addFixed: #stability magnitude: 0.3;
 		addGameplayRule: #attachmentStabilityRule;
+		lootFrom: #(lootWeaponModBlueprintPool);
 		yourself
 ]
 
@@ -264,6 +286,7 @@ CGTGMagazineMods >> oversized45AcpMag [
 		addGameplayRule: #attachmentMagazineCapacityRule;
 		addFixed: #reloadSpeed magnitude: -0.1;
 		addGameplayRule: #attachmentReloadSpeedRule;
+		lootFrom: #(lootWeaponModBlueprintPool);
 		yourself
 ]
 
@@ -275,6 +298,7 @@ CGTGMagazineMods >> oversized9mmMag [
 		label: 'Oversized 9mm Mag';
 		addFixed: #magazineCapacity magnitude: 15;
 		addGameplayRule: #attachmentMagazineCapacityRule;
+		lootFrom: #(lootWeaponModBlueprintPool);
 		yourself
 ]
 
@@ -286,6 +310,7 @@ CGTGMagazineMods >> policePistolMag [
 		label: 'Police Pistol Mag';
 		addFixed: #reloadSpeed magnitude: 0.2;
 		addGameplayRule: #attachmentReloadSpeedRule;
+		lootFrom: #(lootWeaponModBlueprintPool);
 		yourself
 ]
 
@@ -297,6 +322,7 @@ CGTGMagazineMods >> precision762Mag [
 		label: 'Precision 7.62 Mag';
 		addFixed: #headshotDamage magnitude: 0.1;
 		addGameplayRule: #attachmentHeadshotDamageRule;
+		lootFrom: #(lootWhiteHouseStoryProgression);
 		yourself
 ]
 
@@ -308,6 +334,7 @@ CGTGMagazineMods >> precisionFeeding45Mag [
 		label: 'Precision Feeding .45 Mag';
 		addFixed: #stability magnitude: 0.3;
 		addGameplayRule: #attachmentStabilityRule;
+		lootFrom: #(lootWeaponModBlueprintPool);
 		yourself
 ]
 
@@ -319,6 +346,7 @@ CGTGMagazineMods >> segmented9mmMag [
 		label: 'Segmented 9mm Mag';
 		addFixed: #reloadSpeed magnitude: 0.2;
 		addGameplayRule: #attachmentReloadSpeedRule;
+		lootFrom: #(lootEastMallSideMissionAgentBrooksSupportBlueprint);
 		yourself
 ]
 
@@ -330,6 +358,7 @@ CGTGMagazineMods >> shortSpring45AcpMag [
 		label: 'Short Spring .45 ACP Mag';
 		addFixed: #reloadSpeed magnitude: 0.2;
 		addGameplayRule: #attachmentReloadSpeedRule;
+		lootFrom: #(lootWeaponModBlueprintPool);
 		yourself
 ]
 
@@ -341,6 +370,7 @@ CGTGMagazineMods >> speedLoadingRevolverDrum [
 		label: 'Speed Loading Revolver Drum';
 		addFixed: #reloadSpeed magnitude: 0.2;
 		addGameplayRule: #attachmentReloadSpeedRule;
+		lootFrom: #(lootWeaponModBlueprintPool);
 		yourself
 ]
 
@@ -352,6 +382,7 @@ CGTGMagazineMods >> stiffIntegratedSpring [
 		label: 'Stiff Integrated Spring';
 		addFixed: #weaponDamageBonus magnitude: 0.05;
 		addGameplayRule: #weaponDamageBonusRule;
+		lootFrom: #(lootWeaponModBlueprintPool);
 		yourself
 ]
 
@@ -365,6 +396,7 @@ CGTGMagazineMods >> sturdyExtended556Mag [
 		addGameplayRule: #attachmentMagazineCapacityRule;
 		addFixed: #reloadSpeed magnitude: -0.1;
 		addGameplayRule: #attachmentReloadSpeedRule;
+		lootFrom: #(lootWeaponModBlueprintPool);
 		yourself
 ]
 
@@ -378,6 +410,7 @@ CGTGMagazineMods >> sturdyExtended762Mag [
 		addGameplayRule: #attachmentMagazineCapacityRule;
 		addFixed: #reloadSpeed magnitude: -0.1;
 		addGameplayRule: #attachmentReloadSpeedRule;
+		lootFrom: #(lootWeaponModBlueprintPool);
 		yourself
 ]
 
@@ -389,6 +422,7 @@ CGTGMagazineMods >> sturdyMarksmanMag [
 		label: 'Sturdy Marksman Mag';
 		addFixed: #stability magnitude: 0.2;
 		addGameplayRule: #attachmentStabilityRule;
+		lootFrom: #(lootWeaponModBlueprintPool);
 		yourself
 ]
 
@@ -400,6 +434,7 @@ CGTGMagazineMods >> tactical556Mag [
 		label: 'Tactical 5.56 Mag';
 		addFixed: #criticalHitDamage magnitude: 0.1;
 		addGameplayRule: #attachmentCriticalHitDamageRule;
+		lootFrom: #(lootWestPotomacParkSideMissionOutcastPropagandaOutpostTheMastCpBlueprint);
 		yourself
 ]
 
@@ -411,6 +446,7 @@ CGTGMagazineMods >> tacticalSmallPouch [
 		label: 'Tactical Small Pouch';
 		addFixed: #reloadSpeed magnitude: 0.2;
 		addGameplayRule: #attachmentReloadSpeedRule;
+		lootFrom: #(lootWhiteHouseStoryProgression);
 		yourself
 ]
 
@@ -422,6 +458,7 @@ CGTGMagazineMods >> thin762Mag [
 		label: 'Thin 7.62 Mag';
 		addFixed: #reloadSpeed magnitude: 0.2;
 		addGameplayRule: #attachmentReloadSpeedRule;
+		lootFrom: #(lootWeaponModBlueprintPool);
 		yourself
 ]
 
@@ -433,6 +470,7 @@ CGTGMagazineMods >> tightlyPackedMarksmanMag [
 		label: 'Tightly Packed Marksman Mag';
 		addFixed: #magazineCapacity magnitude: 5;
 		addGameplayRule: #attachmentMagazineCapacityRule;
+		lootFrom: #(lootWeaponModBlueprintPool);
 		yourself
 ]
 
@@ -444,6 +482,7 @@ CGTGMagazineMods >> underbalancedIntegratedSpring [
 		label: 'Underbalanced Integrated Spring';
 		addFixed: #rateOfFireBonus magnitude: 0.05;
 		addGameplayRule: #attachmentRateOfFireRule;
+		lootFrom: #(lootWeaponModBlueprintPool);
 		yourself
 ]
 
@@ -455,5 +494,6 @@ CGTGMagazineMods >> weighted762Mag [
 		label: 'Weighted 7.62 Mag';
 		addFixed: #stability magnitude: 0.2;
 		addGameplayRule: #attachmentStabilityRule;
+		lootFrom: #(lootWeaponModBlueprintPool);
 		yourself
 ]

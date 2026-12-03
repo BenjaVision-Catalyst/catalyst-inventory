@@ -8,7 +8,9 @@ Class {
 { #category : 'gear definitions' }
 CGTGExoticGloves >> bloodyKnuckles [
 	<itemDefinition>
-	^ self offensiveGlovesNamed: 'Bloody Knuckles' talent: #overTheTop
+	^ (self offensiveGlovesNamed: 'Bloody Knuckles' talent: #overTheTop)
+		lootFrom: #(lootTargetedLoot lootExoticCaches lootSeason10RewardTrack);
+		yourself
 ]
 
 { #category : 'gear definitions' }
@@ -27,12 +29,16 @@ CGTGExoticGloves >> btsuDatagloves [
 		maximum: 0.20.
 	piece addTalent: #transferenceOverclock.
 	^ piece
+		lootFrom: #(lootTargetedLoot lootExoticCaches lootBlackTuskMedics lootGalvestonAtCampWhiteOak);
+		yourself
 ]
 
 { #category : 'gear definitions' }
 CGTGExoticGloves >> exodusGloves [
 	<itemDefinition>
-	^ self offensiveGlovesNamed: 'Exodus Gloves' talent: #smokeScreen
+	^ (self offensiveGlovesNamed: 'Exodus Gloves' talent: #smokeScreen)
+		lootFrom: #(lootTargetedLoot lootExoticCaches lootYear6Season3RewardTrack);
+		yourself
 ]
 
 { #category : 'gear definitions' }
@@ -55,11 +61,15 @@ CGTGExoticGloves >> offensiveGlovesNamed: aLabel talent: aTalent [
 { #category : 'gear definitions' }
 CGTGExoticGloves >> overdogs [
 	<itemDefinition>
-	^ self offensiveGlovesNamed: 'Overdogs' talent: #weakestLink
+	^ (self offensiveGlovesNamed: 'Overdogs' talent: #weakestLink)
+		lootFrom: #(lootYear7Season2RewardTrack);
+		yourself
 ]
 
 { #category : 'gear definitions' }
 CGTGExoticGloves >> ruggedGauntlets [
 	<itemDefinition>
-	^ self offensiveGlovesNamed: 'Rugged Gauntlets' talent: #ironGrip
+	^ (self offensiveGlovesNamed: 'Rugged Gauntlets' talent: #ironGrip)
+		lootFrom: #(lootTargetedLoot lootExoticCaches lootYear5Season3RewardTrack);
+		yourself
 ]

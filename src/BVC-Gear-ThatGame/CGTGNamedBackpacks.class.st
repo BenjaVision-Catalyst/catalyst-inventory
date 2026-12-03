@@ -18,6 +18,8 @@ CGTGNamedBackpacks >> anarchistsCookbook [
 			talent: #perfectlyWicked.
 	self addArmourCoreTo: piece.
 	^ piece
+		lootFrom: #(lootLightZone lootDarkZone lootVivianConleyStoryBoss);
+		yourself
 ]
 
 { #category : 'named backpacks' }
@@ -30,6 +32,8 @@ CGTGNamedBackpacks >> axel [
 			talent: #perfectEnergize.
 	self addUtilityCoreTo: piece.
 	^ piece
+		lootFrom: #(lootLightZone);
+		yourself
 ]
 
 { #category : 'named backpacks' }
@@ -42,6 +46,8 @@ CGTGNamedBackpacks >> backbone [
 			talent: #perfectlyUnstoppableForce.
 	self addArmourCoreTo: piece.
 	^ piece
+		lootFrom: #(lootLightZone);
+		yourself
 ]
 
 { #category : 'named backpacks' }
@@ -64,6 +70,8 @@ CGTGNamedBackpacks >> batteryPack [
 			talent: #perfectlyCalculated.
 	self addUtilityCoreTo: piece.
 	^ piece
+		lootFrom: #(lootLightZone);
+		yourself
 ]
 
 { #category : 'named backpacks' }
@@ -76,6 +84,8 @@ CGTGNamedBackpacks >> bulldog [
 			talent: #perfectComposure.
 	self addWeaponDamageCoreTo: piece.
 	^ piece
+		lootFrom: #(lootLightZone);
+		yourself
 ]
 
 { #category : 'named backpacks' }
@@ -88,6 +98,8 @@ CGTGNamedBackpacks >> capn [
 			talent: #perfectLeadership.
 	self addWeaponDamageCoreTo: piece.
 	^ piece
+		lootFrom: #(lootLightZone);
+		yourself
 ]
 
 { #category : 'named backpacks' }
@@ -100,6 +112,8 @@ CGTGNamedBackpacks >> devilsDue [
 			talent: #perfectClutch.
 	self addWeaponDamageCoreTo: piece.
 	^ piece
+		lootFrom: #(lootDarkZone);
+		yourself
 ]
 
 { #category : 'named backpacks' }
@@ -112,6 +126,8 @@ CGTGNamedBackpacks >> festiveDelivery [
 			talent: #fireworksShow.
 	self addWeaponDamageCoreTo: piece.
 	^ piece
+		lootFrom: #(lootSpecialEventHoarder);
+		yourself
 ]
 
 { #category : 'named backpacks' }
@@ -124,6 +140,8 @@ CGTGNamedBackpacks >> forceMultiplier [
 			talent: #perfectCombinedArms.
 	self addUtilityCoreTo: piece.
 	^ piece
+		lootFrom: #(lootLightZone);
+		yourself
 ]
 
 { #category : 'named backpacks' }
@@ -136,6 +154,8 @@ CGTGNamedBackpacks >> hermano [
 			talent: #perfectOverclock.
 	self addArmourCoreTo: piece.
 	^ piece
+		lootFrom: #(lootLightZone);
+		yourself
 ]
 
 { #category : 'named backpacks' }
@@ -148,6 +168,8 @@ CGTGNamedBackpacks >> lavoisier [
 			talent: #perfectGalvanize.
 	self addUtilityCoreTo: piece.
 	^ piece
+		lootFrom: #(lootLightZone);
+		yourself
 ]
 
 { #category : 'named backpacks' }
@@ -160,6 +182,8 @@ CGTGNamedBackpacks >> liquidEngineer [
 			talent: #perfectBloodsucker.
 	self addArmourCoreTo: piece.
 	^ piece
+		lootFrom: #(lootDarkZone);
+		yourself
 ]
 
 { #category : 'named backpacks' }
@@ -172,6 +196,8 @@ CGTGNamedBackpacks >> matador [
 			talent: #perfectAdrenalineRush.
 	self addWeaponDamageCoreTo: piece.
 	^ piece
+		lootFrom: #(lootDarkZone);
+		yourself
 ]
 
 { #category : 'named backpacks' }
@@ -184,6 +210,8 @@ CGTGNamedBackpacks >> mommaBadger [
 			talent: #perfectSafeguard.
 	self addUtilityCoreTo: piece.
 	^ piece
+		lootFrom: #(lootLightZone lootDarkZone);
+		yourself
 ]
 
 { #category : 'named backpacks' }
@@ -196,6 +224,8 @@ CGTGNamedBackpacks >> percussiveMaintenance [
 			talent: #perfectTechSupport.
 	self addUtilityCoreTo: piece.
 	^ piece
+		lootFrom: #(lootLightZone);
+		yourself
 ]
 
 { #category : 'named backpacks' }
@@ -208,6 +238,8 @@ CGTGNamedBackpacks >> proxy [
 			talent: #perfectlyTamperProof.
 	self addArmourCoreTo: piece.
 	^ piece
+		lootFrom: #(lootLightZone);
+		yourself
 ]
 
 { #category : 'named backpacks' }
@@ -220,6 +252,8 @@ CGTGNamedBackpacks >> strategicAlignment [
 			talent: #perfectShockAndAwe.
 	self addUtilityCoreTo: piece.
 	^ piece
+		lootFrom: #(lootLightZone);
+		yourself
 ]
 
 { #category : 'named backpacks' }
@@ -232,6 +266,8 @@ CGTGNamedBackpacks >> theCourier [
 			talent: #perfectCreepingDeath.
 	self addArmourCoreTo: piece.
 	^ piece
+		lootFrom: #(lootLightZone);
+		yourself
 ]
 
 { #category : 'named backpacks' }
@@ -244,6 +280,8 @@ CGTGNamedBackpacks >> theGift [
 			talent: #perfectVigilance.
 	self addWeaponDamageCoreTo: piece.
 	^ piece
+		lootFrom: #(lootDarkZone);
+		yourself
 ]
 
 { #category : 'named backpacks' }
@@ -256,6 +294,8 @@ CGTGNamedBackpacks >> theSetup [
 			talent: #perfectlyOpportunistic.
 	self addArmourCoreTo: piece.
 	^ piece
+		lootFrom: #(lootLightZone);
+		yourself
 ]
 
 { #category : 'named backpacks' }
@@ -268,4 +308,6 @@ CGTGNamedBackpacks >> vigil [
 			talent: #perfectVersatile.
 	self addWeaponDamageCoreTo: piece.
 	^ piece
+		lootFrom: #(lootLightZone);
+		yourself
 ]

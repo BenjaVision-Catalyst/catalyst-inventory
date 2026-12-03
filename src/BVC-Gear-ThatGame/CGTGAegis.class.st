@@ -36,6 +36,7 @@ CGTGAegis >> aegis [
 		upgrade: #polyethylenePlating
 			forType: #backpack
 			atPieces: 4;
+		lootFrom: #(lootLightZone lootDarkZone);
 		yourself
 ]
 

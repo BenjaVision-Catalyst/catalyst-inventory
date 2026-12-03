@@ -30,6 +30,7 @@ CGTGExoticPistols >> busyLittleBee [
 		addFactorySocket: 'Fixed Underbarrel'
 			interface: #fixedUnderbarrel
 			mod: #busyLittleBeeFactoryUnderbarrel;
+		lootFrom: #(lootTargetedLoot lootExoticCaches lootSeason10RewardTrack);
 		yourself
 ]
 
@@ -57,6 +58,13 @@ CGTGExoticPistols >> liberty [
 		addFactorySocket: 'Fixed Underbarrel'
 			interface: #fixedUnderbarrel
 			mod: #libertyFactoryUnderbarrel;
+		lootFrom: #(lootTrueSonsMissionsQuestline);
+		lootFrom: #lootTargetedLoot
+			requiringBlueprint: true
+			chance: nil;
+		lootFrom: #lootExoticCaches
+			requiringBlueprint: true
+			chance: nil;
 		yourself
 ]
 
@@ -78,6 +86,7 @@ CGTGExoticPistols >> mosquito [
 		addFactorySocket: 'Fixed Muzzle'
 			interface: #fixedMuzzle
 			mod: #mosquitoFactoryMuzzle;
+		lootFrom: #(lootTargetedLoot lootExoticCaches);
 		yourself
 ]
 
@@ -99,6 +108,7 @@ CGTGExoticPistols >> regulus [
 		addFactorySocket: 'Fixed Muzzle'
 			interface: #fixedMuzzle
 			mod: #regulusFactoryMuzzle;
+		lootFrom: #(lootIronHorseRaidProject);
 		yourself
 ]
 
@@ -121,6 +131,10 @@ CGTGExoticPistols >> tempest [
 		addFactorySocket: 'Fixed Muzzle'
 			interface: #fixedMuzzle
 			mod: #tempestFactoryMuzzle;
+		lootFrom: #(lootTheSummitFloor100Completion lootYear7Season2ClimaxBoss);
+		lootFrom: #lootYear7Season2MasterClimaxFirstCompletion
+			requiringBlueprint: false
+			chance: 1;
 		yourself
 ]
 

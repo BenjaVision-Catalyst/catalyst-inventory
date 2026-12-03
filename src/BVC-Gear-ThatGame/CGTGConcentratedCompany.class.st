@@ -61,6 +61,7 @@ CGTGConcentratedCompany >> concentratedCompany [
 		upgrade: #oneForAll
 			forType: #backpack
 			atPieces: 4;
+		lootFrom: #(lootLightZone lootDarkZone);
 		yourself
 ]
 

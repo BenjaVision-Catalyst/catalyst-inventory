@@ -32,6 +32,7 @@ CGTGNamedShotguns >> backupBoomstick [
 		addFixed: #optimalRange magnitude: 7;
 		replaceMajorSlotFor: #weaponDamageBonus withPreset: 0.17;
 		withoutTalents;
+		lootFrom: #(lootLightZone);
 		yourself
 ]
 
@@ -47,6 +48,7 @@ CGTGNamedShotguns >> boomstick [
 		addFixed: #reloadTime magnitude: 3.89;
 		addFixed: #optimalRange magnitude: 11;
 		addTalent: #perfectPumpedUp;
+		lootFrom: #(lootLightZone);
 		yourself
 ]
 
@@ -63,6 +65,7 @@ CGTGNamedShotguns >> cuelebre [
 		addFixed: #optimalRange magnitude: 11;
 		addSocket: 'Underbarrel' interface: #longUnderbarrelRail;
 		addTalent: #perfectJazzHands;
+		lootFrom: #(lootLightZone);
 		yourself
 ]
 
@@ -78,6 +81,7 @@ CGTGNamedShotguns >> enforcer [
 		addFixed: #reloadTime magnitude: 4.65;
 		addFixed: #optimalRange magnitude: 11;
 		addTalent: #perfectPummel;
+		lootFrom: #(lootPreOrderRewards);
 		yourself
 ]
 
@@ -94,6 +98,7 @@ CGTGNamedShotguns >> firestarter [
 		addFixed: #optimalRange magnitude: 7;
 		requiredSpecialization: #firewall;
 		addTalent: #primerRounds;
+		lootFrom: #(lootFirewallSpecializationRewards);
 		yourself
 ]
 
@@ -109,6 +114,7 @@ CGTGNamedShotguns >> lefty [
 		addFixed: #reloadTime magnitude: 3.35;
 		addFixed: #optimalRange magnitude: 16;
 		addTalent: #perfectSledgehammer;
+		lootFrom: #(lootLightZone);
 		yourself
 ]
 
@@ -124,6 +130,7 @@ CGTGNamedShotguns >> likeGlue [
 		addFixed: #reloadTime magnitude: 4.65;
 		addFixed: #optimalRange magnitude: 11;
 		addTalent: #perfectBrazen;
+		lootFrom: #(lootLightZone);
 		yourself
 ]
 
@@ -140,6 +147,7 @@ CGTGNamedShotguns >> lockdown [
 		addFixed: #optimalRange magnitude: 11;
 		addSocket: 'Underbarrel' interface: #longUnderbarrelRail;
 		addTalent: #perfectImmobilize;
+		lootFrom: #(lootLightZone);
 		yourself
 ]
 
@@ -155,6 +163,7 @@ CGTGNamedShotguns >> rockNRoll [
 		addFixed: #reloadTime magnitude: 3.35;
 		addFixed: #optimalRange magnitude: 16;
 		addTalent: #perfectlyExtra;
+		lootFrom: #(lootDarkZone);
 		yourself
 ]
 
@@ -187,6 +196,7 @@ CGTGNamedShotguns >> theMop [
 		replaceMinorSlotWith: #armourOnKill magnitude: 0.1;
 		addGameplayRule: #armourOnKillRule;
 		withoutTalents;
+		lootFrom: #(lootLightZone);
 		yourself
 ]
 
@@ -202,6 +212,7 @@ CGTGNamedShotguns >> theSendOff [
 		addFixed: #reloadTime magnitude: 7.99;
 		addFixed: #optimalRange magnitude: 16;
 		addTalent: #perfectDistance;
+		lootFrom: #(lootTechnicianFieldResearch);
 		yourself
 ]
 
@@ -217,6 +228,7 @@ CGTGNamedShotguns >> thorn [
 		addFixed: #reloadTime magnitude: 5.5;
 		addFixed: #optimalRange magnitude: 16;
 		addTalent: #perfectBrazen;
+		lootFrom: #(lootLightZone);
 		yourself
 ]
 
@@ -232,5 +244,6 @@ CGTGNamedShotguns >> tsunami [
 		addFixed: #reloadTime magnitude: 3.05;
 		addFixed: #optimalRange magnitude: 14;
 		addTalent: #perfectPummel;
+		lootFrom: #(lootLightZone);
 		yourself
 ]

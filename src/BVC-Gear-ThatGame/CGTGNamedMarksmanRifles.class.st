@@ -36,6 +36,7 @@ CGTGNamedMarksmanRifles >> brutus [
 		addFixed: #optimalRange magnitude: 50;
 		addSocket: 'Underbarrel' interface: #longUnderbarrelRail;
 		addTalent: #perfectlyBehindYou;
+		lootFrom: #(lootLightZone);
 		yourself
 ]
 
@@ -51,6 +52,7 @@ CGTGNamedMarksmanRifles >> commando [
 		addFixed: #reloadTime magnitude: 2.85;
 		addFixed: #optimalRange magnitude: 50;
 		addTalent: #perfectlyNaked;
+		lootFrom: #(lootLightZone);
 		yourself
 ]
 
@@ -66,6 +68,7 @@ CGTGNamedMarksmanRifles >> designatedHitter [
 		addFixed: #reloadTime magnitude: 3.15;
 		addFixed: #optimalRange magnitude: 50;
 		addTalent: #perfectReformation;
+		lootFrom: #(lootLightZone);
 		yourself
 ]
 
@@ -81,6 +84,7 @@ CGTGNamedMarksmanRifles >> ekimsLongStick [
 		addFixed: #reloadTime magnitude: 7.05;
 		addFixed: #optimalRange magnitude: 50;
 		addTalent: #perfectRanger;
+		lootFrom: #(lootLightZone);
 		yourself
 ]
 
@@ -96,6 +100,7 @@ CGTGNamedMarksmanRifles >> handbasket [
 		addFixed: #reloadTime magnitude: 3.15;
 		addFixed: #optimalRange magnitude: 50;
 		withoutTalents;
+		lootFrom: #(lootSpecialEventRewards);
 		yourself
 ]
 
@@ -111,6 +116,7 @@ CGTGNamedMarksmanRifles >> instigator [
 		addFixed: #reloadTime magnitude: 4.29;
 		addFixed: #optimalRange magnitude: 50;
 		addTalent: #perfectSoftSpot;
+		lootFrom: #(lootLightZone);
 		yourself
 ]
 
@@ -128,6 +134,7 @@ CGTGNamedMarksmanRifles >> ohCarol [
 		replaceMajorSlotFor: #headshotDamage withPreset: 1.37;
 		withoutTalents;
 		addGameplayRule: #ohCarolTwinklingLights;
+		lootFrom: #(lootSpecialEventRewards);
 		yourself
 ]
 
@@ -150,6 +157,7 @@ CGTGNamedMarksmanRifles >> pinprick [
 		addFixed: #optimalRange magnitude: 60;
 		addSocket: 'Optic' interface: #highMagnificationOpticMount;
 		addTalent: #perfectFirstBlood;
+		lootFrom: #(lootDarkZone);
 		yourself
 ]
 
@@ -165,6 +173,7 @@ CGTGNamedMarksmanRifles >> relic [
 		addFixed: #reloadTime magnitude: 3.6;
 		addFixed: #optimalRange magnitude: 50;
 		addTalent: #perfectlyDetermined;
+		lootFrom: #(lootLightZone);
 		yourself
 ]
 
@@ -180,6 +189,7 @@ CGTGNamedMarksmanRifles >> scalpel [
 		addFixed: #reloadTime magnitude: 3.04;
 		addFixed: #optimalRange magnitude: 50;
 		addTalent: #scalpelFuturePerfection;
+		lootFrom: #(lootLightZone);
 		yourself
 ]
 
@@ -196,6 +206,7 @@ CGTGNamedMarksmanRifles >> theDarkness [
 		addFixed: #optimalRange magnitude: 55;
 		addSocket: 'Underbarrel' interface: #longUnderbarrelRail;
 		addTalent: #perfectEyeless;
+		lootFrom: #(lootLightZone lootTheoParnellStoryBoss);
 		yourself
 ]
 
@@ -212,5 +223,6 @@ CGTGNamedMarksmanRifles >> theWhiteDeath [
 		addFixed: #optimalRange magnitude: 50;
 		replaceMajorSlotFor: #headshotDamage withPreset: 1.37;
 		addTalentPool: #curatedMarksmanRifleTalents;
+		lootFrom: #(lootLightZone);
 		yourself
 ]

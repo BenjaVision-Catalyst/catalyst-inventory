@@ -1,0 +1,35 @@
+# ThatGame catalog migration coverage
+
+Coverage checkpoint for the workbook retirement review. The catalog
+builds in GT, validates its references, and supplies the server-side
+gear rules exercised below. GemStone restart verification remains
+deferred until the legacy workbook cleanup.
+
+| Area | Reconciled coverage |
+| --- | --- |
+| Weapons | All 316 statistics rows and all 141 named or exotic detail rows resolve to catalog definitions. The catalog has 323 weapons, including six signature weapons and the detail-only Archivist. The 174 base weapon generation fixture still matches its verified baseline. |
+| Wearables | 37 brand sets and 28 classified sets contribute 325 standard pieces. All 85 in-scope named and exotic wearables are present, for 410 wearable definitions. The 12 holster rows were excluded. |
+| Gadgets | 43 variants across 12 families, 270 stat tracks, 17 damage applicability profiles with 23 canonical attribute links, 43 Expertise rules, nine Overcharge effects, and 12 specialization gadget mods. |
+| Mods and sockets | 256 modification definitions cover weapon attachments, factory fittings, wearable mods and gadget mods. Socket tests cover direct compatibility, hard value limits and specialization changes. |
+| Talents and calculations | 359 talents have their individual descriptions. Scoped calculation groups, independent amplifiers, caps, and mixed set bonuses are covered by the Gear tests. |
+| Specializations | Six specializations account for all 100 perk rows. There are 42 direct equipment rewards and 58 executable perks. The weapon, gadget and mod rewards, six grenade profiles, and armor kit effects use canonical catalog objects. |
+| Expertise | All 323 weapons, 410 wearables and 43 gadgets have authored Expertise support. A player's earned level applies to carried copies of the same definition. |
+| Loot | 126 sources link 443 distinct definitions through 683 memberships. The catalog retains 10 blueprint-gated memberships and 14 stated drop chances. |
+| Totals | 1,038 item definitions, 58 item types, 88 attributes, 69 stat rules, and 150 pools. The eight item tiers are defined. Tool types are available for authoring when That Game adds tool items. |
+
+## Verification
+
+- Fresh GT baseline with 563 passing tests, including the complete Gear test package and the Inventory regression checks selected for the migration.
+- Independent model verification of fixed definitions, scoped bonuses, deterministic weapon generation, gadget values, specialization selections, and gated loot generation.
+- The catalog audit found zero validation errors. The Gear model, runtime and ThatGame authoring packages contain no references to the legacy workbook classes or worksheet coordinates.
+- The 316 weapon rows reconcile to 1,575 numeric fields for rate of fire, base magazine capacity, empty reload time, damage and optimal range. Six fields in the source incorporate a named talent. Calculating with the equipped talent reproduces those values, including source rounding. Underboss has five blank fields and uses its documented fallback.
+
+## Assumptions and remaining source gaps
+
+- Eight gadget tracks lack a base magnitude. Across the six Utility tiers and Overcharge, 170 track values have insufficient numeric evidence or descriptive adjustments. The source descriptions remain available. The simulator returns an unknown magnitude for those cells.
+- The six signature weapon rows give names and specialization ownership. Their base damage, reload time and ammunition capacities are host inputs. The ledger records the adopted values for other incomplete behaviors, including the 5% tuning value for My Home is My Castle.
+- Loot selects equally among eligible entries once a reward has been requested. The host applies reported drop chances and encounter eligibility separately. Ten weapon or wearable rows and the Ember Engine set have blank acquisition cells.
+- The Watch bonus table describes account progression. Its values are retained in the migration ledger for future host integration. Level-dependent tier roll scaling and the Prototype conversion recipe remain in the progression scope previously deferred. The ledger retains the source Prototype caps and the ambiguous cells.
+- The legacy workbook cleanup and GemStone restart checks remain distinct from this GT coverage checkpoint.
+
+The migration ledger contains the workbook coordinates, balance decisions and source gaps. [Migration ledger](thatgame-catalog-migration.md)

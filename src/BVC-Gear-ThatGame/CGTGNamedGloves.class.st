@@ -21,6 +21,8 @@ CGTGNamedGloves >> contractorsGloves [
 	self addBasicMinorTo: piece excluding: nil.
 	piece addGameplayRule: #wearableDamageToArmourRule.
 	^ piece
+		lootFrom: #(lootLightZone);
+		yourself
 ]
 
 { #category : 'named gear' }
@@ -36,6 +38,8 @@ CGTGNamedGloves >> deathgrips [
 	self addBasicMinorTo: piece excluding: nil.
 	piece addGameplayRule: #wearableArmourOnKillRule.
 	^ piece
+		lootFrom: #(lootDarkZone);
+		yourself
 ]
 
 { #category : 'named gear' }
@@ -50,6 +54,8 @@ CGTGNamedGloves >> eaglesGrasp [
 	piece addPresetMinor: #weaponHandling magnitude: 0.15.
 	self addBasicMinorTo: piece excluding: #weaponHandling.
 	^ piece
+		lootFrom: #(lootLightZone);
+		yourself
 ]
 
 { #category : 'named gear' }
@@ -64,6 +70,8 @@ CGTGNamedGloves >> firmHandshake [
 	piece addPresetMinor: #statusEffects magnitude: 0.16.
 	self addBasicMinorTo: piece excluding: #statusEffects.
 	^ piece
+		lootFrom: #(lootLightZone);
+		yourself
 ]
 
 { #category : 'named gear' }
@@ -79,4 +87,6 @@ CGTGNamedGloves >> motherlyLove [
 	self addBasicMinorTo: piece excluding: nil.
 	piece addGameplayRule: #wearableGadgetHealthRule.
 	^ piece
+		lootFrom: #(lootCraftingRewards);
+		yourself
 ]

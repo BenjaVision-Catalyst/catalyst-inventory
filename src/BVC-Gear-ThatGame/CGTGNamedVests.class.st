@@ -18,6 +18,8 @@ CGTGNamedVests >> benefactor [
 			talent: #perfectEmpathicResolve.
 	self addUtilityCoreTo: piece.
 	^ piece
+		lootFrom: #(lootLightZone lootDarkZone);
+		yourself
 ]
 
 { #category : 'named vests' }
@@ -30,6 +32,8 @@ CGTGNamedVests >> bober [
 			talent: #perfectEntrench.
 	self addWeaponDamageCoreTo: piece.
 	^ piece
+		lootFrom: #(lootLightZone);
+		yourself
 ]
 
 { #category : 'named vests' }
@@ -42,6 +46,8 @@ CGTGNamedVests >> caesarsGuard [
 			talent: #perfectlySkilled.
 	self addUtilityCoreTo: piece.
 	^ piece
+		lootFrom: #(lootLightZone);
+		yourself
 ]
 
 { #category : 'named vests' }
@@ -54,6 +60,8 @@ CGTGNamedVests >> carpenter [
 			talent: #perfectlyMadBomber.
 	self addArmourCoreTo: piece.
 	^ piece
+		lootFrom: #(lootLightZone);
+		yourself
 ]
 
 { #category : 'named vests' }
@@ -66,6 +74,8 @@ CGTGNamedVests >> chainkiller [
 			talent: #perfectHeadhunter.
 	self addWeaponDamageCoreTo: piece.
 	^ piece
+		lootFrom: #(lootLightZone);
+		yourself
 ]
 
 { #category : 'named vests' }
@@ -78,6 +88,8 @@ CGTGNamedVests >> cherished [
 			talent: #perfectTrauma.
 	self addArmourCoreTo: piece.
 	^ piece
+		lootFrom: #(lootLightZone);
+		yourself
 ]
 
 { #category : 'named vests' }
@@ -90,6 +102,8 @@ CGTGNamedVests >> closer [
 			talent: #perfectSpotter.
 	self addArmourCoreTo: piece.
 	^ piece
+		lootFrom: #(lootLightZone);
+		yourself
 ]
 
 { #category : 'named vests' }
@@ -102,6 +116,8 @@ CGTGNamedVests >> combustor [
 			talent: #perfectlyExplosiveDelivery.
 	self addArmourCoreTo: piece.
 	^ piece
+		lootFrom: #(lootLightZone);
+		yourself
 ]
 
 { #category : 'named vests' }
@@ -114,6 +130,8 @@ CGTGNamedVests >> doorKickersKnock [
 			talent: #perfectSpark.
 	self addWeaponDamageCoreTo: piece.
 	^ piece
+		lootFrom: #(lootDarkZone);
+		yourself
 ]
 
 { #category : 'named vests' }
@@ -126,6 +144,8 @@ CGTGNamedVests >> equalizer [
 			talent: #perfectObliterate.
 	self addWeaponDamageCoreTo: piece.
 	^ piece
+		lootFrom: #(lootLightZone);
+		yourself
 ]
 
 { #category : 'named vests' }
@@ -138,6 +158,8 @@ CGTGNamedVests >> everydayCarrier [
 			talent: #perfectlyEfficient.
 	self addArmourCoreTo: piece.
 	^ piece
+		lootFrom: #(lootLightZone);
+		yourself
 ]
 
 { #category : 'named vests' }
@@ -150,6 +172,8 @@ CGTGNamedVests >> ferociousCalm [
 			talent: #perfectOverwatch.
 	self addWeaponDamageCoreTo: piece.
 	^ piece
+		lootFrom: #(lootDarkZone);
+		yourself
 ]
 
 { #category : 'named vests' }
@@ -162,6 +186,8 @@ CGTGNamedVests >> henri [
 			talent: #perfectCompanion.
 	self addUtilityCoreTo: piece.
 	^ piece
+		lootFrom: #(lootLightZone);
+		yourself
 ]
 
 { #category : 'named vests' }
@@ -174,6 +200,8 @@ CGTGNamedVests >> hunterKiller [
 			talent: #perfectIntimidate.
 	self addArmourCoreTo: piece.
 	^ piece
+		lootFrom: #(lootOffWhiteCache lootCassieMendoza);
+		yourself
 ]
 
 { #category : 'named vests' }
@@ -198,6 +226,8 @@ CGTGNamedVests >> pointman [
 			talent: #perfectVanguard.
 	self addArmourCoreTo: piece.
 	^ piece
+		lootFrom: #(lootLightZone lootJamesDragovStoryBoss);
+		yourself
 ]
 
 { #category : 'named vests' }
@@ -210,6 +240,8 @@ CGTGNamedVests >> pristineExample [
 			talent: #perfectFocus.
 	self addWeaponDamageCoreTo: piece.
 	^ piece
+		lootFrom: #(lootLightZone);
+		yourself
 ]
 
 { #category : 'named vests' }
@@ -222,6 +254,8 @@ CGTGNamedVests >> robin [
 			talent: #perfectGunslinger.
 	self addWeaponDamageCoreTo: piece.
 	^ piece
+		lootFrom: #(lootLightZone);
+		yourself
 ]
 
 { #category : 'named vests' }
@@ -234,6 +268,8 @@ CGTGNamedVests >> sleight [
 			talent: #perfectProtectedReload.
 	self addWeaponDamageCoreTo: piece.
 	^ piece
+		lootFrom: #(lootLightZone);
+		yourself
 ]
 
 { #category : 'named vests' }
@@ -246,6 +282,8 @@ CGTGNamedVests >> theSacrifice [
 			talent: #perfectGlassCannon.
 	self addWeaponDamageCoreTo: piece.
 	^ piece
+		lootFrom: #(lootLightZone);
+		yourself
 ]
 
 { #category : 'named vests' }
@@ -258,6 +296,8 @@ CGTGNamedVests >> vedmedytsyaVest [
 			talent: #perfectBraced.
 	self addWeaponDamageCoreTo: piece.
 	^ piece
+		lootFrom: #(lootCraftingRewards);
+		yourself
 ]
 
 { #category : 'named vests' }
@@ -280,4 +320,6 @@ CGTGNamedVests >> zeroFs [
 			talent: #perfectUnbreakable.
 	self addArmourCoreTo: piece.
 	^ piece
+		lootFrom: #(lootLightZone);
+		yourself
 ]

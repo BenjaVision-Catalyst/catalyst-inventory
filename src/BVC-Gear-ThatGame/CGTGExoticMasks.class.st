@@ -21,6 +21,8 @@ CGTGExoticMasks >> catalyst [
 		maximum: 0.1.
 	piece addTalent: #chemicalAgent.
 	^ piece
+		lootFrom: #(lootLm21MarauderAtArmyTerminal lootBrooklynOpenWorldNamedBosses);
+		yourself
 ]
 
 { #category : 'catalog building' }
@@ -40,6 +42,8 @@ CGTGExoticMasks >> catharsis [
 	piece addTalent: #viciousCycle.
 	piece addGameplayRule: #gearIncomingRepairRule.
 	^ piece
+		lootFrom: #(lootTargetedLoot lootExoticCaches lootSeason9RewardTrack);
+		yourself
 ]
 
 { #category : 'catalog building' }
@@ -58,6 +62,8 @@ CGTGExoticMasks >> coyotesMask [
 		maximum: 0.12.
 	piece addTalent: #packInstincts.
 	^ piece
+		lootFrom: #(lootTargetedLoot lootExoticCaches lootCoyoteAtJeffersonTradeCentre lootSeason1RewardTrack);
+		yourself
 ]
 
 { #category : 'catalog building' }
@@ -100,6 +106,11 @@ CGTGExoticMasks >> tinkerer [
 		maximum: 0.12.
 	piece addTalent: #abridged.
 	^ piece
+		lootFrom: #(lootYear7Season1ClimaxBoss);
+		lootFrom: #lootYear7Season1MasterClimaxFirstCompletion
+			requiringBlueprint: false
+			chance: 1;
+		yourself
 ]
 
 { #category : 'catalog building' }
@@ -118,4 +129,6 @@ CGTGExoticMasks >> vile [
 		maximum: 0.1.
 	piece addTalent: #toxicDelivery.
 	^ piece
+		lootFrom: #(lootTargetedLoot lootExoticCaches lootSeason3RewardTrack);
+		yourself
 ]

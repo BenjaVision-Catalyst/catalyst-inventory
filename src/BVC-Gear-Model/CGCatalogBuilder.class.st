@@ -25,6 +25,19 @@ CGCatalogBuilder class >> build: aCatalogClass from: someSources [
 ]
 
 { #category : 'building' }
+CGCatalogBuilder >> addLootFor: anItem from: someSources [
+	someSources
+		do: [ :source | 
+			| pool |
+			pool := self resolve: source first.
+			pool isLootPool ifFalse: [ self error: 'Expected a named loot pool' ].
+			pool
+				add: anItem
+				requiringBlueprint: source second
+				chance: source third ]
+]
+
+{ #category : 'building' }
 CGCatalogBuilder >> build: aCatalogClass from: someSources [
 	catalog := aCatalogClass new.
 	sources := someSources asArray.
@@ -53,6 +66,9 @@ CGCatalogBuilder >> build: aCatalogClass from: someSources [
 	self linkTalents.
 	self read: #poolDefinition buildWith: [ :spec | self buildPool: spec ].
 	self read: #itemTypeDefinition buildWith: [ :spec | self buildItemType: spec ].
+	self
+		read: #lootPoolDefinition
+		buildWith: [ :pool | pool registerInCatalog: catalog ].
 	self read: #modDefinition buildWith: [ :spec | self buildItem: spec ].
 	self read: #itemSetDefinition buildWith: [ :spec | self buildItemSet: spec ].
 	self buildSetPieces.
@@ -140,7 +156,8 @@ CGCatalogBuilder >> buildItem: aSpec belongingTo: aSet [
 			aSpec
 				configureDefinition: item
 				resolvingWith: [ :names | self resolveAll: names ].
-			type isSignatureWeaponType ifTrue: [ self linkSignatureWeapon: item ] ]
+			type isSignatureWeaponType ifTrue: [ self linkSignatureWeapon: item ].
+			self addLootFor: item from: aSpec lootSources ]
 ]
 
 { #category : 'building' }
@@ -163,7 +180,8 @@ CGCatalogBuilder >> buildItemSet: aSpec [
 			setPieces
 				add: {piece.
 						set.
-						sourceMethod} ].
+						sourceMethod.
+						aSpec lootSources} ].
 	^ set
 ]
 
@@ -213,7 +231,9 @@ CGCatalogBuilder >> buildSetBonus: aSpec [
 CGCatalogBuilder >> buildSetPieces [
 	setPieces
 		do: [ :entry | 
-			[ self buildItem: entry first belongingTo: entry second ]
+			[ | item |
+			item := self buildItem: entry first belongingTo: entry second.
+			self addLootFor: item from: entry fourth ]
 				on: Error
 				do: [ :error | self error: entry third , ' (' , entry first label , '): ' , error messageText ] ]
 ]

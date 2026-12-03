@@ -30,6 +30,7 @@ CGTGExoticMarksmanRifles >> dreadEdict [
 		addFactorySocket: 'Fixed Underbarrel'
 			interface: #fixedUnderbarrel
 			mod: #dreadEdictFactoryUnderbarrel;
+		lootFrom: #(lootTargetedLoot lootExoticCaches lootSeason9RewardTrack);
 		yourself
 ]
 
@@ -57,6 +58,7 @@ CGTGExoticMarksmanRifles >> mantis [
 		addFactorySocket: 'Fixed Underbarrel'
 			interface: #fixedUnderbarrel
 			mod: #mantisFactoryUnderbarrel;
+		lootFrom: #(lootTargetedLoot lootExoticCaches lootSeason2RewardTrack);
 		yourself
 ]
 
@@ -84,6 +86,13 @@ CGTGExoticMarksmanRifles >> nemesis [
 		addFactorySocket: 'Fixed Underbarrel'
 			interface: #fixedUnderbarrel
 			mod: #nemesisFactoryUnderbarrel;
+		lootFrom: #(lootInvadedStrongholdsQuestline);
+		lootFrom: #lootTargetedLoot
+			requiringBlueprint: true
+			chance: nil;
+		lootFrom: #lootExoticCaches
+			requiringBlueprint: true
+			chance: nil;
 		yourself
 ]
 
@@ -111,6 +120,7 @@ CGTGExoticMarksmanRifles >> sacrumImperium [
 		addFactorySocket: 'Fixed Underbarrel'
 			interface: #fixedUnderbarrel
 			mod: #sacrumImperiumFactoryUnderbarrel;
+		lootFrom: #(lootTargetedLoot lootExoticCaches lootSeason11RewardTrack);
 		yourself
 ]
 
@@ -138,5 +148,6 @@ CGTGExoticMarksmanRifles >> shroud [
 		addFactorySocket: 'Fixed Underbarrel'
 			interface: #fixedUnderbarrel
 			mod: #shroudFactoryUnderbarrel;
+		lootFrom: #(lootTargetedLoot lootExoticCaches lootYear7Season2RewardTrack);
 		yourself
 ]

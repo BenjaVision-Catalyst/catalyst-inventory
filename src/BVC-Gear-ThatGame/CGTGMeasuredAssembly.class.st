@@ -74,6 +74,7 @@ CGTGMeasuredAssembly >> measuredAssembly [
 		upgrade: #smartCooperation
 			forType: #backpack
 			atPieces: 4;
+		lootFrom: #(lootLightZone lootDarkZone);
 		yourself
 ]
 

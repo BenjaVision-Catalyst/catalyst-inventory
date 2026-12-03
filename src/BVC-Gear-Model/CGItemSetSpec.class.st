@@ -8,7 +8,8 @@ Class {
 		'setClass',
 		'thresholds',
 		'pieces',
-		'slotUpgrades'
+		'slotUpgrades',
+		'lootSources'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
@@ -66,6 +67,20 @@ CGItemSetSpec >> initialize [
 	super initialize.
 	thresholds := OrderedCollection new.
 	pieces := OrderedCollection new
+]
+
+{ #category : 'authoring' }
+CGItemSetSpec >> lootFrom: someSourceNames [
+	lootSources := someSourceNames asArray copy
+]
+
+{ #category : 'accessing' }
+CGItemSetSpec >> lootSources [
+	^ (lootSources ifNil: [ #() ])
+		collect: [ :name | 
+			{name.
+				false.
+				nil} ]
 ]
 
 { #category : 'accessing' }

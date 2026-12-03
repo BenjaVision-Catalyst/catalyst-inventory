@@ -3977,3 +3977,137 @@ and duration rules still apply in their existing calculation groups.
 
 Clean GT verification preserves all 270 gadget stat tracks, checks the
 17 damage profiles and passes 560 Development tests.
+
+## Loot sources and item factories
+
+The catalog contains 126 loot sources and 683 item memberships. The same
+item can be available from several sources. Source kinds cover zones,
+targeted loot, bosses, caches, missions, historical season and event
+rewards, unlocks, vendors, crafting and blueprint sources. Requested
+and random generation reuse the item factory's level, tier, and roll
+constraints. Eligible members have equal selection weights when the
+host requests a reward from a pool. Published drop chances are kept as
+source-entry probabilities for the host to apply before requesting a
+reward.
+
+| Workbook section | Acquisition coverage |
+| --- | --- |
+| `Weapons Named + Exotics!I` | 136 annotated entries of 141 weapon rows |
+| `Gear Named + Exotics!M` | 80 annotated entries of 85 in-scope wearable rows |
+| `Gearsets!I` | 27 annotated sets of 28, applied to their five pieces |
+| `Weapon Mods!F` | 92 acquisition sources of 94 rows. The GR9 and QDC entries document fitting restrictions. |
+
+Light Zone and Dark Zone membership follows explicit zones. A named
+boss, landmark, or cache route is scoped to that source. Seasonal and
+promotional routes represent the documented reward context. The explicit
+Normal raid, Master first-completion and floor-completion conditions are
+part of the source names. The host supplies encounter eligibility for
+those contexts. Kenly College's reward is tied to the expedition opening.
+Weapon mod sources describe blueprint or perk access where applicable.
+
+Capacitor, The Chatterbox, Nemesis, Liberty and Ridgeway's Pride require
+their direct blueprint unlock in Targeted Loot and Exotic Caches. Their
+original quest or challenge paths have independent membership. General
+pool lookup still exposes gated entries for catalog inspection. The
+factory filters them before random selection and validates them before
+requested generation.
+
+| Item | Source | Reported chance | Workbook |
+| --- | --- | ---: | --- |
+| Eagle Bearer | Operation Dark Hours Normal End Cache | 10% | `Weapons Named + Exotics!I104` |
+| The Bighorn | Legendary Bosses | 5% | `Weapons Named + Exotics!I108` |
+| Pestilence | Dark Zone Roaming Bosses | 1% | `Weapons Named + Exotics!I126` |
+| Lady Death | New York Open World Bosses | 3% | `Weapons Named + Exotics!I132` |
+| Ouroboros | Incursion Chest | 10% | `Weapons Named + Exotics!I134` |
+| Ouroboros | Incursion Boss | 1% | `Weapons Named + Exotics!I134` |
+| The Ravenous | Operation Iron Horse Normal End Cache | 10% | `Weapons Named + Exotics!I159` |
+| Tempest | Year 7 Season 2 Master Climax First Completion | 100% | `Weapons Named + Exotics!I181` |
+| Tinkerer | Year 7 Season 1 Master Climax First Completion | 100% | `Gear Named + Exotics!M76` |
+| Acosta's Go-Bag | Faction Lockboxes | 3% | `Gear Named + Exotics!M79` |
+| Birdie's Quick Fix Pack | Year 6 Season 3 Master Climax First Completion | 100% | `Gear Named + Exotics!M81` |
+| Provocator | Year 6 Season 2 Master Climax First Completion | 100% | `Gear Named + Exotics!M91` |
+| Blacklisters | Year 7 Season 2 Master Climax First Completion | 100% | `Gear Named + Exotics!M125` |
+| NinjaBike Messenger Kneepads | Dark Zone Airdrops | 3% | `Gear Named + Exotics!M129` |
+
+Acquisition cells are blank for Caduceus (PTS), Big Alejandro, Underboss
+(PTS), The Sheriff, Whiplash, Impetus, Investor, Harrier Pride, Beacon,
+Nurse's Kneepads and the Ember Engine set. Their item definitions are
+available for explicit pool authoring. Unquantified chances, encounter
+repetition limits, and unspecified blueprint or drop probabilities remain
+source gaps.
+
+## Workbook progression reference retained for the retirement checkpoint
+
+The account-level Watch table is retained here for source coverage. The
+gear server consumes the host's player stat inputs. These rows supply
+no carried equipment definitions or item roll limits.
+
+| Watch group | Documented bonuses | Workbook |
+| --- | --- | --- |
+| Offensive | Weapon Damage and Critical Hit Chance +10%, Headshot Damage and Critical Hit Damage +20% | `Attribute Info!D50:D53` |
+| Defensive | Armour, Health, Hazard Protection and Explosive Resistance +10% each | `Attribute Info!D54:D57` |
+| Gadget | Gadget Damage, Gadget Repair, Gadget Haste +10%, with Gadget Duration +20% | `Attribute Info!D58:D61` |
+| Utility | Reload Speed, Accuracy and Stability +10%, Ammo +20% | `Attribute Info!D62:D65` |
+
+Prototype and Artisan are defined tiers. The prior progression decision
+deferred level-dependent roll scaling. The Prototype column below
+preserves the reported values for later tier authoring. The legacy
+conversion reference applies to eligible High-End, Named and Gear Set
+items at the source game's level 40 and item grade 30, using one
+Prototype Core. That reference uses a different player level scheme from
+That Game's level 100 progression. A That Game conversion recipe has yet
+to be authored.
+
+| Prototype attribute | Reported maximum | Workbook |
+| --- | --- | --- |
+| All weapons: Weapon damage | 22.5% | Attribute Info!F2 |
+| Assault Rifle: Health Damage | 31.5% | Attribute Info!F3 |
+| LMG: DMG to target out of cover | 17% | Attribute Info!F4 |
+| SMG: Critical Hit Chance | 31.5% | Attribute Info!F5 |
+| Shotgun: Damage to Armor | 17% | Attribute Info!F6 |
+| Rifle: Critical Hit Damage | 51% | Attribute Info!F7, with TUY8S3.2 Gear Updates, p. 1 |
+| MMR: Headshot Damage | Reported 166.0, unit unclear | Attribute Info!F8 |
+| Pistol: NA | Inapplicable | Attribute Info!F9 |
+| Damage to Armor | 9% | Attribute Info!F10 |
+| Critical Hit Chance | 14.5% | Attribute Info!F11 |
+| Health Damage | 14.5% | Attribute Info!F12 |
+| DMG to target out of cover | 15% | Attribute Info!F13 |
+| Headshot Damage | 15% | Attribute Info!F14 |
+| Critical Hit Damage | 15% | Attribute Info!F15 |
+| Reload Speed | 18% | Attribute Info!F16 |
+| Stability | 18% | Attribute Info!F17 |
+| Accuracy | 18% | Attribute Info!F18 |
+| Optimal Range | Unspecified | Attribute Info!F19 |
+| Magazine Size | 19% | Attribute Info!F20 |
+| Rate of Fire | 7.5% | Attribute Info!F21 |
+| Swap Speed | 22.5% | Attribute Info!F22 |
+| Armor | 255,001 points | Attribute Info!F23 |
+| Weapon Damage | 22.5% | Attribute Info!F24 |
+| Utility | 1.5 Utility tiers | Attribute Info!F25 |
+| Weapon Handling | 12% | Attribute Info!F26 |
+| Critical Hit Chance | 9% | Attribute Info!F27 |
+| Critical Hit Damage | 18% | Attribute Info!F28 |
+| Headshot Damage | 15% | Attribute Info!F29 |
+| Armor Regeneration | Reported 73.88, unit unclear | Attribute Info!F30 |
+| Hazard Protection | 15% | Attribute Info!F31 |
+| Health | Reported 284.03, unit unclear | Attribute Info!F32 |
+| Explosive Resistance | 15% | Attribute Info!F33 |
+| Skill Haste | 17% | Attribute Info!F34 |
+| Skill Damage | 15% | Attribute Info!F35 |
+| Repair Skills | 30% | Attribute Info!F36 |
+| Status Effects | 15% | Attribute Info!F37 |
+| Critlcal Hit Chance | Unspecified | Attribute Info!F38 |
+| Critical Hit Damage | Unspecified | Attribute Info!F39 |
+| Headshot Damage | Unspecified | Attribute Info!F40 |
+| Protection from Elites | Unspecified | Attribute Info!F41 |
+| Armour on Kill | Unspecified | Attribute Info!F42 |
+| Status Effect Resistance | Unspecified | Attribute Info!F43 |
+| Pulse Resistance | Unspecified | Attribute Info!F44 |
+| Incoming Repairs | Unspecified | Attribute Info!F45 |
+| Skill Haste | Unspecified | Attribute Info!F46 |
+| Skill Duration | Unspecified | Attribute Info!F47 |
+| Repair Skiills | Unspecified | Attribute Info!F48 |
+
+## Retirement coverage checkpoint
+
+The clean Gear suite passed 563 tests. The catalog census and remaining workbook source gaps are recorded in the [coverage report](thatgame-catalog-coverage.md).

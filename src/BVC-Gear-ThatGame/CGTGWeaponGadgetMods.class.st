@@ -16,6 +16,7 @@ CGTGWeaponGadgetMods >> compactCoupledLaserPointer [
 		label: 'Compact Coupled Laser Pointer';
 		addFixed: #headshotDamage magnitude: 0.1;
 		addGameplayRule: #attachmentHeadshotDamageRule;
+		lootFrom: #(lootWeaponModBlueprintPool);
 		yourself
 ]
 
@@ -27,6 +28,7 @@ CGTGWeaponGadgetMods >> compactCoupledSmallLaserPointer [
 		label: 'Compact Coupled Small  / Laser Pointer';
 		addFixed: #criticalHitChance magnitude: 0.1;
 		addGameplayRule: #attachmentCriticalHitChanceRule;
+		lootFrom: #(lootWhiteHouseStoryProgression);
 		yourself
 ]
 
@@ -36,5 +38,6 @@ CGTGWeaponGadgetMods >> pistolFlashlight [
 	^ self weaponMod
 		type: #weaponGadgetMod;
 		label: 'Pistol Flashlight';
+		lootFrom: #(lootUndergroundTank);
 		yourself
 ]

@@ -17,6 +17,10 @@ ThatGameCatalog class >> buildCatalog [
 ThatGameCatalog class >> definitionSources [
 	^ {CGTGAttributes new.
 		CGTGSharedDefinitions new.
+		CGTGZoneLootSources new.
+		CGTGEventLootSources new.
+		CGTGMissionLootSources new.
+		CGTGBlueprintLootSources new.
 		CGTGSignatureWeapons new.
 		CGTGSpecializationGrenades new.
 		CGTGSharpshooterPerks new.

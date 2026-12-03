@@ -21,6 +21,11 @@ CGTGExoticBackpacks >> acostasGoBag [
 		maximum: 0.12.
 	piece addTalent: #oneInTheHandTwoInTheBag.
 	^ piece
+		lootFrom: #(lootTargetedLoot lootExoticCaches);
+		lootFrom: #lootFactionLockboxes
+			requiringBlueprint: false
+			chance: 0.03;
+		yourself
 ]
 
 { #category : 'catalog building' }
@@ -39,6 +44,11 @@ CGTGExoticBackpacks >> birdiesQuickFixPack [
 		maximum: 0.20.
 	piece addTalent: #combatMedic.
 	^ piece
+		lootFrom: #(lootYear6Season3ClimaxBoss);
+		lootFrom: #lootYear6Season3MasterClimaxFirstCompletion
+			requiringBlueprint: false
+			chance: 1;
+		yourself
 ]
 
 { #category : 'catalog building' }
@@ -59,6 +69,8 @@ CGTGExoticBackpacks >> memento [
 	self addAllCoresTo: piece.
 	piece addTalent: #killConfirmed.
 	^ piece
+		lootFrom: #(lootTargetedLoot lootExoticCaches lootSeason3RewardTrack);
+		yourself
 ]
 
 { #category : 'catalog building' }
@@ -69,4 +81,6 @@ CGTGExoticBackpacks >> ninjaBikeMessengerBackpack [
 	self addAllCoresTo: piece.
 	piece addTalent: #resourceful.
 	^ piece
+		lootFrom: #(lootTargetedLoot lootExoticCaches lootSeason11RewardTrack);
+		yourself
 ]

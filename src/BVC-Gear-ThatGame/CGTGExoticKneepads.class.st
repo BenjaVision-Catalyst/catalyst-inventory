@@ -21,18 +21,30 @@ CGTGExoticKneepads >> acostaKneepads [
 		to: piece.
 	piece addTalent: #escapePlan.
 	^ piece
+		lootFrom: #(lootTargetedLoot lootExoticCaches lootYear6Season1RewardTrack);
+		yourself
 ]
 
 { #category : 'catalog building' }
 CGTGExoticKneepads >> blacklisters [
 	<itemDefinition>
-	^ self offensiveKneepadsNamed: 'Blacklisters' talent: #ostracize
+	^ (self offensiveKneepadsNamed: 'Blacklisters' talent: #ostracize)
+		lootFrom: #(lootYear7Season2ClimaxBoss);
+		lootFrom: #lootYear7Season2MasterClimaxFirstCompletion
+			requiringBlueprint: false
+			chance: 1;
+		yourself
 ]
 
 { #category : 'catalog building' }
 CGTGExoticKneepads >> ninjaBikeMessengerKneepads [
 	<itemDefinition>
-	^ self offensiveKneepadsNamed: 'NinjaBike Messenger Kneepads' talent: #parkour
+	^ (self offensiveKneepadsNamed: 'NinjaBike Messenger Kneepads' talent: #parkour)
+		lootFrom: #(lootTargetedLoot lootExoticCaches);
+		lootFrom: #lootDarkZoneAirdrops
+			requiringBlueprint: false
+			chance: 0.03;
+		yourself
 ]
 
 { #category : 'catalog building' }
@@ -74,4 +86,6 @@ CGTGExoticKneepads >> sawyersKneepads [
 		maximum: 18935.
 	piece addTalent: #standYourGround.
 	^ piece
+		lootFrom: #(lootTargetedLoot lootExoticCaches lootHyenaBosses);
+		yourself
 ]

@@ -28,6 +28,7 @@ CGTGExoticShotguns >> lullaby [
 		addFactorySocket: 'Fixed Underbarrel'
 			interface: #fixedUnderbarrel
 			mod: #sandmanFactoryUnderbarrel;
+		lootFrom: #(lootPreOrderOrDeluxePackRewards);
 		yourself
 ]
 
@@ -52,6 +53,7 @@ CGTGExoticShotguns >> overlord [
 		addFactorySocket: 'Fixed Underbarrel'
 			interface: #fixedUnderbarrel
 			mod: #overlordFactoryUnderbarrel;
+		lootFrom: #(lootTargetedLoot lootExoticCaches);
 		yourself
 ]
 
@@ -79,6 +81,7 @@ CGTGExoticShotguns >> scorpio [
 		addFactorySocket: 'Fixed Underbarrel'
 			interface: #fixedUnderbarrel
 			mod: #scorpioFactoryUnderbarrel;
+		lootFrom: #(lootTargetedLoot lootExoticCaches lootSeason4RewardTrack);
 		yourself
 ]
 
@@ -104,6 +107,7 @@ CGTGExoticShotguns >> sweetDreams [
 		addFactorySocket: 'Fixed Underbarrel'
 			interface: #fixedUnderbarrel
 			mod: #sandmanFactoryUnderbarrel;
+		lootFrom: #(lootTargetedLoot lootExoticCaches lootOutcastBosses);
 		yourself
 ]
 

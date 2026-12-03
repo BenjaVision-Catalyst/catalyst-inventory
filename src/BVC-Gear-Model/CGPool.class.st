@@ -54,6 +54,11 @@ CGPool >> initialize [
 	members := OrderedCollection new
 ]
 
+{ #category : 'testing' }
+CGPool >> isLootPool [
+	^ false
+]
+
 { #category : 'accessing' }
 CGPool >> memberClass [
 	^ Object
@@ -61,10 +66,10 @@ CGPool >> memberClass [
 
 { #category : 'drawing' }
 CGPool >> memberUsing: anIndexSampler [
-	"The sampler receives the number of members and answers a one-based index."
-
-	members isEmpty ifTrue: [ self error: 'Cannot draw from an empty pool' ].
-	^ members at: (anIndexSampler value: members size)
+	| candidates |
+	candidates := self membersForDraw.
+	candidates isEmpty ifTrue: [ self error: 'This pool has no eligible members' ].
+	^ candidates at: (anIndexSampler value: candidates size)
 ]
 
 { #category : 'accessing' }
@@ -84,6 +89,11 @@ CGPool >> membersDescription [
 		yourself
 ]
 
+{ #category : 'drawing' }
+CGPool >> membersForDraw [
+	^ self members
+]
+
 { #category : 'copying' }
 CGPool >> postCopy [
 	super postCopy.
@@ -97,8 +107,8 @@ CGPool >> registerInCatalog: aCatalog [
 
 { #category : 'drawing' }
 CGPool >> requestedMember: aMember [
-	(self includes: aMember)
-		ifFalse: [ self error: 'The requested object is not a member of this pool' ].
+	(self membersForDraw identityIncludes: aMember)
+		ifFalse: [ self error: 'The requested object is ineligible for this pool' ].
 	^ aMember
 ]
 

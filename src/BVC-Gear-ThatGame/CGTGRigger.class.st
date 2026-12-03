@@ -44,6 +44,7 @@ CGTGRigger >> rigger [
 		upgrade: #completeUptime
 			forType: #backpack
 			atPieces: 4;
+		lootFrom: #(lootLightZone lootDarkZone);
 		yourself
 ]
 

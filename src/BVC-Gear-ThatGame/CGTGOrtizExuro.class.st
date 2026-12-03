@@ -70,6 +70,7 @@ CGTGOrtizExuro >> ortizExuro [
 		upgrade: #heatstroke
 			forType: #backpack
 			atPieces: 4;
+		lootFrom: #(lootLightZone lootDarkZone);
 		yourself
 ]
 

@@ -30,6 +30,7 @@ CGTGExoticSubmachineGuns >> backfire [
 		addFactorySocket: 'Fixed Underbarrel'
 			interface: #fixedUnderbarrel
 			mod: #backfireFactoryUnderbarrel;
+		lootFrom: #(lootTargetedLoot lootExoticCaches lootSeason3RewardTrack);
 		yourself
 ]
 
@@ -57,6 +58,13 @@ CGTGExoticSubmachineGuns >> chatterbox [
 		addFactorySocket: 'Fixed Underbarrel'
 			interface: #fixedUnderbarrel
 			mod: #chatterboxFactoryUnderbarrel;
+		lootFrom: #(lootHyenaCacheQuestline);
+		lootFrom: #lootTargetedLoot
+			requiringBlueprint: true
+			chance: nil;
+		lootFrom: #lootExoticCaches
+			requiringBlueprint: true
+			chance: nil;
 		yourself
 ]
 
@@ -84,6 +92,10 @@ CGTGExoticSubmachineGuns >> ladyDeath [
 		addFactorySocket: 'Fixed Underbarrel'
 			interface: #fixedUnderbarrel
 			mod: #ladyDeathFactoryUnderbarrel;
+		lootFrom: #(lootTargetedLoot lootExoticCaches);
+		lootFrom: #lootNewYorkOpenWorldBosses
+			requiringBlueprint: false
+			chance: 0.03;
 		yourself
 ]
 
@@ -111,6 +123,12 @@ CGTGExoticSubmachineGuns >> ouroboros [
 		addFactorySocket: 'Fixed Underbarrel'
 			interface: #fixedUnderbarrel
 			mod: #ouroborosFactoryUnderbarrel;
+		lootFrom: #lootIncursionChest
+			requiringBlueprint: false
+			chance: 0.1;
+		lootFrom: #lootIncursionBoss
+			requiringBlueprint: false
+			chance: 0.01;
 		yourself
 ]
 
@@ -135,6 +153,7 @@ CGTGExoticSubmachineGuns >> oxpecker [
 		addFactorySocket: 'Fixed Underbarrel'
 			interface: #fixedUnderbarrel
 			mod: #oxpeckerFactoryUnderbarrel;
+		lootFrom: #(lootTargetedLoot lootExoticCaches lootYear6Season3RewardTrack);
 		yourself
 ]
 

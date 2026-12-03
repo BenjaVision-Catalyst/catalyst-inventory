@@ -85,5 +85,6 @@ CGTGSystemCorruption >> systemCorruption [
 		upgrade: #multithreadedExecution
 			forType: #backpack
 			atPieces: 4;
+		lootFrom: #(lootDarkZone lootSeasonalCaches);
 		yourself
 ]

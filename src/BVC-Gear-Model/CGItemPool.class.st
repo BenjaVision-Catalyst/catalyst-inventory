@@ -26,9 +26,19 @@ CGItemPool >> draw: anItem using: aRandom requests: someRequests [
 
 { #category : 'drawing' }
 CGItemPool >> drawAtLevel: aLevel tier: aTier using: aRandom requests: someRequests [
+	^ self
+		drawFrom: self membersForDraw
+		atLevel: aLevel
+		tier: aTier
+		using: aRandom
+		requests: someRequests
+]
+
+{ #category : 'drawing' }
+CGItemPool >> drawFrom: possibleMembers atLevel: aLevel tier: aTier using: aRandom requests: someRequests [
 	| candidates |
 	CGItemInstance validateItemLevel: aLevel.
-	candidates := self members
+	candidates := possibleMembers
 			select: [ :item | 
 				(item allowsTier: aTier)
 					and: [ item canSatisfyGenerationRequests: someRequests ] ].
@@ -48,7 +58,7 @@ CGItemPool >> drawWith: aRandom requests: someRequests [
 		ifTrue: [ ^ (self memberUsing: [ :size | aRandom nextInteger: size ])
 				newInstanceUsing: aRandom
 				requests: someRequests ].
-	candidates := self members
+	candidates := self membersForDraw
 			select: [ :item | item canSatisfyGenerationRequests: someRequests ].
 	candidates isEmpty
 		ifTrue: [ self error: 'No item in this pool satisfies the generation requests' ].

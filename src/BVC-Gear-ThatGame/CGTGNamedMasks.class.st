@@ -20,6 +20,8 @@ CGTGNamedMasks >> chillOut [
 	self addBasicMinorTo: piece excluding: nil.
 	piece addSocket: CGTGGearMods socket.
 	^ piece
+		lootFrom: #(lootSpecialEventHoarder);
+		yourself
 ]
 
 { #category : 'named gear' }
@@ -35,6 +37,8 @@ CGTGNamedMasks >> nightwatcher [
 	self addBasicMinorTo: piece excluding: nil.
 	piece addGameplayRule: #wearableScannerHasteRule.
 	^ piece
+		lootFrom: #(lootLightZone);
+		yourself
 ]
 
 { #category : 'named gear' }
@@ -49,6 +53,8 @@ CGTGNamedMasks >> punchDrunk [
 	piece addPresetMinor: #headshotDamage magnitude: 0.2.
 	self addBasicMinorTo: piece excluding: #headshotDamage.
 	^ piece
+		lootFrom: #(lootLightZone);
+		yourself
 ]
 
 { #category : 'named gear' }
@@ -64,6 +70,8 @@ CGTGNamedMasks >> theHollowMan [
 	self addBasicMinorTo: piece excluding: nil.
 	piece addGameplayRule: #wearableHealthDamageRule.
 	^ piece
+		lootFrom: #(lootDarkZone);
+		yourself
 ]
 
 { #category : 'named gear' }
@@ -79,4 +87,6 @@ CGTGNamedMasks >> visionario [
 	self addBasicMinorTo: piece excluding: nil.
 	piece addGameplayRule: #wearableOptimalRangeRule.
 	^ piece
+		lootFrom: #(lootLightZone);
+		yourself
 ]

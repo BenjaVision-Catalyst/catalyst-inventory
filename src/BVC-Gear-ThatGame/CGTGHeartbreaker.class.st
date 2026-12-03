@@ -32,6 +32,7 @@ CGTGHeartbreaker >> heartbreaker [
 		upgrade: #cold
 			forType: #backpack
 			atPieces: 4;
+		lootFrom: #(lootLightZone lootDarkZone);
 		yourself
 ]
 

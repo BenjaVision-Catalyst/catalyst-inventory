@@ -86,5 +86,6 @@ CGTGVirtuoso >> virtuoso [
 		upgrade: #accelerando
 			forType: #backpack
 			atPieces: 4;
+		lootFrom: #(lootLightZone lootDarkZone);
 		yourself
 ]

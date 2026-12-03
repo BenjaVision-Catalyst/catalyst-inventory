@@ -16,6 +16,7 @@ CGTGOpticsMods >> acogScope4x [
 		label: 'Acog Scope (4x)';
 		addFixed: #optimalRangeBonus magnitude: 0.5;
 		addGameplayRule: #attachmentRangeRule;
+		lootFrom: #(lootPerkWeaponModRewards);
 		yourself
 ]
 
@@ -27,6 +28,7 @@ CGTGOpticsMods >> c79Scope34x [
 		label: 'C79 Scope (3.4x)';
 		addFixed: #criticalHitChance magnitude: 0.05;
 		addGameplayRule: #attachmentCriticalHitChanceRule;
+		lootFrom: #(lootConstitutionHallSideMissionMissingScavengersBlueprint);
 		yourself
 ]
 
@@ -39,6 +41,7 @@ CGTGOpticsMods >> cqbssScope8x [
 		addFixed: #scopeMagnification magnitude: 8;
 		addFixed: #headshotDamage magnitude: 0.3;
 		addGameplayRule: #attachmentHeadshotDamageRule;
+		lootFrom: #(lootEastMallSideMissionDc62LabQuarantineBlueprint);
 		yourself
 ]
 
@@ -53,6 +56,7 @@ CGTGOpticsMods >> digitalScope [
 		addGameplayRule: #attachmentHeadshotDamageRule;
 		addFixed: #criticalHitDamage magnitude: -0.05;
 		addGameplayRule: #attachmentCriticalHitDamageRule;
+		lootFrom: #(lootSharpshooterSpecializationRewards);
 		yourself
 ]
 
@@ -64,6 +68,7 @@ CGTGOpticsMods >> exps3HoloSight [
 		label: 'EXPS3 Holo Sight';
 		addFixed: #headshotDamage magnitude: 0.1;
 		addGameplayRule: #attachmentHeadshotDamageRule;
+		lootFrom: #(lootWeaponModBlueprintPool);
 		yourself
 ]
 
@@ -75,6 +80,7 @@ CGTGOpticsMods >> holoSight552 [
 		label: '552 Holo Sight';
 		addFixed: #accuracy magnitude: 0.3;
 		addGameplayRule: #attachmentAccuracyRule;
+		lootFrom: #(lootJudiciarySquareSideMissionPoliceHeadquartersBlueprint);
 		yourself
 ]
 
@@ -88,6 +94,7 @@ CGTGOpticsMods >> lowReflexSight [
 		addGameplayRule: #attachmentHeadshotDamageRule;
 		addFixed: #optimalRangeBonus magnitude: -0.25;
 		addGameplayRule: #attachmentRangeRule;
+		lootFrom: #(lootFoggyBottomSideMissionColumbiaPlazaBroadcastBlueprint);
 		yourself
 ]
 
@@ -99,6 +106,7 @@ CGTGOpticsMods >> openIronSights [
 		label: 'Open Iron Sights';
 		addFixed: #accuracy magnitude: 0.3;
 		addGameplayRule: #attachmentAccuracyRule;
+		lootFrom: #(lootWeaponModBlueprintPool);
 		yourself
 ]
 
@@ -110,6 +118,7 @@ CGTGOpticsMods >> proRedDotSight [
 		label: 'PRO Red Dot Sight';
 		addFixed: #stability magnitude: 0.3;
 		addGameplayRule: #attachmentStabilityRule;
+		lootFrom: #(lootConstitutionHallSideMissionOutcastWorkCampBlueprint);
 		yourself
 ]
 
@@ -121,6 +130,7 @@ CGTGOpticsMods >> reflexSight [
 		label: 'Reflex Sight';
 		addFixed: #weaponHandling magnitude: 0.12;
 		addGameplayRule: #attachmentWeaponHandlingRule;
+		lootFrom: #(lootTheatreProjectWaterPipelineConstructionBlueprint);
 		yourself
 ]
 
@@ -132,6 +142,7 @@ CGTGOpticsMods >> ruggedMiniReflexSight [
 		label: 'Rugged Mini Reflex Sight';
 		addFixed: #criticalHitChance magnitude: 0.05;
 		addGameplayRule: #attachmentCriticalHitChanceRule;
+		lootFrom: #(lootWeaponModBlueprintPool);
 		yourself
 ]
 
@@ -143,6 +154,7 @@ CGTGOpticsMods >> russianRedDotSight [
 		label: 'Russian Red dot Sight';
 		addFixed: #criticalHitDamage magnitude: 0.1;
 		addGameplayRule: #attachmentCriticalHitDamageRule;
+		lootFrom: #(lootWeaponModBlueprintPool);
 		yourself
 ]
 
@@ -156,6 +168,7 @@ CGTGOpticsMods >> smallRdsScope [
 		addGameplayRule: #attachmentStabilityRule;
 		addFixed: #accuracy magnitude: -0.2;
 		addGameplayRule: #attachmentAccuracyRule;
+		lootFrom: #(lootCampusProjectOutfitRescueTeamBlueprint);
 		yourself
 ]
 
@@ -167,6 +180,7 @@ CGTGOpticsMods >> streamlinedIronSights [
 		label: 'Streamlined Iron Sights';
 		addFixed: #reloadSpeed magnitude: 0.14;
 		addGameplayRule: #attachmentReloadSpeedRule;
+		lootFrom: #(lootTheatreProjectOutfitHuntingPartyBlueprint);
 		yourself
 ]
 
@@ -178,6 +192,7 @@ CGTGOpticsMods >> t2MicroRedDotSight [
 		label: 'T2 Micro Red Dot Sight';
 		addFixed: #accuracy magnitude: 0.3;
 		addGameplayRule: #attachmentAccuracyRule;
+		lootFrom: #(lootWhiteHouseStoryProgression);
 		yourself
 ]
 
@@ -192,6 +207,7 @@ CGTGOpticsMods >> vx1Scope12x [
 		addGameplayRule: #attachmentHeadshotDamageRule;
 		addFixed: #reloadSpeed magnitude: -0.1;
 		addGameplayRule: #attachmentReloadSpeedRule;
+		lootFrom: #(lootDefaultWeaponModUnlocks);
 		yourself
 ]
 
@@ -203,5 +219,6 @@ CGTGOpticsMods >> weightedIronSights [
 		label: 'Weighted Iron Sights';
 		addFixed: #stability magnitude: 0.3;
 		addGameplayRule: #attachmentStabilityRule;
+		lootFrom: #(lootWeaponModBlueprintPool);
 		yourself
 ]

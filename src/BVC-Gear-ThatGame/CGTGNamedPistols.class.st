@@ -35,6 +35,7 @@ CGTGNamedPistols >> dicerosSpecial [
 		addFixed: #optimalRange magnitude: 18;
 		requiredSpecialization: #demolitionist;
 		addTalent: #dicerosPerfectOptimist;
+		lootFrom: #(lootDemolitionistSpecializationRewards);
 		yourself
 ]
 
@@ -50,6 +51,7 @@ CGTGNamedPistols >> lightningRod [
 		addFixed: #reloadTime magnitude: 1.77;
 		addFixed: #optimalRange magnitude: 14;
 		addTalent: #perfectSalvage;
+		lootFrom: #(lootLightZone);
 		yourself
 ]
 
@@ -66,6 +68,7 @@ CGTGNamedPistols >> maxim9 [
 		addFixed: #optimalRange magnitude: 16;
 		requiredSpecialization: #technician;
 		addTalent: #perfectSpike;
+		lootFrom: #(lootTechnicianSpecializationRewards);
 		yourself
 ]
 
@@ -81,6 +84,7 @@ CGTGNamedPistols >> mozambiqueSpecial [
 		addFixed: #reloadTime magnitude: 2.33;
 		addFixed: #optimalRange magnitude: 12;
 		addTalent: #perfectBreadbasket;
+		lootFrom: #(lootLightZone lootJavierKajikaStoryBoss);
 		yourself
 ]
 
@@ -96,6 +100,7 @@ CGTGNamedPistols >> orbit [
 		addFixed: #reloadTime magnitude: 2.54;
 		addFixed: #optimalRange magnitude: 16;
 		addTalent: #perfectFinisher;
+		lootFrom: #(lootDarkZone);
 		yourself
 ]
 
@@ -112,6 +117,7 @@ CGTGNamedPistols >> p320XCompact [
 		addFixed: #optimalRange magnitude: 12;
 		requiredSpecialization: #gunner;
 		addTalent: #p320PerfectPreservation;
+		lootFrom: #(lootGunnerSpecializationRewards);
 		yourself
 ]
 
@@ -127,6 +133,7 @@ CGTGNamedPistols >> prophet [
 		addFixed: #reloadTime magnitude: 2.54;
 		addFixed: #optimalRange magnitude: 16;
 		addTalent: #perfectlyDetermined;
+		lootFrom: #(lootLightZone);
 		yourself
 ]
 
@@ -142,6 +149,7 @@ CGTGNamedPistols >> quickstep [
 		addFixed: #reloadTime magnitude: 2.33;
 		addFixed: #optimalRange magnitude: 12;
 		addTalent: #sportMode;
+		lootFrom: #(lootSpecialEventRewards);
 		yourself
 ]
 
@@ -158,6 +166,7 @@ CGTGNamedPistols >> sharpshooters93r [
 		addFixed: #optimalRange magnitude: 12;
 		requiredSpecialization: #sharpshooter;
 		addTalent: #perfectUnwavering;
+		lootFrom: #(lootSharpshooterSpecializationRewards);
 		yourself
 ]
 
@@ -174,6 +183,7 @@ CGTGNamedPistols >> survivalistD50 [
 		addFixed: #optimalRange magnitude: 18;
 		requiredSpecialization: #survivalist;
 		addTalent: #survivalistPerfectSadist;
+		lootFrom: #(lootSurvivalistSpecializationRewards);
 		yourself
 ]
 
@@ -191,6 +201,7 @@ CGTGNamedPistols >> tdiKardCustom [
 		replaceMinorSlotWith: #gadgetTier magnitude: 1;
 		addGameplayRule: #activeGadgetTierRule;
 		withoutTalents;
+		lootFrom: #(lootDarkZone lootCacheRewards);
 		yourself
 ]
 
@@ -206,5 +217,6 @@ CGTGNamedPistols >> theHarvest [
 		addFixed: #reloadTime magnitude: 2.54;
 		addFixed: #optimalRange magnitude: 16;
 		withoutTalents;
+		lootFrom: #(lootSpecialEventRewards);
 		yourself
 ]

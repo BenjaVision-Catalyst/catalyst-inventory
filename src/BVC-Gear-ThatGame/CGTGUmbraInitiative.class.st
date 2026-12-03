@@ -51,6 +51,7 @@ CGTGUmbraInitiative >> umbraInitiative [
 		upgrade: #intoTheLight
 			forType: #backpack
 			atPieces: 4;
+		lootFrom: #(lootLightZone lootDarkZone);
 		yourself
 ]
 

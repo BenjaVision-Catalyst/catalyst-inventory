@@ -29,6 +29,7 @@ CGTGExoticAssaultRifles >> agitator [
 		addFactorySocket: 'Fixed Muzzle'
 			interface: #fixedMuzzle
 			mod: #agitatorFactoryMuzzle;
+		lootFrom: #(lootYear8Season1Pass);
 		yourself
 ]
 
@@ -89,6 +90,13 @@ CGTGExoticAssaultRifles >> capacitor [
 		addFactorySocket: 'Fixed Underbarrel'
 			interface: #fixedUnderbarrel
 			mod: #capacitorFactoryUnderbarrel;
+		lootFrom: #(lootTheSummitChallenges);
+		lootFrom: #lootTargetedLoot
+			requiringBlueprint: true
+			chance: nil;
+		lootFrom: #lootExoticCaches
+			requiringBlueprint: true
+			chance: nil;
 		yourself
 ]
 
@@ -117,6 +125,7 @@ CGTGExoticAssaultRifles >> chameleon [
 		addFactorySocket: 'Fixed Underbarrel'
 			interface: #fixedUnderbarrel
 			mod: #chameleonFactoryUnderbarrel;
+		lootFrom: #(lootTargetedLoot lootExoticCaches lootBountyRewards);
 		yourself
 ]
 
@@ -144,6 +153,10 @@ CGTGExoticAssaultRifles >> eagleBearer [
 		addFactorySocket: 'Fixed Underbarrel'
 			interface: #fixedUnderbarrel
 			mod: #eagleBearerFactoryUnderbarrel;
+		lootFrom: #(lootDarkZone lootOperationDarkHoursNormalBosses);
+		lootFrom: #lootOperationDarkHoursNormalEndCache
+			requiringBlueprint: false
+			chance: 0.1;
 		yourself
 ]
 
@@ -171,6 +184,7 @@ CGTGExoticAssaultRifles >> stElmosEngine [
 		addFactorySocket: 'Fixed Underbarrel'
 			interface: #fixedUnderbarrel
 			mod: #stElmosEngineFactoryUnderbarrel;
+		lootFrom: #(lootTargetedLoot lootExoticCaches lootYear5Season1RewardTrack);
 		yourself
 ]
 
@@ -198,6 +212,7 @@ CGTGExoticAssaultRifles >> strega [
 		addFactorySocket: 'Fixed Underbarrel'
 			interface: #fixedUnderbarrel
 			mod: #stregaFactoryUnderbarrel;
+		lootFrom: #(lootTargetedLoot lootExoticCaches);
 		yourself
 ]
 
@@ -225,5 +240,9 @@ CGTGExoticAssaultRifles >> theBighorn [
 		addFactorySocket: 'Fixed Underbarrel'
 			interface: #fixedUnderbarrel
 			mod: #theBighornFactoryUnderbarrel;
+		lootFrom: #(lootDarkZone);
+		lootFrom: #lootLegendaryBosses
+			requiringBlueprint: false
+			chance: 0.05;
 		yourself
 ]

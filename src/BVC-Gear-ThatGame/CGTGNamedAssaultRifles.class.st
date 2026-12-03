@@ -21,6 +21,7 @@ CGTGNamedAssaultRifles >> bornGreat [
 		addFixed: #optimalRange magnitude: 35;
 		addSocket: 'Underbarrel' interface: #longUnderbarrelRail;
 		addTalent: #perfectStabilize;
+		lootFrom: #(lootLightZone);
 		yourself
 ]
 
@@ -36,6 +37,7 @@ CGTGNamedAssaultRifles >> burnOut [
 		addFixed: #reloadTime magnitude: 2.49;
 		addFixed: #optimalRange magnitude: 26;
 		addTalent: #perfectOnEmpty;
+		lootFrom: #(lootLightZone);
 		yourself
 ]
 
@@ -52,6 +54,7 @@ CGTGNamedAssaultRifles >> caretaker [
 		addFixed: #optimalRange magnitude: 35;
 		addSocket: 'Underbarrel' interface: #longUnderbarrelRail;
 		addTalent: #perfectKiller;
+		lootFrom: #(lootSpecialEventRewards);
 		yourself
 ]
 
@@ -67,6 +70,7 @@ CGTGNamedAssaultRifles >> firstBloom [
 		addFixed: #reloadTime magnitude: 2.04;
 		addFixed: #optimalRange magnitude: 31;
 		addTalent: #blossomHarvest;
+		lootFrom: #(lootSpecialEventRewards);
 		yourself
 ]
 
@@ -83,6 +87,7 @@ CGTGNamedAssaultRifles >> firstSight [
 		addFixed: #optimalRange magnitude: 27;
 		addFixed: #headshotDamage magnitude: 0.85;
 		withoutTalents;
+		lootFrom: #(lootSpecialEventRewards);
 		yourself
 ]
 
@@ -99,6 +104,7 @@ CGTGNamedAssaultRifles >> gloryDaze [
 		addFixed: #optimalRange magnitude: 26;
 		addSocket: 'Underbarrel' interface: #longUnderbarrelRail;
 		addTalent: #perfectlyNearSighted;
+		lootFrom: #(lootLightZone);
 		yourself
 ]
 
@@ -115,6 +121,7 @@ CGTGNamedAssaultRifles >> goalie [
 		addFixed: #optimalRange magnitude: 35;
 		addSocket: 'Underbarrel' interface: #longUnderbarrelRail;
 		addTalent: #perfectPressurePoint;
+		lootFrom: #(lootLightZone);
 		yourself
 ]
 
@@ -130,6 +137,7 @@ CGTGNamedAssaultRifles >> huntsman [
 		addFixed: #reloadTime magnitude: 2.49;
 		addFixed: #optimalRange magnitude: 26;
 		addTalent: #perfectFrenzy;
+		lootFrom: #(lootAshCache lootCassieMendoza);
 		yourself
 ]
 
@@ -145,6 +153,7 @@ CGTGNamedAssaultRifles >> invisibleHand [
 		addFixed: #reloadTime magnitude: 2.16;
 		addFixed: #optimalRange magnitude: 26;
 		addTalent: #perfectAllegro;
+		lootFrom: #(lootLightZone);
 		yourself
 ]
 
@@ -161,6 +170,7 @@ CGTGNamedAssaultRifles >> kingbreaker [
 		addFixed: #optimalRange magnitude: 27;
 		addSocket: 'Underbarrel' interface: #longUnderbarrelRail;
 		addTalent: #perfectFlatline;
+		lootFrom: #(lootLightZone);
 		yourself
 ]
 
@@ -177,6 +187,7 @@ CGTGNamedAssaultRifles >> lexington [
 		addFixed: #optimalRange magnitude: 31;
 		addSocket: 'Underbarrel' interface: #longUnderbarrelRail;
 		withoutTalents;
+		lootFrom: #(lootSpecialEventRewards);
 		yourself
 ]
 
@@ -193,6 +204,7 @@ CGTGNamedAssaultRifles >> lud [
 		addFixed: #optimalRange magnitude: 31;
 		addSocket: 'Underbarrel' interface: #longUnderbarrelRail;
 		addTalent: #perfectStreamline;
+		lootFrom: #(lootLightZone);
 		yourself
 ]
 
@@ -209,6 +221,7 @@ CGTGNamedAssaultRifles >> manic [
 		addFixed: #optimalRange magnitude: 27;
 		addSocket: 'Underbarrel' interface: #longUnderbarrelRail;
 		addTalent: #perfectlyOverflowing;
+		lootFrom: #(lootDarkZone);
 		yourself
 ]
 
@@ -224,6 +237,7 @@ CGTGNamedAssaultRifles >> mechanicalAnimal [
 		addFixed: #reloadTime magnitude: 2.17;
 		addFixed: #optimalRange magnitude: 28;
 		addTalent: #futurePerfection;
+		lootFrom: #(lootLightZone);
 		yourself
 ]
 
@@ -240,6 +254,7 @@ CGTGNamedAssaultRifles >> pyromaniac [
 		addFixed: #optimalRange magnitude: 31;
 		addSocket: 'Underbarrel' interface: #longUnderbarrelRail;
 		addTalent: #perfectlyIgnited;
+		lootFrom: #(lootLightZone);
 		yourself
 ]
 
@@ -255,6 +270,7 @@ CGTGNamedAssaultRifles >> savageWolverine [
 		addFixed: #reloadTime magnitude: 2.06;
 		addFixed: #optimalRange magnitude: 28;
 		addTalent: #perfectlyCloseAndPersonal;
+		lootFrom: #(lootFirewallFieldResearch);
 		yourself
 ]
 
@@ -270,6 +286,7 @@ CGTGNamedAssaultRifles >> shieldSplinterer [
 		addFixed: #reloadTime magnitude: 2.4;
 		addFixed: #optimalRange magnitude: 31;
 		addTalent: #perfectOptimist;
+		lootFrom: #(lootIvoryCache lootCassieMendoza);
 		yourself
 ]
 
@@ -285,6 +302,7 @@ CGTGNamedAssaultRifles >> testSubject [
 		addFixed: #reloadTime magnitude: 2.04;
 		addFixed: #optimalRange magnitude: 31;
 		addTalent: #perfectlyInSync;
+		lootFrom: #(lootLightZone);
 		yourself
 ]
 
@@ -301,6 +319,7 @@ CGTGNamedAssaultRifles >> theArchivist [
 		addFixed: #optimalRange magnitude: 31;
 		addSocket: 'Underbarrel' interface: #longUnderbarrelRail;
 		addTalent: #perfectRanger;
+		lootFrom: #(lootLibraryOfCongressClassifiedMission);
 		yourself
 ]
 
@@ -317,6 +336,7 @@ CGTGNamedAssaultRifles >> theDrill [
 		addFixed: #optimalRange magnitude: 28;
 		addSocket: 'Underbarrel' interface: #longUnderbarrelRail;
 		addTalent: #perfectPrecisionStrike;
+		lootFrom: #(lootLightZone);
 		yourself
 ]
 
@@ -332,5 +352,6 @@ CGTGNamedAssaultRifles >> theRailsplitter [
 		addFixed: #reloadTime magnitude: 2.39;
 		addFixed: #optimalRange magnitude: 32;
 		addTalent: #perfectlyAccurate;
+		lootFrom: #(lootDarkZone);
 		yourself
 ]

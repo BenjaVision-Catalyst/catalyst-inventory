@@ -223,6 +223,16 @@ CGCatalog >> itemsOfType: anItemType [
 ]
 
 { #category : 'accessing' }
+CGCatalog >> lootPools [
+	^ self pools select: #isLootPool
+]
+
+{ #category : 'accessing' }
+CGCatalog >> lootPoolsFor: anItem [
+	^ self lootPools select: [ :pool | pool includes: anItem ]
+]
+
+{ #category : 'accessing' }
 CGCatalog >> modificationTypes [
 	^ self itemTypes select: [ :type | type isKindOf: CGModificationType ]
 ]

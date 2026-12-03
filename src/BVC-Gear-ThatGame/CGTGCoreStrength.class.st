@@ -62,6 +62,7 @@ CGTGCoreStrength >> coreStrength [
 		upgrade: #outerCore
 			forType: #backpack
 			atPieces: 4;
+		lootFrom: #(lootLightZone);
 		yourself
 ]
 

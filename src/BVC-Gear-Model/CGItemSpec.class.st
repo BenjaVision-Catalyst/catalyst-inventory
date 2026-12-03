@@ -15,7 +15,8 @@ Class {
 		'majorPresets',
 		'minorPreset',
 		'usesOwnAttributeSlots',
-		'setMembership'
+		'setMembership',
+		'lootSources'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
@@ -80,6 +81,30 @@ CGItemSpec >> itemClass [
 { #category : 'accessing' }
 CGItemSpec >> itemClass: aValue [
 	itemClass := aValue
+]
+
+{ #category : 'authoring' }
+CGItemSpec >> lootFrom: someSourceNames [
+	someSourceNames
+		do: [ :name | 
+			self
+				lootFrom: name
+				requiringBlueprint: false
+				chance: nil ]
+]
+
+{ #category : 'authoring' }
+CGItemSpec >> lootFrom: aSourceName requiringBlueprint: aBoolean chance: aChance [
+	lootSources ifNil: [ lootSources := OrderedCollection new ].
+	lootSources
+		add: {aSourceName.
+				aBoolean.
+				aChance}
+]
+
+{ #category : 'accessing' }
+CGItemSpec >> lootSources [
+	^ lootSources ifNil: [ #() ] ifNotNil: [ :sources | sources asArray ]
 ]
 
 { #category : 'attributes' }
