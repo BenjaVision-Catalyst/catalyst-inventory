@@ -6,7 +6,8 @@ Class {
 	#superclass : 'CFObject',
 	#instVars : [
 		'sourceItem',
-		'recipient'
+		'recipient',
+		'combatMode'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
@@ -15,6 +16,18 @@ Class {
 { #category : 'instance creation' }
 CGStatContext class >> sourceItem: anItem recipient: aRecipient [
 	^ self new initializeSourceItem: anItem recipient: aRecipient
+]
+
+{ #category : 'accessing' }
+CGStatContext >> combatMode [
+	^ combatMode
+]
+
+{ #category : 'accessing' }
+CGStatContext >> combatMode: aMode [
+	(#(pve pvp) includes: aMode)
+		ifFalse: [ self error: 'Expected PvE or PvP for a gear stat query' ].
+	combatMode := aMode
 ]
 
 { #category : 'initialization' }

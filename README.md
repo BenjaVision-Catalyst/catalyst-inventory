@@ -97,6 +97,8 @@ Use `advanceConfirmedTimeTo:` when the server supplies time without an event.
 The gear set checks readiness on `#gadgetDeployed`. The host sends a
 `#gadgetCooldownStarted` event with the equipped instance as its source when
 that gadget's lifecycle calls for the next cooldown.
+Send `#gadgetDeploymentEnded` with the same instance when the deployment
+ends. Read the confirmed deployment state with `isGadgetDeployed:`.
 
 ## Catalyst Gear specializations
 
@@ -237,6 +239,8 @@ In Sync also reads confirmed `#gadgetDeployed` and
 `#gadgetDamagedEnemy` events. Use the carried gadget as the event source
 and include the enemy target for damage. With an equipment layout,
 gadget actions activate the talent on the active handheld weapons.
+Streamline uses the build's confirmed gadget deployments and cooldowns.
+Set `CGStatContext>>combatMode:` to `#pve` or `#pvp` to select its profile.
 
 `validationErrors` lists catalog issues, and `validate` raises with the
 complete list. ThatGame revalidates at publication before sealing the

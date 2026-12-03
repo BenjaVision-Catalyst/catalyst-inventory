@@ -618,3 +618,29 @@ a separate definition for explicit assignment. The migration check
 compares the eligible subset on all 174 base weapons. GT tests verify
 both triggers, independent refresh and expiry, both magnitudes, and
 eligibility for a single active weapon and a valid active pair.
+
+## Streamline
+
+Weapon Talents D24 gives Streamline's 42% PvE and 32% PvP Weapon Damage
+bonuses and Perfect Streamline's 47% PvE and 37% PvP bonuses. The color key
+in G6 identifies the PvP values. Weapons Named + Exotics E19 and E46 give
+the Perfect PvE value for Lud and Purist.
+
+Both rules apply only to the carried weapon with the talent. Any equipped
+gadget that is deployed or cooling down blocks the bonus, including a
+newly equipped gadget on its initial cooldown. The server's confirmed
+deploy and deployment-end events establish deployment state independently
+of cooldown timing. Deployment state follows each equipped instance
+and is discarded on removal. An empty gadget loadout has no blocker.
+
+The legacy encounter waited for an aggregate gadget state from its caller.
+Gear derives the gate from the equipped instances and confirmed lifecycle.
+The stat query supplies the combat mode. Until a mode is supplied the rule
+contributes no bonus. The workbook gives a Weapon Damage percentage
+without a stacking formula, so this migration adds it in the ordinary
+Weapon Damage calculation group.
+
+Standard Streamline joins all seven shared family pools. The 21 curated
+weapons keep their narrower pools. Perfect Streamline is available for
+explicit assignment. Tests cover both mode profiles, exact cooldown
+expiry, overlapping deployment and cooldown, and removal and re-equipping.

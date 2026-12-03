@@ -15,7 +15,8 @@ Class {
 		'activeSpecialization',
 		'playerProgression',
 		'catalogRelease',
-		'ruleStates'
+		'ruleStates',
+		'deployedGadgets'
 	],
 	#category : 'BVC-Gear-Runtime',
 	#package : 'BVC-Gear-Runtime'
@@ -156,6 +157,16 @@ CGGearSet >> advanceConfirmedTimeTo: aTime [
 	self applyConfirmedServerTime: aTime
 ]
 
+{ #category : 'private - gadgets' }
+CGGearSet >> applyConfirmedGadgetDeployment: anEvent [
+	anEvent kind == #gadgetDeployed
+		ifTrue: [ deployedGadgets ifNil: [ deployedGadgets := IdentitySet new ].
+			deployedGadgets add: anEvent source ].
+	anEvent kind == #gadgetDeploymentEnded
+		ifTrue: [ deployedGadgets
+				ifNotNil: [ deployedGadgets remove: anEvent source ifAbsent: [  ] ] ]
+]
+
 { #category : 'private - gameplay' }
 CGGearSet >> applyConfirmedServerTime: aTime [
 	self gadgetCooldowns values do: [ :timer | timer startAt: aTime ].
@@ -260,7 +271,7 @@ CGGearSet >> equip: anItem in: aSlot confirmedAt: aTime [
 		ifTrue: [ self error: 'This item instance is already equipped' ].
 	updated := (self configuredItems reject: [ :item | item == current ])
 			, {anItem}.
-	self updateGadgetCooldownsFor: updated confirmedAt: aTime.
+	self updateEquippedGadgets: updated confirmedAt: aTime.
 	equipmentBySlot at: aSlot put: anItem.
 	self deactivateHandheldAt: aSlot.
 	^ anItem
@@ -312,7 +323,7 @@ CGGearSet >> equippedItems: someItems confirmedAt: aTime [
 	(IdentitySet withAll: someItems) size = someItems size
 		ifFalse: [ self error: 'An item instance can be equipped only once' ].
 	someItems do: [ :item | self requireEligibleGadget: item ].
-	self updateGadgetCooldownsFor: someItems confirmedAt: aTime.
+	self updateEquippedGadgets: someItems confirmedAt: aTime.
 	equippedItems := someItems asArray copy
 ]
 
@@ -433,6 +444,15 @@ CGGearSet >> gameplayRulesOf: aDefinition origin: anOrigin do: aBlock [
 	aDefinition gameplayRules do: [ :rule | aBlock value: rule value: anOrigin ]
 ]
 
+{ #category : 'gadgets' }
+CGGearSet >> hasDeployedOrCoolingGadget [
+	| time |
+	(deployedGadgets notNil and: [ deployedGadgets notEmpty ]) ifTrue: [ ^ true ].
+	time := self confirmedServerTime.
+	^ self gadgetCooldowns values
+		anySatisfy: [ :timer | (timer remainingAt: time) > 0 ]
+]
+
 { #category : 'sets' }
 CGGearSet >> includeMembershipOf: anItem in: sets [
 	| membership |
@@ -474,6 +494,11 @@ CGGearSet >> initializeEquipmentSlots: someSlots [
 	equipmentBySlot := IdentityDictionary new.
 	activeHandheldSlots := #().
 	^ self
+]
+
+{ #category : 'gadgets' }
+CGGearSet >> isGadgetDeployed: anItem [
+	^ deployedGadgets notNil and: [ deployedGadgets includes: anItem ]
 ]
 
 { #category : 'gadgets' }
@@ -530,6 +555,7 @@ CGGearSet >> receiveConfirmedEvent: anEvent [
 		ifNotNil: [ self playerProgression recordConfirmedUse: anEvent ].
 	newCooldown
 		ifNotNil: [ self gadgetCooldowns at: anEvent source put: newCooldown ].
+	self applyConfirmedGadgetDeployment: anEvent.
 	self applyConfirmedServerTime: anEvent time.
 	stateChanges do: #value.
 	self recordedGameplayOutcomes add: outcome.
@@ -556,7 +582,7 @@ CGGearSet >> replaceEquipmentAssignments: someAssignments confirmedAt: aTime [
 			updated at: slot put: item ].
 	(IdentitySet withAll: updated values) size = updated size
 		ifFalse: [ self error: 'An item instance can be equipped only once' ].
-	self updateGadgetCooldownsFor: updated values confirmedAt: aTime.
+	self updateEquippedGadgets: updated values confirmedAt: aTime.
 	previous := equipmentBySlot.
 	equipmentBySlot := updated.
 	activeHandheldSlots := self activeHandheldSlots
@@ -627,7 +653,7 @@ CGGearSet >> selectSpecialization: aSpecialization confirmedAt: aTime [
 		ifNotNil: [ CGSpecialization validateReference: aSpecialization ].
 	retained := self configuredItems
 			reject: [ :item | item item mustUnequipWithSpecialization: aSpecialization ].
-	self updateGadgetCooldownsFor: retained confirmedAt: aTime.
+	self updateEquippedGadgets: retained confirmedAt: aTime.
 	self retainConfiguredItems: retained.
 	activeSpecialization := aSpecialization.
 	activeHandheldSlots := self activeHandheldSlots
@@ -718,7 +744,7 @@ CGGearSet >> unequipAt: aSlot confirmedAt: aTime [
 	| previous |
 	previous := self configuredItemAt: aSlot.
 	self
-		updateGadgetCooldownsFor: (self configuredItems reject: [ :item | item == previous ])
+		updateEquippedGadgets: (self configuredItems reject: [ :item | item == previous ])
 		confirmedAt: aTime.
 	equipmentBySlot removeKey: aSlot ifAbsent: [ nil ].
 	self deactivateHandheldAt: aSlot.
@@ -726,7 +752,7 @@ CGGearSet >> unequipAt: aSlot confirmedAt: aTime [
 ]
 
 { #category : 'private - gadgets' }
-CGGearSet >> updateGadgetCooldownsFor: someItems confirmedAt: aTime [
+CGGearSet >> updateEquippedGadgets: someItems confirmedAt: aTime [
 	| current updated |
 	aTime ifNotNil: [ self validateConfirmedServerTime: aTime ].
 	current := self gadgetCooldowns.
@@ -738,6 +764,9 @@ CGGearSet >> updateGadgetCooldownsFor: someItems confirmedAt: aTime [
 						at: item
 						put: (current at: item ifAbsent: [ self newGadgetCooldownFor: item ]) ] ].
 	gadgetCooldowns := updated.
+	deployedGadgets
+		ifNotNil: [ deployedGadgets := deployedGadgets
+					select: [ :item | updated includesKey: item ] ].
 	aTime ifNotNil: [ self applyConfirmedServerTime: aTime ]
 ]
 
