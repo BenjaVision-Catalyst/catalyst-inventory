@@ -40,7 +40,8 @@ ThatGameCatalog class >> definitionSources [
 		CGTGHeadshotGadgetTalents new.
 		CGTGInSyncTalents new.
 		CGTGStreamlineTalents new.
-		CGTGMeasuredTalents new}
+		CGTGMeasuredTalents new.
+		CGTGStrainedTalents new}
 ]
 
 { #category : 'catalog publishing' }

@@ -249,6 +249,9 @@ Streamline uses the build's confirmed gadget deployments and cooldowns.
 Set `CGStatContext>>combatMode:` to `#pve` or `#pvp` to select its profile.
 For Measured, set `CGWeaponStatContext>>magazineCapacity:remaining:` with
 the effective magazine capacity and rounds remaining before the shot.
+For Strained, send confirmed `#weaponFiringStarted` and
+`#weaponFiringStopped` events with the carried weapon as the source.
+Send the stop whenever the firing interval ends.
 
 `validationErrors` lists catalog issues, and `validate` raises with the
 complete list. ThatGame revalidates at publication before sealing the

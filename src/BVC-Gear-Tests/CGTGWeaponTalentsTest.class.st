@@ -151,7 +151,7 @@ CGTGWeaponTalentsTest >> testGenerationUsesSharedPoolsAndOverrides [
 		equals: #('Optimist' 'In Sync').
 	self
 		assert: (acr talentSlots first talentPool members collect: #label) asArray
-		equals: #('Optimist' 'In Sync' 'Killer' 'Close & Personal' 'Sadist' 'Eyeless' 'Ignited' 'Spike' 'Reformation' 'Flatline' 'Thunder Strike' 'Pressure Point' 'Streamline' 'Immobilize' 'Head Scratcher' 'Near Sighted' 'On Empty' 'Measured').
+		equals: #('Optimist' 'In Sync' 'Killer' 'Strained' 'Close & Personal' 'Sadist' 'Eyeless' 'Ignited' 'Spike' 'Reformation' 'Flatline' 'Thunder Strike' 'Pressure Point' 'Streamline' 'Immobilize' 'Head Scratcher' 'Near Sighted' 'On Empty' 'Measured').
 	self
 		assert: (m249 talentSlots first talentPool members collect: #label) asArray
 		equals: #('Optimist').

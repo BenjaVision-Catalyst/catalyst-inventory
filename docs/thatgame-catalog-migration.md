@@ -684,3 +684,25 @@ The audit compared the comments with the authored rules and the
 migration decisions above. The catalog stores the comment as text on
 the labelled Gear definition. The builder also accepts comments on
 item, item type and pool specs.
+
+## Strained
+
+Weapon Talents D6 and Weapons Named + Exotics E27 and E48 give
+10% Critical Hit Damage per complete half-second of continuous firing.
+Strained caps at five stacks and Perfectly Strained caps at eight.
+Both comments describe their own caps.
+
+The rule uses the server-confirmed firing start for the carried weapon
+and clears its stacks on a confirmed firing stop. Repeated starts within
+the same firing interval preserve the original start. The workbook
+leaves interruption behavior unspecified. Gear follows the legacy
+explicit start and stop contract, including for interruptions such as
+a reload or swap that ends firing. Each half-second boundary is
+measured from the confirmed start, and the bonus adds to Critical
+Hit Damage in the same way as Killer.
+
+Strained joins the shared pools for all seven weapon families,
+covering 153 base weapons. The 21 curated weapons retain their
+narrower pools. Perfectly Strained is available for explicit
+assignment. GT tests check exact boundaries, each cap, repeat starts,
+stopping and restarting, and isolation by carried weapon and encounter.
