@@ -233,8 +233,8 @@ CGTGTurretsAndTraps >> turretIncinerator [
 					tiers: self unchangedTiers.
 				self
 					track: 'Cone Angle'
-					unit: nil
-					base: nil
+					unit: #degrees
+					base: 30
 					tiers: (self relativeTiers: #(0.05 0.1 0.15 0.2 0.25 0.3 2))})
 		comment: 'Deploys a turret with a variant-specific firing behavior.';
 		expertiseBonus: 0.01 on: 'Damage';

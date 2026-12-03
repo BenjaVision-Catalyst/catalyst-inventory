@@ -26,7 +26,7 @@ deferred until the legacy workbook cleanup.
 
 ## Assumptions and remaining source gaps
 
-- Six gadget tracks retain their base values through 42 formerly blank tier adjustments. The 72 written adjustments now resolve to numeric values. Banshee Pulse exposes Charge Speed independently of Cooldown. The simulator still returns an unknown magnitude for 56 tier values on eight tracks that lack a base magnitude.
+- Six gadget tracks retain their base values through 42 formerly blank tier adjustments. The 72 written adjustments now resolve to numeric values. Banshee Pulse exposes Charge Speed independently of Cooldown. Seven previously missing bases now have approved launch values. Sniper Turret Rate of Fire remains unknown at tiers 1–6 and Overcharge pending base DPS tuning.
 - The six signature weapon rows give names and specialization ownership. Their base damage, reload time and ammunition capacities are host inputs. The ledger records the adopted values for other incomplete behaviors, including the 5% tuning value for My Home is My Castle.
 - Loot selects equally among eligible entries once a reward has been requested. The host applies reported drop chances and encounter eligibility separately. Ten weapon or wearable rows and the Ember Engine set have blank acquisition cells.
 - The Watch bonus table describes account progression. Its values are retained in the migration ledger for future host integration. Level-dependent tier roll scaling and the Prototype conversion recipe remain in the progression scope previously deferred. The ledger retains the source Prototype caps and the ambiguous cells.

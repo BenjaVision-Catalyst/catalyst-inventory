@@ -61,7 +61,7 @@ CGTGGadgetExpertiseTest >> testAllGadgetVariantsHaveAnExpertiseRuleAndProficienc
 ]
 
 { #category : 'tests' }
-CGTGGadgetExpertiseTest >> testArtificerExpertiseAddsToBaseEfficiencyAndPreservesUnknownTracks [
+CGTGGadgetExpertiseTest >> testArtificerExpertiseAddsToBaseEfficiencyAndPreservesDroneSpeed [
 	| catalog definition gadget build progression track |
 	catalog := ThatGameCatalog buildCatalog.
 	definition := catalog named: 'Artificer Hive' among: catalog items.
@@ -88,7 +88,8 @@ CGTGGadgetExpertiseTest >> testArtificerExpertiseAddsToBaseEfficiencyAndPreserve
 		assert: (build
 				gadgetStat: (definition statTrackNamed: 'Drone Speed')
 				atTier: 3
-				for: gadget) isNil
+				for: gadget)
+		closeTo: 1.3
 ]
 
 { #category : 'tests' }

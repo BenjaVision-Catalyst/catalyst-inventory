@@ -283,8 +283,8 @@ CGTGLauncherGadgets >> stickyBombEmp [
 					tiers: (self relativeTiers: #(0.1 0.2 0.3 0.4 0.5 0.6 1)).
 				self
 					track: 'Disrupt Duration'
-					unit: nil
-					base: nil
+					unit: #seconds
+					base: 3
 					tiers: self unchangedTiers.
 				self
 					track: 'EMP / Blast Radius'

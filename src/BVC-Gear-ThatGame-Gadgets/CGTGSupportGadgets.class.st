@@ -59,8 +59,8 @@ CGTGSupportGadgets >> hiveBooster [
 					tiers: (self relativeTiers: #(0.2 0.3 0.4 0.6 0.8 1 1.1)).
 				self
 					track: 'Drone Speed'
-					unit: nil
-					base: nil
+					unit: #multiplier
+					base: 1
 					tiers: (self relativeTiers: #(0.05 0.1 0.15 0.2 0.25 0.3 0.8))})
 		comment: 'Deploys a recharge-based set of small devices.';
 		expertiseBonus: 0.01 on: 'Buff Amount';
@@ -118,8 +118,8 @@ CGTGSupportGadgets >> hiveRestorer [
 					tiers: self unchangedTiers.
 				self
 					track: 'Drone Speed'
-					unit: nil
-					base: nil
+					unit: #multiplier
+					base: 1
 					tiers: (self relativeTiers: #(0.1 0.2 0.3 0.4 0.5 0.6 0.8))})
 		comment: 'Deploys a recharge-based set of small devices.';
 		expertiseBonus: 0.01 on: 'Duration';
@@ -172,8 +172,8 @@ CGTGSupportGadgets >> hiveReviver [
 					tiers: (self flatTiers: #(0.1 0.2 0.3 0.4 0.5 0.6 0.75)).
 				self
 					track: 'Drone Speed'
-					unit: nil
-					base: nil
+					unit: #multiplier
+					base: 1
 					tiers: (self relativeTiers: #(0.05 0.1 0.15 0.2 0.25 0.3 0.8))})
 		comment: 'Deploys a recharge-based set of small devices.';
 		expertiseBonus: 0.01 on: 'Range';
@@ -246,8 +246,8 @@ CGTGSupportGadgets >> hiveStinger [
 					tiers: self unchangedTiers.
 				self
 					track: 'Drone Speed'
-					unit: nil
-					base: nil
+					unit: #multiplier
+					base: 1
 					tiers: (self relativeTiers: #(0.05 0.1 0.15 0.2 0.25 0.3 0.8))})
 		comment: 'Deploys a recharge-based set of small devices.';
 		expertiseBonus: 0.01 on: 'Damage';

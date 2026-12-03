@@ -83,8 +83,8 @@ CGTGTechnicianEquipment >> hiveArtificer [
 					tiers: (self flatTiers: #(2 4 6 8 10 12 22)).
 				self
 					track: 'Drone Speed'
-					unit: nil
-					base: nil
+					unit: #multiplier
+					base: 1
 					tiers: (self relativeTiers: #(0.1 0.2 0.3 0.4 0.5 0.6 0.8))})
 		comment: 'Deploys a recharge-based set of small devices.';
 		requiredSpecialization: #technician;

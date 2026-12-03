@@ -9,6 +9,21 @@ Class {
 }
 
 { #category : 'tests' }
+CGTGGadgetVariantsTest >> testApprovedGadgetBasesUseTheirExistingTierScaling [
+	| catalog |
+	catalog := ThatGameCatalog buildCatalog.
+	#(#('Artificer Hive' 'Drone Speed' multiplier 1 1.6 1.8) #('Booster Hive' 'Drone Speed' multiplier 1 1.3 1.8) #('Restorer Hive' 'Drone Speed' multiplier 1 1.6 1.8) #('Reviver Hive' 'Drone Speed' multiplier 1 1.3 1.8) #('Stinger Hive' 'Drone Speed' multiplier 1 1.3 1.8) #('EMP Sticky Bomb' 'Disrupt Duration' seconds 3 3 3) #('Incinerator Turret' 'Cone Angle' degrees 30 39 90))
+		do: [ :entry | 
+			| track |
+			track := (catalog named: entry first among: catalog items)
+					statTrackNamed: entry second.
+			self assert: track unit equals: entry third.
+			self assert: track baseMagnitude equals: entry fourth.
+			self assert: (track magnitudeAtTier: 6) closeTo: (entry at: 5).
+			self assert: (track magnitudeAtTier: #overcharge) closeTo: (entry at: 6) ]
+]
+
+{ #category : 'tests' }
 CGTGGadgetVariantsTest >> testCatalogPublishesEveryGadgetVariantAndItsOwnedTracks [
 	| catalog release gadgets |
 	catalog := ThatGameCatalog buildCatalog.
@@ -51,14 +66,13 @@ CGTGGadgetVariantsTest >> testConfirmedCooldownUsesTierAndHasteAfterTheInitialEq
 
 { #category : 'tests' }
 CGTGGadgetVariantsTest >> testGadgetTracksDistinguishMissingValuesFromUnchangedTiersAndHaste [
-	| catalog smart armament incinerator trap cooldown |
+	| catalog smart sniper incinerator trap cooldown |
 	catalog := ThatGameCatalog buildCatalog.
 	smart := catalog named: 'Precision Smart Cover' among: catalog items.
 	self assert: ((smart statTrackNamed: 'Radius') magnitudeAtTier: 3) closeTo: 7.8.
 	self assert: ((smart statTrackNamed: 'Cooldown') magnitudeAtTier: 3) equals: 45.
-	armament := catalog named: 'EMP Sticky Bomb' among: catalog items.
-	self
-		assert: ((armament statTrackNamed: 'Disrupt Duration') magnitudeAtTier: 3) isNil.
+	sniper := catalog named: 'Sniper Turret' among: catalog items.
+	self assert: ((sniper statTrackNamed: 'Rate of Fire') magnitudeAtTier: 3) isNil.
 	incinerator := catalog named: 'Incinerator Turret' among: catalog items.
 	self
 		assert: ((incinerator statTrackNamed: 'PvP Burn Damage') magnitudeAtTier: 0)
@@ -67,7 +81,8 @@ CGTGGadgetVariantsTest >> testGadgetTracksDistinguishMissingValuesFromUnchangedT
 		assert: ((incinerator statTrackNamed: 'Cone Angle') adjustmentAtTier: 4)
 		equals: #(relative 0.2).
 	self
-		assert: ((incinerator statTrackNamed: 'Cone Angle') magnitudeAtTier: 4) isNil.
+		assert: ((incinerator statTrackNamed: 'Cone Angle') magnitudeAtTier: 4)
+		closeTo: 36.
 	trap := catalog named: 'Shock Trap' among: catalog items.
 	self
 		assert: ((trap statTrackNamed: 'Traps') adjustmentAtTier: 1)

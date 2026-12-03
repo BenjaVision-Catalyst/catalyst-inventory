@@ -2191,6 +2191,15 @@ multiplier on its base bonus per enemy. Banshee Pulse Charge Speed multiplies
 the host charge-up speed by 2 at Overcharge. Its cooldown stays at 30 seconds
 before haste at every tier.
 
+The five Hive Drone Speed tracks use a 1.0 multiplier on the host movement
+speed, following the Firefly speed convention. EMP Sticky Bomb Disrupt
+Duration uses a 3-second base, matching the Jammer Pulse baseline. The
+existing adjustments carry that duration through Overcharge. Incinerator
+Turret uses a 30-degree full cone as a launch tuning value. Its existing
+scaling gives 39 degrees at tier 6 and 90 degrees at Overcharge.
+Sniper Turret Rate of Fire remains open pending base DPS tuning against
+Assault Turret.
+
 Hives use Refill Speed for the time to the first available charge. Chem
 Launchers use Ammo Cooldown. A confirmed cooldown event supplies the current
 gadget tier and external haste. Haste from a tier adds to external haste
