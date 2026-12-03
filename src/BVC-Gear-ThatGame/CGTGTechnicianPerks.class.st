@@ -104,10 +104,24 @@ CGTGTechnicianPerks >> technicianFaradayFieldPerk [
 { #category : 'catalog definitions' }
 CGTGTechnicianPerks >> technicianGroupSignatureAmmoAcquisitionPerk [
 	<specializationPerkDefinition>
-	^ self
+	^ (self
 		perkNamed: 'Group Signature Ammo Acquisition'
 		category: #passive
-		comment: 'Destroying hostile skill proxies, drones and robotics adds 1 to the ammo bar of your group.'
+		comment: 'Destroying hostile skill proxies, drones and robotics adds 1 to the ammo bar of your group.')
+		addGameplayRule: #technicianGroupSignatureAmmoAcquisitionPerkRule;
+		yourself
+]
+
+{ #category : 'catalog definitions' }
+CGTGTechnicianPerks >> technicianGroupSignatureAmmoAcquisitionPerkRule [
+	<gameplayRuleDefinition>
+	^ CGTGSignatureAmmoRule new
+		condition: #hostileDevice
+			points: 1
+			for: #party
+			excludesSignatureWeapon: false
+			minimumDefeats: 1;
+		yourself
 ]
 
 { #category : 'catalog definitions' }
@@ -148,10 +162,24 @@ CGTGTechnicianPerks >> technicianMaxim9Perk [
 { #category : 'catalog definitions' }
 CGTGTechnicianPerks >> technicianMicroMissileAmmoAcquisitionPerk [
 	<specializationPerkDefinition>
-	^ self
+	^ (self
 		perkNamed: 'Micro-Missile Ammo Acquisition'
 		category: #passive
-		comment: 'Destroying hostile skill proxies, drones and robotics adds 3 to the ammo bar.'
+		comment: 'Destroying hostile skill proxies, drones and robotics adds 3 to the ammo bar.')
+		addGameplayRule: #technicianMicroMissileAmmoAcquisitionPerkRule;
+		yourself
+]
+
+{ #category : 'catalog definitions' }
+CGTGTechnicianPerks >> technicianMicroMissileAmmoAcquisitionPerkRule [
+	<gameplayRuleDefinition>
+	^ CGTGSignatureAmmoRule new
+		condition: #hostileDevice
+			points: 3
+			for: #personal
+			excludesSignatureWeapon: false
+			minimumDefeats: 1;
+		yourself
 ]
 
 { #category : 'catalog definitions' }

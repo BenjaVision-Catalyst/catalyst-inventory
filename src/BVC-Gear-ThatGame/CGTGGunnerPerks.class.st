@@ -59,10 +59,24 @@ CGTGGunnerPerks >> gunnerEmplacementPerk [
 { #category : 'catalog definitions' }
 CGTGGunnerPerks >> gunnerGroupSignatureAmmoAcquisitionPerk [
 	<specializationPerkDefinition>
-	^ self
+	^ (self
 		perkNamed: 'Group Signature Ammo Acquisition'
 		category: #passive
-		comment: 'Killing Multiple enemies without releasing the trigger adds 1 to group members'' ammo bar, excluding the specialization weapon.'
+		comment: 'Killing Multiple enemies without releasing the trigger adds 1 to group members'' ammo bar, excluding the specialization weapon.')
+		addGameplayRule: #gunnerGroupSignatureAmmoAcquisitionPerkRule;
+		yourself
+]
+
+{ #category : 'catalog definitions' }
+CGTGGunnerPerks >> gunnerGroupSignatureAmmoAcquisitionPerkRule [
+	<gameplayRuleDefinition>
+	^ CGTGSignatureAmmoRule new
+		condition: #heldTrigger
+			points: 1
+			for: #party
+			excludesSignatureWeapon: true
+			minimumDefeats: 2;
+		yourself
 ]
 
 { #category : 'catalog definitions' }
@@ -121,10 +135,24 @@ CGTGGunnerPerks >> gunnerMicrowaveAmplifierPerk [
 { #category : 'catalog definitions' }
 CGTGGunnerPerks >> gunnerMinigunAmmoPerk [
 	<specializationPerkDefinition>
-	^ self
+	^ (self
 		perkNamed: '7.62 Minigun Ammo Acquisition'
 		category: #passive
-		comment: 'Killing Multiple enemies without releasing the trigger adds 3 to the ammo bar, excluding the specialization weapon.'
+		comment: 'Killing Multiple enemies without releasing the trigger adds 3 to the ammo bar, excluding the specialization weapon.')
+		addGameplayRule: #gunnerMinigunAmmoPerkRule;
+		yourself
+]
+
+{ #category : 'catalog definitions' }
+CGTGGunnerPerks >> gunnerMinigunAmmoPerkRule [
+	<gameplayRuleDefinition>
+	^ CGTGSignatureAmmoRule new
+		condition: #heldTrigger
+			points: 3
+			for: #personal
+			excludesSignatureWeapon: true
+			minimumDefeats: 2;
+		yourself
 ]
 
 { #category : 'catalog definitions' }

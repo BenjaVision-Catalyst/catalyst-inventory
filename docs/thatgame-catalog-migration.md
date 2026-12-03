@@ -3762,3 +3762,37 @@ roster and selection verification.
 
 Clean GT verification finds 1,038 item definitions, 100 perks, 42 rewards
 and no catalog validation errors. The Development baseline passes 531 tests.
+
+## Specialization signature ammunition
+
+Migrated the owner and party ammunition perks across all six specialization
+trees. The server reads confirmed enemy defeats. The facts include the
+credited actor, defeating item, party recipients and any qualifying
+condition. An identity shared by defeats from the same uninterrupted
+trigger press or explosion carries the multikill count. Distinct defeated
+targets count once within that attack.
+
+| Specialization | Qualifying defeats | Owner points | Party points | Workbook |
+| --- | --- | ---: | ---: | --- |
+| Sharpshooter | Headshot defeat | 2 | 1 | `Specializations!G10:H11` |
+| Survivalist | Defeat of a target with a status effect | 3 | 3 | `Specializations!K10:L11` |
+| Technician | Defeat of a hostile drone, skill proxy or robotics | 3 | 1 | `Specializations!G30:H31` |
+| Gunner | Multiple defeats in one uninterrupted trigger press | 3 | 1 | `Specializations!K29:L30` |
+| Demolitionist | Explosive defeat for owner, two defeats from the same explosion for party | 3 | 2 | `Specializations!G49:H50` |
+| Firewall | Defeat within ten metres | 3 | 1 | `Specializations!K49:L50` |
+
+The server awards one multikill allocation per attack on its second
+confirmed distinct defeat. Per-attack reset and thresholds are documented
+where the workbook says “multiple” without further detail. Signature
+weapons are excluded where indicated. Technician's hostile-device
+condition has no weapon exclusion. Signature ammunition is disabled in
+PvP. The recipient list excludes the owner from party awards and
+deduplicates confirmed allies.
+
+Effects carry bar points and record the applied count from the host with
+the originating effect as its cause. The workbook provides points per
+trigger. Point-to-round conversion and per-specialization capacity values
+are supplied by the host.
+
+Clean GT verification covers all 12 signature ammunition perks and passes
+535 Development tests.

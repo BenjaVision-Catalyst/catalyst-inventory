@@ -83,19 +83,47 @@ CGTGSurvivalistPerks >> survivalistEliteDefensePerkRule [
 { #category : 'catalog definitions' }
 CGTGSurvivalistPerks >> survivalistExplosiveBoltAcquisitionPerk [
 	<specializationPerkDefinition>
-	^ self
+	^ (self
 		perkNamed: 'Explosive Bolt Acquisition'
 		category: #passive
-		comment: 'Killing enemies with status effects adds 3 to the ammo bar. Except from signature weapons.'
+		comment: 'Killing enemies with status effects adds 3 to the ammo bar. Except from signature weapons.')
+		addGameplayRule: #survivalistExplosiveBoltAcquisitionPerkRule;
+		yourself
+]
+
+{ #category : 'catalog definitions' }
+CGTGSurvivalistPerks >> survivalistExplosiveBoltAcquisitionPerkRule [
+	<gameplayRuleDefinition>
+	^ CGTGSignatureAmmoRule new
+		condition: #statusAffected
+			points: 3
+			for: #personal
+			excludesSignatureWeapon: true
+			minimumDefeats: 1;
+		yourself
 ]
 
 { #category : 'catalog definitions' }
 CGTGSurvivalistPerks >> survivalistGroupSignatureAmmoSupplyPerk [
 	<specializationPerkDefinition>
-	^ self
+	^ (self
 		perkNamed: 'Group Signature Ammo Supply'
 		category: #passive
-		comment: 'Killing enemies with status effects adds 3 to your groups ammo bar. Except from signature weapons.'
+		comment: 'Killing enemies with status effects adds 3 to your groups ammo bar. Except from signature weapons.')
+		addGameplayRule: #survivalistGroupSignatureAmmoSupplyPerkRule;
+		yourself
+]
+
+{ #category : 'catalog definitions' }
+CGTGSurvivalistPerks >> survivalistGroupSignatureAmmoSupplyPerkRule [
+	<gameplayRuleDefinition>
+	^ CGTGSignatureAmmoRule new
+		condition: #statusAffected
+			points: 3
+			for: #party
+			excludesSignatureWeapon: true
+			minimumDefeats: 1;
+		yourself
 ]
 
 { #category : 'catalog definitions' }

@@ -93,7 +93,8 @@ CGEnemyDefeatEvent >> nearbyEnemiesOf: anActor [
 
 { #category : 'private' }
 CGEnemyDefeatEvent >> snapshotDefeatFact: aName value: aValue [
-	aName == #contributors ifTrue: [ ^ aValue asArray copy ].
+	(#(contributors partyMembers) includes: aName)
+		ifTrue: [ ^ aValue asArray copy ].
 	aName == #wearerStatuses
 		ifTrue: [ ^ aValue collect: [ :entry | entry key -> entry value ] ].
 	^ aValue
@@ -123,5 +124,28 @@ CGEnemyDefeatEvent >> validateDefeatFact: aName value: aValue [
 					entry value < 0
 						ifTrue: [ self error: 'Expected a nonnegative status duration' ] ].
 			^ self ].
+	(#(attacker attackSequence) includes: aName)
+		ifTrue: [ aValue
+				ifNil: [ self error: 'Expected the confirmed actor or attack sequence' ].
+			^ self ].
+	aName == #defeatingItem
+		ifTrue: [ ((aValue respondsTo: #item)
+				and: [ aValue item notNil and: [ aValue type notNil ] ])
+				ifFalse: [ self error: 'Expected the carried item that caused the defeat' ].
+			^ self ].
+	aName == #partyMembers
+		ifTrue: [ ((aValue respondsTo: #asArray) and: [ aValue asArray noneSatisfy: #isNil ])
+				ifFalse: [ self error: 'Expected confirmed party members' ].
+			^ self ].
+	aName == #targetKind
+		ifTrue: [ (#(enemy drone skillProxy robotics) includes: aValue)
+				ifFalse: [ self error: 'Expected a confirmed hostile target kind' ].
+			^ self ].
+	aName == #distanceMetres
+		ifTrue: [ CGAttributeValue validateMagnitude: aValue.
+			aValue < 0 ifTrue: [ self error: 'Expected a nonnegative enemy distance' ].
+			^ self ].
+	((#(targetStatusAffected explosive) includes: aName)
+		and: [ #(true false) includes: aValue ]) ifTrue: [ ^ self ].
 	self error: 'Invalid confirmed defeat fact'
 ]

@@ -78,10 +78,24 @@ CGTGFirewallPerks >> firewallFirestarterSawedOffShotgunPerk [
 { #category : 'catalog definitions' }
 CGTGFirewallPerks >> firewallFirewallAmmoAcquisitionPerk [
 	<specializationPerkDefinition>
-	^ self
+	^ (self
 		perkNamed: 'Firewall Ammo Acquisition'
 		category: #passive
-		comment: 'Killing enemies within 10 meters, adds 3 to the ammo bar, excluding the specialization weapon.'
+		comment: 'Killing enemies within 10 meters, adds 3 to the ammo bar, excluding the specialization weapon.')
+		addGameplayRule: #firewallFirewallAmmoAcquisitionPerkRule;
+		yourself
+]
+
+{ #category : 'catalog definitions' }
+CGTGFirewallPerks >> firewallFirewallAmmoAcquisitionPerkRule [
+	<gameplayRuleDefinition>
+	^ CGTGSignatureAmmoRule new
+		condition: #nearby
+			points: 3
+			for: #personal
+			excludesSignatureWeapon: true
+			minimumDefeats: 1;
+		yourself
 ]
 
 { #category : 'catalog definitions' }
@@ -107,10 +121,24 @@ CGTGFirewallPerks >> firewallFrontlineRecoveryPerkRule [
 { #category : 'catalog definitions' }
 CGTGFirewallPerks >> firewallGroupSignatureAmmoAcquisitionPerk [
 	<specializationPerkDefinition>
-	^ self
+	^ (self
 		perkNamed: 'Group Signature Ammo Acquisition'
 		category: #passive
-		comment: 'Killing enemies within 10 meters, adds 1 to your groups ammo bar, excluding the specialization weapon.'
+		comment: 'Killing enemies within 10 meters, adds 1 to your groups ammo bar, excluding the specialization weapon.')
+		addGameplayRule: #firewallGroupSignatureAmmoAcquisitionPerkRule;
+		yourself
+]
+
+{ #category : 'catalog definitions' }
+CGTGFirewallPerks >> firewallGroupSignatureAmmoAcquisitionPerkRule [
+	<gameplayRuleDefinition>
+	^ CGTGSignatureAmmoRule new
+		condition: #nearby
+			points: 1
+			for: #party
+			excludesSignatureWeapon: true
+			minimumDefeats: 1;
+		yourself
 ]
 
 { #category : 'catalog definitions' }

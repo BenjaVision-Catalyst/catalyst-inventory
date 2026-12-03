@@ -81,10 +81,24 @@ CGTGDemolitionistPerks >> demolitionistExplosiveOrdnancePerkRule [
 { #category : 'catalog definitions' }
 CGTGDemolitionistPerks >> demolitionistFortyMillimetreAmmoPerk [
 	<specializationPerkDefinition>
-	^ self
+	^ (self
 		perkNamed: '40mm Ammo Acquisition'
 		category: #passive
-		comment: 'Killing enemies with explosives adds 3 to the ammo bar. Except from signature weapons.'
+		comment: 'Killing enemies with explosives adds 3 to the ammo bar. Except from signature weapons.')
+		addGameplayRule: #demolitionistFortyMillimetreAmmoPerkRule;
+		yourself
+]
+
+{ #category : 'catalog definitions' }
+CGTGDemolitionistPerks >> demolitionistFortyMillimetreAmmoPerkRule [
+	<gameplayRuleDefinition>
+	^ CGTGSignatureAmmoRule new
+		condition: #explosive
+			points: 3
+			for: #personal
+			excludesSignatureWeapon: true
+			minimumDefeats: 1;
+		yourself
 ]
 
 { #category : 'catalog definitions' }
@@ -101,10 +115,24 @@ CGTGDemolitionistPerks >> demolitionistFragmentationGrenadePerk [
 { #category : 'catalog definitions' }
 CGTGDemolitionistPerks >> demolitionistGroupSignatureAmmoSupplyPerk [
 	<specializationPerkDefinition>
-	^ self
+	^ (self
 		perkNamed: 'Group Signature Ammo Supply'
 		category: #passive
-		comment: 'Killing multiple enemies with explosions adds 2 to your group ammo bar. Except from signature weapons.'
+		comment: 'Killing multiple enemies with explosions adds 2 to your group ammo bar. Except from signature weapons.')
+		addGameplayRule: #demolitionistGroupSignatureAmmoSupplyPerkRule;
+		yourself
+]
+
+{ #category : 'catalog definitions' }
+CGTGDemolitionistPerks >> demolitionistGroupSignatureAmmoSupplyPerkRule [
+	<gameplayRuleDefinition>
+	^ CGTGSignatureAmmoRule new
+		condition: #explosive
+			points: 2
+			for: #party
+			excludesSignatureWeapon: true
+			minimumDefeats: 2;
+		yourself
 ]
 
 { #category : 'catalog definitions' }

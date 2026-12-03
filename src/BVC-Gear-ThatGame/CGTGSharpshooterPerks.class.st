@@ -62,10 +62,24 @@ CGTGSharpshooterPerks >> sharpshooterEmergencyCleansePerk [
 { #category : 'catalog definitions' }
 CGTGSharpshooterPerks >> sharpshooterFiftyCaliberAmmoPerk [
 	<specializationPerkDefinition>
-	^ self
+	^ (self
 		perkNamed: '.50 Caliber Ammo Acquisition'
 		category: #passive
-		comment: 'Killing enemies with headshots adds 2 to the ammo bar. Except from signature weapons.'
+		comment: 'Killing enemies with headshots adds 2 to the ammo bar. Except from signature weapons.')
+		addGameplayRule: #sharpshooterFiftyCaliberAmmoPerkRule;
+		yourself
+]
+
+{ #category : 'catalog definitions' }
+CGTGSharpshooterPerks >> sharpshooterFiftyCaliberAmmoPerkRule [
+	<gameplayRuleDefinition>
+	^ CGTGSignatureAmmoRule new
+		condition: #headshot
+			points: 2
+			for: #personal
+			excludesSignatureWeapon: true
+			minimumDefeats: 1;
+		yourself
 ]
 
 { #category : 'catalog definitions' }
@@ -94,10 +108,24 @@ CGTGSharpshooterPerks >> sharpshooterGrapheneBatteryPerk [
 { #category : 'catalog definitions' }
 CGTGSharpshooterPerks >> sharpshooterGroupSignatureAmmoSupplyPerk [
 	<specializationPerkDefinition>
-	^ self
+	^ (self
 		perkNamed: 'Group Signature Ammo Supply'
 		category: #passive
-		comment: 'Killing enemies with headshots adds 1 to your groups ammo bar. Except from signature weapons.'
+		comment: 'Killing enemies with headshots adds 1 to your groups ammo bar. Except from signature weapons.')
+		addGameplayRule: #sharpshooterGroupSignatureAmmoSupplyPerkRule;
+		yourself
+]
+
+{ #category : 'catalog definitions' }
+CGTGSharpshooterPerks >> sharpshooterGroupSignatureAmmoSupplyPerkRule [
+	<gameplayRuleDefinition>
+	^ CGTGSignatureAmmoRule new
+		condition: #headshot
+			points: 1
+			for: #party
+			excludesSignatureWeapon: true
+			minimumDefeats: 1;
+		yourself
 ]
 
 { #category : 'catalog definitions' }
