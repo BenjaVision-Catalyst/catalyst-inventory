@@ -35,6 +35,13 @@ CGGameplayRule >> issuedEffectsFor: anEvent in: aBuild origin: anOrigin [
 				rule: self ]
 ]
 
+{ #category : 'encounter state' }
+CGGameplayRule >> nextStateAfter: anEvent state: previousState origin: anOrigin [
+	"Answer a replacement state without changing the previous state."
+
+	^ previousState
+]
+
 { #category : 'evaluation' }
 CGGameplayRule >> statContributionsFor: aContext in: aBuild origin: anOrigin [
 	^ #()

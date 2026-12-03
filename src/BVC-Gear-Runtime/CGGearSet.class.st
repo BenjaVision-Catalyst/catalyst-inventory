@@ -14,7 +14,8 @@ Class {
 		'gadgetCooldowns',
 		'activeSpecialization',
 		'playerProgression',
-		'catalogRelease'
+		'catalogRelease',
+		'ruleStates'
 	],
 	#category : 'BVC-Gear-Runtime',
 	#package : 'BVC-Gear-Runtime'
@@ -507,7 +508,7 @@ CGGearSet >> playerProgressionDescription [
 
 { #category : 'gameplay' }
 CGGearSet >> receiveConfirmedEvent: anEvent [
-	| outcome newCooldown |
+	| outcome newCooldown stateChanges |
 	((anEvent isKindOf: CGGameplayEvent) and: [ anEvent kind isSymbol ])
 		ifFalse: [ self error: 'Expected a confirmed gameplay event' ].
 	(self recordedGameplayOutcomes anySatisfy: [ :entry | entry event == anEvent ])
@@ -519,11 +520,13 @@ CGGearSet >> receiveConfirmedEvent: anEvent [
 	outcome := CGGameplayOutcome
 			event: anEvent
 			effects: (self effectsForConfirmedEvent: anEvent).
+	stateChanges := self ruleStateChangesFor: anEvent.
 	anEvent itemUseAmount
 		ifNotNil: [ self playerProgression recordConfirmedUse: anEvent ].
 	newCooldown
 		ifNotNil: [ self gadgetCooldowns at: anEvent source put: newCooldown ].
 	self applyConfirmedServerTime: anEvent time.
+	stateChanges do: #value.
 	self recordedGameplayOutcomes add: outcome.
 	^ outcome effects
 ]
@@ -579,6 +582,36 @@ CGGearSet >> retainConfiguredItems: someItems [
 		do: [ :slot | 
 			(self configuredItemAt: slot)
 				ifNotNil: [ :item | (retained includes: item) ifFalse: [ equipmentBySlot removeKey: slot ] ] ]
+]
+
+{ #category : 'encounter state' }
+CGGearSet >> ruleStateChangesFor: anEvent [
+	| changes |
+	changes := OrderedCollection new.
+	self
+		gameplayRulesFor: self setActivations
+		do: [ :rule :origin | 
+			| before after |
+			before := self ruleStateFor: rule origin: origin.
+			after := rule
+					nextStateAfter: anEvent
+					state: before
+					origin: origin.
+			after == before
+				ifFalse: [ changes
+						add: [ self
+								storeRuleState: after
+								for: rule
+								origin: origin ] ] ].
+	^ changes
+]
+
+{ #category : 'encounter state' }
+CGGearSet >> ruleStateFor: aRule origin: anOrigin [
+	| states |
+	ruleStates ifNil: [ ^ nil ].
+	states := ruleStates at: anOrigin ifAbsent: [ ^ nil ].
+	^ states at: aRule ifAbsent: [ nil ]
 ]
 
 { #category : 'specialization' }
@@ -653,6 +686,20 @@ CGGearSet >> statSourceItemOf: anOrigin [
 	(anOrigin isKindOf: CGItemInstance) ifTrue: [ ^ anOrigin ].
 	(anOrigin isKindOf: CGFittedMod) ifTrue: [ ^ anOrigin host ].
 	^ nil
+]
+
+{ #category : 'encounter state' }
+CGGearSet >> storeRuleState: aState for: aRule origin: anOrigin [
+	| states |
+	aState
+		ifNil: [ ruleStates ifNil: [ ^ self ].
+			states := ruleStates at: anOrigin ifAbsent: [ ^ self ].
+			states removeKey: aRule ifAbsent: [  ].
+			states ifEmpty: [ ruleStates removeKey: anOrigin ].
+			^ self ].
+	ruleStates ifNil: [ ruleStates := IdentityDictionary new ].
+	states := ruleStates at: anOrigin ifAbsentPut: [ IdentityDictionary new ].
+	states at: aRule put: aState
 ]
 
 { #category : 'equipment' }

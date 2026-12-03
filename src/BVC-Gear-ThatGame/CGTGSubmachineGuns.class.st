@@ -338,7 +338,7 @@ CGTGSubmachineGuns >> submachineGun [
 		label: 'Submachine Gun';
 		addFixed: #headshotDamage magnitude: 0.50;
 		addMajor: #criticalHitChance maximum: 0.21;
-		addTalentPool: #smgAndShotgunTalents;
+		addTalentPool: #submachineGunTalents;
 		yourself
 ]
 

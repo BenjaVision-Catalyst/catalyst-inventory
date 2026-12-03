@@ -14,7 +14,7 @@ CGTGWeaponTalentPools >> assaultRifleTalents [
 	^ CGPoolSpec new
 		poolClass: CGTalentPool;
 		label: 'Assault Rifle Talents';
-		members: #(optimist pressurePoint nearSighted);
+		members: #(optimist killer closeAndPersonal pressurePoint nearSighted onEmpty);
 		yourself
 ]
 
@@ -24,7 +24,7 @@ CGTGWeaponTalentPools >> lightMachineGunTalents [
 	^ CGPoolSpec new
 		poolClass: CGTalentPool;
 		label: 'Light Machine Gun Talents';
-		members: #(optimist pressurePoint unhinged);
+		members: #(optimist killer closeAndPersonal pressurePoint unhinged);
 		yourself
 ]
 
@@ -34,7 +34,7 @@ CGTGWeaponTalentPools >> marksmanRifleTalents [
 	^ CGPoolSpec new
 		poolClass: CGTalentPool;
 		label: 'Marksman Rifle Talents';
-		members: #(ranger pressurePoint luckyShot behindYou);
+		members: #(ranger killer closeAndPersonal pressurePoint luckyShot behindYou naked);
 		yourself
 ]
 
@@ -64,7 +64,7 @@ CGTGWeaponTalentPools >> pistolTalents [
 	^ CGPoolSpec new
 		poolClass: CGTalentPool;
 		label: 'Pistol Talents';
-		members: #(optimist pressurePoint luckyShot);
+		members: #(optimist killer closeAndPersonal pressurePoint luckyShot);
 		yourself
 ]
 
@@ -84,16 +84,26 @@ CGTGWeaponTalentPools >> rifleTalents [
 	^ CGPoolSpec new
 		poolClass: CGTalentPool;
 		label: 'Rifle Talents';
-		members: #(optimist ranger pressurePoint luckyShot behindYou);
+		members: #(optimist ranger killer closeAndPersonal pressurePoint luckyShot behindYou);
 		yourself
 ]
 
 { #category : 'talent pools' }
-CGTGWeaponTalentPools >> smgAndShotgunTalents [
+CGTGWeaponTalentPools >> shotgunTalents [
 	<poolDefinition>
 	^ CGPoolSpec new
 		poolClass: CGTalentPool;
-		label: 'SMG and Shotgun Talents';
-		members: #(optimist pressurePoint);
+		label: 'Shotgun Talents';
+		members: #(optimist killer closeAndPersonal pressurePoint);
+		yourself
+]
+
+{ #category : 'talent pools' }
+CGTGWeaponTalentPools >> submachineGunTalents [
+	<poolDefinition>
+	^ CGPoolSpec new
+		poolClass: CGTalentPool;
+		label: 'Submachine Gun Talents';
+		members: #(optimist killer closeAndPersonal pressurePoint outsider);
 		yourself
 ]

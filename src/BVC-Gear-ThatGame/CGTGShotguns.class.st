@@ -232,7 +232,7 @@ CGTGShotguns >> shotgun [
 		label: 'Shotgun';
 		addFixed: #headshotDamage magnitude: 0.45;
 		addMajor: #damageToArmour maximum: 0.12;
-		addTalentPool: #smgAndShotgunTalents;
+		addTalentPool: #shotgunTalents;
 		yourself
 ]
 

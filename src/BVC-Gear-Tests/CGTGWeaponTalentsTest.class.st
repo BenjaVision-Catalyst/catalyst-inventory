@@ -36,21 +36,118 @@ CGTGWeaponTalentsTest >> setUp [
 ]
 
 { #category : 'tests' }
+CGTGWeaponTalentsTest >> testCloseAndPersonalUsesRangeAndKeepsTheOriginalExpiry [
+	| weapon build context |
+	weapon := self
+			generate: (self weaponNamed: 'ACR')
+			withTalent: 'Close & Personal'.
+	build := CGGearSet equippedItems: {weapon}.
+	context := CGStatContext sourceItem: weapon recipient: #player.
+	build
+		receiveConfirmedEvent: (CGWeaponHitEvent
+				confirmedFrom: weapon
+				target: #enemy
+				at: 1
+				facts: {#defeatedTarget -> true}).
+	build
+		receiveConfirmedEvent: (CGWeaponHitEvent
+				confirmedFrom: weapon
+				target: #enemy
+				at: 2
+				facts: {#defeatedTarget -> true.
+						#distanceMetres -> 7.1}).
+	self
+		assert: (self
+				valueOf: 'Weapon Damage'
+				base: 100
+				in: build
+				context: context)
+		equals: 100.
+	build
+		receiveConfirmedEvent: (CGWeaponHitEvent
+				confirmedFrom: weapon
+				target: #enemy
+				at: 3
+				facts: {#defeatedTarget -> true.
+						#distanceMetres -> 7}).
+	self
+		assert: (self
+				valueOf: 'Weapon Damage'
+				base: 100
+				in: build
+				context: context)
+		equals: 130.
+	build
+		receiveConfirmedEvent: (CGWeaponHitEvent
+				confirmedFrom: weapon
+				target: #enemy
+				at: 9
+				facts: {#defeatedTarget -> true.
+						#distanceMetres -> 6}).
+	build advanceConfirmedTimeTo: 12.999.
+	self
+		assert: (self
+				valueOf: 'Weapon Damage'
+				base: 100
+				in: build
+				context: context)
+		equals: 130.
+	build advanceConfirmedTimeTo: 13.
+	self
+		assert: (self
+				valueOf: 'Weapon Damage'
+				base: 100
+				in: build
+				context: context)
+		equals: 100.
+	self
+		should: [ build
+				receiveConfirmedEvent: (CGWeaponHitEvent
+						confirmedFrom: weapon
+						target: #enemy
+						at: 12
+						facts: {#defeatedTarget -> true.
+								#distanceMetres -> 6}) ]
+		raise: Error.
+	self
+		assert: (self
+				valueOf: 'Weapon Damage'
+				base: 100
+				in: build
+				context: context)
+		equals: 100.
+	build
+		receiveConfirmedEvent: (CGWeaponHitEvent
+				confirmedFrom: weapon
+				target: #enemy
+				at: 13
+				facts: {#defeatedTarget -> true.
+						#distanceMetres -> 6}).
+	self
+		assert: (self
+				valueOf: 'Weapon Damage'
+				base: 100
+				in: build
+				context: context)
+		equals: 130
+]
+
+{ #category : 'tests' }
 CGTGWeaponTalentsTest >> testGenerationUsesSharedPoolsAndOverrides [
-	| acr m249 mp7 shotgun optimist perfect instance |
+	| acr m249 mp7 p90 optimist perfect instance |
 	acr := self weaponNamed: 'ACR'.
 	m249 := self weaponNamed: 'M249 B'.
 	mp7 := self weaponNamed: 'MP7'.
-	shotgun := self weaponNamed: 'Tactical Super 90 SBS'.
+	p90 := self weaponNamed: 'P90'.
 	self
 		assert: mp7 talentSlots first talentPool
-		identicalTo: shotgun talentSlots first talentPool.
+		identicalTo: p90 talentSlots first talentPool.
 	self
 		assert: (self weaponNamed: 'D50') talentSlots first talentPool
 		identicalTo: m249 talentSlots first talentPool.
 	self
 		assert: (acr talentSlots first talentPool members collect: #label) asArray
-		equals: #('Optimist' 'Pressure Point' 'Near Sighted').
+		equals: #('Optimist' 'Killer' 'Close & Personal' 'Pressure Point' 'Near Sighted' 'On Empty').
 	self
 		assert: (m249 talentSlots first talentPool members collect: #label) asArray
 		equals: #('Optimist').
@@ -61,6 +158,91 @@ CGTGWeaponTalentsTest >> testGenerationUsesSharedPoolsAndOverrides [
 	self should: [ self generate: acr withTalent: perfect label ] raise: Error.
 	instance := self generate: acr withTalent: optimist label.
 	self assert: instance talents first identicalTo: optimist
+]
+
+{ #category : 'tests' }
+CGTGWeaponTalentsTest >> testKillerKeepsStatePerWeaponAndEncounter [
+	| first second build other firstContext secondContext |
+	first := self generate: (self weaponNamed: 'ACR') withTalent: 'Killer'.
+	second := self generate: (self weaponNamed: 'ACR') withTalent: 'Killer'.
+	build := CGGearSet
+			equippedItems: {first.
+					second}.
+	other := CGGearSet equippedItems: {first}.
+	firstContext := CGStatContext sourceItem: first recipient: #player.
+	secondContext := CGStatContext sourceItem: second recipient: #player.
+	build
+		receiveConfirmedEvent: (CGWeaponHitEvent
+				confirmedFrom: first
+				target: #enemy
+				at: 1
+				facts: {#critical -> true.
+						#defeatedTarget -> false}).
+	build
+		receiveConfirmedEvent: (CGWeaponHitEvent
+				confirmedFrom: first
+				target: #enemy
+				at: 2
+				facts: {#critical -> false.
+						#defeatedTarget -> true}).
+	self
+		assert: (self
+				valueOf: 'Critical Hit Damage'
+				base: 0
+				in: build
+				context: firstContext)
+		equals: 0.
+	build
+		receiveConfirmedEvent: (CGWeaponHitEvent
+				confirmedFrom: first
+				target: #enemy
+				at: 3
+				facts: {#critical -> true.
+						#defeatedTarget -> true}).
+	self
+		assert: (self
+				valueOf: 'Critical Hit Damage'
+				base: 0
+				in: build
+				context: firstContext)
+		equals: 0.70.
+	self
+		assert: (self
+				valueOf: 'Critical Hit Damage'
+				base: 0
+				in: build
+				context: secondContext)
+		equals: 0.
+	other advanceConfirmedTimeTo: 3.
+	self
+		assert: (self
+				valueOf: 'Critical Hit Damage'
+				base: 0
+				in: other
+				context: firstContext)
+		equals: 0.
+	build
+		receiveConfirmedEvent: (CGWeaponHitEvent
+				confirmedFrom: second
+				target: #enemy
+				at: 5
+				facts: {#critical -> true.
+						#defeatedTarget -> true}).
+	build advanceConfirmedTimeTo: 13.
+	self
+		assert: (self
+				valueOf: 'Critical Hit Damage'
+				base: 0
+				in: build
+				context: firstContext)
+		equals: 0.
+	self
+		assert: (self
+				valueOf: 'Critical Hit Damage'
+				base: 0
+				in: build
+				context: secondContext)
+		equals: 0.70
 ]
 
 { #category : 'tests' }
@@ -124,6 +306,137 @@ CGTGWeaponTalentsTest >> testLuckyShotReturnsARoundAfterAConfirmedMissFromCover 
 ]
 
 { #category : 'tests' }
+CGTGWeaponTalentsTest >> testNakedUsesArmorFactsAndItsOwnDuration [
+	| rifleType perfect ordinaryItem perfectItem build ordinaryContext perfectContext |
+	catalog := ThatGameCatalog buildCatalog.
+	rifleType := catalog named: 'Marksman Rifle' among: catalog itemTypes.
+	perfect := catalog
+			define: CGWeapon
+			named: 'Test Perfectly Naked Rifle'
+			configure: [ :weapon | 
+				weapon
+					type: rifleType;
+					talentSlots: {CGTalentSlot fixed: (catalog named: 'Perfectly Naked' among: catalog talents)} ].
+	release := CGCatalogServer new publish: catalog.
+	ordinaryItem := self
+			generate: (self weaponNamed: 'M700 Carbon')
+			withTalent: 'Naked'.
+	perfectItem := self generate: perfect withTalent: 'Perfectly Naked'.
+	build := CGGearSet
+			equippedItems: {ordinaryItem.
+					perfectItem}.
+	ordinaryContext := CGStatContext sourceItem: ordinaryItem recipient: #player.
+	perfectContext := CGStatContext sourceItem: perfectItem recipient: #player.
+	build
+		receiveConfirmedEvent: (CGWeaponHitEvent
+				confirmedFrom: ordinaryItem
+				target: #enemy
+				at: 1
+				facts: #()).
+	build
+		receiveConfirmedEvent: (CGWeaponHitEvent
+				confirmedFrom: ordinaryItem
+				target: #enemy
+				at: 2
+				facts: {#targetArmored -> true}).
+	self
+		assert: (self
+				valueOf: 'Headshot Damage'
+				base: 0
+				in: build
+				context: ordinaryContext)
+		equals: 0.
+	build
+		receiveConfirmedEvent: (CGWeaponHitEvent
+				confirmedFrom: ordinaryItem
+				target: #enemy
+				at: 3
+				facts: {#targetArmored -> false}).
+	build
+		receiveConfirmedEvent: (CGWeaponHitEvent
+				confirmedFrom: perfectItem
+				target: #enemy
+				at: 3
+				facts: {#targetArmored -> false}).
+	self
+		assert: (self
+				valueOf: 'Headshot Damage'
+				base: 0
+				in: build
+				context: ordinaryContext)
+		equals: 0.50.
+	build advanceConfirmedTimeTo: 8.
+	self
+		assert: (self
+				valueOf: 'Headshot Damage'
+				base: 0
+				in: build
+				context: ordinaryContext)
+		equals: 0.
+	self
+		assert: (self
+				valueOf: 'Headshot Damage'
+				base: 0
+				in: build
+				context: perfectContext)
+		equals: 0.50.
+	build advanceConfirmedTimeTo: 11.
+	self
+		assert: (self
+				valueOf: 'Headshot Damage'
+				base: 0
+				in: build
+				context: perfectContext)
+		equals: 0
+]
+
+{ #category : 'tests' }
+CGTGWeaponTalentsTest >> testOnEmptyRequiresAConfirmedReloadFromEmpty [
+	| weapon build context |
+	weapon := self generate: (self weaponNamed: 'ACR') withTalent: 'On Empty'.
+	build := CGGearSet equippedItems: {weapon}.
+	context := CGStatContext sourceItem: weapon recipient: #player.
+	build
+		receiveConfirmedEvent: (CGGameplayEvent
+				confirmed: #weaponReloaded
+				source: weapon
+				target: nil
+				at: 1).
+	build
+		receiveConfirmedEvent: (CGWeaponReloadEvent
+				confirmedFrom: weapon
+				roundsBeforeReload: 1
+				at: 2).
+	self
+		assert: (self
+				valueOf: 'Weapon Handling'
+				base: 0
+				in: build
+				context: context)
+		equals: 0.
+	build
+		receiveConfirmedEvent: (CGWeaponReloadEvent
+				confirmedFrom: weapon
+				roundsBeforeReload: 0
+				at: 3).
+	self
+		assert: (self
+				valueOf: 'Weapon Handling'
+				base: 0
+				in: build
+				context: context)
+		equals: 0.60.
+	build advanceConfirmedTimeTo: 13.
+	self
+		assert: (self
+				valueOf: 'Weapon Handling'
+				base: 0
+				in: build
+				context: context)
+		equals: 0
+]
+
+{ #category : 'tests' }
 CGTGWeaponTalentsTest >> testOptimistCountsWholeTenthsMissing [
 	| rifle build context |
 	rifle := self generate: (self weaponNamed: 'ACR') withTalent: 'Optimist'.
@@ -153,6 +466,49 @@ CGTGWeaponTalentsTest >> testOptimistCountsWholeTenthsMissing [
 				context: context)
 		equals: 107.
 	self should: [ context magazineCapacity: 30 remaining: 31 ] raise: Error
+]
+
+{ #category : 'tests' }
+CGTGWeaponTalentsTest >> testOutsiderGrantsBothStatsOnDefeat [
+	| weapon build context |
+	weapon := self generate: (self weaponNamed: 'MP7') withTalent: 'Outsider'.
+	build := CGGearSet equippedItems: {weapon}.
+	context := CGStatContext sourceItem: weapon recipient: #player.
+	build
+		receiveConfirmedEvent: (CGWeaponHitEvent
+				confirmedFrom: weapon
+				target: #enemy
+				at: 1
+				facts: {#defeatedTarget -> true}).
+	self
+		assert: (self
+				valueOf: 'Optimal Range'
+				base: 20
+				in: build
+				context: context)
+		equals: 40.
+	self
+		assert: (self
+				valueOf: 'Accuracy'
+				base: 0.50
+				in: build
+				context: context)
+		equals: 1.50.
+	build advanceConfirmedTimeTo: 11.
+	self
+		assert: (self
+				valueOf: 'Optimal Range'
+				base: 20
+				in: build
+				context: context)
+		equals: 20.
+	self
+		assert: (self
+				valueOf: 'Accuracy'
+				base: 0.50
+				in: build
+				context: context)
+		equals: 0.50
 ]
 
 { #category : 'tests' }

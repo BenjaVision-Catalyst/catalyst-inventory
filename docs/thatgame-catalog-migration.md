@@ -424,10 +424,10 @@ Weapon Mods Compatibility sheet cited in the reconciliation.
 
 ## Weapon talents
 
-This batch moves seven Standard talents and eleven Perfect variants. The
-ordinary pools contain the seven executable Standard talents where the
-legacy definitions allowed them. Perfect variants are separate talent
-objects for explicit use in named definitions.
+The first batch moved seven Standard talents and eleven Perfect variants.
+Its ordinary pools used the executable Standard talents where the legacy
+definitions allowed them. Perfect variants are separate talent objects
+for explicit use in named definitions.
 
 | Talent | Evidence and implemented behavior |
 | --- | --- |
@@ -474,3 +474,35 @@ The migration comparison checks the eligible talent objects for all 174
 base weapons against the migrated subset of the retained pools. GT tests
 cover selection, scope, whole-interval boundaries, separate Perfect values,
 passive stat changes, and the confirmed Lucky Shot effect.
+
+## Timed weapon talents
+
+| Talent | Evidence and implemented behavior |
+| --- | --- |
+| Killer and Perfect Killer | Weapon Talents D3 and Weapons Named + Exotics E2 and E51. A critical defeat by the weapon grants 70% or 90% Critical Hit Damage for ten seconds. |
+| Close & Personal and Perfectly Close & Personal | Weapon Talents D7 and Weapons Named + Exotics E13. A defeat at or within seven metres grants 30% or 38% ordinary Weapon Damage for ten seconds. |
+| On Empty and Perfect On Empty | Weapon Talents D38 and Weapons Named + Exotics E12. A confirmed reload from an empty magazine grants 60% or 80% Weapon Handling for ten seconds. |
+| Naked and Perfectly Naked | Weapon Talents D45 and Weapons Named + Exotics E82. A confirmed hit on an unarmored target grants 50% Headshot Damage for five seconds or eight seconds. |
+| Outsider and Perfect Outsider | Weapon Talents D53 and Weapons Named + Exotics E43. A defeat grants 100% or 150% Optimal Range and 100% or 125% Accuracy for ten seconds. |
+
+These windows follow the prior legacy behavior. A trigger while active
+retains the original expiry. The contribution ends at the exact expiry,
+where a new qualifying event can start another window. The encounter
+stores the expiry per rule and carried weapon. A new encounter starts with
+fresh timers. The source leaves unequip resets unspecified, so an existing
+window continues to use its absolute expiry if the same weapon is re-equipped
+in the same encounter. Missing distance, critical, armor or reload facts
+cannot satisfy a condition that requires them.
+
+Close & Personal applies to the ordinary Weapon Damage group. Outsider
+uses the Weapon Talent Bonus group for range and adds its Accuracy
+contribution to the supplied accuracy fraction. Stacking with attachments
+follows the existing stat calculation groups.
+
+For the workbook-derived base pools, Killer and Close & Personal are
+eligible across all seven families. On Empty belongs to Assault Rifle,
+Naked to Marksman Rifle, and Outsider to Submachine Gun. Outsider gives
+SMGs a distinct pool from shotguns. The 21 curated launch weapons retain
+their narrower pools. The migration check matched the expanded eligible
+subset for all 174 base weapons. GT tests cover trigger attribution, timer
+isolation between weapons and encounters, exact expiry, and reactivation.

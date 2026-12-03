@@ -58,6 +58,11 @@ CGGameplayEvent >> causeDescription [
 		yourself
 ]
 
+{ #category : 'facts' }
+CGGameplayEvent >> factAt: aName [
+	^ nil
+]
+
 { #category : 'initialization' }
 CGGameplayEvent >> initializeKind: aKind source: aSource target: aTarget time: aTime cause: anEffect [
 	aKind isSymbol

@@ -221,7 +221,10 @@ items. An individual item's explicit talent slots supply its own selection
 policy. The factory accepts a `CGTalentSelectionRequest` for that slot.
 For weapon calculations, `CGWeaponStatContext` carries the relevant
 magazine, distance and target facts. Runtime effects from confirmed shots
-use `CGWeaponShotEvent`.
+use `CGWeaponShotEvent`. Timed talents read confirmed hit facts from
+`CGWeaponHitEvent` and the pre-reload round count from
+`CGWeaponReloadEvent`. `CGGearSet` tracks each window for the carried
+weapon and evaluates its expiry against confirmed server time.
 
 `validationErrors` lists catalog issues, and `validate` raises with the
 complete list. ThatGame revalidates at publication before sealing the
