@@ -69,6 +69,7 @@ ThatGameCatalog class >> definitionSources [
 		CGTGTippingScales new.
 		CGTGTruePatriot new.
 		CGTGUmbraInitiative new.
+		CGTGVirtuoso new.
 		CGTGNamedKneepadTalents new.
 		CGTGNamedWearableStats new.
 		CGTGGearStats new.

@@ -3577,3 +3577,29 @@ outside cover. A cover, combat, or sprint transition starts a
 new interval. The workbook's LZ and DZ availability remains a
 loot migration input.
 [Ubisoft PvP balance tables, pp. 12–13](https://canopy.ubisoft.com/AssetLink/6y3a4x17720a766i5au6t0ersea7lq66.pdf#page=13)
+
+
+### Virtuoso
+
+`Gearsets!B57:I57` and `Gearsets!A58` define the five supported
+pieces with Weapon Damage cores and one basic minor. Two pieces
+add 15% Weapon Handling and 15% Magazine Capacity, and three add
+15% Weapon Damage.
+
+A confirmed wearer defeat at 25 metres or closer activates
+the close profile. Farther defeats activate the far profile.
+A first qualifying defeat establishes the range and earns a
+stack. Further stacks require an alternate range after the
+current bonus has expired. A defeat while an individual profile
+is active can replace that profile without earning a stack.
+At four stacks, or three with Accelerando, both profiles activate
+at 1.5 times their strength. The shared Assault Rifle and LMG
+bonus applies once. Further defeats during the combined window
+leave it intact. Combat end clears the sequence.
+
+PvE uses the workbook's 15-second profiles and PvP uses the
+published eight-second profiles. Fortissimo doubles only the
+Weapon Damage component. Far bonus armor is issued as a separate
+timed effect. The workbook's LZ and DZ availability remains a loot
+migration input.
+[Ubisoft PvP balance tables, p. 13](https://canopy.ubisoft.com/AssetLink/6y3a4x17720a766i5au6t0ersea7lq66.pdf#page=13)
