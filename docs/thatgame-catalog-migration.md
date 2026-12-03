@@ -1544,9 +1544,12 @@ status requires an enemy hit in combat. The host supplies its
 duration and strength, which the workbook leaves open.
 
 The workbook lists Underboss as a TU 28 Public Test Server item and leaves
-its weapon-specific base statistics blank. It inherits the SMG
-type's 50% Headshot Damage and attribute slots, with no guessed
-weapon profile or factory fittings. Gangland Hit enters its mark
+its weapon-specific base statistics blank. The approved launch profile
+is 39,000 base damage, 850 rounds per minute, a 32-round magazine,
+a 1.90-second reload, and 21 metres of optimal range. Its base
+output accounts for Gangland Hit's 20% minimum amplification. It
+inherits the SMG type's 50% Headshot Damage and attribute slots.
+The source specifies no factory fittings. Gangland Hit enters its mark
 before resolving the recorded shot's damage. Each agent can mark
 one enemy and each enemy can hold four marks. A full target blocks
 transfer and keeps the agent's old mark. A fifth agent still gains
@@ -1562,9 +1565,8 @@ requests 50 repair. The host reports deployed intervals and
 applies health limits and break behaviour. The workbook leaves
 the health basis, clamping and cadence open.
 
-All six Exotic Submachine Gun detail rows now have their fixed
-talents and documented factory fittings. Underboss's five missing
-weapon-specific base stats remain a source gap.
+All six Exotic Submachine Guns have their fixed talents and documented
+factory fittings.
 
 ## Exotic Shotguns
 
@@ -1871,7 +1873,7 @@ applies the requested AI targeting and reports the damage layer.
 
 All six Exotic Pistol detail rows now have definitions, their
 fixed talents and the documented factory fittings. This completes
-the 43 Exotic weapon definitions. Underboss's base stats remain open.
+the 43 Exotic weapon definitions.
 
 ## Brand sets and regular gear
 
@@ -4025,7 +4027,7 @@ Clean GT verification preserves all 270 gadget stat tracks, checks the
 
 ## Loot sources and item factories
 
-The catalog contains 124 loot sources and 516 item memberships. The same
+The catalog contains 125 loot sources and 518 item memberships. The same
 item can be available from several sources. Source kinds cover zones,
 targeted loot, bosses, caches, missions, historical season and event
 rewards, unlocks, vendors, crafting and blueprint sources. Requested
@@ -4052,7 +4054,7 @@ part of the source names. The host supplies encounter eligibility for
 those contexts. Kenly College's reward is tied to the expedition opening.
 Weapon mod sources describe blueprint or perk access where applicable.
 
-Mission Exotic Rewards contains 38 Exotics for provisional mission boss
+Mission Exotic Rewards contains 39 Exotics for provisional mission boss
 drops or mission completion. It replaces generic Exotic availability for items
 without a specific boss, mission or special drop route and for repeat
 drops gated by a blueprint. The host picks which mission bosses or
@@ -4084,12 +4086,13 @@ requested generation.
 Acquisition cells are blank for the workbook's Caduceus (PTS), Big
 Alejandro, Underboss (PTS), The Sheriff, Whiplash, Impetus, Investor,
 Harrier Pride, Beacon, Nurse's Kneepads and Ember Engine. The catalog
-uses Caduceus and Underboss as the weapon labels. Caduceus, Big Alejandro,
-The Sheriff, Whiplash, Investor, Harrier Pride, Beacon and Nurse's
-Kneepads join Mission Exotic Rewards. Underboss still needs five base
-combat values before receiving a launch source. Impetus needs a dedicated
-source. Named High-End items whose only workbook route was general loot
-also await dedicated sources. Unquantified chances, encounter repetition
+uses Caduceus and Underboss as the weapon labels. Caduceus, Underboss,
+Big Alejandro, The Sheriff, Whiplash, Investor, Harrier Pride, Beacon
+and Nurse's Kneepads join Mission Exotic Rewards. Galveston at Camp
+White Oak High-End Rewards contains Impetus as a separate boss reward.
+The existing Galveston at Camp White Oak source retains the BTSU
+Datagloves Exotic roll. Named High-End items whose only workbook route
+was general loot still await dedicated sources. Unquantified chances, encounter repetition
 limits and unspecified blueprint or drop probabilities remain source gaps.
 
 ## Workbook progression reference retained for the retirement checkpoint

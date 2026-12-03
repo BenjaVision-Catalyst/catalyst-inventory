@@ -65,6 +65,34 @@ CGTGLootPoolTest >> testBlueprintGatesApplyToNormalAndExplicitDraws [
 ]
 
 { #category : 'tests' }
+CGTGLootPoolTest >> testGalvestonRollsImpetusSeparatelyFromBTSUDatagloves [
+	| catalog highEnd exotic impetus datagloves roll |
+	catalog := ThatGameCatalog buildCatalog.
+	highEnd := catalog
+			named: 'Galveston at Camp White Oak High-End Rewards'
+			among: catalog lootPools.
+	exotic := catalog named: 'Galveston at Camp White Oak' among: catalog lootPools.
+	impetus := catalog named: 'Impetus' among: catalog items.
+	datagloves := catalog named: 'BTSU Datagloves' among: catalog items.
+	self assert: highEnd sourceKind equals: #boss.
+	self assert: highEnd members asArray equals: {impetus}.
+	self assert: exotic members asArray equals: {datagloves}.
+	roll := [ :pool :tier | 
+		pool
+			drawAtLevel: 100
+			tier: tier
+			using: (Random seed: 229)
+			requests: #()
+			blueprints: #() ].
+	self
+		assert: (roll value: highEnd value: CGItemTier highEnd) item
+		identicalTo: impetus.
+	self
+		assert: (roll value: exotic value: CGItemTier exotic) item
+		identicalTo: datagloves
+]
+
+{ #category : 'tests' }
 CGTGLootPoolTest >> testGeneralLootContainsOnlyClassifiedPiecesAtLaunch [
 	| catalog emberPieces |
 	catalog := ThatGameCatalog buildCatalog.
@@ -84,19 +112,15 @@ CGTGLootPoolTest >> testGeneralLootContainsOnlyClassifiedPiecesAtLaunch [
 
 { #category : 'tests' }
 CGTGLootPoolTest >> testProvisionalMissionRewardsContainOnlyExotics [
-	| catalog pool underboss impetus |
+	| catalog pool |
 	catalog := ThatGameCatalog buildCatalog.
 	pool := catalog named: 'Mission Exotic Rewards' among: catalog lootPools.
 	self assert: pool sourceKind equals: #mission.
 	self
 		assert: (pool members
 				allSatisfy: [ :item | item allowedTiers size = 1 and: [ item allowsTier: CGItemTier exotic ] ]).
-	#('Caduceus' 'Big Alejandro' 'The Sheriff' 'Whiplash' 'Investor' 'Harrier Pride' 'Beacon' 'Nurse''s Kneepads')
+	#('Caduceus' 'Underboss' 'Big Alejandro' 'The Sheriff' 'Whiplash' 'Investor' 'Harrier Pride' 'Beacon' 'Nurse''s Kneepads')
 		do: [ :name | self assert: (pool includes: (catalog named: name among: catalog items)) ].
-	underboss := catalog named: 'Underboss' among: catalog items.
-	impetus := catalog named: 'Impetus' among: catalog items.
-	self assertEmpty: (catalog lootPoolsFor: underboss).
-	self assertEmpty: (catalog lootPoolsFor: impetus).
 	self
 		assert: (catalog items noneSatisfy: [ :item | item label includesSubstring: ' (PTS)' ])
 ]
@@ -166,4 +190,27 @@ CGTGLootPoolTest >> testThatGamePoolsLinkZonesBlueprintsAndBossSourcesByIdentity
 	self
 		assert: (catalog lootPools
 				allSatisfy: [ :pool | pool members noneSatisfy: [ :item | item type label = 'Holster' ] ])
+]
+
+{ #category : 'tests' }
+CGTGLootPoolTest >> testUnderbossDrawsItsFixedProfileFromMissionExoticRewards [
+	| catalog pool definition instance |
+	catalog := ThatGameCatalog buildCatalog.
+	pool := catalog named: 'Mission Exotic Rewards' among: catalog lootPools.
+	definition := catalog named: 'Underboss' among: catalog items.
+	instance := pool
+			draw: definition
+			atLevel: 100
+			tier: CGItemTier exotic
+			using: (Random seed: 229)
+			requests: #()
+			blueprints: #().
+	self assert: instance item identicalTo: definition.
+	#(#('Weapon Damage' 39000) #('Rate of Fire' 850) #('Magazine Capacity' 32) #('Reload Time' 1.9) #('Optimal Range' 21))
+		do: [ :expected | 
+			| attribute value |
+			attribute := catalog named: expected first among: catalog attributes.
+			value := instance fixedAttributes
+					detect: [ :each | each attribute == attribute ].
+			self assert: value magnitude equals: expected second ]
 ]

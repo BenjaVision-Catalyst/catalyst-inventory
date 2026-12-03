@@ -66,6 +66,12 @@ CGTGMissionLootSources >> lootGalvestonAtCampWhiteOak [
 ]
 
 { #category : 'catalog loot' }
+CGTGMissionLootSources >> lootGalvestonAtCampWhiteOakHighEndRewards [
+	<lootPoolDefinition>
+	^ self sourceNamed: 'Galveston at Camp White Oak High-End Rewards' kind: #boss
+]
+
+{ #category : 'catalog loot' }
 CGTGMissionLootSources >> lootGunnerFieldResearch [
 	<lootPoolDefinition>
 	^ self sourceNamed: 'Gunner Field Research' kind: #questline

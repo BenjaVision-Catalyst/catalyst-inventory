@@ -15,6 +15,8 @@ CGTGWyvernWear >> impetus [
 			talent: #perfectKineticMomentum.
 	self addUtilityCoreTo: piece.
 	^ piece
+		lootFrom: #(lootGalvestonAtCampWhiteOakHighEndRewards);
+		yourself
 ]
 
 { #category : 'talents' }

@@ -158,6 +158,12 @@ CGTGExoticSubmachineGuns >> underboss [
 	^ (self exoticWeaponOfType: #submachineGun)
 		label: 'Underboss';
 		comment: 'An Exotic SMG that marks targets and gains more damage against targets marked by other agents.';
+		addFixed: #weaponDamage magnitude: 39000;
+		addFixed: #rateOfFire magnitude: 850;
+		addFixed: #magazineCapacity magnitude: 32;
+		addFixed: #reloadTime magnitude: 1.9;
+		addFixed: #optimalRange magnitude: 21;
 		addTalent: #ganglandHit;
+		lootFrom: #(lootMissionExoticRewards);
 		yourself
 ]
