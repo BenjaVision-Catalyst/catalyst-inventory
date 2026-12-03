@@ -201,6 +201,22 @@ CGGameplayEvent >> shotHitEnemy [
 	^ false
 ]
 
+{ #category : 'validation' }
+CGGameplayEvent >> snapshotDistances: someDistances [
+	| known |
+	known := IdentitySet new.
+	^ someDistances asArray
+		collect: [ :entry | 
+			| actor distance |
+			actor := entry key.
+			distance := entry value.
+			CGAttributeValue validateMagnitude: distance.
+			(actor isNil or: [ (known includes: actor) or: [ distance < 0 ] ])
+				ifTrue: [ self error: 'Expected distinct nearby recipients and nonnegative distances' ].
+			known add: actor.
+			actor -> distance ]
+]
+
 { #category : 'accessing' }
 CGGameplayEvent >> source [
 	^ source

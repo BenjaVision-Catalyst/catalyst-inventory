@@ -66,10 +66,18 @@ CGTGFirewallPerks >> firewallExtracellularMatrixMeshPerkRule [
 { #category : 'catalog definitions' }
 CGTGFirewallPerks >> firewallFieryResponsePerk [
 	<specializationPerkDefinition>
-	^ self
+	^ (self
 		perkNamed: 'Fiery Response'
 		category: #talent
-		comment: 'On armor break, apply burn to enemies within 5m. / / (Disabled in PvP)'
+		comment: 'On armor break, apply burn to enemies within 5m. / / (Disabled in PvP)')
+		addGameplayRule: #firewallFieryResponsePerkRule;
+		yourself
+]
+
+{ #category : 'catalog definitions' }
+CGTGFirewallPerks >> firewallFieryResponsePerkRule [
+	<gameplayRuleDefinition>
+	^ CGTGFieryResponseRule new
 ]
 
 { #category : 'catalog definitions' }

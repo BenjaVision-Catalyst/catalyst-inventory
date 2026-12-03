@@ -3856,3 +3856,26 @@ G36:H36,K35:L35,G55:H55,K55:L55`.
 
 Clean GT verification covers six armor kit perks and six grenade profiles
 and passes 543 Development tests.
+
+## Specialization weapon handling and armor break perks
+
+| Perk | Confirmed input and result | Workbook |
+| --- | --- | --- |
+| Emplacement | One second stationary grants +10% Weapon Handling. Movement clears the contribution. | `Specializations!K25:L25` |
+| Barrage | A wearer defeat grants +5% Rate of Fire for five seconds. Further qualifying defeats refresh the window. | `Specializations!K26:L26` |
+| Coupler | Each third confirmed reload receives +50% Reload Speed. | `Specializations!K28:L28` |
+| Braced for Impact | Ignores the next confirmed incoming explosion once every 60 seconds. | `Specializations!G45:H45` |
+| Crisis Response | Armor depletion issues magazine refills for the carried Primary and Secondary weapons. | `Specializations!G46:H46` |
+| Fiery Response | Armor depletion in PvE applies Burn to confirmed enemies within five metres. | `Specializations!K45:L45` |
+
+Barrage contributes to the existing weapon talent calculation group.
+Coupler counts confirmed reloads across equipped weapons, applies its bonus
+to the next reload after two, and resets on the third confirmed reload.
+Braced for Impact takes a confirmed incoming damage observation before the
+host applies damage. It starts its cooldown when it issues the prevention
+effect. Confirming the prevention retains the original effect as the cause.
+Crisis Response uses the two main equipment roles. Fiery Response uses the
+host's standard Burn duration because the workbook supplies no duration.
+
+Clean GT verification finds 49 perks with executable rules and passes 547
+Development tests.

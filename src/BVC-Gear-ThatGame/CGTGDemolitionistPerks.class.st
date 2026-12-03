@@ -20,19 +20,35 @@ CGTGDemolitionistPerks >> demolitionistArtilleryTurretPerk [
 { #category : 'catalog definitions' }
 CGTGDemolitionistPerks >> demolitionistBracedForImpactPerk [
 	<specializationPerkDefinition>
-	^ self
+	^ (self
 		perkNamed: 'Braced for Impact'
 		category: #talent
-		comment: 'Ignore explosions. Can only trigger once every 60s.'
+		comment: 'Ignore explosions. Can only trigger once every 60s.')
+		addGameplayRule: #demolitionistBracedForImpactPerkRule;
+		yourself
+]
+
+{ #category : 'catalog definitions' }
+CGTGDemolitionistPerks >> demolitionistBracedForImpactPerkRule [
+	<gameplayRuleDefinition>
+	^ CGTGBracedForImpactRule new
 ]
 
 { #category : 'catalog definitions' }
 CGTGDemolitionistPerks >> demolitionistCrisisResponsePerk [
 	<specializationPerkDefinition>
-	^ self
+	^ (self
 		perkNamed: 'Crisis Response'
 		category: #talent
-		comment: 'When armor is reduced to zero, refills all main weapon clip ammo.'
+		comment: 'When armor is reduced to zero, refills all main weapon clip ammo.')
+		addGameplayRule: #demolitionistCrisisResponsePerkRule;
+		yourself
+]
+
+{ #category : 'catalog definitions' }
+CGTGDemolitionistPerks >> demolitionistCrisisResponsePerkRule [
+	<gameplayRuleDefinition>
+	^ CGTGCrisisResponseRule new
 ]
 
 { #category : 'catalog definitions' }

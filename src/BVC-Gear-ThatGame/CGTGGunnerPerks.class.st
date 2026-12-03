@@ -20,19 +20,45 @@ CGTGGunnerPerks >> gunnerBansheePerk [
 { #category : 'catalog definitions' }
 CGTGGunnerPerks >> gunnerBarragePerk [
 	<specializationPerkDefinition>
-	^ self
+	^ (self
 		perkNamed: 'Barrage'
 		category: #talent
-		comment: 'Rate of fire increases by 5% on kill for 5s.'
+		comment: 'Rate of fire increases by 5% on kill for 5s.')
+		addGameplayRule: #gunnerBarragePerkRule;
+		yourself
+]
+
+{ #category : 'catalog definitions' }
+CGTGGunnerPerks >> gunnerBarragePerkRule [
+	<gameplayRuleSpec>
+	^ CGGameplayRuleSpec
+		references: #(rateOfFire weaponTalentGroup)
+		build: [ :attribute :group | 
+			CGTGBarrageRule new
+				rateOfFire: attribute group: group;
+				yourself ]
 ]
 
 { #category : 'catalog definitions' }
 CGTGGunnerPerks >> gunnerCouplerPerk [
 	<specializationPerkDefinition>
-	^ self
+	^ (self
 		perkNamed: 'Coupler'
 		category: #passive
-		comment: 'Every 3rd reload is 50% faster'
+		comment: 'Every 3rd reload is 50% faster')
+		addGameplayRule: #gunnerCouplerPerkRule;
+		yourself
+]
+
+{ #category : 'catalog definitions' }
+CGTGGunnerPerks >> gunnerCouplerPerkRule [
+	<gameplayRuleSpec>
+	^ CGGameplayRuleSpec
+		references: #(reloadSpeed)
+		build: [ :attribute | 
+			CGTGCouplerRule new
+				reloadSpeed: attribute;
+				yourself ]
 ]
 
 { #category : 'catalog definitions' }
@@ -50,10 +76,23 @@ CGTGGunnerPerks >> gunnerDirectionalTransmitterPerk [
 { #category : 'catalog definitions' }
 CGTGGunnerPerks >> gunnerEmplacementPerk [
 	<specializationPerkDefinition>
-	^ self
+	^ (self
 		perkNamed: 'Emplacement'
 		category: #talent
-		comment: '10% weapon handling while not moving, need to be motionless for 1 second(s).'
+		comment: '10% weapon handling while not moving, need to be motionless for 1 second(s).')
+		addGameplayRule: #gunnerEmplacementPerkRule;
+		yourself
+]
+
+{ #category : 'catalog definitions' }
+CGTGGunnerPerks >> gunnerEmplacementPerkRule [
+	<gameplayRuleSpec>
+	^ CGGameplayRuleSpec
+		references: #(weaponHandling)
+		build: [ :attribute | 
+			CGTGEmplacementRule new
+				weaponHandling: attribute;
+				yourself ]
 ]
 
 { #category : 'catalog definitions' }

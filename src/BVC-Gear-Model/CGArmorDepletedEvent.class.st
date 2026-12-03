@@ -6,7 +6,8 @@ Class {
 	#superclass : 'CGGameplayEvent',
 	#instVars : [
 		'maximumArmor',
-		'combatMode'
+		'combatMode',
+		'nearbyEnemyDistances'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
@@ -31,6 +32,9 @@ CGArmorDepletedEvent class >> confirmedFor: aWearer maximumArmor: anAmount comba
 CGArmorDepletedEvent >> factAt: aName [
 	aName == #maximumArmor ifTrue: [ ^ maximumArmor ].
 	aName == #combatMode ifTrue: [ ^ combatMode ].
+	aName == #nearbyEnemyDistances
+		ifTrue: [ ^ (nearbyEnemyDistances ifNil: [ #() ])
+				collect: [ :entry | entry key -> entry value ] ].
 	^ super factAt: aName
 ]
 
@@ -38,5 +42,13 @@ CGArmorDepletedEvent >> factAt: aName [
 CGArmorDepletedEvent >> initializeMaximumArmor: anAmount combatMode: aMode [
 	maximumArmor := anAmount.
 	combatMode := aMode.
+	^ self
+]
+
+{ #category : 'configuration' }
+CGArmorDepletedEvent >> withNearbyEnemies: someDistances [
+	nearbyEnemyDistances
+		ifNotNil: [ self error: 'This armor depletion already has nearby enemies' ].
+	nearbyEnemyDistances := self snapshotDistances: someDistances.
 	^ self
 ]
