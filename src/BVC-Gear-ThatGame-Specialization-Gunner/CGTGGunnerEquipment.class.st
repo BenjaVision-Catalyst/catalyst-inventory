@@ -81,7 +81,18 @@ CGTGGunnerEquipment >> microwaveAmplifierEffect [
 { #category : 'catalog definitions' }
 CGTGGunnerEquipment >> minigun [
 	<itemDefinition>
-	^ CGTGSignatureWeapons new signatureWeaponNamed: 'Minigun' requires: #gunner
+	^ CGTGSignatureWeapons new
+		signatureWeaponNamed: 'Minigun'
+		requires: #gunner
+		profile: (CGSignatureWeaponProfile new
+				ammoUnit: #round;
+				directDamage: 75000;
+				rateOfFire: 1200;
+				reloadTime: 3.5;
+				magazineCapacity: 80;
+				reserveCapacity: 80;
+				ammoPerGrant: 40;
+				yourself)
 ]
 
 { #category : 'talents' }

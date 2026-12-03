@@ -11,6 +11,16 @@ CGTGSurvivalistEquipment >> crossbow [
 	^ CGTGSignatureWeapons new
 		signatureWeaponNamed: 'Crossbow'
 		requires: #survivalist
+		profile: (CGSignatureWeaponProfile new
+				ammoUnit: #bolt;
+				directDamage: 500000;
+				detonationDamage: 1000000;
+				rateOfFire: 25;
+				reloadTime: 2.4;
+				magazineCapacity: 1;
+				reserveCapacity: 4;
+				ammoPerGrant: 2;
+				yourself)
 ]
 
 { #category : 'catalog definitions' }

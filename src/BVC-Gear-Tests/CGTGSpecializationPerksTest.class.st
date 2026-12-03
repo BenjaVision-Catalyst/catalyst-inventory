@@ -218,3 +218,38 @@ CGTGSpecializationPerksTest >> testSelectedWeaponPerksUseTheirOwnScopesAndSignat
 				catalog: catalog)
 		closeTo: signatureBase
 ]
+
+{ #category : 'tests' }
+CGTGSpecializationPerksTest >> testSignatureWeaponsPublishFixedCombatProfiles [
+	| catalog crossbow launcher |
+	catalog := (CGCatalogServer new publish: ThatGameCatalog buildCatalog) catalog.
+	#(#('Demolitionist' 3 grenade) #('Firewall' 50 fuel) #('Gunner' 40 round) #('Sharpshooter' 2 round) #('Survivalist' 2 bolt) #('Technician' 6 missile))
+		do: [ :entry | 
+			| specialization weapon profile instance |
+			specialization := catalog named: entry first among: catalog specializations.
+			weapon := specialization signatureWeapon.
+			self assert: weapon requiredSpecialization identicalTo: specialization.
+			profile := weapon profile.
+			self assert: profile isCatalogSealed.
+			self assert: profile ammoPerGrant equals: entry second.
+			self assert: profile ammoUnit equals: entry third.
+			self assert: profile reserveCapacity equals: entry second * 2.
+			self assert: profile damagePerGrant equals: 3000000.
+			instance := weapon newInstance.
+			{'Weapon Damage' -> profile damagePerAmmoUnit.
+				'Rate of Fire' -> profile rateOfFire.
+				'Reload Time' -> profile reloadTime.
+				'Magazine Capacity' -> profile magazineCapacity}
+				do: [ :expected | 
+					| attribute value |
+					attribute := catalog named: expected key among: catalog attributes.
+					value := instance fixedAttributes
+							detect: [ :each | each attribute == attribute ].
+					self assert: value magnitude equals: expected value ] ].
+	crossbow := catalog named: 'Crossbow' among: catalog items.
+	self assert: crossbow profile directDamage equals: 500000.
+	self assert: crossbow profile detonationDamage equals: 1000000.
+	self should: [ crossbow profile ammoPerGrant: 3 ] raise: Error.
+	launcher := catalog named: 'P-017 Launcher' among: catalog items.
+	self assert: launcher roundsPerTrigger equals: 6
+]

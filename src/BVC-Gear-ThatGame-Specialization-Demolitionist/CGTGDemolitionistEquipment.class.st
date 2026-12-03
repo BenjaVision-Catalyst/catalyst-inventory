@@ -101,6 +101,15 @@ CGTGDemolitionistEquipment >> m32a1GrenadeLauncher [
 	^ CGTGSignatureWeapons new
 		signatureWeaponNamed: 'M32A1 Multi-shot Grenade Launcher'
 		requires: #demolitionist
+		profile: (CGSignatureWeaponProfile new
+				ammoUnit: #grenade;
+				detonationDamage: 1000000;
+				rateOfFire: 90;
+				reloadTime: 3.2;
+				magazineCapacity: 6;
+				reserveCapacity: 6;
+				ammoPerGrant: 3;
+				yourself)
 ]
 
 { #category : 'catalog definitions' }

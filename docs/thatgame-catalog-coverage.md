@@ -27,7 +27,7 @@ deferred until the legacy workbook cleanup.
 ## Assumptions and remaining source gaps
 
 - Six gadget tracks retain their base values through 42 formerly blank tier adjustments. The 72 written adjustments now resolve to numeric values. Banshee Pulse exposes Charge Speed independently of Cooldown. All gadget stat tracks now resolve to numeric values through Overcharge. Assault and Sniper Turret fire rates match base PvE DPS within one damage point per second.
-- The six signature weapon rows give names and specialization ownership. Their base damage, reload time and ammunition capacities are host inputs. The ledger records the adopted values for other incomplete behaviors, including the 5% tuning value for My Home is My Castle.
+- All six signature weapons carry fixed base combat and ammunition profiles. Each full grant supplies 3,000,000 base PvE damage to one target. The ammo point threshold remains a launch balance decision. The ledger records other authored tuning, including the 5% value for My Home is My Castle.
 - Loot selects equally among eligible entries once a reward has been requested. The host applies reported drop chances and encounter eligibility separately. Ten weapon or wearable rows and the Ember Engine set have blank acquisition cells.
 - The Watch bonus table describes account progression. Its values are retained in the migration ledger for future host integration. Level-dependent tier roll scaling and the Prototype conversion recipe remain in the progression scope previously deferred. The ledger retains the source Prototype caps and the ambiguous cells.
 - The legacy workbook cleanup and GemStone restart checks remain distinct from this GT coverage checkpoint.

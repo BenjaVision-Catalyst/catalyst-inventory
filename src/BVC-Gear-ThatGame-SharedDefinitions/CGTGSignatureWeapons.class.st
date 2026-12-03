@@ -18,14 +18,19 @@ CGTGSignatureWeapons >> signatureWeapon [
 		yourself
 ]
 
-{ #category : 'catalog definitions' }
-CGTGSignatureWeapons >> signatureWeaponNamed: aLabel requires: aName [
+{ #category : 'catalog building' }
+CGTGSignatureWeapons >> signatureWeaponNamed: aLabel requires: aName profile: aProfile [
 	^ CGItemSpec new
-		itemClass: CGWeapon;
+		itemClass: CGSignatureWeapon;
 		label: aLabel;
 		comment: 'A signature weapon supplied by its specialization.';
 		type: #signatureWeapon;
 		requiredSpecialization: aName;
 		withoutTalents;
+		addFixed: #weaponDamage magnitude: aProfile damagePerAmmoUnit;
+		addFixed: #rateOfFire magnitude: aProfile rateOfFire;
+		addFixed: #reloadTime magnitude: aProfile reloadTime;
+		addFixed: #magazineCapacity magnitude: aProfile magazineCapacity;
+		configure: [ :weapon | weapon profile: aProfile ];
 		yourself
 ]

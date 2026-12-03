@@ -53,6 +53,15 @@ CGTGFirewallEquipment >> k8JetStreamFlamethrower [
 	^ CGTGSignatureWeapons new
 		signatureWeaponNamed: 'K8-JetStream Flamethrower'
 		requires: #firewall
+		profile: (CGSignatureWeaponProfile new
+				ammoUnit: #fuel;
+				directDamage: 60000;
+				rateOfFire: 600;
+				reloadTime: 3;
+				magazineCapacity: 100;
+				reserveCapacity: 100;
+				ammoPerGrant: 50;
+				yourself)
 ]
 
 { #category : 'catalog loot' }

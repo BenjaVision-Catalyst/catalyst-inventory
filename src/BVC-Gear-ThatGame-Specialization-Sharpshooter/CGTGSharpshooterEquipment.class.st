@@ -165,4 +165,13 @@ CGTGSharpshooterEquipment >> tac50Rifle [
 	^ CGTGSignatureWeapons new
 		signatureWeaponNamed: 'TAC-50 C Rifle'
 		requires: #sharpshooter
+		profile: (CGSignatureWeaponProfile new
+				ammoUnit: #round;
+				directDamage: 1500000;
+				rateOfFire: 30;
+				reloadTime: 3;
+				magazineCapacity: 4;
+				reserveCapacity: 4;
+				ammoPerGrant: 2;
+				yourself)
 ]

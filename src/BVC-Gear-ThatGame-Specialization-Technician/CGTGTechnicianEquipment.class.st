@@ -173,6 +173,16 @@ CGTGTechnicianEquipment >> p017Launcher [
 	^ CGTGSignatureWeapons new
 		signatureWeaponNamed: 'P-017 Launcher'
 		requires: #technician
+		profile: (CGSignatureWeaponProfile new
+				ammoUnit: #missile;
+				detonationDamage: 500000;
+				rateOfFire: 240;
+				reloadTime: 3;
+				magazineCapacity: 6;
+				reserveCapacity: 12;
+				ammoPerGrant: 6;
+				unitsPerSalvo: 6;
+				yourself)
 ]
 
 { #category : 'specializations' }
