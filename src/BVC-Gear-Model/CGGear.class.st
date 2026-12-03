@@ -12,3 +12,8 @@ Class {
 CGGear class >> itemTypeClass [
 	^ CGGearType
 ]
+
+{ #category : 'testing' }
+CGGear >> isGear [
+	^ true
+]

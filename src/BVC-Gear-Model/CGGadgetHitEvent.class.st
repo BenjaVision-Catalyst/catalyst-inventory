@@ -7,11 +7,22 @@ Class {
 	#instVars : [
 		'defeatedTarget',
 		'combatMode',
-		'chanceSample'
+		'chanceSample',
+		'wearerArmor'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
 }
+
+{ #category : 'instance creation' }
+CGGadgetHitEvent class >> confirmedDefeatFrom: aGadget target: anEnemy armor: anArmorSnapshot at: aTime combatMode: aMode chanceSample: aSample [
+	^ (self
+		confirmedDefeatFrom: aGadget
+		target: anEnemy
+		at: aTime
+		combatMode: aMode
+		chanceSample: aSample) initializeWearerArmor: anArmorSnapshot
+]
 
 { #category : 'instance creation' }
 CGGadgetHitEvent class >> confirmedDefeatFrom: aGadget target: anEnemy at: aTime combatMode: aMode chanceSample: aSample [
@@ -58,6 +69,7 @@ CGGadgetHitEvent >> defeatedEnemy [
 CGGadgetHitEvent >> factAt: aName [
 	aName == #combatMode ifTrue: [ ^ combatMode ].
 	aName == #chanceSample ifTrue: [ ^ chanceSample ].
+	aName == #wearerArmor ifTrue: [ ^ wearerArmor ].
 	^ super factAt: aName
 ]
 
@@ -72,6 +84,14 @@ CGGadgetHitEvent >> initializeCombatMode: aMode defeated: didDefeat chanceSample
 	combatMode := aMode.
 	defeatedTarget := didDefeat.
 	chanceSample := aSample.
+	^ self
+]
+
+{ #category : 'initialization' }
+CGGadgetHitEvent >> initializeWearerArmor: anArmorSnapshot [
+	anArmorSnapshot class == CGArmorSnapshot
+		ifFalse: [ self error: 'Expected the wearer’s confirmed armor' ].
+	wearerArmor := anArmorSnapshot.
 	^ self
 ]
 

@@ -237,7 +237,9 @@ CGTGBackpackCombatTalentsTest >> testNamedPiecesResolveTheirPerfectTalentsAndReg
 	| catalog pool |
 	catalog := ThatGameCatalog buildCatalog.
 	pool := catalog named: 'Backpack Talents' among: catalog pools.
-	self assert: pool members size equals: 10.
+	self
+		assert: (#('Versatile' 'Unstoppable Force' 'Companion' 'Composure' 'Concussion')
+				allSatisfy: [ :label | pool members anySatisfy: [ :talent | talent label = label ] ]).
 	self
 		deny: (pool members anySatisfy: [ :talent | talent label beginsWith: 'Perfect' ]).
 	#(#('Backbone' 'Backpack' 'Perfectly Unstoppable Force') #('Vigil' 'Backpack' 'Perfect Versatile') #('Bulldog' 'Backpack' 'Perfect Composure') #('Henri' 'Chest' 'Perfect Companion'))

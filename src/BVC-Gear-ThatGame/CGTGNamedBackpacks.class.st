@@ -55,6 +55,30 @@ CGTGNamedBackpacks >> bulldog [
 ]
 
 { #category : 'named backpacks' }
+CGTGNamedBackpacks >> capn [
+	<itemDefinition>
+	| piece |
+	piece := self
+			backpackNamed: 'Cap''n'
+			brand: #imminenceArmaments
+			talent: #perfectLeadership.
+	self addWeaponDamageCoreTo: piece.
+	^ piece
+]
+
+{ #category : 'named backpacks' }
+CGTGNamedBackpacks >> devilsDue [
+	<itemDefinition>
+	| piece |
+	piece := self
+			backpackNamed: 'Devil''s Due'
+			brand: #ceskaVyroba
+			talent: #perfectClutch.
+	self addWeaponDamageCoreTo: piece.
+	^ piece
+]
+
+{ #category : 'named backpacks' }
 CGTGNamedBackpacks >> forceMultiplier [
 	<itemDefinition>
 	| piece |
@@ -62,6 +86,54 @@ CGTGNamedBackpacks >> forceMultiplier [
 			backpackNamed: 'Force Multiplier'
 			brand: #hanaU
 			talent: #perfectCombinedArms.
+	self addUtilityCoreTo: piece.
+	^ piece
+]
+
+{ #category : 'named backpacks' }
+CGTGNamedBackpacks >> lavoisier [
+	<itemDefinition>
+	| piece |
+	piece := self
+			backpackNamed: 'Lavoisier'
+			brand: #electrique
+			talent: #perfectGalvanize.
+	self addUtilityCoreTo: piece.
+	^ piece
+]
+
+{ #category : 'named backpacks' }
+CGTGNamedBackpacks >> liquidEngineer [
+	<itemDefinition>
+	| piece |
+	piece := self
+			backpackNamed: 'Liquid Engineer'
+			brand: #belstoneArmory
+			talent: #perfectBloodsucker.
+	self addArmourCoreTo: piece.
+	^ piece
+]
+
+{ #category : 'named backpacks' }
+CGTGNamedBackpacks >> matador [
+	<itemDefinition>
+	| piece |
+	piece := self
+			backpackNamed: 'Matador'
+			brand: #walkerHarris
+			talent: #perfectAdrenalineRush.
+	self addWeaponDamageCoreTo: piece.
+	^ piece
+]
+
+{ #category : 'named backpacks' }
+CGTGNamedBackpacks >> mommaBadger [
+	<itemDefinition>
+	| piece |
+	piece := self
+			backpackNamed: 'Momma Badger'
+			brand: #edelweiss
+			talent: #perfectSafeguard.
 	self addUtilityCoreTo: piece.
 	^ piece
 ]

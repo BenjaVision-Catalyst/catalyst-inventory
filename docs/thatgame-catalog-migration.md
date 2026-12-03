@@ -2303,3 +2303,61 @@ profiles where the workbook leaves PvP blank. The clean catalog check
 compares all four named rows. Live GT tests exercise the full distance
 bands, cooldown, expiry, grenade stack caps, cover and proximity changes
 and both headshot windows.
+
+## Armor backpack talents
+
+| Talents | Workbook evidence | Named backpack |
+| --- | --- | --- |
+| Clutch and Perfect Clutch | `Gear Talents!D37:G37`, `Gear Named + Exotics!D18:K18` | Devil's Due |
+| Safeguard and Perfect Safeguard | `Gear Talents!D38:G38`, `Gear Named + Exotics!D26:K26` | Momma Badger |
+| Bloodsucker and Perfect Bloodsucker | `Gear Talents!D39:G39`, `Gear Named + Exotics!D7:K7` | Liquid Engineer |
+| Leadership and Perfect Leadership | `Gear Talents!D40:H40`, `Gear Named + Exotics!D24:K24` | Cap'n |
+| Protector | `Gear Talents!D41:G41` | Standard only |
+| Adrenaline Rush and Perfect Adrenaline Rush | `Gear Talents!D42:H42`, `Gear Named + Exotics!D14:K14` | Matador |
+| Galvanize and Perfect Galvanize | `Gear Talents!D43:H43`, `Gear Named + Exotics!D13:K13` | Lavoisier |
+
+The shared pool now covers 17 of the workbook's 22 Standard backpack
+talents. All six named backpacks have the fixed Perfect talent, documented
+core, two basic minor slots and gear-mod socket. The workbook's Ceska
+Vyroba s.r.o spelling resolves to the catalog's Česká Výroba s.r.o. brand.
+
+Clutch compares current armor points with the exact threshold as a
+percentage of maximum armor. A critical hit repairs the documented
+fraction of missing regular armor. The defeat window opens after the
+defeat is confirmed, so the killing hit uses the previous window or the
+ordinary low-armor rule. PvE uses the equipped Weapon Damage cores, capped
+at ten seconds, and the PvP windows use the fixed values from TUY8S3.1.
+Safeguard checks a confirmed snapshot of regular armor supplied on the
+stat query. It applies in both modes and does not count bonus armor.
+
+Bloodsucker uses the armor snapshot supplied with a confirmed defeat.
+A grenade that defeats several enemies awards one stack per enemy, up
+to the mode cap. The effect carries the total capacity and how many
+armor points were newly earned. A kill refreshes the shared expiry even
+at cap and a refresh grants no replacement for previously spent armor.
+The game applies the grant and confirms it. The source for the PvP values
+is the earlier TUY8S3.1 reconciliation.
+
+Leadership uses a completed cover-to-cover observation with a wearer
+armor snapshot and the nearest enemy at the destination. All eligible
+recipients get the same number of points from the wearer's maximum
+armor. The workbook gives a partial 8% PvP note. Both variants use that
+base and carry over their respective PvE distance multipliers, ten-second
+duration and ten-second cooldown. Ubisoft's Crossroads announcement
+confirms the Perfect PvE profile.
+[Ubisoft Crossroads](https://www.ubisoft.com/en-us/game/the-division/news-updates/HP67k5N5kneQmSCVlVMmi/the-division-2-crossroads)
+
+Protector requires damage above zero on an equipped, deployed Shield and
+uses the PvE profile in both modes because PvP is blank. Adrenaline Rush
+caps independent enemy stacks in the confirmed observation order. Each
+grant expires on its original timer, and observations rejected at cap do
+not start cooldowns. Galvanize uses confirmed eligible statuses applied
+to enemies. It grants the wearer armor and filters allied recipients by
+distance from the affected enemy. It applies the TUY8S3.2 PvP cooldown
+across targets. For these grants, the game host owns consumption and how
+concurrent effects combine.
+
+The clean model check verifies all six named rows. GT tests exercise
+scaling, exact armor and distance thresholds, recipient scope, simultaneous
+and staggered stacks, PvP profiles, cooldowns, and the confirmation of an
+issued bonus armor effect.

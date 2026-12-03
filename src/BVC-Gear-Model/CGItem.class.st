@@ -196,6 +196,11 @@ CGItem >> isGadget [
 ]
 
 { #category : 'testing' }
+CGItem >> isGear [
+	^ false
+]
+
+{ #category : 'testing' }
 CGItem >> isWeapon [
 	^ false
 ]

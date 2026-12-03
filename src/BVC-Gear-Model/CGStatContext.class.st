@@ -10,7 +10,8 @@ Class {
 		'combatMode',
 		'damageLayer',
 		'inCover',
-		'targetStatusSet'
+		'targetStatusSet',
+		'wearerArmor'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
@@ -142,4 +143,16 @@ CGStatContext >> targetStatuses: someStatuses [
 { #category : 'weapon context' }
 CGStatContext >> weaponContext [
 	^ nil
+]
+
+{ #category : 'armor facts' }
+CGStatContext >> wearerArmor [
+	^ wearerArmor
+]
+
+{ #category : 'armor facts' }
+CGStatContext >> wearerArmor: anArmorSnapshot [
+	(anArmorSnapshot isNil or: [ anArmorSnapshot class == CGArmorSnapshot ])
+		ifFalse: [ self error: 'Expected the wearer’s confirmed regular armor' ].
+	wearerArmor := anArmorSnapshot
 ]

@@ -94,5 +94,7 @@ CGEnemyDefeatEvent >> validateDefeatFact: aName value: aValue [
 	(aName == #combatMode and: [ #(pve pvp) includes: aValue ]) ifTrue: [ ^ self ].
 	((#(headshot wearerDefeat) includes: aName)
 		and: [ #(true false) includes: aValue ]) ifTrue: [ ^ self ].
+	(aName == #wearerArmor and: [ aValue class == CGArmorSnapshot ])
+		ifTrue: [ ^ self ].
 	self error: 'Invalid confirmed defeat fact'
 ]

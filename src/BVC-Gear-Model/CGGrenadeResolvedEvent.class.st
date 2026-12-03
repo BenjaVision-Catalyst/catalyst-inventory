@@ -6,11 +6,24 @@ Class {
 	#superclass : 'CGGameplayEvent',
 	#instVars : [
 		'defeats',
-		'combatMode'
+		'combatMode',
+		'wearerArmor'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
 }
+
+{ #category : 'instance creation' }
+CGGrenadeResolvedEvent class >> confirmedFor: aGrenade armor: anArmorSnapshot defeats: count combatMode: aMode at: aTime [
+	anArmorSnapshot class == CGArmorSnapshot
+		ifFalse: [ self error: 'Expected the grenade owner’s confirmed armor' ].
+	^ (self
+		confirmedFor: aGrenade
+		thrownBy: anArmorSnapshot wearer
+		defeats: count
+		combatMode: aMode
+		at: aTime) initializeWearerArmor: anArmorSnapshot
+]
 
 { #category : 'instance creation' }
 CGGrenadeResolvedEvent class >> confirmedFor: aGrenade thrownBy: aWearer defeats: aCount at: aTime [
@@ -38,6 +51,7 @@ CGGrenadeResolvedEvent class >> confirmedFor: aGrenade thrownBy: aWearer defeats
 CGGrenadeResolvedEvent >> factAt: aName [
 	aName == #grenadeDefeats ifTrue: [ ^ defeats ].
 	aName == #combatMode ifTrue: [ ^ combatMode ].
+	aName == #wearerArmor ifTrue: [ ^ wearerArmor ].
 	^ super factAt: aName
 ]
 
@@ -52,5 +66,13 @@ CGGrenadeResolvedEvent >> initializeCombatMode: aMode [
 { #category : 'initialization' }
 CGGrenadeResolvedEvent >> initializeDefeats: aCount [
 	defeats := aCount.
+	^ self
+]
+
+{ #category : 'initialization' }
+CGGrenadeResolvedEvent >> initializeWearerArmor: anArmorSnapshot [
+	anArmorSnapshot class == CGArmorSnapshot
+		ifFalse: [ self error: 'Expected the wearer’s confirmed armor' ].
+	wearerArmor := anArmorSnapshot.
 	^ self
 ]

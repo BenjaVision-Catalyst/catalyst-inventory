@@ -9,11 +9,25 @@ Class {
 		'wearer',
 		'inCombat',
 		'targetIsEnemy',
-		'combatMode'
+		'combatMode',
+		'armorSnapshot',
+		'alliedDistances'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
 }
+
+{ #category : 'instance creation' }
+CGStatusAppliedEvent class >> confirmed: aStatus from: anActor target: anEnemy armor: anArmorSnapshot allyDistances: someDistances combatMode: aMode at: aTime cause: anEffect [
+	^ (self
+		confirmed: aStatus
+		from: anActor
+		target: anEnemy
+		enemy: true
+		combatMode: aMode
+		at: aTime
+		cause: anEffect) initializeArmor: anArmorSnapshot allyDistances: someDistances
+]
 
 { #category : 'instance creation' }
 CGStatusAppliedEvent class >> confirmed: aStatus from: anActor target: aTarget at: aTime [
@@ -71,7 +85,20 @@ CGStatusAppliedEvent >> factAt: aName [
 	aName == #inCombat ifTrue: [ ^ inCombat ].
 	aName == #targetIsEnemy ifTrue: [ ^ targetIsEnemy ].
 	aName == #combatMode ifTrue: [ ^ combatMode ].
+	aName == #wearerArmor ifTrue: [ ^ armorSnapshot ].
+	aName == #alliedDistances
+		ifTrue: [ ^ alliedDistances
+				ifNotNil: [ alliedDistances collect: [ :entry | entry key -> entry value ] ] ].
 	^ super factAt: aName
+]
+
+{ #category : 'initialization' }
+CGStatusAppliedEvent >> initializeArmor: anArmorSnapshot allyDistances: someDistances [
+	anArmorSnapshot class == CGArmorSnapshot
+		ifFalse: [ self error: 'Expected the status applier’s confirmed armor' ].
+	armorSnapshot := anArmorSnapshot.
+	alliedDistances := CGNearbyEnemies validatedDistances: someDistances.
+	^ self
 ]
 
 { #category : 'initialization' }
