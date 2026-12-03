@@ -14,7 +14,7 @@ CGTGWeaponTalentPools >> assaultRifleTalents [
 	^ CGPoolSpec new
 		poolClass: CGTalentPool;
 		label: 'Assault Rifle Talents';
-		members: #(optimist inSync killer strained closeAndPersonal sadist eyeless ignited steadyHanded spike reformation flatline thunderStrike pressurePoint streamline immobilize headScratcher nearSighted onEmpty measured stabilize);
+		members: #(optimist inSync killer strained closeAndPersonal sadist eyeless ignited steadyHanded spike reformation flatline thunderStrike pressurePoint streamline immobilize headScratcher nearSighted onEmpty overflowing measured stabilize);
 		yourself
 ]
 

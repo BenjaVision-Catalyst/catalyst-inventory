@@ -259,6 +259,10 @@ issues `#refillMagazine` for the carried weapon. The host applies the
 refill and confirms `#magazineRefilled` through the issued effect.
 Pummel uses the same refill effect when a confirmed weapon hit completes
 its defeat streak.
+Overflowing counts confirmed `CGWeaponReloadEvent`s from empty. At the threshold it
+issues `#grantBaseMagazineCapacityMultiplier` for the carried weapon.
+The host applies that multiplier to the base magazine capacity and
+confirms `#baseMagazineCapacityMultiplierApplied` through the effect.
 
 `validationErrors` lists catalog issues, and `validate` raises with the
 complete list. ThatGame revalidates at publication before sealing the

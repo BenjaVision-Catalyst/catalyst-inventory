@@ -772,3 +772,22 @@ damage window retains its original deadline. Completing a streak at or
 after expiry starts a new window. The host owns reserve accounting.
 Standard Pummel joins the shared Shotgun pool, covering 19 base weapons.
 Perfect Pummel is available for explicit assignment.
+
+## Overflowing
+
+Weapon Talents D40 gives Overflowing a three-reload threshold. Weapons
+Named + Exotics E5 confirms a two-reload threshold for Perfectly
+Overflowing on Manic. Both grant a 2× base magazine capacity multiplier
+on reaching their threshold. Each comment describes its own threshold.
+
+The counter advances only on confirmed reloads from empty with the
+carried weapon. A partial reload leaves the count intact. Each grant
+starts the count over and is linked to the triggering reload for the
+host to apply and confirm. The workbook leaves duration and stacking
+unspecified. Following the legacy rule, Gear issues the multiplier
+at the trigger and leaves the resulting magazine state to the host.
+
+Standard Overflowing joins the shared Assault Rifle pool, covering
+30 base weapons. Perfectly Overflowing is available for explicit
+assignment. Tests cover both thresholds, attribution, replay,
+confirmation and the host-supplied base value.
