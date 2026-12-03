@@ -44,7 +44,7 @@ CGTGWeaponTalentPools >> lightMachineGunTalents [
 	^ CGPoolSpec new
 		poolClass: CGTalentPool;
 		label: 'Light Machine Gun Talents';
-		members: #(optimist killer strained closeAndPersonal sadist eyeless ignited steadyHanded spike reformation flatline thunderStrike pressurePoint streamline immobilize headScratcher measured stabilize unhinged overwhelm);
+		members: #(optimist killer strained closeAndPersonal sadist eyeless ignited steadyHanded spike reformation flatline thunderStrike pressurePoint streamline immobilize headScratcher measured stabilize unhinged overwhelm frenzy);
 		yourself
 ]
 

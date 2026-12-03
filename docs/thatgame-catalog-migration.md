@@ -791,3 +791,24 @@ Standard Overflowing joins the shared Assault Rifle pool, covering
 30 base weapons. Perfectly Overflowing is available for explicit
 assignment. Tests cover both thresholds, attribution, replay,
 confirmation and the host-supplied base value.
+
+## Frenzy
+
+Weapon Talents D60 gives Frenzy 3% Weapon Damage and 3% Rate of Fire
+per complete ten rounds of magazine capacity for nine seconds after
+reloading from empty. Weapons Named + Exotics E10 and E30 confirm
+Perfect Frenzy uses complete eight-round steps on Huntsman and Sleipner.
+Each comment describes its own step size.
+
+The host supplies the effective magazine capacity at the confirmed
+reload. The window snapshots the resulting bonus and keeps its
+original expiry through further reloads, following the legacy rule.
+A capacity smaller than one step produces a zero bonus for that
+window. Starting any window requires a confirmed empty reload with
+known capacity. The bonus adds within the ordinary Weapon Damage and
+Weapon Talent Bonus groups.
+
+Standard Frenzy joins the shared Light Machine Gun pool, covering 19
+base weapons. Perfect Frenzy is available for explicit assignment.
+Tests cover both step sizes, partial reloads, capacity validation,
+carried weapon and encounter scope, and reactivation at expiry.

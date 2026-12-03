@@ -263,6 +263,8 @@ Overflowing counts confirmed `CGWeaponReloadEvent`s from empty. At the threshold
 issues `#grantBaseMagazineCapacityMultiplier` for the carried weapon.
 The host applies that multiplier to the base magazine capacity and
 confirms `#baseMagazineCapacityMultiplierApplied` through the effect.
+Frenzy uses `CGWeaponReloadEvent class>>confirmedFrom:magazineCapacity:roundsBeforeReload:at:`.
+Supply the weapon's effective magazine capacity at the reload.
 
 `validationErrors` lists catalog issues, and `validate` raises with the
 complete list. ThatGame revalidates at publication before sealing the

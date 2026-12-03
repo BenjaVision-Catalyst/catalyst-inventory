@@ -45,7 +45,8 @@ ThatGameCatalog class >> definitionSources [
 		CGTGStabilizeTalents new.
 		CGTGSteadyHandedTalents new.
 		CGTGPummelTalents new.
-		CGTGOverflowingTalents new}
+		CGTGOverflowingTalents new.
+		CGTGFrenzyTalents new}
 ]
 
 { #category : 'catalog publishing' }
