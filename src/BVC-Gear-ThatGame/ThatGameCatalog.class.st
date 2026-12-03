@@ -24,6 +24,9 @@ ThatGameCatalog class >> definitionSources [
 		CGTGExoticAssaultRifleTalents new.
 		CGTGLightMachineGuns new.
 		CGTGNamedLightMachineGuns new.
+		CGTGExoticLightMachineGuns new.
+		CGTGExoticLightMachineGunMods new.
+		CGTGExoticLightMachineGunTalents new.
 		CGTGSubmachineGuns new.
 		CGTGNamedSubmachineGuns new.
 		CGTGShotguns new.

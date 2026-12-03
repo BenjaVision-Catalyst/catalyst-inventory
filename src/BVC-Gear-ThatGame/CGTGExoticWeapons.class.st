@@ -16,3 +16,12 @@ CGTGExoticWeapons >> exoticWeaponOfType: aTypeName [
 		allowedTiers: {CGItemTier exotic};
 		yourself
 ]
+
+{ #category : 'modification authoring' }
+CGTGExoticWeapons >> factoryAttachmentOfType: aTypeName [
+	^ CGItemSpec new
+		itemClass: CGMod;
+		type: aTypeName;
+		configure: [ :attachment | attachment reusable: false ];
+		yourself
+]

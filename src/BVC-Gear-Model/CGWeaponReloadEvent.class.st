@@ -85,3 +85,8 @@ CGWeaponReloadEvent >> initializeRoundsBeforeReload: before magazineCapacity: ca
 	roundsAfterReload := after.
 	^ self
 ]
+
+{ #category : 'weapon events' }
+CGWeaponReloadEvent >> isMagazineLoad [
+	^ roundsAfterReload isNil or: [ roundsAfterReload > roundsBeforeReload ]
+]

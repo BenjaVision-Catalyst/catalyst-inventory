@@ -53,6 +53,14 @@ CGGameplayEffect class >> refillMagazineOf: aWeapon [
 ]
 
 { #category : 'instance creation' }
+CGGameplayEffect class >> replaceShotStatOf: aWeapon with: contribution [
+	^ self
+		kind: #replaceShotStat
+		target: aWeapon
+		value: contribution
+]
+
+{ #category : 'instance creation' }
 CGGameplayEffect class >> restoreMagazineRoundOf: aWeapon [
 	^ self
 		kind: #restoreMagazineRounds

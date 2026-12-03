@@ -83,6 +83,11 @@ CGGameplayEvent >> initializeKind: aKind source: aSource target: aTarget time: a
 	^ self
 ]
 
+{ #category : 'weapon events' }
+CGGameplayEvent >> isMagazineLoad [
+	^ false
+]
+
 { #category : 'facts' }
 CGGameplayEvent >> isWeaponDefeatFrom: aWeapon [
 	^ self kind == #weaponHit

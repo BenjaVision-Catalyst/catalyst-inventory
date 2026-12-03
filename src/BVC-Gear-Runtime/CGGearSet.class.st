@@ -169,6 +169,26 @@ CGGearSet >> activeTimedStatEffects: someEffects for: aRecipient [
 ]
 
 { #category : 'private - stats' }
+CGGearSet >> addShotStatEffects: someEffects for: anAttribute context: aContext to: contributions [
+	someEffects
+		do: [ :effect | 
+			((#(modifyShotDamage replaceShotStat) includes: effect kind)
+				and: [ effect target == aContext sourceItem
+						and: [ effect value attribute == anAttribute ] ])
+				ifTrue: [ effect kind == #replaceShotStat
+						ifTrue: [ contributions
+								removeAll: (contributions
+										select: [ :current | current origin == effect origin and: [ current source == effect rule ] ]) ].
+					self
+						addStatContributions: {effect value}
+						for: anAttribute
+						context: aContext
+						origin: effect origin
+						source: effect rule
+						to: contributions ] ]
+]
+
+{ #category : 'private - stats' }
 CGGearSet >> addStatContributions: someContributions for: anAttribute context: aContext origin: anOrigin source: aSource to: applied [
 	| sourceItem scoped |
 	sourceItem := self statSourceItemOf: anOrigin.
@@ -244,16 +264,11 @@ CGGearSet >> calculateStat: aRule base: aBase context: aContext applyingShotEffe
 	(aContext isKindOf: CGStatContext)
 		ifFalse: [ self error: 'A stat context is required' ].
 	contributions := self statContributionsFor: aRule attribute context: aContext.
-	shotEffects
-		do: [ :effect | 
-			(effect kind == #modifyShotDamage and: [ effect target == aContext sourceItem ])
-				ifTrue: [ self
-						addStatContributions: {effect value}
-						for: aRule attribute
-						context: aContext
-						origin: effect origin
-						source: effect rule
-						to: contributions ] ].
+	self
+		addShotStatEffects: shotEffects
+		for: aRule attribute
+		context: aContext
+		to: contributions.
 	self
 		addTimedStatEffects: timedEffects
 		for: aRule attribute
@@ -921,6 +936,16 @@ CGGearSet >> updateEquippedGadgets: someItems confirmedAt: aTime [
 		ifNotNil: [ deployedGadgets := deployedGadgets
 					select: [ :item | updated includesKey: item ] ].
 	aTime ifNotNil: [ self applyConfirmedServerTime: aTime ]
+]
+
+{ #category : 'weapon properties' }
+CGGearSet >> usesMagazineFor: aWeapon [
+	(aWeapon notNil and: [ aWeapon item isWeapon ])
+		ifFalse: [ self error: 'Expected a carried weapon' ].
+	self
+		gameplayRulesOf: aWeapon
+		do: [ :rule :origin | (origin == aWeapon and: [ rule usesMagazine not ]) ifTrue: [ ^ false ] ].
+	^ true
 ]
 
 { #category : 'activation' }

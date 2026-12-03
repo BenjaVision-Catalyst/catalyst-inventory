@@ -1422,3 +1422,39 @@ seconds. The workbook leaves initial holster time unspecified.
 
 All eight Exotic Assault Rifle detail rows now have definitions,
 fixed talents and the documented locked attachments.
+
+## Exotic Light Machine Guns
+
+| Definition | Weapons Named + Exotics | Weapons | Talent | Locked effects |
+| --- | --- | --- | --- | --- |
+| Bullet King | C117, E116 and J116 | C97 | Bullet Hell | Mag of Holding, 15% Critical Hit Chance, 20% Stability |
+| Big Alejandro | C118 and E118 | C105 | Cover Shooter | Source specifies no factory attachments |
+| Iron Lung | C123 and E122 | C94 | Ardent | 10% Critical Hit Damage on each of two fittings, 35 magazine rounds |
+| Pakhan | C124 and E124 | C104 | Pakhan | 15% Weapon Damage Bonus, 20 magazine rounds, 15% Critical Hit Chance, 10% Reload Speed |
+
+Bullet King fires from reserves. The workbook's 100-round figure is
+retained as a base stat. Mag of Holding has no numeric bonus. Every
+100 confirmed enemy hits with Bullet King request 100 reserve rounds
+for the wearer. The source leaves the allies' amount open, so each
+host-supplied eligible ally receives the same amount. The host
+applies reserve limits.
+
+Cover Shooter gains one point of Weapon Damage per shot fired in
+cover, capped at 100%. The boost applies to subsequent shots for
+15 seconds, with the shot's prior bonus recorded when it fires.
+A confirmed defeat in cover refreshes the active window. Reloading,
+holstering or leaving combat clears it.
+
+Ardent uses half Iron Lung's 50-round unfitted magazine as its heat
+capacity. Each confirmed shot contributes one unit of heat. An enemy
+hit applies Burn if the weapon was already at full heat before the
+shot. The host reports confirmed cooling and applies Burn using its
+own status rules. The workbook gives neither a cooling rate nor a
+Burn duration.
+
+Pakhan earns up to four stacks from confirmed defeats with the
+weapon. Each stack requests 30 additional rounds of capacity on the
+next confirmed magazine load, based on 75% of the unfitted 40-round
+capacity. With the locked magazine and no other modifiers, the
+ordinary capacity is 60 and a stacked load has a capacity of 90 to
+180. The host applies that capacity and handles reserve accounting.

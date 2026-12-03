@@ -120,7 +120,7 @@ CGWeaponHitEvent >> validateFact: aName value: aValue [
 		ifTrue: [ aValue ifNil: [ self error: 'Expected the attacking actor' ].
 			^ self ].
 	(self isDistanceListFact: aName) ifTrue: [ ^ self validateDistances: aValue ].
-	((#(critical defeatedTarget targetArmored headshot targetStatusAffected)
+	((#(critical defeatedTarget targetArmored targetIsEnemy headshot targetStatusAffected inCover)
 		includes: aName) and: [ #(true false) includes: aValue ])
 		ifFalse: [ self error: 'Invalid confirmed hit fact' ]
 ]

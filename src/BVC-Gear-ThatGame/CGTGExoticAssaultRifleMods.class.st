@@ -3,7 +3,7 @@ Authors the locked factory attachments for Exotic Assault Rifles.
 "
 Class {
 	#name : 'CGTGExoticAssaultRifleMods',
-	#superclass : 'Object',
+	#superclass : 'CGTGExoticWeapons',
 	#category : 'BVC-Gear-ThatGame',
 	#package : 'BVC-Gear-ThatGame'
 }
@@ -195,15 +195,6 @@ CGTGExoticAssaultRifleMods >> eagleBearerFactoryUnderbarrel [
 		label: 'Eagle Bearer Factory Underbarrel';
 		addFixed: #weaponHandling magnitude: 0.1;
 		addGameplayRule: #attachmentWeaponHandlingRule;
-		yourself
-]
-
-{ #category : 'authoring' }
-CGTGExoticAssaultRifleMods >> factoryAttachmentOfType: aTypeName [
-	^ CGItemSpec new
-		itemClass: CGMod;
-		type: aTypeName;
-		configure: [ :attachment | attachment reusable: false ];
 		yourself
 ]
 

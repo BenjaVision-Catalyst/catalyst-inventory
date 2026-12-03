@@ -347,6 +347,17 @@ when the scope changes and use `calculateStat:base:context:forShot:`
 to resolve the recorded shot's damage. Pass Strega the nearby enemies
 and their distances from the defeated target in `#nearbyEnemies`.
 
+Ask `CGGearSet>>usesMagazineFor:` before debiting ammunition. Bullet
+King fires from reserves. Apply `#replenishAmmoReserves` to the listed
+recipients, passing the wearer as `#attacker` and eligible allies as
+`#allyDistances` on the confirmed hit. For Big Alejandro, supply
+`#inCover` on a confirmed defeat and resolve the shot through
+`calculateStat:base:context:forShot:` to use its recorded Cover Shooter
+bonus. Report Iron Lung cooling with `CGWeaponCoolingEvent` and set
+`#targetIsEnemy` on confirmed shots that hit enemies. Pakhan may issue
+`#setLoadedMagazineCapacity` after a confirmed magazine load. Apply
+the requested capacity and confirm it with the issued effect as cause.
+
 `validationErrors` lists catalog issues, and `validate` raises with the
 complete list. ThatGame revalidates at publication before sealing the
 definitions and switching the server's active release. Record migration

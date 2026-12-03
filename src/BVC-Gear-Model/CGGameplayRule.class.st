@@ -69,3 +69,8 @@ CGGameplayRule >> receivesEventsWhileUnequipped [
 CGGameplayRule >> statContributionsFor: aContext in: aBuild origin: anOrigin [
 	^ #()
 ]
+
+{ #category : 'weapon properties' }
+CGGameplayRule >> usesMagazine [
+	^ true
+]
