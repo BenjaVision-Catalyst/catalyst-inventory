@@ -3233,3 +3233,28 @@ amplifier is applied during stat calculation and consumed by the next
 confirmed Marksman Rifle headshot, so repeated stat reads do not spend
 it. The workbook's LZ and DZ availability remains a loot migration input.
 [Ubisoft PvP balance tables, p. 9](https://canopy.ubisoft.com/AssetLink/6y3a4x17720a766i5au6t0ersea7lq66.pdf#page=9)
+
+
+### Hunter's Fury
+
+`Gearsets!B29:I29` and `Gearsets!A30` supply the five supported
+pieces, their Weapon Damage core, and their bonuses. Each has the
+shared basic minor. The mask, vest and backpack have gear mod
+sockets. Two pieces add 15% Weapon Damage to Shotguns and SMGs.
+Three pieces contribute 20% Armour on Kill and 50% Health on Kill
+through the server's normal stat calculation. The workbook does
+not give mode-specific versions of the two- or three-piece bonuses.
+
+Apex Predator applies the proximity amplifier to weapon stat
+evaluations at or inside 15 metres of the target. A confirmed
+weapon defeat must report that same range to grant a stack. Stacks
+cap at five and multiply independently of the proximity amplifier:
+`1.05 ^ stacks` in PvE and `1.04 ^ stacks` in PvP. Each qualifying
+defeat refreshes the shared ten-second window, or thirty seconds
+with Endless Hunger. Proximity amplification is 20% in PvE and 15%
+in PvP. The disorient effect applies to other confirmed enemies
+within five metres of the defeated target, or ten metres with
+Overwhelming Force. It uses the existing Confuse status and its
+host-defined duration because the source gives no disorient duration.
+The workbook's LZ and DZ availability remains a loot migration input.
+[Ubisoft PvP balance tables, p. 9](https://canopy.ubisoft.com/AssetLink/6y3a4x17720a766i5au6t0ersea7lq66.pdf#page=9)

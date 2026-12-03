@@ -415,6 +415,15 @@ CGTGGearStats >> healthDamageStat [
 		caps: #()
 ]
 
+{ #category : 'catalog building' }
+CGTGGearStats >> healthOnKillStat [
+	<statRuleDefinition>
+	^ CGStatRuleSpec
+		attribute: #healthOnKill
+		groups: #()
+		caps: #()
+]
+
 { #category : 'stat calculations' }
 CGTGGearStats >> healthStat [
 	<statRuleDefinition>

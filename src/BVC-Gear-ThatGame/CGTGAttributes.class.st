@@ -178,6 +178,15 @@ CGTGAttributes >> healthDamage [
 		yourself
 ]
 
+{ #category : 'catalog building' }
+CGTGAttributes >> healthOnKill [
+	<attributeDefinition>
+	^ CGAttribute new
+		label: 'Health on Kill';
+		unit: #fraction;
+		yourself
+]
+
 { #category : 'definitions' }
 CGTGAttributes >> intrinsicAccuracyBonus [
 	<attributeDefinition>
