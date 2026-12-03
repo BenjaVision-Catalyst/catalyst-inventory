@@ -750,3 +750,25 @@ Standard Steady Handed joins the shared pools for all seven families.
 The 21 curated weapons retain their narrower pools. Perfectly Steady
 Handed is available for explicit assignment. Tests cover both thresholds,
 effect causality, replay and isolation by carried weapon and encounter.
+
+## Pummel
+
+Weapon Talents D67 gives Pummel a three-defeat threshold.
+Weapons Named + Exotics E58 and E62 confirm a two-defeat threshold for Perfect Pummel
+on Tsunami and Enforcer. Both refill the magazine and add 40% ordinary
+Weapon Damage for ten seconds. Each comment describes its own threshold.
+
+The streak uses confirmed weapon hits with the defeat fact set. A
+defeat from another equipped weapon breaks the streak. This scopes the
+legacy other-weapon reset to this build. Nonlethal hits and defeats
+attributed to sources outside the build leave the streak intact. A
+completed streak starts a fresh count and issues the same refill effect
+used by Steady Handed. The host applies the refill to the carried weapon
+and confirms it through the issued effect.
+
+The workbook leaves bonus refresh and reserve use unspecified. As in
+the legacy rule, every completed streak issues a refill while an active
+damage window retains its original deadline. Completing a streak at or
+after expiry starts a new window. The host owns reserve accounting.
+Standard Pummel joins the shared Shotgun pool, covering 19 base weapons.
+Perfect Pummel is available for explicit assignment.

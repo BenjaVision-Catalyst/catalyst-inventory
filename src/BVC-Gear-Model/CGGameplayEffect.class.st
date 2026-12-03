@@ -35,6 +35,15 @@ CGGameplayEffect class >> kind: aKind target: aTarget value: aValue confirms: aC
 		confirmationKind: aConfirmationKind
 ]
 
+{ #category : 'instance creation' }
+CGGameplayEffect class >> refillMagazineOf: aWeapon [
+	^ self
+		kind: #refillMagazine
+		target: aWeapon
+		value: nil
+		confirms: #magazineRefilled
+]
+
 { #category : 'initialization' }
 CGGameplayEffect >> bindEvent: anEvent origin: anOrigin rule: aRule [
 	event := anEvent.

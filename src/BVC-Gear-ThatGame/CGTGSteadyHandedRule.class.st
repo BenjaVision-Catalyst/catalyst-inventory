@@ -49,11 +49,7 @@ CGTGSteadyHandedRule >> effectsFor: anEvent in: aBuild origin: aWeapon [
 	(self countsHit: anEvent from: aWeapon) ifFalse: [ ^ #() ].
 	stacks := (aBuild ruleStateFor: self origin: aWeapon) ifNil: [ 0 ].
 	stacks + 1 = refillStacks ifFalse: [ ^ #() ].
-	^ {CGGameplayEffect
-			kind: #refillMagazine
-			target: aWeapon
-			value: nil
-			confirms: #magazineRefilled}
+	^ {CGGameplayEffect refillMagazineOf: aWeapon}
 ]
 
 { #category : 'encounter state' }

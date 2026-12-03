@@ -104,7 +104,7 @@ CGTGWeaponTalentPools >> shotgunTalents [
 	^ CGPoolSpec new
 		poolClass: CGTalentPool;
 		label: 'Shotgun Talents';
-		members: #(optimist inSync killer strained closeAndPersonal sadist eyeless ignited steadyHanded spike reformation flatline thunderStrike pressurePoint streamline immobilize headScratcher pumpedUp);
+		members: #(optimist inSync killer strained closeAndPersonal sadist eyeless ignited steadyHanded spike reformation flatline thunderStrike pressurePoint streamline immobilize headScratcher pummel pumpedUp);
 		yourself
 ]
 
