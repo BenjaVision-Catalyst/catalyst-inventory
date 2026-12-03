@@ -471,6 +471,23 @@ and a sample for a newly observed enemy. Pass the observed
 `#bodySection` in a confirmed shot and use the shot stat query
 to resolve any matching highlight.
 
+For Sacrum Imperium, report uninterrupted scoped targeting
+through `CGWeaponCrosshairEvent`. Confirm headshot defeats from
+the wearer's weapon with `#combatMode`, or use
+`CGEnemyDefeatEvent` with `#wearerDefeat`, `#headshot`, and
+`#combatMode` for another confirmed source. Settle the Burn
+effects and apply the timed Movement Speed contribution to
+each tagged recipient.
+
+For Dread Edict, pass `#roundsRemaining` on a confirmed
+headshot defeat. The refill and reload use distinct effects.
+Read both recorded damage bonuses through the shot stat query.
+For Nemesis, report `#weaponChargeStarted` on trigger hold and
+`#weaponChargeCancelled` when a charge is interrupted.
+Check `canFireOnTriggerEdge:of:` before releasing and supply
+`#triggerEdge` and `#chargedDamageFraction` on the confirmed
+shot.
+
 `validationErrors` lists catalog issues, and `validate` raises with the
 complete list. ThatGame revalidates at publication before sealing the
 definitions and switching the server's active release. Record migration

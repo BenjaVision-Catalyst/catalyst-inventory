@@ -106,6 +106,11 @@ CGGameplayEvent >> isWeaponDefeatFrom: aWeapon [
 				and: [ self target notNil and: [ (self factAt: #defeatedTarget) == true ] ] ]
 ]
 
+{ #category : 'gameplay observations' }
+CGGameplayEvent >> isWearerHeadshotDefeatIn: aBuild [
+	^ false
+]
+
 { #category : 'accessing' }
 CGGameplayEvent >> itemUseAmount [
 	^ nil
@@ -190,6 +195,11 @@ CGGameplayEvent >> timeDescription [
 		priority: 20;
 		beReadOnly;
 		yourself
+]
+
+{ #category : 'gameplay observations' }
+CGGameplayEvent >> wasHeadshot [
+	^ (self factAt: #headshot) == true or: [ (self factAt: #hitZone) == #head ]
 ]
 
 { #category : 'weapon events' }

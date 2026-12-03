@@ -83,6 +83,12 @@ CGWeaponHitEvent >> isDistanceListFact: aName [
 ]
 
 { #category : 'gameplay observations' }
+CGWeaponHitEvent >> isWearerHeadshotDefeatIn: aBuild [
+	^ self defeatedEnemy notNil
+		and: [ self wasHeadshot and: [ aBuild includesEquippedWeapon: self source ] ]
+]
+
+{ #category : 'gameplay observations' }
 CGWeaponHitEvent >> nearbyEnemiesOf: anActor [
 	| groups nearby |
 	groups := self factAt: #nearbyByTarget.
@@ -124,6 +130,10 @@ CGWeaponHitEvent >> validateFact: aName value: aValue [
 	aName == #gadgetRepairBonus
 		ifTrue: [ CGAttributeValue validateMagnitude: aValue.
 			aValue < 0 ifTrue: [ self error: 'Gadget Repair Bonus must be nonnegative' ].
+			^ self ].
+	aName == #combatMode
+		ifTrue: [ (#(pve pvp) includes: aValue)
+				ifFalse: [ self error: 'Expected PvE or PvP for a confirmed hit' ].
 			^ self ].
 	aName == #hitZone
 		ifTrue: [ (#(head body leg) includes: aValue)

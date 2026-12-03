@@ -2,7 +2,8 @@ Class {
 	#name : 'CGEnemyDefeatEvent',
 	#superclass : 'CGGameplayEvent',
 	#instVars : [
-		'nearbyEnemies'
+		'nearbyEnemies',
+		'defeatFacts'
 	],
 	#category : 'BVC-Gear-Model-Gameplay',
 	#package : 'BVC-Gear-Model',
@@ -29,6 +30,15 @@ CGEnemyDefeatEvent class >> confirmed: anEnemy at: aTime nearby: observations ca
 		cause: anEffect) initializeNearbyEnemies: observations
 ]
 
+{ #category : 'instance creation' }
+CGEnemyDefeatEvent class >> confirmed: anEnemy at: aTime nearby: observations facts: someFacts cause: anEffect [
+	^ (self
+		confirmed: anEnemy
+		at: aTime
+		nearby: observations
+		cause: anEffect) initializeDefeatFacts: someFacts
+]
+
 { #category : 'accessing' }
 CGEnemyDefeatEvent >> confirmationTarget [
 	^ self target
@@ -37,6 +47,28 @@ CGEnemyDefeatEvent >> confirmationTarget [
 { #category : 'accessing' }
 CGEnemyDefeatEvent >> defeatedEnemy [
 	^ self target
+]
+
+{ #category : 'accessing' }
+CGEnemyDefeatEvent >> factAt: aName [
+	^ defeatFacts ifNotNil: [ defeatFacts at: aName ifAbsent: [ nil ] ]
+]
+
+{ #category : 'initialization' }
+CGEnemyDefeatEvent >> initializeDefeatFacts: someFacts [
+	defeatFacts
+		ifNotNil: [ self error: 'The confirmed defeat already has its facts' ].
+	defeatFacts := Dictionary new.
+	someFacts
+		do: [ :entry | 
+			| name value |
+			name := entry key.
+			value := entry value.
+			(defeatFacts includesKey: name)
+				ifTrue: [ self error: 'Duplicate confirmed defeat fact' ].
+			self validateDefeatFact: name value: value.
+			defeatFacts at: name put: value ].
+	^ self
 ]
 
 { #category : 'initialization' }
@@ -48,6 +80,19 @@ CGEnemyDefeatEvent >> initializeNearbyEnemies: observations [
 ]
 
 { #category : 'accessing' }
+CGEnemyDefeatEvent >> isWearerHeadshotDefeatIn: aBuild [
+	^ (self factAt: #wearerDefeat) == true and: [ self wasHeadshot ]
+]
+
+{ #category : 'accessing' }
 CGEnemyDefeatEvent >> nearbyEnemiesOf: anActor [
 	^ nearbyEnemies ifNotNil: [ nearbyEnemies distancesFrom: anActor ]
+]
+
+{ #category : 'initialization' }
+CGEnemyDefeatEvent >> validateDefeatFact: aName value: aValue [
+	(aName == #combatMode and: [ #(pve pvp) includes: aValue ]) ifTrue: [ ^ self ].
+	((#(headshot wearerDefeat) includes: aName)
+		and: [ #(true false) includes: aValue ]) ifTrue: [ ^ self ].
+	self error: 'Invalid confirmed defeat fact'
 ]

@@ -112,6 +112,11 @@ CGWeaponShotEvent >> validateShotFact: aName value: aValue [
 			aValue <= 0
 				ifTrue: [ self error: 'A scoped shot needs positive magnification' ].
 			^ self ].
+	aName == #chargedDamageFraction
+		ifTrue: [ CGAttributeValue validateMagnitude: aValue.
+			(aValue between: 0 and: 1)
+				ifFalse: [ self error: 'Expected charged damage fraction between zero and one' ].
+			^ self ].
 	aName == #triggerEdge
 		ifTrue: [ (#(pull release) includes: aValue)
 				ifFalse: [ self error: 'Expected a confirmed trigger pull or release' ].

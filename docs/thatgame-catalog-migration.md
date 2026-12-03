@@ -1711,3 +1711,47 @@ refresh cadence open.
 
 All seven Exotic Rifle detail rows now have definitions,
 their fixed talents, and the documented factory fittings.
+
+## Exotic Marksman Rifles
+
+| Definition | Weapons Named + Exotics | Weapons | Talent | Locked effects |
+| --- | --- | --- | --- | --- |
+| Sacrum Imperium | C164, E163 and F163 | C243 | The Trap | 20% Headshot Damage on the optic, 10% Headshot Damage on the magazine, 20% Optimal Range, 20% Stability |
+| Dread Edict | C166, E165 and F165 | C256 | Full Stop | 40% Headshot Damage, 15% Weapon Handling, 10% Critical Hit Chance, 10% Stability |
+| Nemesis | C168, E167 and F167 | C276 | Electromagnetic Accelerator | 45% Headshot Damage, 10% Reload Speed, 5% Critical Hit Damage, 5% Weapon Handling |
+
+The weapon rows give these marksman rifles zero fixed Headshot
+Damage. They inherit the marksman Headshot Damage roll and add
+the documented locked fitting values.
+
+The Trap accepts one uninterrupted confirmed scoped crosshair
+second per enemy and keeps up to ten live tags. Defeat clears a
+target's tag. A tagged headshot defeat by the wearer, including
+with another weapon, starts a 30-second cooldown and applies
+Burn and a Movement Speed amplifier to the other tagged
+enemies for ten seconds. The workbook's 50% in PvE and 20%
+in PvP are interpreted as remaining Movement Speed. Burn uses
+the host's normal damage rules. A wearer headshot defeat
+during cooldown cuts ten seconds, with a floor at the confirmed
+event time. A later defeat at that same timestamp can trigger.
+Surviving tags stay through cooldown. The catalog permits
+triggering while Sacrum Imperium remains equipped and keeps
+existing marks available for defeat cleanup after unequipping.
+The source leaves tag lifetime and movement composition open.
+
+Dread Edict grants one stack per enemy hit or two per headshot,
+up to 20. Weapon Damage adds within its calculation group and
+Headshot Damage adds directly. Both bonuses are recorded before
+the shot earns any subsequent stacks. A confirmed headshot
+defeat refills the vacant rounds using the observed magazine
+capacity or the fitted capacity. It preserves the stacks and
+issues no reload armor. A confirmed reload spends all stacks for
+5% of maximum armor each, lasting ten seconds. Stacks survive a
+swap. The host settles ammo reserves and armor limits.
+
+Nemesis records a charge start and spends it on a confirmed
+trigger release. Reloading, swapping away or cancelling clears
+the pending charge. The supplied resolved fraction applies
+from 0% through 100% of Weapon Damage, with both endpoints
+inclusive. The workbook leaves the duration and charge curve
+open, so the confirmed shot carries the resolved fraction.
