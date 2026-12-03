@@ -1429,8 +1429,10 @@ fixed talents and the documented locked attachments.
 | --- | --- | --- | --- | --- |
 | Bullet King | C117, E116 and J116 | C97 | Bullet Hell | Mag of Holding, 15% Critical Hit Chance, 20% Stability |
 | Big Alejandro | C118 and E118 | C105 | Cover Shooter | Source specifies no factory attachments |
+| Bluescreen | C121, E120 and F120 | C65 | Disruptor Rounds | 20% Reload Speed, 15% Weapon Handling, 20% Rate of Fire, 10% Stability |
 | Iron Lung | C123 and E122 | C94 | Ardent | 10% Critical Hit Damage on each of two fittings, 35 magazine rounds |
 | Pakhan | C124 and E124 | C104 | Pakhan | 15% Weapon Damage Bonus, 20 magazine rounds, 15% Critical Hit Chance, 10% Reload Speed |
+| Pestilence | C127, E126, F126 and J126 | C80 | Plague of the Outcasts | 10% Rate of Fire, 10% Accuracy, 10% Stability |
 
 Bullet King fires from reserves. The workbook's 100-round figure is
 retained as a base stat. Mag of Holding has no numeric bonus. Every
@@ -1458,3 +1460,32 @@ next confirmed magazine load, based on 75% of the unfitted 40-round
 capacity. With the locked magazine and no other modifiers, the
 ordinary capacity is 60 and a stacked load has a capacity of 90 to
 180. The host applies that capacity and handles reserve accounting.
+
+Bluescreen gains charge on confirmed enemy hits, up to 50. A
+non-shield gadget deployment or the defeat of an already marked
+enemy discharges its charge. A fatal hit still adds one stack. It
+triggers the defeat discharge only when the target already had a
+mark. A discharge consumes charge and leaves surviving marks
+intact. The source gives the discharged statuses a five-second
+duration and leaves mark duration unspecified. The host reports
+expiry of a specific mark, so an earlier expiry leaves its refresh
+active. At 50 stacks, the host provides the hostile neighbours
+within each marked target's area. The rule selects those within
+10 metres, deduplicates them, and excludes the defeated actor.
+Existing marks and charge remain live through unequipping.
+
+Pestilence snapshots the Weapon Damage reported for each eligible
+hit. Each target can hold 50 stacks, with ten seconds of damage
+per stack. A defeat from any source can trigger the transfer. A
+confirmed hit that also defeats the target can transfer its own
+new stack. The catalog uses the first eligible enemy within
+25 metres from the host's ordered candidates. The recipient keeps
+its own active stacks first and receives as many source stacks as
+fit, in application order. Transferred stacks preserve their
+original damage and expiry, including after unequipping. The
+profile integrates damage over confirmed time with the host
+choosing when to apply it. Plague damage uses its own effect and
+stays outside Eclipse Protocol's status spreading.
+
+All six Exotic Light Machine Gun detail rows have a definition,
+its fixed talent, and the documented factory fittings.

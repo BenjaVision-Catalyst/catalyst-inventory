@@ -72,6 +72,23 @@ CGTGExoticLightMachineGunTalents >> coverShooterRule [
 							scope: CGStatScope equippedItem} ]
 ]
 
+{ #category : 'definitions' }
+CGTGExoticLightMachineGunTalents >> disruptorRounds [
+	<talentDefinition>
+	^ CGTalentSpec new
+		label: 'Disruptor Rounds';
+		comment: 'Enemy hits mark the target and add a stack, up to 50. Deploying a non-shield gadget or a marked enemy dying discharges the stacks. Pulse at 1–10 stacks, add Disrupt at 11–25, and add Disorient at 26–50, each for 5 seconds. At 50 stacks the effects also reach hostiles within 10 metres of marked enemies.';
+		scope: 'Equipped weapon';
+		addGameplayRule: #disruptorRoundsRule;
+		yourself
+]
+
+{ #category : 'definitions' }
+CGTGExoticLightMachineGunTalents >> disruptorRoundsRule [
+	<gameplayRuleSpec>
+	^ CGGameplayRuleSpec references: #() build: [ CGTGDisruptorRoundsRule new ]
+]
+
 { #category : 'gameplay rules' }
 CGTGExoticLightMachineGunTalents >> pakhanRule [
 	<gameplayRuleSpec>
@@ -92,4 +109,21 @@ CGTGExoticLightMachineGunTalents >> pakhanTalent [
 		scope: 'Equipped weapon';
 		addGameplayRule: #pakhanRule;
 		yourself
+]
+
+{ #category : 'definitions' }
+CGTGExoticLightMachineGunTalents >> plagueOfTheOutcasts [
+	<talentDefinition>
+	^ CGTalentSpec new
+		label: 'Plague of the Outcasts';
+		comment: 'Enemy hits apply a debuff that deals 100% Weapon Damage over 10 seconds, up to 50 stacks per target. On the target’s death, active stacks transfer to an eligible enemy within 25 metres.';
+		scope: 'Equipped weapon';
+		addGameplayRule: #plagueOfTheOutcastsRule;
+		yourself
+]
+
+{ #category : 'definitions' }
+CGTGExoticLightMachineGunTalents >> plagueOfTheOutcastsRule [
+	<gameplayRuleSpec>
+	^ CGGameplayRuleSpec references: #() build: [ CGTGPlagueOfTheOutcastsRule new ]
 ]

@@ -63,9 +63,20 @@ CGGameplayEvent >> confirmationTarget [
 	^ self source
 ]
 
+{ #category : 'gameplay observations' }
+CGGameplayEvent >> defeatedEnemy [
+	^ nil
+]
+
 { #category : 'facts' }
 CGGameplayEvent >> factAt: aName [
 	^ nil
+]
+
+{ #category : 'gameplay observations' }
+CGGameplayEvent >> hitEnemy [
+	^ self kind == #weaponHit
+		and: [ self target notNil and: [ (self factAt: #targetIsEnemy) ~~ false ] ]
 ]
 
 { #category : 'initialization' }
@@ -119,6 +130,11 @@ CGGameplayEvent >> kindDescription [
 { #category : 'weapon events' }
 CGGameplayEvent >> missedFromCover [
 	^ false
+]
+
+{ #category : 'gameplay observations' }
+CGGameplayEvent >> nearbyEnemiesOf: anActor [
+	^ nil
 ]
 
 { #category : 'weapon events' }

@@ -23,6 +23,33 @@ CGTGExoticLightMachineGuns >> bigAlejandro [
 		yourself
 ]
 
+{ #category : 'definitions' }
+CGTGExoticLightMachineGuns >> bluescreen [
+	<itemDefinition>
+	^ (self exoticWeaponOfType: #lightMachineGun)
+		label: 'Bluescreen';
+		comment: 'An Exotic LMG that marks targets for a gadget-triggered discharge.';
+		addFixed: #weaponDamage magnitude: 62361;
+		addFixed: #rateOfFire magnitude: 720;
+		addFixed: #magazineCapacity magnitude: 200;
+		addFixed: #reloadTime magnitude: 2.22;
+		addFixed: #optimalRange magnitude: 40;
+		addTalent: #disruptorRounds;
+		addFactorySocket: 'Fixed Optic'
+			interface: #fixedOptic
+			mod: #bluescreenFactoryOptic;
+		addFactorySocket: 'Fixed Magazine'
+			interface: #fixedMagazine
+			mod: #bluescreenFactoryMagazine;
+		addFactorySocket: 'Fixed Muzzle'
+			interface: #fixedMuzzle
+			mod: #bluescreenFactoryMuzzle;
+		addFactorySocket: 'Fixed Underbarrel'
+			interface: #fixedUnderbarrel
+			mod: #bluescreenFactoryUnderbarrel;
+		yourself
+]
+
 { #category : 'weapons' }
 CGTGExoticLightMachineGuns >> bulletKing [
 	<itemDefinition>
@@ -95,5 +122,29 @@ CGTGExoticLightMachineGuns >> pakhan [
 		addFactorySocket: 'Fixed Underbarrel'
 			interface: #fixedUnderbarrel
 			mod: #pakhanFactoryUnderbarrel;
+		yourself
+]
+
+{ #category : 'definitions' }
+CGTGExoticLightMachineGuns >> pestilence [
+	<itemDefinition>
+	^ (self exoticWeaponOfType: #lightMachineGun)
+		label: 'Pestilence';
+		comment: 'An Exotic LMG whose hits deal lingering damage that can transfer when a target dies.';
+		addFixed: #weaponDamage magnitude: 48300;
+		addFixed: #rateOfFire magnitude: 935;
+		addFixed: #magazineCapacity magnitude: 100;
+		addFixed: #reloadTime magnitude: 4.54;
+		addFixed: #optimalRange magnitude: 35;
+		addTalent: #plagueOfTheOutcasts;
+		addFactorySocket: 'Fixed Magazine'
+			interface: #fixedMagazine
+			mod: #pestilenceFactoryMagazine;
+		addFactorySocket: 'Fixed Muzzle'
+			interface: #fixedMuzzle
+			mod: #pestilenceFactoryMuzzle;
+		addFactorySocket: 'Fixed Underbarrel'
+			interface: #fixedUnderbarrel
+			mod: #pestilenceFactoryUnderbarrel;
 		yourself
 ]

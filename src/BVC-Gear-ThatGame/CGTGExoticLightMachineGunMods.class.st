@@ -8,6 +8,46 @@ Class {
 	#package : 'BVC-Gear-ThatGame'
 }
 
+{ #category : 'definitions' }
+CGTGExoticLightMachineGunMods >> bluescreenFactoryMagazine [
+	<modDefinition>
+	^ (self factoryAttachmentOfType: #fixedMagazineType)
+		label: 'Bluescreen Factory Magazine';
+		addFixed: #weaponHandling magnitude: 0.15;
+		addGameplayRule: #attachmentWeaponHandlingRule;
+		yourself
+]
+
+{ #category : 'definitions' }
+CGTGExoticLightMachineGunMods >> bluescreenFactoryMuzzle [
+	<modDefinition>
+	^ (self factoryAttachmentOfType: #fixedMuzzleType)
+		label: 'Bluescreen Factory Muzzle';
+		addFixed: #rateOfFireBonus magnitude: 0.2;
+		addGameplayRule: #attachmentRateOfFireRule;
+		yourself
+]
+
+{ #category : 'definitions' }
+CGTGExoticLightMachineGunMods >> bluescreenFactoryOptic [
+	<modDefinition>
+	^ (self factoryAttachmentOfType: #fixedOpticType)
+		label: 'Bluescreen Factory Optic';
+		addFixed: #reloadSpeed magnitude: 0.2;
+		addGameplayRule: #attachmentReloadSpeedRule;
+		yourself
+]
+
+{ #category : 'definitions' }
+CGTGExoticLightMachineGunMods >> bluescreenFactoryUnderbarrel [
+	<modDefinition>
+	^ (self factoryAttachmentOfType: #fixedUnderbarrelType)
+		label: 'Bluescreen Factory Underbarrel';
+		addFixed: #stability magnitude: 0.1;
+		addGameplayRule: #attachmentStabilityRule;
+		yourself
+]
+
 { #category : 'factory attachments' }
 CGTGExoticLightMachineGunMods >> bulletKingFactoryMagazine [
 	<modDefinition>
@@ -103,5 +143,35 @@ CGTGExoticLightMachineGunMods >> pakhanFactoryUnderbarrel [
 		label: 'Pakhan Factory Underbarrel';
 		addFixed: #reloadSpeed magnitude: 0.1;
 		addGameplayRule: #attachmentReloadSpeedRule;
+		yourself
+]
+
+{ #category : 'definitions' }
+CGTGExoticLightMachineGunMods >> pestilenceFactoryMagazine [
+	<modDefinition>
+	^ (self factoryAttachmentOfType: #fixedMagazineType)
+		label: 'Pestilence Factory Magazine';
+		addFixed: #rateOfFireBonus magnitude: 0.1;
+		addGameplayRule: #attachmentRateOfFireRule;
+		yourself
+]
+
+{ #category : 'definitions' }
+CGTGExoticLightMachineGunMods >> pestilenceFactoryMuzzle [
+	<modDefinition>
+	^ (self factoryAttachmentOfType: #fixedMuzzleType)
+		label: 'Pestilence Factory Muzzle';
+		addFixed: #accuracy magnitude: 0.1;
+		addGameplayRule: #attachmentAccuracyRule;
+		yourself
+]
+
+{ #category : 'definitions' }
+CGTGExoticLightMachineGunMods >> pestilenceFactoryUnderbarrel [
+	<modDefinition>
+	^ (self factoryAttachmentOfType: #fixedUnderbarrelType)
+		label: 'Pestilence Factory Underbarrel';
+		addFixed: #stability magnitude: 0.1;
+		addGameplayRule: #attachmentStabilityRule;
 		yourself
 ]

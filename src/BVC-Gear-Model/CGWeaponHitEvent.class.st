@@ -37,6 +37,13 @@ CGWeaponHitEvent class >> confirmedFrom: aWeapon target: aTarget at: aTime facts
 		cause: anEffect) initializeFacts: someFacts
 ]
 
+{ #category : 'gameplay observations' }
+CGWeaponHitEvent >> defeatedEnemy [
+	(self hitEnemy and: [ (self factAt: #defeatedTarget) == true ])
+		ifTrue: [ ^ self target ].
+	^ nil
+]
+
 { #category : 'facts' }
 CGWeaponHitEvent >> factAt: aName [
 	| value |
@@ -70,6 +77,16 @@ CGWeaponHitEvent >> isDistanceListFact: aName [
 	^ #(allyDistances nearbyEnemies) includes: aName
 ]
 
+{ #category : 'gameplay observations' }
+CGWeaponHitEvent >> nearbyEnemiesOf: anActor [
+	| groups nearby |
+	groups := self factAt: #nearbyByTarget.
+	nearby := groups ifNotNil: [ groups distancesFrom: anActor ].
+	nearby ifNotNil: [ ^ nearby ].
+	anActor == self target ifTrue: [ ^ self factAt: #nearbyEnemies ].
+	^ nil
+]
+
 { #category : 'private - facts' }
 CGWeaponHitEvent >> snapshotDistances: someDistances [
 	^ someDistances asArray collect: [ :entry | entry key -> entry value ]
@@ -99,7 +116,7 @@ CGWeaponHitEvent >> validateFact: aName value: aValue [
 		ifTrue: [ (#(head body leg) includes: aValue)
 				ifFalse: [ self error: 'Expected a head, body or leg hit zone' ].
 			^ self ].
-	aName == #damage
+	(#(damage weaponDamage) includes: aName)
 		ifTrue: [ CGAttributeValue validateMagnitude: aValue.
 			aValue < 0 ifTrue: [ self error: 'Damage must be nonnegative' ].
 			^ self ].
@@ -115,6 +132,10 @@ CGWeaponHitEvent >> validateFact: aName value: aValue [
 	aName == #gadgetTierBeforeDefeat
 		ifTrue: [ (aValue isInteger and: [ aValue between: 0 and: 6 ])
 				ifFalse: [ self error: 'Expected a gadget tier from zero through six' ].
+			^ self ].
+	aName == #nearbyByTarget
+		ifTrue: [ (aValue respondsTo: #distancesFrom:)
+				ifFalse: [ self error: 'Expected confirmed enemy distances' ].
 			^ self ].
 	aName == #attacker
 		ifTrue: [ aValue ifNil: [ self error: 'Expected the attacking actor' ].

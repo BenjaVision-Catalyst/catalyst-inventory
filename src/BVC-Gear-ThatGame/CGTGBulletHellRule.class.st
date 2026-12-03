@@ -10,9 +10,7 @@ Class {
 
 { #category : 'testing' }
 CGTGBulletHellRule >> countsHit: anEvent from: aWeapon [
-	^ anEvent kind == #weaponHit
-		and: [ anEvent source == aWeapon
-				and: [ anEvent target notNil and: [ (anEvent factAt: #targetIsEnemy) ~~ false ] ] ]
+	^ anEvent source == aWeapon and: [ anEvent hitEnemy ]
 ]
 
 { #category : 'evaluation' }

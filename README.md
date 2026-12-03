@@ -358,6 +358,25 @@ bonus. Report Iron Lung cooling with `CGWeaponCoolingEvent` and set
 `#setLoadedMagazineCapacity` after a confirmed magazine load. Apply
 the requested capacity and confirm it with the issued effect as cause.
 
+Bluescreen issues a `#markDisruptedEnemy` effect for each mark or
+refresh. Confirm that effect when its mark expires. Supply the
+nearby hostiles for each marked enemy at full charge with
+`CGNearbyEnemies`. Send gadget activations with
+`CGGadgetDeployedEvent` and observed defeats with
+`CGEnemyDefeatEvent`. A defeated weapon hit may carry the same
+`#nearbyByTarget` observation. Apply the resulting `#applyStatus`
+effects for their `durationSeconds`.
+
+Supply Pestilence's snapshot of effective `#weaponDamage` on each
+confirmed enemy hit. Its `#setPlagueDamage` effects replace the
+damage profile for the carried weapon and target pair. Apply the
+old profile up to the replacement time, then sample the new
+profile with `damageFrom:to:` over confirmed intervals. An empty
+profile clears the damage. Confirm the change using the effect as
+its cause. On a defeat, provide eligible enemies in the desired
+transfer order. The rule selects the first within range and
+preserves the transferred stacks' remaining damage.
+
 `validationErrors` lists catalog issues, and `validate` raises with the
 complete list. ThatGame revalidates at publication before sealing the
 definitions and switching the server's active release. Record migration

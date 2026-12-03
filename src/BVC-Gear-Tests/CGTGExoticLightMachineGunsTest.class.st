@@ -13,6 +13,14 @@ Class {
 }
 
 { #category : 'private' }
+CGTGExoticLightMachineGunsTest >> gadgetOfTypeNamed: aLabel [
+	^ CGGadget new
+		type: (catalog named: aLabel among: catalog itemTypes);
+		cooldownDuration: 1;
+		newInstance
+]
+
+{ #category : 'private' }
 CGTGExoticLightMachineGunsTest >> generate: aName tier: aTier [
 	| item |
 	item := catalog named: aName among: catalog items.
@@ -32,6 +40,15 @@ CGTGExoticLightMachineGunsTest >> hitFrom: aWeapon facts: someFacts at: aTime [
 	^ CGWeaponHitEvent
 		confirmedFrom: aWeapon
 		target: #enemy
+		at: aTime
+		facts: someFacts
+]
+
+{ #category : 'private' }
+CGTGExoticLightMachineGunsTest >> hitFrom: aWeapon target: aTarget facts: someFacts at: aTime [
+	^ CGWeaponHitEvent
+		confirmedFrom: aWeapon
+		target: aTarget
 		at: aTime
 		facts: someFacts
 ]
@@ -244,6 +261,201 @@ CGTGExoticLightMachineGunsTest >> testCoverShooterSnapshotsPriorBonusAndRefreshe
 ]
 
 { #category : 'tests' }
+CGTGExoticLightMachineGunsTest >> testDisruptorCountsAFatalHitAndOnlyDischargesOnAnExistingMark [
+	| weapon gadget build effects |
+	weapon := self generate: 'Bluescreen' tier: CGItemTier exotic.
+	gadget := self gadgetOfTypeNamed: 'Turret'.
+	build := CGGearSet
+			equippedItems: {weapon.
+					gadget}
+			confirmedAt: 0.
+	9
+		timesRepeat: [ build
+				receiveConfirmedEvent: (self
+						hitFrom: weapon
+						facts: #()
+						at: 1) ].
+	self
+		assert: (build
+				receiveConfirmedEvent: (self
+						hitFrom: weapon
+						target: #unmarked
+						facts: {#defeatedTarget -> true}
+						at: 2)) isEmpty.
+	build
+		receiveConfirmedEvent: (self
+				hitFrom: weapon
+				target: #second
+				facts: #()
+				at: 3).
+	effects := build
+			receiveConfirmedEvent: (self
+					hitFrom: weapon
+					target: #second
+					facts: {#defeatedTarget -> true}
+					at: 4).
+	self assert: (effects collect: #target) asArray equals: #(#enemy #enemy).
+	self assert: (effects collect: #value) asArray equals: #(pulse disrupt).
+	self
+		assert: (build
+				receiveConfirmedEvent: (CGGadgetDeployedEvent
+						confirmedFor: gadget
+						at: 5
+						nearby: nil)) isEmpty
+]
+
+{ #category : 'tests' }
+CGTGExoticLightMachineGunsTest >> testDisruptorDischargesEachThresholdAndConsumesOnlyCharge [
+	| weapon gadget |
+	weapon := self generate: 'Bluescreen' tier: CGItemTier exotic.
+	gadget := self gadgetOfTypeNamed: 'Turret'.
+	#(1 10 11 25 26 49)
+		with: #(#(pulse) #(pulse) #(pulse disrupt) #(pulse disrupt) #(pulse disrupt disorient) #(pulse disrupt disorient))
+		do: [ :count :expected | 
+			| build effects |
+			build := CGGearSet
+					equippedItems: {weapon.
+							gadget}
+					confirmedAt: 0.
+			count
+				timesRepeat: [ build
+						receiveConfirmedEvent: (self
+								hitFrom: weapon
+								facts: #()
+								at: 1) ].
+			effects := build
+					receiveConfirmedEvent: (CGGadgetDeployedEvent
+							confirmedFor: gadget
+							at: 2
+							nearby: nil).
+			self assert: (effects collect: #value) asArray equals: expected.
+			self
+				assert: (build
+						receiveConfirmedEvent: (CGGadgetDeployedEvent
+								confirmedFor: gadget
+								at: 3
+								nearby: nil)) isEmpty.
+			build
+				receiveConfirmedEvent: (self
+						hitFrom: weapon
+						target: #second
+						facts: #()
+						at: 4).
+			effects := build
+					receiveConfirmedEvent: (CGGadgetDeployedEvent
+							confirmedFor: gadget
+							at: 5
+							nearby: nil).
+			self assert: (effects collect: #target) asArray equals: #(#enemy #second) ]
+]
+
+{ #category : 'tests' }
+CGTGExoticLightMachineGunsTest >> testDisruptorRefreshSurvivesAnOldExpiryAndTheShieldDoesNotDischarge [
+	| weapon shield turret build mark refreshed effects applied |
+	weapon := self generate: 'Bluescreen' tier: CGItemTier exotic.
+	shield := self gadgetOfTypeNamed: 'Shield'.
+	turret := self gadgetOfTypeNamed: 'Turret'.
+	build := CGGearSet
+			equippedItems: {weapon.
+					shield.
+					turret}
+			confirmedAt: 0.
+	mark := (build
+			receiveConfirmedEvent: (self
+					hitFrom: weapon
+					facts: #()
+					at: 1)) first.
+	refreshed := (build
+			receiveConfirmedEvent: (self
+					hitFrom: weapon
+					facts: #()
+					at: 2)) first.
+	self assert: mark kind equals: #markDisruptedEnemy.
+	self deny: mark value == refreshed value.
+	self assert: (build receiveConfirmedEvent: (mark confirmedAt: 3)) isEmpty.
+	self
+		assert: (build
+				receiveConfirmedEvent: (CGGadgetDeployedEvent
+						confirmedFor: shield
+						at: 4
+						nearby: nil)) isEmpty.
+	effects := build
+			receiveConfirmedEvent: (CGGadgetDeployedEvent
+					confirmedFor: turret
+					at: 5
+					nearby: nil).
+	self assert: effects size equals: 1.
+	self assert: effects first durationSeconds equals: 5.
+	self assert: effects first value equals: #pulse.
+	self assert: effects first target identicalTo: #enemy.
+	applied := CGStatusAppliedEvent
+			confirmed: #pulse
+			from: #wearer
+			target: #enemy
+			at: 5
+			cause: effects first.
+	self assert: (build receiveConfirmedEvent: applied) isEmpty.
+	self assert: (build receiveConfirmedEvent: (refreshed confirmedAt: 6)) isEmpty.
+	self
+		assert: (build
+				receiveConfirmedEvent: (CGEnemyDefeatEvent
+						confirmed: #enemy
+						at: 7
+						nearby: nil)) isEmpty
+]
+
+{ #category : 'tests' }
+CGTGExoticLightMachineGunsTest >> testFullDisruptorDischargeFromDefeatUsesEachMarkedArea [
+	| weapon build distances effects event |
+	weapon := self generate: 'Bluescreen' tier: CGItemTier exotic.
+	build := CGGearSet equippedItems: {weapon}.
+	51
+		timesRepeat: [ build
+				receiveConfirmedEvent: (self
+						hitFrom: weapon
+						facts: #()
+						at: 1) ].
+	build
+		receiveConfirmedEvent: (self
+				hitFrom: weapon
+				target: #stillMarked
+				facts: #()
+				at: 2).
+	event := CGEnemyDefeatEvent
+			confirmed: #enemy
+			at: 3
+			nearby: nil.
+	self should: [ build receiveConfirmedEvent: event ] raise: Error.
+	distances := CGNearbyEnemies
+			groups: {#enemy
+						-> {#edge -> 10.
+								#outside -> 10.001}.
+					#stillMarked
+						-> {#edge -> 2.
+								#enemy -> 1}}.
+	event := CGEnemyDefeatEvent
+			confirmed: #enemy
+			at: 3
+			nearby: distances.
+	effects := build receiveConfirmedEvent: event.
+	self
+		assert: (effects collect: #target) asArray
+		equals: #(#stillMarked #stillMarked #stillMarked #edge #edge #edge).
+	self
+		assert: (effects collect: #value) asArray
+		equals: #(pulse disrupt disorient pulse disrupt disorient).
+	self
+		assert: (effects
+				allSatisfy: [ :effect | effect event == event and: [ effect durationSeconds = 5 ] ]).
+	self
+		assert: (build
+				receiveConfirmedEvent: (CGEnemyDefeatEvent
+						confirmed: #stillMarked
+						at: 4
+						nearby: nil)) isEmpty
+]
+
+{ #category : 'tests' }
 CGTGExoticLightMachineGunsTest >> testPakhanCapsStoredDefeatsAndSpendsThemOnTheNextMagazineLoad [
 	| weapon build rule context effect |
 	weapon := self generate: 'Pakhan' tier: CGItemTier exotic.
@@ -288,4 +500,134 @@ CGTGExoticLightMachineGunsTest >> testPakhanCapsStoredDefeatsAndSpendsThemOnTheN
 					capacity: 60
 					at: 5)) first.
 	self assert: effect value equals: 90
+]
+
+{ #category : 'tests' }
+CGTGExoticLightMachineGunsTest >> testPestilenceKeepsExistingStacksAndTransfersOnlyTheAvailableCapacity [
+	| weapon build effects nearby transferred |
+	weapon := self generate: 'Pestilence' tier: CGItemTier exotic.
+	build := CGGearSet equippedItems: {weapon}.
+	49
+		timesRepeat: [ build
+				receiveConfirmedEvent: (self
+						hitFrom: weapon
+						target: #full
+						facts: {#weaponDamage -> 10}
+						at: 1) ].
+	build
+		receiveConfirmedEvent: (self
+				hitFrom: weapon
+				facts: {#weaponDamage -> 20}
+				at: 2).
+	build
+		receiveConfirmedEvent: (self
+				hitFrom: weapon
+				facts: {#weaponDamage -> 100}
+				at: 2).
+	nearby := CGNearbyEnemies
+			groups: {#enemy
+						-> {#full -> 15.
+								#other -> 20}}.
+	effects := build
+			receiveConfirmedEvent: (CGEnemyDefeatEvent
+					confirmed: #enemy
+					at: 3
+					nearby: nearby).
+	self assert: (effects collect: #target) asArray equals: #(#enemy #full).
+	transferred := effects second value.
+	self assert: transferred stackCount equals: 50.
+	self assert: (transferred damagePerSecondAt: 3) equals: 51.
+	self assert: (transferred damageFrom: 3 to: 12) equals: 410.
+	self
+		assert: (build
+				receiveConfirmedEvent: (self
+						hitFrom: weapon
+						target: #full
+						facts: {#weaponDamage -> 200}
+						at: 4)) isEmpty.
+	nearby := CGNearbyEnemies groups: {#full -> {#other -> 25.001}}.
+	effects := build
+			receiveConfirmedEvent: (CGEnemyDefeatEvent
+					confirmed: #full
+					at: 5
+					nearby: nearby).
+	self assert: effects size equals: 1.
+	self assert: effects first value isEmpty
+]
+
+{ #category : 'tests' }
+CGTGExoticLightMachineGunsTest >> testPestilenceLethalHitCanTransferItsNewStack [
+	| weapon build effects facts |
+	weapon := self generate: 'Pestilence' tier: CGItemTier exotic.
+	build := CGGearSet equippedItems: {weapon}.
+	self
+		should: [ build
+				receiveConfirmedEvent: (self
+						hitFrom: weapon
+						facts: #()
+						at: 1) ]
+		raise: Error.
+	facts := {#weaponDamage -> 90.
+			#defeatedTarget -> true.
+			#nearbyEnemies -> {#other -> 6}}.
+	effects := build
+			receiveConfirmedEvent: (self
+					hitFrom: weapon
+					facts: facts
+					at: 1).
+	self assert: effects size equals: 1.
+	self assert: effects first target identicalTo: #other.
+	self assert: (effects first value damageFrom: 1 to: 11) equals: 90
+]
+
+{ #category : 'tests' }
+CGTGExoticLightMachineGunsTest >> testPestilenceTransfersTheRemainingDamageWhenAnotherSourceDefeatsTheTarget [
+	| weapon build original refreshed effects replacement defeated choices |
+	weapon := self generate: 'Pestilence' tier: CGItemTier exotic.
+	build := CGGearSet equippedItems: {weapon}.
+	original := (build
+			receiveConfirmedEvent: (self
+					hitFrom: weapon
+					facts: {#weaponDamage -> 100}
+					at: 1)) first.
+	self assert: (original value damageFrom: 1 to: 11) equals: 100.
+	refreshed := (build
+			receiveConfirmedEvent: (self
+					hitFrom: weapon
+					facts: {#weaponDamage -> 80}
+					at: 3)) first.
+	self assert: refreshed value stackCount equals: 2.
+	self assert: (refreshed value damageFrom: 3 to: 13) equals: 160.
+	self assert: (build receiveConfirmedEvent: (refreshed confirmedAt: 3)) isEmpty.
+	self
+		assert: (build
+				receiveConfirmedEvent: (CGStatusAppliedEvent
+						confirmed: #burn
+						from: #eclipse
+						target: #other
+						at: 4)) isEmpty.
+	build equippedItems: #() confirmedAt: 4.
+	choices := CGNearbyEnemies
+			groups: {#enemy
+						-> {#far -> 25.1.
+								#recipient -> 25}}.
+	defeated := CGEnemyDefeatEvent
+			confirmed: #enemy
+			at: 6
+			nearby: choices.
+	effects := build receiveConfirmedEvent: defeated.
+	self assert: (effects collect: #target) asArray equals: #(#enemy #recipient).
+	self assert: effects first value isEmpty.
+	replacement := effects second.
+	self assert: replacement event identicalTo: defeated.
+	self assert: replacement origin identicalTo: weapon.
+	self assert: (replacement value damagePerSecondAt: 5) equals: 0.
+	self assert: (replacement value damagePerSecondAt: 6) equals: 18.
+	self assert: (replacement value damagePerSecondAt: 11) equals: 8.
+	self assert: (replacement value damagePerSecondAt: 13) equals: 0.
+	self assert: (replacement value damageFrom: 3 to: 20) equals: 106.
+	self assert: (build receiveConfirmedTimeTickAt: 13) isEmpty.
+	self
+		assert: (build ruleStateFor: weapon talents first gameplayRules first origin: weapon)
+				isNil
 ]

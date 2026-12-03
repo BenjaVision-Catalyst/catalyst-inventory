@@ -11,11 +11,21 @@ Class {
 		'confirmationKind',
 		'event',
 		'origin',
-		'rule'
+		'rule',
+		'durationSeconds'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
 }
+
+{ #category : 'instance creation' }
+CGGameplayEffect class >> applyStatus: aStatus to: aTarget forSeconds: aDuration [
+	^ (self
+		kind: #applyStatus
+		target: aTarget
+		value: aStatus
+		confirms: #statusApplied) initializeDurationSeconds: aDuration
+]
 
 { #category : 'instance creation' }
 CGGameplayEffect class >> kind: aKind target: aTarget value: aValue [
@@ -106,6 +116,11 @@ CGGameplayEffect >> confirmedAt: aTime [
 ]
 
 { #category : 'accessing' }
+CGGameplayEffect >> durationSeconds [
+	^ durationSeconds
+]
+
+{ #category : 'accessing' }
 CGGameplayEffect >> event [
 	^ event
 ]
@@ -120,6 +135,15 @@ CGGameplayEffect >> eventDescription [
 		priority: 40;
 		beReadOnly;
 		yourself
+]
+
+{ #category : 'initialization' }
+CGGameplayEffect >> initializeDurationSeconds: aDuration [
+	CGAttributeValue validateMagnitude: aDuration.
+	(durationSeconds notNil or: [ aDuration <= 0 ])
+		ifTrue: [ self error: 'Expected a positive effect duration' ].
+	durationSeconds := aDuration.
+	^ self
 ]
 
 { #category : 'initialization' }

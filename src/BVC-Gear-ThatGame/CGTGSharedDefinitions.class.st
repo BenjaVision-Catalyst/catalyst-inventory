@@ -356,7 +356,7 @@ CGTGSharedDefinitions >> sharpshooter [
 CGTGSharedDefinitions >> shield [
 	<itemTypeDefinition>
 	^ CGItemTypeSpec new
-		typeClass: CGGadgetType;
+		typeClass: CGShieldType;
 		label: 'Shield';
 		yourself
 ]
