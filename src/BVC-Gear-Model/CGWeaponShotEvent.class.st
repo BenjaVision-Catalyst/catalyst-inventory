@@ -34,6 +34,18 @@ CGWeaponShotEvent class >> confirmedFrom: aWeapon target: aTarget hit: didHit in
 		facts: someFacts
 ]
 
+{ #category : 'gameplay' }
+CGWeaponShotEvent >> encounterEffectsIn: aBuild [
+	| ammo |
+	ammo := self factAt: #hollowPointAmmo.
+	(ammo notNil
+		and: [ self shotHitEnemy
+				and: [ (aBuild includesEquippedWeapon: self source)
+						and: [ ammo permitsCombatMode: (aBuild combatModeForEvent: self) ] ] ])
+		ifFalse: [ ^ #() ].
+	^ ammo damageEffectsFor: self
+]
+
 { #category : 'facts' }
 CGWeaponShotEvent >> factAt: aName [
 	^ shotFacts ifNotNil: [ :facts | facts at: aName ifAbsent: [ nil ] ]
@@ -112,6 +124,8 @@ CGWeaponShotEvent >> validatePelletCounts: someFacts [
 
 { #category : 'validation' }
 CGWeaponShotEvent >> validateShotFact: aName value: aValue [
+	(aName == #hollowPointAmmo and: [ aValue class == CGHollowPointAmmo ])
+		ifTrue: [ ^ self ].
 	aName == #scopeMagnification
 		ifTrue: [ CGAttributeValue validateMagnitude: aValue.
 			aValue <= 0

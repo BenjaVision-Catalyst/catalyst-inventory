@@ -52,6 +52,24 @@ CGTGAttributes >> armourOnKill [
 		yourself
 ]
 
+{ #category : 'catalog building' }
+CGTGAttributes >> bleedDamage [
+	<attributeDefinition>
+	^ CGAttribute new
+		label: 'Bleed Damage';
+		unit: #points;
+		yourself
+]
+
+{ #category : 'catalog building' }
+CGTGAttributes >> bleedDuration [
+	<attributeDefinition>
+	^ CGAttribute new
+		label: 'Bleed Duration';
+		unit: #seconds;
+		yourself
+]
+
 { #category : 'attributes' }
 CGTGAttributes >> burnResistance [
 	<attributeDefinition>

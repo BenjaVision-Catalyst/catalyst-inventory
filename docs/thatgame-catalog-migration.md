@@ -3318,3 +3318,31 @@ enemy struck. Shared damage is a separate causal effect. Its
 confirmed defeat can award one stack for an active mark. It does
 not trigger further transfers. Combat end clears marks and stacks.
 The workbook's LZ and DZ availability remains a loot migration input.
+
+
+### Ongoing Directive
+
+`Gearsets!B35:I35` and `Gearsets!A36` define the five supported
+pieces with the Weapon Damage core and one basic minor. The mask,
+vest and backpack have gear mod sockets. Two pieces add 15% Status
+Effects and three add 30% Reload Speed.
+
+Rules of Engagement marks a status-affected enemy for ten seconds
+from the first confirmed hit. A weapon defeat of a marked enemy
+consumes the mark. A lethal hit on a status-affected enemy may
+place and consume the same mark. A later enemy-defeat event cannot
+grant ammunition again for the consumed mark. The wearer receives
+one fitted magazine of Hollow-Point Ammo for the firing weapon.
+Each ally receives half the confirmed capacity of their active
+weapon, rounded down to whole rounds. The wearer uses a confirmed
+capacity when supplied and the fitted stat calculation otherwise.
+
+Each confirmed Hollow-Point shot applies its granted damage
+profile and each confirmed hit issues Bleed. PvE amplification
+is 40%, or 60% for the wearer with Parabellum Rounds. PvP
+amplification is 20%, or 38% with the chest. Party grants use the
+base profile in either mode. Trauma Specialist modifies the
+wearer's Bleed Damage and Duration calculations. It adds 100%
+damage and 50% duration in PvE, and 50% damage and 20% duration in PvP.
+The workbook's LZ and DZ availability remains a loot migration input.
+[Ubisoft PvP balance tables, p. 10](https://canopy.ubisoft.com/AssetLink/6y3a4x17720a766i5au6t0ersea7lq66.pdf#page=10)

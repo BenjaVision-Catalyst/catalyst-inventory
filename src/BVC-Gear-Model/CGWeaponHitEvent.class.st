@@ -44,13 +44,23 @@ CGWeaponHitEvent >> defeatedEnemy [
 	^ nil
 ]
 
+{ #category : 'gameplay' }
+CGWeaponHitEvent >> encounterEffectsIn: aBuild [
+	| ammo |
+	ammo := self factAt: #hollowPointAmmo.
+	(ammo notNil
+		and: [ self hitEnemy
+				and: [ (aBuild includesEquippedWeapon: self source)
+						and: [ ammo permitsCombatMode: (aBuild combatModeForEvent: self) ] ] ])
+		ifFalse: [ ^ #() ].
+	^ ammo hitEffectsFor: self
+]
+
 { #category : 'facts' }
 CGWeaponHitEvent >> factAt: aName [
 	| value |
 	value := hitFacts ifNotNil: [ :facts | facts at: aName ifAbsent: [ nil ] ].
-	^ ((self isDistanceListFact: aName) and: [ value notNil ])
-		ifTrue: [ self snapshotDistances: value ]
-		ifFalse: [ value ]
+	^ value ifNotNil: [ self snapshotFact: aName value: value ]
 ]
 
 { #category : 'gameplay observations' }
@@ -69,11 +79,7 @@ CGWeaponHitEvent >> initializeFacts: someFacts [
 			value := entry value.
 			(hitFacts includesKey: name) ifTrue: [ self error: 'Duplicate hit fact' ].
 			self validateFact: name value: value.
-			hitFacts
-				at: name
-				put: ((self isDistanceListFact: name)
-						ifTrue: [ self snapshotDistances: value ]
-						ifFalse: [ value ]) ].
+			hitFacts at: name put: (self snapshotFact: name value: value) ].
 	^ self
 ]
 
@@ -108,6 +114,13 @@ CGWeaponHitEvent >> snapshotDistances: someDistances [
 	^ someDistances asArray collect: [ :entry | entry key -> entry value ]
 ]
 
+{ #category : 'accessing' }
+CGWeaponHitEvent >> snapshotFact: aName value: aValue [
+	aName == #partyWeaponLoadouts ifTrue: [ ^ aValue asArray copy ].
+	(self isDistanceListFact: aName) ifTrue: [ ^ self snapshotDistances: aValue ].
+	^ aValue
+]
+
 { #category : 'validation' }
 CGWeaponHitEvent >> validateDistances: someDistances [
 	| seen |
@@ -128,6 +141,10 @@ CGWeaponHitEvent >> validateDistances: someDistances [
 
 { #category : 'validation' }
 CGWeaponHitEvent >> validateFact: aName value: aValue [
+	(aName == #hollowPointAmmo and: [ aValue class == CGHollowPointAmmo ])
+		ifTrue: [ ^ self ].
+	aName == #partyWeaponLoadouts
+		ifTrue: [ ^ self validatePartyWeaponLoadouts: aValue ].
 	aName == #wearerArmor
 		ifTrue: [ aValue class == CGArmorSnapshot
 				ifFalse: [ self error: 'Expected confirmed wearer armor' ].
@@ -188,4 +205,15 @@ CGWeaponHitEvent >> validateFact: aName value: aValue [
 	((#(critical defeatedTarget targetArmored targetIsEnemy headshot targetStatusAffected targetPulsed inCover)
 		includes: aName) and: [ #(true false) includes: aValue ])
 		ifFalse: [ self error: 'Invalid confirmed hit fact' ]
+]
+
+{ #category : 'validation' }
+CGWeaponHitEvent >> validatePartyWeaponLoadouts: someLoadouts [
+	(someLoadouts isSequenceable
+		and: [ someLoadouts allSatisfy: [ :loadout | loadout class == CGPartyWeaponLoadout ] ])
+		ifFalse: [ self error: 'Expected an ordered list of confirmed party weapon loadouts' ].
+	((IdentitySet withAll: (someLoadouts collect: #actor)) size = someLoadouts size
+		and: [ (IdentitySet withAll: (someLoadouts collect: #weapon)) size
+				= someLoadouts size ])
+		ifFalse: [ self error: 'Expected distinct party actors and active weapons' ]
 ]

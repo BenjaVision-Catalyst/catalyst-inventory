@@ -88,6 +88,24 @@ CGTGGearStats >> armourStat [
 		caps: #()
 ]
 
+{ #category : 'catalog building' }
+CGTGGearStats >> bleedDamageStat [
+	<statRuleDefinition>
+	^ CGStatRuleSpec
+		attribute: #bleedDamage
+		groups: #()
+		caps: #()
+]
+
+{ #category : 'catalog building' }
+CGTGGearStats >> bleedDurationStat [
+	<statRuleDefinition>
+	^ CGStatRuleSpec
+		attribute: #bleedDuration
+		groups: #()
+		caps: #()
+]
+
 { #category : 'stat calculations' }
 CGTGGearStats >> damageToArmourStat [
 	<statRuleDefinition>
