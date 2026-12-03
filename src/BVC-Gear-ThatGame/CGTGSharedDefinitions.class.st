@@ -98,6 +98,42 @@ CGTGSharedDefinitions >> firewall [
 		yourself
 ]
 
+{ #category : 'socket interfaces' }
+CGTGSharedDefinitions >> fixedMagazine [
+	<socketInterfaceDefinition>
+	^ CGSocketInterface new
+		label: 'Fixed Magazine';
+		yourself
+]
+
+{ #category : 'modification types' }
+CGTGSharedDefinitions >> fixedMagazineType [
+	<itemTypeDefinition>
+	^ CGItemTypeSpec new
+		typeClass: CGModificationType;
+		label: 'Fixed Magazine Modification';
+		addSocketInterface: #fixedMagazine;
+		yourself
+]
+
+{ #category : 'socket interfaces' }
+CGTGSharedDefinitions >> fixedUnderbarrel [
+	<socketInterfaceDefinition>
+	^ CGSocketInterface new
+		label: 'Fixed Underbarrel';
+		yourself
+]
+
+{ #category : 'modification types' }
+CGTGSharedDefinitions >> fixedUnderbarrelType [
+	<itemTypeDefinition>
+	^ CGItemTypeSpec new
+		typeClass: CGModificationType;
+		label: 'Fixed Underbarrel Modification';
+		addSocketInterface: #fixedUnderbarrel;
+		yourself
+]
+
 { #category : 'stat calculation' }
 CGTGSharedDefinitions >> gadgetBonusGroup [
 	<calculationGroupDefinition>

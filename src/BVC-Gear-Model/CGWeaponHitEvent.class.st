@@ -90,6 +90,10 @@ CGWeaponHitEvent >> validateAllyDistances: someDistances [
 
 { #category : 'validation' }
 CGWeaponHitEvent >> validateFact: aName value: aValue [
+	aName == #hitZone
+		ifTrue: [ (#(head body leg) includes: aValue)
+				ifFalse: [ self error: 'Expected a head, body or leg hit zone' ].
+			^ self ].
 	aName == #damage
 		ifTrue: [ CGAttributeValue validateMagnitude: aValue.
 			aValue < 0 ifTrue: [ self error: 'Damage must be nonnegative' ].

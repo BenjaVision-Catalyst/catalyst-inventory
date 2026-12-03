@@ -12,7 +12,8 @@ Class {
 		'statusAffected',
 		'targetStatuses',
 		'headshot',
-		'targetArmourAndHealthFraction'
+		'targetArmourAndHealthFraction',
+		'gadgetTier'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
@@ -28,6 +29,18 @@ CGWeaponStatContext >> distanceMetres: aDistance [
 	CGAttributeValue validateMagnitude: aDistance.
 	aDistance < 0 ifTrue: [ self error: 'Target distance must be nonnegative' ].
 	distanceMetres := aDistance
+]
+
+{ #category : 'accessing' }
+CGWeaponStatContext >> gadgetTier [
+	^ gadgetTier
+]
+
+{ #category : 'accessing' }
+CGWeaponStatContext >> gadgetTier: aTier [
+	(aTier isInteger and: [ aTier between: 0 and: 6 ])
+		ifFalse: [ self error: 'Expected a gadget tier from zero through six' ].
+	gadgetTier := aTier
 ]
 
 { #category : 'accessing' }

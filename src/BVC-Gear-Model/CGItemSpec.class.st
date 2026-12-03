@@ -13,7 +13,8 @@ Class {
 		'allowedTiers',
 		'explicitTalentSlots',
 		'majorPresets',
-		'minorPreset'
+		'minorPreset',
+		'usesOwnAttributeSlots'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
@@ -123,6 +124,16 @@ CGItemSpec >> type [
 { #category : 'accessing' }
 CGItemSpec >> type: aValue [
 	type := aValue
+]
+
+{ #category : 'attributes' }
+CGItemSpec >> useOwnAttributeSlots [
+	usesOwnAttributeSlots := true
+]
+
+{ #category : 'attributes' }
+CGItemSpec >> usesOwnAttributeSlots [
+	^ usesOwnAttributeSlots == true
 ]
 
 { #category : 'talents' }

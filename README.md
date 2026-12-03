@@ -333,6 +333,11 @@ Calculate Quickstep's Movement Speed with `CGMovementStatContext`.
 Report whether another movement bonus is active. Gear applies Sport
 Mode while Quickstep is drawn and the supplied fact is false. The
 Kard's Gadget Tier contribution follows the same active handheld slots.
+Report `#hitZone` as `#head`, `#body`, or `#leg` for Chameleon and
+confirm combat exit with `#weaponLeftCombat`. St. Elmo's Engine returns
+`#loadShockAmmo` for a charged magazine load. Supply the actual hit
+damage and eligible ally recipients for Caduceus. Capacitor's weapon
+stat query takes the effective Gadget Tier on `CGWeaponStatContext`.
 
 `validationErrors` lists catalog issues, and `validate` raises with the
 complete list. ThatGame revalidates at publication before sealing the

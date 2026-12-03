@@ -1335,3 +1335,44 @@ their retained empty talent layouts.
 
 All 98 named-weapon detail rows are now in the catalog, along with
 Stack Broker and Adrestia from the statistics-only rows.
+
+## Exotic Assault Rifles
+
+The first four definitions use the Exotic tier, canonical fixed
+talents, and locked factory fittings. The named and base releases
+retain their existing type references and generation policies.
+
+| Definition | Weapons Named + Exotics | Weapons | Talent | Locked effects |
+| --- | --- | --- | --- | --- |
+| Chameleon | C101, E100:F100 | C62 | Adaptive Instincts | 15% Critical Hit Chance, 20 magazine rounds, 20% Accuracy, 10% Stability |
+| Caduceus (PTS) | C102, E102 and its exotic-mod note | C47 | Caduceus | 10% and 5% Critical Hit Chance from separate mounts, 20 magazine rounds, 5% Critical Hit Damage |
+| St. Elmo's Engine | C107, E106 and its exotic-mod note | C41 | Actum Est | 15% Critical Hit Damage, 30 magazine rounds, 15% Critical Hit Chance, 10% Weapon Handling |
+| Capacitor | C113, E112:F112 | C55 | Capacitance | 15% Critical Hit Chance, 11 magazine rounds, 20% Critical Hit Damage, 10% Weapon Handling |
+
+Capacitor's optic and muzzle use the reconciled Spearfall values from
+the workbook behavior audit. Its assault rifle definition uses its own
+attribute slots. The second major is Damage to Armour capped at 12%.
+The ordinary minor pool excludes that major and retains Health Damage.
+
+Chameleon's head, body and leg counters activate independent 45-second
+bonuses at 30, 65 and 20 hits. Hits during an active window leave it in
+place. A confirmed combat exit refreshes only the windows that are
+still active. The source retains the weapon's 50% innate Headshot Damage.
+
+Actum Est holds its charge at 100 hits. The next confirmed magazine
+load requests a full Shock Ammo fill and consumes the charge. A reload
+below 100 hits preserves the charge. A confirmed reload with unchanged
+round count leaves it armed.
+
+Capacitance gives 7.5% Weapon Damage per supplied Gadget Tier and 1.5%
+Gadget Damage per active stack, up to 40. Decay starts after five
+seconds without a hit, with the first stack removed one second later
+as in the retained encounter. In a slotted build, the Gadget Damage
+bonus applies while Capacitor is drawn. The stack timer continues
+while holstered.
+
+Caduceus (PTS) requests an immediate repair equal to 1.5% of dealt
+critical damage for the wearer and each supplied ally. The catalog
+interprets the repair as armour points. The host supplies eligible
+recipients and owns their armour limits. The workbook gives no repair
+pool or range for this talent.

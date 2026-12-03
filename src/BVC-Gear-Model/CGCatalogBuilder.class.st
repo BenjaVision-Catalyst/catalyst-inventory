@@ -183,6 +183,13 @@ CGCatalogBuilder >> define: aDefinitionClass from: aSpec configure: aBlock [
 { #category : 'attributes' }
 CGCatalogBuilder >> itemLayoutFor: aSpec inheriting: aLayout [
 	| majors minor |
+	aSpec usesOwnAttributeSlots
+		ifTrue: [ ^ self
+				layoutFor: aSpec
+				inheriting: (CGAttributeLayout
+						fixed: aLayout fixedValues
+						major: #()
+						minor: #()) ].
 	majors := aSpec majorPresets.
 	minor := aSpec minorPreset.
 	(majors isEmpty and: [ minor isNil ])
