@@ -157,8 +157,8 @@ CGTGWeaponTalentsTest >> testGenerationUsesSharedPoolsAndOverrides [
 		equals: #('Optimist' 'Fast Hands' 'Preservation').
 	optimist := catalog named: 'Optimist' among: catalog talents.
 	perfect := catalog named: 'Perfect Optimist' among: catalog talents.
-	self assert: optimist relatedTalents first identicalTo: perfect.
-	self assert: perfect relatedTalents first identicalTo: optimist.
+	self assert: (optimist relatedTalents identityIncludes: perfect).
+	self assert: (perfect relatedTalents identityIncludes: optimist).
 	self should: [ self generate: acr withTalent: perfect label ] raise: Error.
 	instance := self generate: acr withTalent: optimist label.
 	self assert: instance talents first identicalTo: optimist

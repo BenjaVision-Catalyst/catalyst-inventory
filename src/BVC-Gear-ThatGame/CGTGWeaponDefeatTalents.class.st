@@ -9,6 +9,24 @@ Class {
 }
 
 { #category : 'talents' }
+CGTGWeaponDefeatTalents >> p320PerfectPreservation [
+	<talentDefinition>
+	^ CGTalentSpec new
+		label: 'Perfect Preservation (P320 XCompact)';
+		comment: 'Defeating an enemy repairs 12% of your maximum Armor over 5 seconds. A headshot defeat adds another 12% Armor repair.';
+		scope: 'Equipped weapon';
+		addGameplayRule: #p320PerfectPreservationRule;
+		relatedTo: #preservation;
+		yourself
+]
+
+{ #category : 'gameplay rules' }
+CGTGWeaponDefeatTalents >> p320PerfectPreservationRule [
+	<gameplayRuleDefinition>
+	^ self preservationRuleWithRepair: 0.12
+]
+
+{ #category : 'talents' }
 CGTGWeaponDefeatTalents >> perfectPreservation [
 	<talentDefinition>
 	^ CGTalentSpec new
@@ -23,11 +41,7 @@ CGTGWeaponDefeatTalents >> perfectPreservation [
 { #category : 'gameplay rules' }
 CGTGWeaponDefeatTalents >> perfectPreservationRule [
 	<gameplayRuleDefinition>
-	^ CGTGPreservationRule new
-		repairFraction: 0.15
-			extraHeadshotRepair: 0.15
-			durationSeconds: 5;
-		yourself
+	^ self preservationRuleWithRepair: 0.15
 ]
 
 { #category : 'talents' }
@@ -64,9 +78,14 @@ CGTGWeaponDefeatTalents >> preservation [
 { #category : 'gameplay rules' }
 CGTGWeaponDefeatTalents >> preservationRule [
 	<gameplayRuleDefinition>
+	^ self preservationRuleWithRepair: 0.10
+]
+
+{ #category : 'gameplay rules' }
+CGTGWeaponDefeatTalents >> preservationRuleWithRepair: aFraction [
 	^ CGTGPreservationRule new
-		repairFraction: 0.10
-			extraHeadshotRepair: 0.10
+		repairFraction: aFraction
+			extraHeadshotRepair: aFraction
 			durationSeconds: 5;
 		yourself
 ]

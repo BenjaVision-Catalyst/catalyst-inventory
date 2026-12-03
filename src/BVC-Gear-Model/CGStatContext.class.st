@@ -40,6 +40,11 @@ CGStatContext >> initializeSourceItem: anItem recipient: aRecipient [
 	^ self
 ]
 
+{ #category : 'movement facts' }
+CGStatContext >> otherMovementBonusActive [
+	^ nil
+]
+
 { #category : 'accessing' }
 CGStatContext >> recipient [
 	^ recipient

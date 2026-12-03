@@ -249,6 +249,31 @@ CGTGHandlingTalents >> perfectlyUnhingedRule [
 ]
 
 { #category : 'talents' }
+CGTGHandlingTalents >> sportMode [
+	<talentDefinition>
+	^ CGTalentSpec new
+		label: 'Sport Mode';
+		comment: 'While this weapon is drawn, Movement Speed increases by 20% when no other Movement Speed bonus is active.';
+		scope: 'Drawn weapon';
+		addGameplayRule: #sportModeRule;
+		yourself
+]
+
+{ #category : 'gameplay rules' }
+CGTGHandlingTalents >> sportModeRule [
+	<gameplayRuleSpec>
+	^ CGGameplayRuleSpec
+		references: #(movementSpeed movementSpeedGroup)
+		build: [ :speed :group | 
+			CGTGSportModeRule
+				contributions: {CGStatContribution
+							groupBonus: 0.20
+							to: speed
+							group: group
+							scope: CGStatScope unrestricted} ]
+]
+
+{ #category : 'talents' }
 CGTGHandlingTalents >> unhinged [
 	<talentDefinition>
 	^ CGTalentSpec new

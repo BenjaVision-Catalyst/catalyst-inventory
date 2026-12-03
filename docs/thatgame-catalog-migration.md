@@ -1294,3 +1294,44 @@ actual scoped magnification when the weapon fires.
 Handbasket uses its listed statistics, which already account for
 the damage increase and rate-of-fire reduction from its SVD profile.
 Adrestia has no retained talent or independently identified mount.
+
+## Named Pistols
+
+`CGTGNamedPistols` authors all 12 named Pistol detail rows as High-End
+definitions for the Auxiliary slot. The specialization rewards keep
+their assignments configured and are available to use while their
+associated specialization is selected.
+
+| Definition | Weapons Named + Exotics | Weapons | Fixed talent or stat | Required specialization |
+| --- | --- | --- | --- | --- |
+| Orbit | C88 | C310 | Perfect Finisher | |
+| Prophet | C89 | C311 | Perfectly Determined | |
+| Sharpshooter's 93R | C90 | C278 | Perfect Unwavering | Sharpshooter |
+| Survivalist D50 | C91 | C281 | Perfect Sadist (Survivalist D50) | Survivalist |
+| Mozambique Special | C92 | C288 | Perfect Breadbasket | |
+| Quickstep | C93 | C287 | Sport Mode | |
+| Maxim 9 | C94 | C289 | Perfect Spike | Technician |
+| P320 XCompact | C95 | C294 | Perfect Preservation (P320 XCompact) | Gunner |
+| Lightning Rod | C96 | C297 | Perfect Salvage | |
+| TDI "Kard" Custom | C97 | C318 | Preset +1 Gadget Tier while drawn | |
+| The Harvest | C98 | C312 | 256,610 base damage and 149 RPM | |
+| Diceros Special | C99 | C305 | Perfect Optimist (Diceros Special) | Demolitionist |
+
+The Survivalist D50 uses the 25% bleed-target damage bonus and
+three-defeat bleed trigger from E91. The P320 profile repairs 12% of
+maximum armour after an ordinary defeat and 24% after a headshot
+defeat, over five seconds. Diceros Special gains 4% Weapon Damage per
+complete 10% of the magazine missing. These three talents keep their
+own comments and share the execution rules with the corresponding
+ordinary profiles.
+
+The Kard replaces its minor slot with the Gadget Tier preset and
+contributes it while drawn. Sport Mode adds 20% Movement Speed while
+Quickstep is drawn and the server explicitly confirms the absence of
+another movement bonus. An unknown fact grants no bonus, following the
+retained encounter. The Harvest uses the listed statistics, which
+already include its named adjustments. The Kard and The Harvest keep
+their retained empty talent layouts.
+
+All 98 named-weapon detail rows are now in the catalog, along with
+Stack Broker and Adrestia from the statistics-only rows.

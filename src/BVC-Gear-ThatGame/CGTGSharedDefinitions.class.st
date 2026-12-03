@@ -273,6 +273,23 @@ CGTGSharedDefinitions >> microOpticsRail [
 		yourself
 ]
 
+{ #category : 'stat calculation' }
+CGTGSharedDefinitions >> movementSpeedGroup [
+	<calculationGroupDefinition>
+	^ CGCalculationGroup new
+		label: 'Movement Speed Bonuses';
+		yourself
+]
+
+{ #category : 'stat calculation' }
+CGTGSharedDefinitions >> movementSpeedStat [
+	<statRuleDefinition>
+	^ CGStatRuleSpec
+		attribute: #movementSpeed
+		groups: #(movementSpeedGroup)
+		caps: #()
+]
+
 { #category : 'item types' }
 CGTGSharedDefinitions >> pulse [
 	<itemTypeDefinition>

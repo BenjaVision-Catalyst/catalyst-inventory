@@ -188,6 +188,15 @@ CGTGAttributes >> magazineSizeBonus [
 ]
 
 { #category : 'attributes' }
+CGTGAttributes >> movementSpeed [
+	<attributeDefinition>
+	^ CGAttribute new
+		label: 'Movement Speed';
+		unit: #metresPerSecond;
+		yourself
+]
+
+{ #category : 'attributes' }
 CGTGAttributes >> optimalRange [
 	<attributeDefinition>
 	^ CGAttribute new

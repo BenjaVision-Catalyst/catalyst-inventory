@@ -260,15 +260,7 @@ CGTGStatusWeaponTalents >> perfectSadist [
 { #category : 'gameplay rules' }
 CGTGStatusWeaponTalents >> perfectSadistRule [
 	<gameplayRuleSpec>
-	^ CGGameplayRuleSpec
-		references: #(weaponDamage weaponDamageGroup)
-		build: [ :damage :group | 
-			CGTGStatusWeaponTalentRule new
-				attribute: damage;
-				magnitude: 0.35;
-				status: #bleed afterKills: 3;
-				damageGroup: group;
-				yourself ]
+	^ self sadistRuleWithBonus: 0.35 afterKills: 3
 ]
 
 { #category : 'talents' }
@@ -359,15 +351,38 @@ CGTGStatusWeaponTalents >> sadist [
 { #category : 'gameplay rules' }
 CGTGStatusWeaponTalents >> sadistRule [
 	<gameplayRuleSpec>
+	^ self sadistRuleWithBonus: 0.30 afterKills: 4
+]
+
+{ #category : 'gameplay rules' }
+CGTGStatusWeaponTalents >> sadistRuleWithBonus: aBonus afterKills: aCount [
 	^ CGGameplayRuleSpec
 		references: #(weaponDamage weaponDamageGroup)
 		build: [ :damage :group | 
 			CGTGStatusWeaponTalentRule new
 				attribute: damage;
-				magnitude: 0.30;
-				status: #bleed afterKills: 4;
+				magnitude: aBonus;
+				status: #bleed afterKills: aCount;
 				damageGroup: group;
 				yourself ]
+]
+
+{ #category : 'talents' }
+CGTGStatusWeaponTalents >> survivalistPerfectSadist [
+	<talentDefinition>
+	^ CGTalentSpec new
+		label: 'Perfect Sadist (Survivalist D50)';
+		comment: 'Increases Weapon Damage by 25% against bleeding enemies. After defeating 3 enemies with this weapon, the next hit applies Bleed.';
+		scope: 'Equipped weapon';
+		addGameplayRule: #survivalistPerfectSadistRule;
+		relatedTo: #sadist;
+		yourself
+]
+
+{ #category : 'gameplay rules' }
+CGTGStatusWeaponTalents >> survivalistPerfectSadistRule [
+	<gameplayRuleSpec>
+	^ self sadistRuleWithBonus: 0.25 afterKills: 3
 ]
 
 { #category : 'talents' }

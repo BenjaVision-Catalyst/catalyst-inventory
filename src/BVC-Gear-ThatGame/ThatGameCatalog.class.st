@@ -30,6 +30,7 @@ ThatGameCatalog class >> definitionSources [
 		CGTGMarksmanRifles new.
 		CGTGNamedMarksmanRifles new.
 		CGTGPistols new.
+		CGTGNamedPistols new.
 		CGTGWeaponModTypes new.
 		CGTGWeaponModStats new.
 		CGTGOpticsMods new.

@@ -55,6 +55,24 @@ CGTGBallisticTalents >> blossomHarvestRule [
 ]
 
 { #category : 'talents' }
+CGTGBallisticTalents >> dicerosPerfectOptimist [
+	<talentDefinition>
+	^ CGTalentSpec new
+		label: 'Perfect Optimist (Diceros Special)';
+		comment: 'Increases Weapon Damage by 4% for each complete 10% of the magazine missing.';
+		scope: 'Equipped weapon';
+		addGameplayRule: #dicerosPerfectOptimistRule;
+		relatedTo: #optimist;
+		yourself
+]
+
+{ #category : 'gameplay rules' }
+CGTGBallisticTalents >> dicerosPerfectOptimistRule [
+	<gameplayRuleSpec>
+	^ self optimistRuleWithBonus: 0.04
+]
+
+{ #category : 'talents' }
 CGTGBallisticTalents >> luckyShot [
 	<talentDefinition>
 	^ CGTalentSpec new
@@ -93,12 +111,17 @@ CGTGBallisticTalents >> optimist [
 { #category : 'gameplay rules' }
 CGTGBallisticTalents >> optimistRule [
 	<gameplayRuleSpec>
+	^ self optimistRuleWithBonus: 0.035
+]
+
+{ #category : 'gameplay rules' }
+CGTGBallisticTalents >> optimistRuleWithBonus: aBonus [
 	^ CGGameplayRuleSpec
 		references: #(weaponDamage weaponDamageGroup)
 		build: [ :damage :group | 
 			CGTGOptimistRule new
 				attribute: damage;
-				magnitude: 0.035;
+				magnitude: aBonus;
 				group: group;
 				yourself ]
 ]
@@ -144,14 +167,7 @@ CGTGBallisticTalents >> perfectOptimist [
 { #category : 'gameplay rules' }
 CGTGBallisticTalents >> perfectOptimistRule [
 	<gameplayRuleSpec>
-	^ CGGameplayRuleSpec
-		references: #(weaponDamage weaponDamageGroup)
-		build: [ :damage :group | 
-			CGTGOptimistRule new
-				attribute: damage;
-				magnitude: 0.045;
-				group: group;
-				yourself ]
+	^ self optimistRuleWithBonus: 0.045
 ]
 
 { #category : 'talents' }

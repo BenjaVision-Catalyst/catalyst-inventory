@@ -329,6 +329,10 @@ For a confirmed scoped shot, supply the actual `#scopeMagnification`.
 Pinprick's compatible optics expose their magnification on the fitting.
 Oh Carol emits `#playWeaponCue` with `#ohCarolTwinklingLights` when a
 confirmed shot includes `#atNight -> true`.
+Calculate Quickstep's Movement Speed with `CGMovementStatContext`.
+Report whether another movement bonus is active. Gear applies Sport
+Mode while Quickstep is drawn and the supplied fact is false. The
+Kard's Gadget Tier contribution follows the same active handheld slots.
 
 `validationErrors` lists catalog issues, and `validate` raises with the
 complete list. ThatGame revalidates at publication before sealing the
