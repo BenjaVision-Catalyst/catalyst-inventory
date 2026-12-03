@@ -79,6 +79,15 @@ CGTGAttributes >> criticalHitDamage [
 		yourself
 ]
 
+{ #category : 'definitions' }
+CGTGAttributes >> damageTaken [
+	<attributeDefinition>
+	^ CGAttribute new
+		label: 'Damage Taken';
+		unit: #points;
+		yourself
+]
+
 { #category : 'attributes' }
 CGTGAttributes >> damageToArmour [
 	<attributeDefinition>
@@ -165,6 +174,24 @@ CGTGAttributes >> healthDamage [
 	<attributeDefinition>
 	^ CGAttribute new
 		label: 'Health Damage';
+		unit: #fraction;
+		yourself
+]
+
+{ #category : 'definitions' }
+CGTGAttributes >> intrinsicAccuracyBonus [
+	<attributeDefinition>
+	^ CGAttribute new
+		label: 'Intrinsic Accuracy Bonus';
+		unit: #fraction;
+		yourself
+]
+
+{ #category : 'definitions' }
+CGTGAttributes >> intrinsicWeaponDamageBonus [
+	<attributeDefinition>
+	^ CGAttribute new
+		label: 'Intrinsic Weapon Damage Bonus';
 		unit: #fraction;
 		yourself
 ]

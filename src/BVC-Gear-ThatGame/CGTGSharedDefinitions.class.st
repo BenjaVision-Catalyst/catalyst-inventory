@@ -55,6 +55,15 @@ CGTGSharedDefinitions >> chest [
 		yourself
 ]
 
+{ #category : 'definitions' }
+CGTGSharedDefinitions >> damageTakenStat [
+	<statRuleDefinition>
+	^ CGStatRuleSpec
+		attribute: #damageTaken
+		groups: #()
+		caps: #()
+]
+
 { #category : 'item types' }
 CGTGSharedDefinitions >> decoy [
 	<itemTypeDefinition>

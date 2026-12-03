@@ -13,6 +13,23 @@ CGWeapon class >> itemTypeClass [
 	^ CGWeaponType
 ]
 
+{ #category : 'gameplay' }
+CGWeapon >> damage: anAmount afterFalloff: aMultiplier [
+	CGAttributeValue validateMagnitude: anAmount.
+	CGAttributeValue validateMagnitude: aMultiplier.
+	(anAmount >= 0 and: [ aMultiplier between: 0 and: 1 ])
+		ifFalse: [ self
+				error: 'Expected nonnegative damage and a falloff factor from zero to one' ].
+	^ self hasDamageFalloff
+		ifTrue: [ anAmount * aMultiplier ]
+		ifFalse: [ anAmount ]
+]
+
+{ #category : 'gameplay' }
+CGWeapon >> hasDamageFalloff [
+	^ true
+]
+
 { #category : 'testing' }
 CGWeapon >> isWeapon [
 	^ true

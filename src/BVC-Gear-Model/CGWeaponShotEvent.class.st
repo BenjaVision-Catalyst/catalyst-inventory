@@ -70,6 +70,7 @@ CGWeaponShotEvent >> initializeHit: didHit inCover: wasInCover facts: someFacts 
 				ifTrue: [ self error: 'Duplicate shot fact' ].
 			self validateShotFact: entry key value: entry value.
 			validatedFacts at: entry key put: entry value ].
+	self validatePelletCounts: validatedFacts.
 	hit := didHit.
 	inCover := wasInCover.
 	shotFacts := validatedFacts.
@@ -81,10 +82,27 @@ CGWeaponShotEvent >> missedFromCover [
 	^ hit == false and: [ inCover == true ]
 ]
 
+{ #category : 'shot observations' }
+CGWeaponShotEvent >> pelletHitFraction [
+	| fired hits |
+	fired := (self factAt: #pelletsFired) ifNil: [ ^ nil ].
+	hits := (self factAt: #pelletsOnTarget) ifNil: [ ^ nil ].
+	^ hits / fired
+]
+
 { #category : 'weapon events' }
 CGWeaponShotEvent >> shotHitEnemy [
 	^ hit == true
 		and: [ self target notNil and: [ (self factAt: #targetIsEnemy) == true ] ]
+]
+
+{ #category : 'validation' }
+CGWeaponShotEvent >> validatePelletCounts: someFacts [
+	| fired hits |
+	fired := someFacts at: #pelletsFired ifAbsent: [ ^ self ].
+	hits := someFacts at: #pelletsOnTarget ifAbsent: [ ^ self ].
+	hits > fired
+		ifTrue: [ self error: 'More confirmed pellets hit than were fired' ]
 ]
 
 { #category : 'validation' }
@@ -97,6 +115,10 @@ CGWeaponShotEvent >> validateShotFact: aName value: aValue [
 	aName == #combatMode
 		ifTrue: [ (#(pve pvp) includes: aValue)
 				ifFalse: [ self error: 'Expected PvE or PvP for a confirmed shot' ].
+			^ self ].
+	(#(pelletsFired venomStacks) includes: aName)
+		ifTrue: [ (aValue isInteger and: [ aValue > 0 ])
+				ifFalse: [ self error: 'Expected a positive whole shot count' ].
 			^ self ].
 	aName == #pelletsOnTarget
 		ifTrue: [ (aValue isInteger and: [ aValue >= 0 ])

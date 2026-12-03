@@ -34,6 +34,9 @@ ThatGameCatalog class >> definitionSources [
 		CGTGExoticSubmachineGunTalents new.
 		CGTGShotguns new.
 		CGTGNamedShotguns new.
+		CGTGExoticShotguns new.
+		CGTGExoticShotgunMods new.
+		CGTGExoticShotgunTalents new.
 		CGTGRifles new.
 		CGTGNamedRifles new.
 		CGTGMarksmanRifles new.

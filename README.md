@@ -415,6 +415,21 @@ maximum health and `#repairShieldHealth` as points. When more than
 one Shield is deployed, identify the affected one in
 `#deployedShield` on the confirmed enemy hit.
 
+Send a confirmed weapon melee hit with `CGWeaponMeleeHitEvent`
+for Sandman. Apply `#defeatEnemy` and confirm it with
+`CGEnemyDefeatEvent` carrying the issued effect as its cause.
+For Overlord and Scorpio, supply `#pelletsOnTarget` on enemy shots.
+Scorpio also needs `#pelletsFired` and accepts an optional
+`#venomStacks` observation. Use `durationForBase:` with the host's
+base status duration for Poison, Disorient, and Shock. Use the
+timed stat query for the recipient's Movement Speed and Damage
+Taken, supplying the active effects.
+
+After calculating shot damage, send `damage:afterFalloff:` to
+the weapon definition with the usual distance factor. The
+Sheriff answers its shot damage at any distance. Its fixed
+Autentico annotations describe the listed base profile.
+
 `validationErrors` lists catalog issues, and `validate` raises with the
 complete list. ThatGame revalidates at publication before sealing the
 definitions and switching the server's active release. Record migration

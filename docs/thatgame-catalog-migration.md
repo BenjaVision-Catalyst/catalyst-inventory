@@ -1565,3 +1565,56 @@ the health basis, clamping and cadence open.
 All six Exotic Submachine Gun detail rows now have their fixed
 talents and documented factory fittings. Underboss's five missing
 weapon-specific base stats remain a PTS data gap.
+
+## Exotic Shotguns
+
+| Definition | Weapons Named + Exotics | Weapons | Talent or intrinsic property | Locked effects |
+| --- | --- | --- | --- | --- |
+| Lullaby | C141, E140 and F140 | C184 | Sandman | 15% Accuracy, 15% Reload Speed on its magazine, 25% Optimal Range |
+| Sweet Dreams | C143, E142 and F142 | C185 | Sandman | 15% Accuracy, 15% Reload Speed on its muzzle, 25% Optimal Range |
+| Overlord | C145, E144 and F144 | C168 | Capitulate | 15% Critical Hit Damage, 15% Reload Speed, 20% Stability |
+| The Sheriff | C146 and E146:F146 | C192 and H192 | Autentico intrinsic values | Source specifies no factory attachments |
+| Scorpio | C149, E148, F148 and the editor's note in E148 | C196 | Septic Shock | 10% Critical Hit Chance, 10% Reload Speed, 10% Stability, 10% Weapon Handling |
+
+Lullaby and Sweet Dreams share the Sandman talent and the
+identical optic and underbarrel fittings. They retain separate
+reload-speed fittings and the source's 25% innate Headshot Damage.
+A confirmed weapon melee hit against a non-elite enemy requests an
+immediate defeat. Each carried copy tracks its own 15-second
+cooldown. The source leaves cooldown sharing open.
+
+Capitulate requests a five-second Movement Speed penalty of 4%
+per confirmed pellet on the target. Each hit replaces that
+target's penalty and expiry, including from another Overlord
+in the same catalog release. The penalty is in the Movement
+Speed calculation group and caps at 100% if a custom shot
+reports 25 or more landed pellets. The source supplies neither
+a cross-shooter stacking rule nor a penalty cap.
+
+Autentico stays intrinsic to The Sheriff. E146 gives “+35”
+without a unit, and the retained profile interprets it as a 35%
+built-in Weapon Damage bonus. The catalog stores it and the
+100% built-in Accuracy bonus as descriptive values. The shot
+uses the workbook's 526,412 base damage and bypasses the normal
+distance falloff factor. The item also retains the stat row's
+55% innate Headshot Damage.
+
+Septic Shock defaults to one venom stack per qualifying
+confirmed shot and accepts the host's explicit stack gain. Each
+stack expires individually after ten seconds. Crossing two,
+four and six stacks requests Poison, Disorient and Shock.
+The host supplies the base duration of each status. The catalog
+scales that duration linearly by the fraction of fired pellets
+that hit the target. The source leaves the base durations and
+scaling formula open.
+
+The editor's correction starts the 20% all-source Damage Taken
+amplifier at eight stacks and refreshes it at nine. A further
+hit at nine leaves the expiry intact. The catalog uses a
+ten-second amplifier window, matching the venom stack duration,
+because the source gives no separate duration. A new amplifier
+replaces the previous Scorpio amplifier on that recipient.
+
+All five Exotic Shotgun detail rows have definitions and the
+documented factory fittings. Autentico remains intrinsic to
+The Sheriff's definition.
