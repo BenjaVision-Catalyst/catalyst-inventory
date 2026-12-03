@@ -17,6 +17,7 @@ ThatGameCatalog class >> buildCatalog [
 ThatGameCatalog class >> definitionSources [
 	^ {CGTGAttributes new.
 		CGTGSharedDefinitions new.
+		CGTGSignatureWeapons new.
 		CGTGSupportGadgets new.
 		CGTGLauncherGadgets new.
 		CGTGTurretsAndTraps new.
@@ -67,6 +68,7 @@ ThatGameCatalog class >> definitionSources [
 		CGTGStrikersBattlegear new.
 		CGTGSystemCorruption new.
 		CGTGTippingScales new.
+		CGTGTipOfTheSpear new.
 		CGTGTruePatriot new.
 		CGTGUmbraInitiative new.
 		CGTGVirtuoso new.

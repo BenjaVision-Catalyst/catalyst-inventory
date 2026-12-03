@@ -131,7 +131,8 @@ CGCatalogBuilder >> buildItem: aSpec belongingTo: aSet [
 			aSpec allowedTiers ifNotNil: [ :tiers | item allowedTiers: tiers ].
 			aSpec requiredSpecialization
 				ifNotNil: [ :name | item requiredSpecialization: (self resolve: name) ].
-			aSpec configureDefinition: item ]
+			aSpec configureDefinition: item.
+			type isSignatureWeaponType ifTrue: [ self linkSignatureWeapon: item ] ]
 ]
 
 { #category : 'building' }
@@ -340,6 +341,16 @@ CGCatalogBuilder >> linkGameplayRules [
 			[ entry first link: entry second using: [ :names | self resolveAll: names ] ]
 				on: Error
 				do: [ :error | self error: entry third , ': ' , error messageText ] ]
+]
+
+{ #category : 'building' }
+CGCatalogBuilder >> linkSignatureWeapon: anItem [
+	| specialization |
+	specialization := anItem requiredSpecialization
+			ifNil: [ self error: 'A signature weapon requires a specialization' ].
+	specialization signatureWeapon
+		ifNotNil: [ self error: 'The specialization already has a signature weapon' ].
+	specialization signatureWeapon: anItem
 ]
 
 { #category : 'talents' }

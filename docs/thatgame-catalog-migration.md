@@ -3603,3 +3603,22 @@ Weapon Damage component. Far bonus armor is issued as a separate
 timed effect. The workbook's LZ and DZ availability remains a loot
 migration input.
 [Ubisoft PvP balance tables, p. 13](https://canopy.ubisoft.com/AssetLink/6y3a4x17720a766i5au6t0ersea7lq66.pdf#page=13)
+
+## Tip of the Spear and signature weapons
+
+Migrated all five Tip of the Spear pieces and their three bonuses from `Gearsets!B49:I49` and `Gearsets!A50`. The two-piece Signature Weapon Damage bonus joins the normal Weapon Damage group for the signature source in PvE. The three-piece Weapon Damage bonus uses that group for all applicable weapons. Aggressive Recon's on-kill signature damage uses the separate amplifier identified in the workbook. Signature Moves uses the Total Weapon Damage group as indicated by the workbook's calculation notes.
+
+The runtime starts its 60-second ammunition interval when the four-piece bonus first evaluates with its applicable signature weapon or in PvP mode. The host supplies confirmed kills, magazine loads, full signature ammunition depletion and grenade damage. One elapsed interval or each third signature kill with the chest grants one standard signature ammunition allocation. The backpack doubles either source. The workbook supplies the cadence and multiplier. Per-specialization round counts are unspecified, so the effect carries allocation units for the host to resolve. Signature Moves uses the confirmed depletion time. PvP uses the TU Y8S2 four-piece own-grenade damage window and periodic grenade grant. Signature weapon effects are disabled in PvP, consistent with that update's specialization note. The PvP grant targets the confirmed wearer.
+
+| Specialization | Signature weapon | Workbook |
+| --- | --- | --- |
+| Demolitionist | M32A1 Multi-shot Grenade Launcher | `Specializations!G57` |
+| Firewall | K8-JetStream Flamethrower | `Specializations!K57` |
+| Gunner | Minigun | `Specializations!K37` |
+| Sharpshooter | TAC-50 C Rifle | `Specializations!G18` |
+| Survivalist | Crossbow | `Specializations!K18` |
+| Technician | P-017 Launcher | `Specializations!G38` |
+
+The workbook defines the six names and their specialization associations. It omits base damage, reload speed, ammunition capacity, attribute distributions, talents and sockets for these weapons. Each weapon uses the host's base stat inputs, with no authored rolls or mod sockets. The Signature equipment slot is restricted to signature weapons. The active specialization and carried instance are resolved by direct references.
+
+The clean GT model check compares all 28 classified rows to the catalog and checks 359 talent comments. The fresh Development baseline passes 515 tests. The 174 base weapon fixture remains unchanged. The catalog has 1,020 item definitions and no validation errors.

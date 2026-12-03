@@ -11,6 +11,11 @@ Class {
 	#package : 'BVC-Gear-Model'
 }
 
+{ #category : 'testing' }
+CGToolType >> acceptsEquipmentRole: aRole [
+	^ aRole ~~ #signature and: [ self auxiliary = (aRole == #auxiliary) ]
+]
+
 { #category : 'accessing' }
 CGToolType >> auxiliary [
 	^ auxiliary == true

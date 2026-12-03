@@ -1280,6 +1280,17 @@ CGGearSet >> setActivationsDescription [
 		yourself
 ]
 
+{ #category : 'equipment' }
+CGGearSet >> signatureWeapon [
+	| definition |
+	definition := self activeSpecialization
+			ifNotNil: [ :specialization | specialization signatureWeapon ].
+	definition ifNil: [ ^ nil ].
+	^ self equippedItems
+		detect: [ :instance | instance item == definition ]
+		ifNone: [ nil ]
+]
+
 { #category : 'stats' }
 CGGearSet >> statContext: aContext defaultingTo: aMode [
 	aContext combatMode ifNotNil: [ ^ aContext ].

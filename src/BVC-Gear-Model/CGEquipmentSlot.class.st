@@ -53,6 +53,16 @@ CGEquipmentSlot class >> secondary [
 	^ self handheldRole: #secondary label: 'Secondary'
 ]
 
+{ #category : 'instance creation' }
+CGEquipmentSlot class >> signature [
+	^ (self new
+		initializeRole: #signature
+		itemTypeClass: CGSignatureWeaponType
+		allowedTypes: nil)
+		label: 'Signature';
+		yourself
+]
+
 { #category : 'testing' }
 CGEquipmentSlot >> acceptsItem: anItem [
 	| type |
@@ -63,7 +73,7 @@ CGEquipmentSlot >> acceptsItem: anItem [
 		ifFalse: [ ^ false ].
 	(allowedTypes isNil or: [ allowedTypes anySatisfy: [ :each | each == type ] ])
 		ifFalse: [ ^ false ].
-	self isHandheld ifTrue: [ ^ type auxiliary = (role == #auxiliary) ].
+	self isHandheld ifTrue: [ ^ type acceptsEquipmentRole: role ].
 	^ (type isKindOf: CGToolType) not
 ]
 

@@ -43,6 +43,11 @@ CGItemType >> catalogDependencies [
 	^ {attributeLayout} , self talentSlots , self sockets
 ]
 
+{ #category : 'testing' }
+CGItemType >> isSignatureWeaponType [
+	^ false
+]
+
 { #category : 'accessing' }
 CGItemType >> proficiencyTarget [
 	^ proficiencyTarget
