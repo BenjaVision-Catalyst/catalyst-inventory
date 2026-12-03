@@ -12,3 +12,8 @@ Class {
 CGWeapon class >> itemTypeClass [
 	^ CGWeaponType
 ]
+
+{ #category : 'testing' }
+CGWeapon >> isWeapon [
+	^ true
+]

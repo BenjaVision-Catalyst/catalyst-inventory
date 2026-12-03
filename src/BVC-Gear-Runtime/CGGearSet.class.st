@@ -467,6 +467,17 @@ CGGearSet >> includesEquippedGadget: anItem [
 	^ (self equippedItems identityIncludes: anItem) and: [ anItem item isGadget ]
 ]
 
+{ #category : 'equipment' }
+CGGearSet >> includesEquippedWeapon: anItem [
+	^ (self equippedItems identityIncludes: anItem) and: [ anItem item isWeapon ]
+]
+
+{ #category : 'equipment' }
+CGGearSet >> includesWeaponsInSwap: aSwap [
+	^ (self includesEquippedWeapon: aSwap source)
+		and: [ self includesEquippedWeapon: aSwap target ]
+]
+
 { #category : 'initialization' }
 CGGearSet >> initializeCatalogRelease: aRelease [
 	| publishedCatalog |
@@ -640,10 +651,11 @@ CGGearSet >> ruleStateChangesFor: anEvent [
 
 { #category : 'encounter state' }
 CGGearSet >> ruleStateFor: aRule origin: anOrigin [
-	| states |
+	| owner states |
 	ruleStates ifNil: [ ^ nil ].
-	states := ruleStates at: anOrigin ifAbsent: [ ^ nil ].
-	^ states at: aRule ifAbsent: [ nil ]
+	owner := aRule encounterStateOwnerIn: self origin: anOrigin.
+	states := ruleStates at: owner ifAbsent: [ ^ nil ].
+	^ states at: aRule encounterStateKey ifAbsent: [ nil ]
 ]
 
 { #category : 'specialization' }
@@ -722,16 +734,18 @@ CGGearSet >> statSourceItemOf: anOrigin [
 
 { #category : 'encounter state' }
 CGGearSet >> storeRuleState: aState for: aRule origin: anOrigin [
-	| states |
+	| owner key states |
+	owner := aRule encounterStateOwnerIn: self origin: anOrigin.
+	key := aRule encounterStateKey.
 	aState
 		ifNil: [ ruleStates ifNil: [ ^ self ].
-			states := ruleStates at: anOrigin ifAbsent: [ ^ self ].
-			states removeKey: aRule ifAbsent: [  ].
-			states ifEmpty: [ ruleStates removeKey: anOrigin ].
+			states := ruleStates at: owner ifAbsent: [ ^ self ].
+			states removeKey: key ifAbsent: [  ].
+			states ifEmpty: [ ruleStates removeKey: owner ].
 			^ self ].
 	ruleStates ifNil: [ ruleStates := IdentityDictionary new ].
-	states := ruleStates at: anOrigin ifAbsentPut: [ IdentityDictionary new ].
-	states at: aRule put: aState
+	states := ruleStates at: owner ifAbsentPut: [ IdentityDictionary new ].
+	states at: key put: aState
 ]
 
 { #category : 'equipment' }

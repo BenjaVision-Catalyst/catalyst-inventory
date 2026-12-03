@@ -160,3 +160,8 @@ CGGameplayEvent >> timeDescription [
 		beReadOnly;
 		yourself
 ]
+
+{ #category : 'weapon events' }
+CGGameplayEvent >> weaponSwap [
+	^ nil
+]

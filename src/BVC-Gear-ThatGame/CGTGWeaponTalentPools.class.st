@@ -14,7 +14,7 @@ CGTGWeaponTalentPools >> assaultRifleTalents [
 	^ CGPoolSpec new
 		poolClass: CGTalentPool;
 		label: 'Assault Rifle Talents';
-		members: #(optimist fastHands preservation inSync breadbasket killer strained closeAndPersonal sadist eyeless ignited steadyHanded spike reformation flatline thunderStrike pressurePoint streamline immobilize softSpot headScratcher nearSighted onEmpty overflowing precisionStrike measured stabilize);
+		members: #(optimist fastHands preservation inSync breadbasket killer strained closeAndPersonal sadist eyeless ignited steadyHanded spike reformation flatline thunderStrike pressurePoint streamline immobilize softSpot headScratcher nearSighted onEmpty overflowing precisionStrike backAndForth measured stabilize);
 		yourself
 ]
 
@@ -54,7 +54,7 @@ CGTGWeaponTalentPools >> lightMachineGunTalents [
 	^ CGPoolSpec new
 		poolClass: CGTalentPool;
 		label: 'Light Machine Gun Talents';
-		members: #(optimist fastHands preservation breadbasket killer strained closeAndPersonal sadist eyeless ignited steadyHanded spike reformation flatline thunderStrike pressurePoint streamline immobilize softSpot headScratcher precisionStrike measured stabilize unhinged overwhelm frenzy);
+		members: #(optimist fastHands preservation breadbasket killer strained closeAndPersonal sadist eyeless ignited steadyHanded spike reformation flatline thunderStrike pressurePoint streamline immobilize softSpot headScratcher precisionStrike backAndForth measured stabilize unhinged overwhelm frenzy);
 		yourself
 ]
 
@@ -64,7 +64,7 @@ CGTGWeaponTalentPools >> marksmanRifleTalents [
 	^ CGPoolSpec new
 		poolClass: CGTalentPool;
 		label: 'Marksman Rifle Talents';
-		members: #(ranger preservation inSync breadbasket killer strained closeAndPersonal sadist eyeless ignited steadyHanded spike reformation flatline thunderStrike pressurePoint streamline immobilize softSpot headScratcher luckyShot behindYou precisionStrike naked);
+		members: #(ranger preservation inSync breadbasket killer strained closeAndPersonal sadist eyeless ignited steadyHanded spike reformation flatline thunderStrike pressurePoint streamline immobilize softSpot headScratcher luckyShot behindYou precisionStrike backAndForth naked);
 		yourself
 ]
 
@@ -94,7 +94,7 @@ CGTGWeaponTalentPools >> pistolTalents [
 	^ CGPoolSpec new
 		poolClass: CGTalentPool;
 		label: 'Pistol Talents';
-		members: #(optimist preservation inSync breadbasket killer strained closeAndPersonal sadist eyeless ignited steadyHanded spike reformation flatline thunderStrike pressurePoint streamline immobilize softSpot headScratcher luckyShot salvage);
+		members: #(optimist preservation inSync breadbasket killer strained closeAndPersonal sadist eyeless ignited steadyHanded spike reformation flatline thunderStrike pressurePoint streamline immobilize softSpot headScratcher luckyShot salvage finisher);
 		yourself
 ]
 
@@ -104,7 +104,7 @@ CGTGWeaponTalentPools >> rifleTalents [
 	^ CGPoolSpec new
 		poolClass: CGTalentPool;
 		label: 'Rifle Talents';
-		members: #(optimist ranger preservation inSync breadbasket killer strained closeAndPersonal sadist eyeless ignited steadyHanded spike reformation flatline thunderStrike pressurePoint streamline immobilize softSpot headScratcher rifleman luckyShot behindYou precisionStrike);
+		members: #(optimist ranger preservation inSync breadbasket killer strained closeAndPersonal sadist eyeless ignited steadyHanded spike reformation flatline thunderStrike pressurePoint streamline immobilize softSpot headScratcher rifleman luckyShot behindYou precisionStrike backAndForth);
 		yourself
 ]
 
@@ -114,7 +114,7 @@ CGTGWeaponTalentPools >> shotgunTalents [
 	^ CGPoolSpec new
 		poolClass: CGTalentPool;
 		label: 'Shotgun Talents';
-		members: #(optimist preservation inSync breadbasket killer strained closeAndPersonal sadist eyeless ignited steadyHanded spike reformation flatline thunderStrike pressurePoint streamline immobilize softSpot headScratcher pummel pumpedUp);
+		members: #(optimist preservation inSync breadbasket killer strained closeAndPersonal sadist eyeless ignited steadyHanded spike reformation flatline thunderStrike pressurePoint streamline immobilize softSpot headScratcher backAndForth pummel pumpedUp);
 		yourself
 ]
 
@@ -124,6 +124,6 @@ CGTGWeaponTalentPools >> submachineGunTalents [
 	^ CGPoolSpec new
 		poolClass: CGTalentPool;
 		label: 'Submachine Gun Talents';
-		members: #(optimist fastHands preservation breadbasket killer strained closeAndPersonal sadist eyeless ignited steadyHanded spike reformation flatline thunderStrike pressurePoint streamline immobilize softSpot headScratcher measured stabilize outsider);
+		members: #(optimist fastHands preservation breadbasket killer strained closeAndPersonal sadist eyeless ignited steadyHanded spike reformation flatline thunderStrike pressurePoint streamline immobilize softSpot headScratcher backAndForth measured stabilize outsider);
 		yourself
 ]

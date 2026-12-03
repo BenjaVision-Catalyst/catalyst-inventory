@@ -195,6 +195,11 @@ CGItem >> isGadget [
 	^ false
 ]
 
+{ #category : 'testing' }
+CGItem >> isWeapon [
+	^ false
+]
+
 { #category : 'accessing' }
 CGItem >> maximumExpertiseLevel [
 	maximumExpertiseLevel ifNotNil: [ ^ maximumExpertiseLevel ].

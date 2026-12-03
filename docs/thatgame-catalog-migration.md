@@ -888,3 +888,29 @@ curated pools. Salvage joins the shared Pistol pool, covering 21 base
 weapons. Each Perfect variant has its own comment and is available
 for explicit assignment. The retained base-weapon pools now have 39
 of their 49 distinct talents migrated.
+
+## Finisher and Back and Forth
+
+| Talent | Evidence and implemented behavior |
+| --- | --- |
+| Finisher and Perfect Finisher | Weapon Talents D73 and Weapons Named + Exotics E88 give 30% Critical Hit Chance and 30% Critical Hit Damage, or 35% and 40% for Perfect. The swap must be less than ten seconds after an enemy defeat by the talent weapon. The bonus lasts 15 seconds. |
+| Back and Forth and Perfect Back and Forth | Weapon Talents D35 and Weapons Named + Exotics E39 and E66 give 10% Rate of Fire and 9% Weapon Damage on swap in, or 13% and 12% for Perfect. Swapping away gives 5% and 4.5% for either version. Each bonus lasts ten seconds. |
+
+Gear evaluates confirmed swaps between distinct equipped weapons. The
+bonuses apply when calculating stats for the wearer's equipped weapons.
+Finisher spends the qualifying defeat on the swap. A later qualifying
+swap during the window preserves the original expiry, matching the
+legacy encounter.
+
+Back and Forth has one window per build. A swap involving one eligible
+weapon uses that source. When both are eligible, the host must supply
+the selected source before the swap is recorded. The workbook leaves
+precedence unspecified, so Gear preserves the legacy explicit selection.
+The chosen bonus replaces the previous one. Rate of Fire uses the
+Weapon Talent Bonus group and Weapon Damage uses its ordinary group.
+
+Finisher joins the shared Pistol pool, covering 21 base weapons. Back
+and Forth joins the six other shared weapon families, covering 132.
+The Perfect variants have their own comments and remain available for
+explicit assignment. The retained base-weapon pools now have 41 of
+their 49 distinct talents migrated.

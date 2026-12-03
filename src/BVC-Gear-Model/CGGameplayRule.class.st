@@ -22,6 +22,16 @@ CGGameplayRule >> effectsFor: anEvent in: aBuild origin: anOrigin [
 	^ self subclassResponsibility
 ]
 
+{ #category : 'encounter state' }
+CGGameplayRule >> encounterStateKey [
+	^ self
+]
+
+{ #category : 'encounter state' }
+CGGameplayRule >> encounterStateOwnerIn: aBuild origin: anOrigin [
+	^ anOrigin
+]
+
 { #category : 'evaluation' }
 CGGameplayRule >> issuedEffectsFor: anEvent in: aBuild origin: anOrigin [
 	^ (self

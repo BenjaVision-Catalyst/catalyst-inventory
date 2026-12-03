@@ -49,7 +49,8 @@ ThatGameCatalog class >> definitionSources [
 		CGTGFrenzyTalents new.
 		CGTGFastHandsTalents new.
 		CGTGConditionalHitTalents new.
-		CGTGWeaponDefeatTalents new}
+		CGTGWeaponDefeatTalents new.
+		CGTGWeaponSwapTalents new}
 ]
 
 { #category : 'catalog publishing' }

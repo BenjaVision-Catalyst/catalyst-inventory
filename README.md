@@ -278,6 +278,9 @@ duration in seconds. The host starts the repair and confirms
 `#armorRepairStarted` through the effect. For Salvage, include the
 server's `#refillSample` in the confirmed defeat facts. A successful
 check issues the shared `#refillMagazine` effect.
+Send a `CGWeaponSwapEvent` for a confirmed swap between equipped weapons.
+When both weapons have Back and Forth, use
+`confirmedFrom:to:applyingTalentFrom:at:` to select the source.
 
 `validationErrors` lists catalog issues, and `validate` raises with the
 complete list. ThatGame revalidates at publication before sealing the
