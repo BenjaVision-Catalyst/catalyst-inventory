@@ -18,7 +18,8 @@ Class {
 		'ruleStates',
 		'deployedGadgets',
 		'retainedRuleOrigins',
-		'gadgetDeploymentTimes'
+		'gadgetDeploymentTimes',
+		'equipmentPeriods'
 	],
 	#category : 'BVC-Gear-Runtime',
 	#package : 'BVC-Gear-Runtime'
@@ -254,6 +255,7 @@ CGGearSet >> applyConfirmedGadgetDeployment: anEvent [
 { #category : 'private - gameplay' }
 CGGearSet >> applyConfirmedServerTime: aTime [
 	self gadgetCooldowns values do: [ :timer | timer startAt: aTime ].
+	self equipmentPeriods values do: [ :period | period startAt: aTime ].
 	confirmedServerTime := aTime
 ]
 
@@ -488,10 +490,27 @@ CGGearSet >> equip: anItem in: aSlot confirmedAt: aTime [
 		ifTrue: [ self error: 'This item instance is already equipped' ].
 	updated := (self configuredItems reject: [ :item | item == current ])
 			, {anItem}.
-	self updateEquippedGadgets: updated confirmedAt: aTime.
+	self updateEquipment: updated confirmedAt: aTime.
 	equipmentBySlot at: aSlot put: anItem.
 	self deactivateHandheldAt: aSlot.
 	^ anItem
+]
+
+{ #category : 'equipment' }
+CGGearSet >> equipmentPeriodFor: anItem [
+	(self equippedItems identityIncludes: anItem) ifFalse: [ ^ nil ].
+	^ self equipmentPeriods at: anItem ifAbsent: [ nil ]
+]
+
+{ #category : 'private - equipment' }
+CGGearSet >> equipmentPeriods [
+	^ equipmentPeriods
+		ifNil: [ | time |
+			time := self confirmedServerTime.
+			equipmentPeriods := IdentityDictionary new.
+			self configuredItems
+				do: [ :item | equipmentPeriods at: item put: (CGEquipmentPeriod startingAt: time) ].
+			equipmentPeriods ]
 ]
 
 { #category : 'accessing' }
@@ -540,7 +559,7 @@ CGGearSet >> equippedItems: someItems confirmedAt: aTime [
 	(IdentitySet withAll: someItems) size = someItems size
 		ifFalse: [ self error: 'An item instance can be equipped only once' ].
 	someItems do: [ :item | self requireEligibleGadget: item ].
-	self updateEquippedGadgets: someItems confirmedAt: aTime.
+	self updateEquipment: someItems confirmedAt: aTime.
 	equippedItems := someItems asArray copy
 ]
 
@@ -880,7 +899,7 @@ CGGearSet >> replaceEquipmentAssignments: someAssignments confirmedAt: aTime [
 			updated at: slot put: item ].
 	(IdentitySet withAll: updated values) size = updated size
 		ifFalse: [ self error: 'An item instance can be equipped only once' ].
-	self updateEquippedGadgets: updated values confirmedAt: aTime.
+	self updateEquipment: updated values confirmedAt: aTime.
 	previous := equipmentBySlot.
 	equipmentBySlot := updated.
 	activeHandheldSlots := self activeHandheldSlots
@@ -965,7 +984,7 @@ CGGearSet >> selectSpecialization: aSpecialization confirmedAt: aTime [
 		ifNotNil: [ CGSpecialization validateReference: aSpecialization ].
 	retained := self configuredItems
 			reject: [ :item | item item mustUnequipWithSpecialization: aSpecialization ].
-	self updateEquippedGadgets: retained confirmedAt: aTime.
+	self updateEquipment: retained confirmedAt: aTime.
 	self retainConfiguredItems: retained.
 	activeSpecialization := aSpecialization.
 	activeHandheldSlots := self activeHandheldSlots
@@ -1063,15 +1082,15 @@ CGGearSet >> unequipAt: aSlot confirmedAt: aTime [
 	| previous |
 	previous := self configuredItemAt: aSlot.
 	self
-		updateEquippedGadgets: (self configuredItems reject: [ :item | item == previous ])
+		updateEquipment: (self configuredItems reject: [ :item | item == previous ])
 		confirmedAt: aTime.
 	equipmentBySlot removeKey: aSlot ifAbsent: [ nil ].
 	self deactivateHandheldAt: aSlot.
 	^ previous
 ]
 
-{ #category : 'private - gadgets' }
-CGGearSet >> updateEquippedGadgets: someItems confirmedAt: aTime [
+{ #category : 'private - equipment' }
+CGGearSet >> updateEquipment: someItems confirmedAt: aTime [
 	| current updated |
 	aTime ifNotNil: [ self validateConfirmedServerTime: aTime ].
 	current := self gadgetCooldowns.
@@ -1089,7 +1108,22 @@ CGGearSet >> updateEquippedGadgets: someItems confirmedAt: aTime [
 	gadgetDeploymentTimes
 		ifNotNil: [ gadgetDeploymentTimes keys
 				do: [ :item | (updated includesKey: item) ifFalse: [ gadgetDeploymentTimes removeKey: item ] ] ].
+	self updateEquipmentPeriodsFor: someItems confirmedAt: aTime.
 	aTime ifNotNil: [ self applyConfirmedServerTime: aTime ]
+]
+
+{ #category : 'private - equipment' }
+CGGearSet >> updateEquipmentPeriodsFor: someItems confirmedAt: aTime [
+	| previous updated time |
+	previous := self equipmentPeriods.
+	updated := IdentityDictionary new.
+	time := aTime ifNil: [ self confirmedServerTime ].
+	someItems
+		do: [ :item | 
+			updated
+				at: item
+				put: (previous at: item ifAbsent: [ CGEquipmentPeriod startingAt: time ]) ].
+	equipmentPeriods := updated
 ]
 
 { #category : 'weapon properties' }

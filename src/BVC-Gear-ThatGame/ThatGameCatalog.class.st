@@ -25,6 +25,7 @@ ThatGameCatalog class >> definitionSources [
 		CGTGTriggeredChestTalents new.
 		CGTGWeaponAndArmorTalents new.
 		CGTGTeamSupportTalents new.
+		CGTGConsumableChestTalents new.
 		CGTGNamedVests new.
 		CGTGArmourBrands new.
 		CGTGGadgetBrands new.

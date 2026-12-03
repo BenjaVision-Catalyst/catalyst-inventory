@@ -45,6 +45,18 @@ CGTGNamedVests >> caesarsGuard [
 ]
 
 { #category : 'named vests' }
+CGTGNamedVests >> carpenter [
+	<itemDefinition>
+	| piece |
+	piece := self
+			vestNamed: 'Carpenter'
+			brand: #lengmo
+			talent: #perfectlyMadBomber.
+	self addArmourCoreTo: piece.
+	^ piece
+]
+
+{ #category : 'named vests' }
 CGTGNamedVests >> chainkiller [
 	<itemDefinition>
 	| piece |
@@ -105,6 +117,18 @@ CGTGNamedVests >> equalizer [
 ]
 
 { #category : 'named vests' }
+CGTGNamedVests >> everydayCarrier [
+	<itemDefinition>
+	| piece |
+	piece := self
+			vestNamed: 'Everyday Carrier'
+			brand: #belstoneArmory
+			talent: #perfectlyEfficient.
+	self addArmourCoreTo: piece.
+	^ piece
+]
+
+{ #category : 'named vests' }
 CGTGNamedVests >> ferociousCalm [
 	<itemDefinition>
 	| piece |
@@ -125,6 +149,18 @@ CGTGNamedVests >> hunterKiller [
 			brand: #golanGear
 			talent: #perfectIntimidate.
 	self addArmourCoreTo: piece.
+	^ piece
+]
+
+{ #category : 'named vests' }
+CGTGNamedVests >> impetus [
+	<itemDefinition>
+	| piece |
+	piece := self
+			vestNamed: 'Impetus'
+			brand: #wyvernWear
+			talent: #perfectKineticMomentum.
+	self addUtilityCoreTo: piece.
 	^ piece
 ]
 

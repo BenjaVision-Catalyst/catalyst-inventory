@@ -2117,3 +2117,45 @@ The clean catalog check compares all three named vests with the retained
 workbook rows. `CGTGTeamSupportTalentsTest` verifies both mode profiles,
 replacement expiry, separate recipients, cover moves and grant withdrawal
 after a reload or worn talent ends.
+
+## Armor kits, grenades and gadget stack talents
+
+| Talents | Workbook evidence | Named vest |
+| --- | --- | --- |
+| Efficient and Perfectly Efficient | `Gear Talents!D18:K18`, `Gear Named + Exotics!D30:G30` | Everyday Carrier, Belstone Armory |
+| Mad Bomber and Perfectly Mad Bomber | `Gear Talents!D19:K19`, `Gear Named + Exotics!D41:G41` | Carpenter, Lengmo |
+| Kinetic Momentum and Perfect Kinetic Momentum | `Gear Talents!D3:K3`, `Gear Named + Exotics!D46:G46` | Impetus, Wyvern Wear |
+
+The shared regular vest pool includes all three Standard talents. The named
+vests use their fixed Perfect talents, recorded brands and cores, High-End
+tier, two basic minor rolls, and gear-mod socket. Impetus has a fixed Utility
+core.
+
+Efficient arms against the continuous equipped interval, starting at the
+confirmed equip time or the first confirmed clock observation when equip
+time is unavailable. Replacing assignments with the same equipped object
+preserves that interval. Unequipping and equipping starts a fresh interval.
+Kit use supplies the authoritative chance sample. Equality with the retention
+chance spends the kit. Once armed, the specialization bonus multiplier applies
+independently of the retention decision. The host settles the kit action
+using the issued modifier.
+
+Mad Bomber exposes the radius increase as a stat. The confirmed aiming input
+grants 15% of maximum armor and reports whether the character may cook the
+grenade in-game. Releasing aim withdraws the armor and clears that permission.
+The host reports each grenade's resolved defeats together. A lethal result
+issues a single refund for that confirmed grenade instance. The host owns
+the game grenade simulation and grenade inventory.
+
+Kinetic Momentum takes each confirmed stack opportunity from the game host.
+An equipped gadget must be deployed or ready, and the wearer must be in
+combat. Entering cooldown clears that gadget's stacks. Leaving combat stops
+stack gain and preserves existing stacks on eligible equipped gadgets.
+Unequipping the gadget or the granting vest ends the corresponding stack
+interval. Damage and repair use their respective total calculation groups.
+The workbook leaves the cadence of stack opportunities open.
+
+The clean catalog check compares all three named vest rows.
+`CGTGConsumableChestTalentsTest` verifies both modes, time and chance boundaries,
+unchanged equipment intervals, aim withdrawal, one refund per resolved grenade,
+and independent stack caps and resets across gadgets.

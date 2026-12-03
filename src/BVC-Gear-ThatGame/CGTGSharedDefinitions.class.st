@@ -166,7 +166,7 @@ CGTGSharedDefinitions >> gadgetRepairStat [
 	<statRuleDefinition>
 	^ CGStatRuleSpec
 		attribute: #gadgetRepair
-		groups: #(gadgetBonusGroup)
+		groups: #(gadgetBonusGroup totalGadgetRepairGroup)
 		caps: #()
 ]
 
