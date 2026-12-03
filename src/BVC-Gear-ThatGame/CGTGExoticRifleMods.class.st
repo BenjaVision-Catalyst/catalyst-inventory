@@ -47,6 +47,36 @@ CGTGExoticRifleMods >> binaryFactoryUnderbarrel [
 ]
 
 { #category : 'definitions' }
+CGTGExoticRifleMods >> bittersweetFactoryMagazine [
+	<modDefinition>
+	^ (self factoryAttachmentOfType: #fixedMagazineType)
+		label: 'Bittersweet Factory Magazine';
+		addFixed: #magazineCapacity magnitude: 10;
+		addGameplayRule: #attachmentMagazineCapacityRule;
+		yourself
+]
+
+{ #category : 'definitions' }
+CGTGExoticRifleMods >> bittersweetFactoryOptic [
+	<modDefinition>
+	^ (self factoryAttachmentOfType: #fixedOpticType)
+		label: 'Bittersweet Factory Optic';
+		addFixed: #headshotDamage magnitude: 0.05;
+		addGameplayRule: #attachmentHeadshotDamageRule;
+		yourself
+]
+
+{ #category : 'definitions' }
+CGTGExoticRifleMods >> bittersweetFactoryUnderbarrel [
+	<modDefinition>
+	^ (self factoryAttachmentOfType: #fixedUnderbarrelType)
+		label: 'Bittersweet Factory Underbarrel';
+		addFixed: #headshotDamage magnitude: 0.05;
+		addGameplayRule: #attachmentHeadshotDamageRule;
+		yourself
+]
+
+{ #category : 'definitions' }
 CGTGExoticRifleMods >> diamondbackFactoryMagazine [
 	<modDefinition>
 	^ (self factoryAttachmentOfType: #fixedMagazineType)
@@ -123,5 +153,85 @@ CGTGExoticRifleMods >> doctorHomeFactoryUnderbarrel [
 		label: 'Doctor Home Factory Underbarrel';
 		addFixed: #weaponHandling magnitude: 0.1;
 		addGameplayRule: #attachmentWeaponHandlingRule;
+		yourself
+]
+
+{ #category : 'definitions' }
+CGTGExoticRifleMods >> theRavenousFactoryMagazine [
+	<modDefinition>
+	^ (self factoryAttachmentOfType: #fixedMagazineType)
+		label: 'The Ravenous Factory Magazine';
+		addFixed: #reloadSpeed magnitude: 0.1;
+		addGameplayRule: #attachmentReloadSpeedRule;
+		yourself
+]
+
+{ #category : 'definitions' }
+CGTGExoticRifleMods >> theRavenousFactoryMuzzle [
+	<modDefinition>
+	^ (self factoryAttachmentOfType: #fixedMuzzleType)
+		label: 'The Ravenous Factory Muzzle';
+		addFixed: #stability magnitude: 0.1;
+		addGameplayRule: #attachmentStabilityRule;
+		yourself
+]
+
+{ #category : 'definitions' }
+CGTGExoticRifleMods >> theRavenousFactoryOptic [
+	<modDefinition>
+	^ (self factoryAttachmentOfType: #fixedOpticType)
+		label: 'The Ravenous Factory Optic';
+		addFixed: #criticalHitChance magnitude: 0.05;
+		addGameplayRule: #attachmentCriticalHitChanceRule;
+		yourself
+]
+
+{ #category : 'definitions' }
+CGTGExoticRifleMods >> theRavenousFactoryUnderbarrel [
+	<modDefinition>
+	^ (self factoryAttachmentOfType: #fixedUnderbarrelType)
+		label: 'The Ravenous Factory Underbarrel';
+		addFixed: #criticalHitDamage magnitude: 0.05;
+		addGameplayRule: #attachmentCriticalHitDamageRule;
+		yourself
+]
+
+{ #category : 'definitions' }
+CGTGExoticRifleMods >> vindicatorFactoryMagazine [
+	<modDefinition>
+	^ (self factoryAttachmentOfType: #fixedMagazineType)
+		label: 'Vindicator Factory Magazine';
+		addFixed: #magazineCapacity magnitude: 5;
+		addGameplayRule: #attachmentMagazineCapacityRule;
+		yourself
+]
+
+{ #category : 'definitions' }
+CGTGExoticRifleMods >> vindicatorFactoryMuzzle [
+	<modDefinition>
+	^ (self factoryAttachmentOfType: #fixedMuzzleType)
+		label: 'Vindicator Factory Muzzle';
+		addFixed: #optimalRangeBonus magnitude: 0.1;
+		addGameplayRule: #attachmentRangeRule;
+		yourself
+]
+
+{ #category : 'definitions' }
+CGTGExoticRifleMods >> vindicatorFactoryOptic [
+	<modDefinition>
+	^ (self factoryAttachmentOfType: #fixedOpticType)
+		label: 'Vindicator Factory Optic';
+		addFixed: #accuracy magnitude: 0.15;
+		addGameplayRule: #attachmentAccuracyRule;
+		yourself
+]
+
+{ #category : 'definitions' }
+CGTGExoticRifleMods >> vindicatorFactoryUnderbarrel [
+	<modDefinition>
+	^ (self factoryAttachmentOfType: #fixedUnderbarrelType)
+		label: 'Vindicator Factory Underbarrel';
+		addFixed: #stability magnitude: 0.15;
+		addGameplayRule: #attachmentStabilityRule;
 		yourself
 ]

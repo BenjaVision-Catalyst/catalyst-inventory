@@ -7,6 +7,31 @@ Class {
 }
 
 { #category : 'definitions' }
+CGTGExoticRifles >> bittersweet [
+	<itemDefinition>
+	^ (self exoticWeaponOfType: #rifle)
+		label: 'Bittersweet';
+		comment: 'An Exotic rifle that builds repair power through headshots and can heal allies and gadgets.';
+		addFixed: #weaponDamage magnitude: 231346;
+		addFixed: #rateOfFire magnitude: 180;
+		addFixed: #magazineCapacity magnitude: 10;
+		addFixed: #reloadTime magnitude: 2.6;
+		addFixed: #optimalRange magnitude: 60;
+		addFixed: #headshotDamage magnitude: 0.7;
+		addTalent: #transfusion;
+		addFactorySocket: 'Fixed Optic'
+			interface: #fixedOptic
+			mod: #bittersweetFactoryOptic;
+		addFactorySocket: 'Fixed Magazine'
+			interface: #fixedMagazine
+			mod: #bittersweetFactoryMagazine;
+		addFactorySocket: 'Fixed Underbarrel'
+			interface: #fixedUnderbarrel
+			mod: #bittersweetFactoryUnderbarrel;
+		yourself
+]
+
+{ #category : 'definitions' }
 CGTGExoticRifles >> diamondback [
 	<itemDefinition>
 	^ (self exoticWeaponOfType: #rifle)
@@ -115,5 +140,62 @@ CGTGExoticRifles >> ruthless [
 		addFactorySocket: 'Fixed Underbarrel'
 			interface: #fixedUnderbarrel
 			mod: #binaryFactoryUnderbarrel;
+		yourself
+]
+
+{ #category : 'definitions' }
+CGTGExoticRifles >> theRavenous [
+	<itemDefinition>
+	^ (self exoticWeaponOfType: #rifle)
+		label: 'The Ravenous';
+		comment: 'An Exotic rifle that fires both barrels and alternates offensive and defensive primers with shoulder changes.';
+		addFixed: #weaponDamage magnitude: 134360;
+		addFixed: #rateOfFire magnitude: 240;
+		addFixed: #magazineCapacity magnitude: 60;
+		addFixed: #reloadTime magnitude: 2.18;
+		addFixed: #optimalRange magnitude: 50;
+		addFixed: #headshotDamage magnitude: 0.6;
+		itemClass: CGTGRavenous;
+		addTalent: #geriAndFreki;
+		addFactorySocket: 'Fixed Optic'
+			interface: #fixedOptic
+			mod: #theRavenousFactoryOptic;
+		addFactorySocket: 'Fixed Magazine'
+			interface: #fixedMagazine
+			mod: #theRavenousFactoryMagazine;
+		addFactorySocket: 'Fixed Muzzle'
+			interface: #fixedMuzzle
+			mod: #theRavenousFactoryMuzzle;
+		addFactorySocket: 'Fixed Underbarrel'
+			interface: #fixedUnderbarrel
+			mod: #theRavenousFactoryUnderbarrel;
+		yourself
+]
+
+{ #category : 'definitions' }
+CGTGExoticRifles >> vindicator [
+	<itemDefinition>
+	^ (self exoticWeaponOfType: #rifle)
+		label: 'Vindicator';
+		comment: 'An Exotic rifle that highlights body sections while scoped and amplifies damage to those sections.';
+		addFixed: #weaponDamage magnitude: 102970;
+		addFixed: #rateOfFire magnitude: 380;
+		addFixed: #magazineCapacity magnitude: 25;
+		addFixed: #reloadTime magnitude: 2.97;
+		addFixed: #optimalRange magnitude: 60;
+		addFixed: #headshotDamage magnitude: 0.6;
+		addTalent: #ortizAssaultInterface;
+		addFactorySocket: 'Fixed Optic'
+			interface: #fixedOptic
+			mod: #vindicatorFactoryOptic;
+		addFactorySocket: 'Fixed Magazine'
+			interface: #fixedMagazine
+			mod: #vindicatorFactoryMagazine;
+		addFactorySocket: 'Fixed Muzzle'
+			interface: #fixedMuzzle
+			mod: #vindicatorFactoryMuzzle;
+		addFactorySocket: 'Fixed Underbarrel'
+			interface: #fixedUnderbarrel
+			mod: #vindicatorFactoryUnderbarrel;
 		yourself
 ]

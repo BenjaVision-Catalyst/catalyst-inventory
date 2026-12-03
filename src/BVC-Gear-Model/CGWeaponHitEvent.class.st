@@ -53,6 +53,11 @@ CGWeaponHitEvent >> factAt: aName [
 		ifFalse: [ value ]
 ]
 
+{ #category : 'gameplay observations' }
+CGWeaponHitEvent >> hitEnemy [
+	^ (self factAt: #repairTargetKind) isNil and: [ super hitEnemy ]
+]
+
 { #category : 'initialization' }
 CGWeaponHitEvent >> initializeFacts: someFacts [
 	hitFacts ifNotNil: [ self error: 'A confirmed hit already has its facts' ].
@@ -112,6 +117,14 @@ CGWeaponHitEvent >> validateDistances: someDistances [
 
 { #category : 'validation' }
 CGWeaponHitEvent >> validateFact: aName value: aValue [
+	aName == #repairTargetKind
+		ifTrue: [ (#(ally gadget) includes: aValue)
+				ifFalse: [ self error: 'Expected an allied actor or gadget as a repair target' ].
+			^ self ].
+	aName == #gadgetRepairBonus
+		ifTrue: [ CGAttributeValue validateMagnitude: aValue.
+			aValue < 0 ifTrue: [ self error: 'Gadget Repair Bonus must be nonnegative' ].
+			^ self ].
 	aName == #hitZone
 		ifTrue: [ (#(head body leg) includes: aValue)
 				ifFalse: [ self error: 'Expected a head, body or leg hit zone' ].

@@ -30,6 +30,17 @@ CGTGExoticRiflesTest >> armBinaryTrigger: aWeapon in: aBuild at: aTime [
 ]
 
 { #category : 'private' }
+CGTGExoticRiflesTest >> barrelsFrom: aWeapon targets: targets shoulder: shoulder at: aTime [
+	^ CGTwinBarrelShotEvent
+		confirmedFrom: aWeapon
+		barrelTargets: targets
+		at: aTime
+		facts: {#shoulder -> shoulder.
+				#wearer -> #wearer.
+				#weaponDamage -> 100}
+]
+
+{ #category : 'private' }
 CGTGExoticRiflesTest >> edge: anEdge from: aWeapon target: anEnemy at: aTime [
 	^ CGWeaponShotEvent
 		confirmedFrom: aWeapon
@@ -56,6 +67,15 @@ CGTGExoticRiflesTest >> generate: aLabel [
 					maximum: 0}
 ]
 
+{ #category : 'private' }
+CGTGExoticRiflesTest >> hitFrom: aWeapon target: aTarget at: aTime facts: someFacts [
+	^ CGWeaponHitEvent
+		confirmedFrom: aWeapon
+		target: aTarget
+		at: aTime
+		facts: someFacts
+]
+
 { #category : 'running' }
 CGTGExoticRiflesTest >> setUp [
 	super setUp.
@@ -73,6 +93,18 @@ CGTGExoticRiflesTest >> shotDamage: aShot in: aBuild [
 		base: 100
 		context: (CGStatContext sourceItem: aShot source recipient: #wearer)
 		forShot: aShot) value
+]
+
+{ #category : 'private' }
+CGTGExoticRiflesTest >> shotFrom: aWeapon enemy: anEnemy section: aSection at: aTime [
+	^ CGWeaponShotEvent
+		confirmedFrom: aWeapon
+		target: anEnemy
+		hit: true
+		inCover: false
+		at: aTime
+		facts: {#targetIsEnemy -> true.
+				#bodySection -> aSection}
 ]
 
 { #category : 'private' }
@@ -188,6 +220,125 @@ CGTGExoticRiflesTest >> testBinaryTriggerPreservesArmedStacksThroughMissesAndDet
 				at: 5).
 	self deny: (build canFireOnTriggerEdge: #release of: weapon).
 	self assert: (build canFireOnTriggerEdge: #pull of: weapon)
+]
+
+{ #category : 'tests' }
+CGTGExoticRiflesTest >> testBittersweetBelowCapRepairsWithoutOpeningAHeadshotWindow [
+	| weapon build effects |
+	weapon := self generate: 'Bittersweet'.
+	build := CGGearSet equippedItems: {weapon}.
+	build
+		receiveConfirmedEvent: (self
+				hitFrom: weapon
+				target: #ally
+				at: 1
+				facts: {#repairTargetKind -> #ally.
+						#damage -> 50.
+						#gadgetRepairBonus -> 0.02.
+						#hitZone -> #head}).
+	build
+		receiveConfirmedEvent: (self
+				hitFrom: weapon
+				target: #enemy
+				at: 1
+				facts: {#headshot -> true}).
+	effects := build
+			receiveConfirmedEvent: (self
+					hitFrom: weapon
+					target: #gadget
+					at: 2
+					facts: {#repairTargetKind -> #gadget.
+							#damage -> 100}).
+	self assert: effects first value equals: 50.
+	self
+		assert: (build
+				receiveConfirmedEvent: (self
+						shotFrom: weapon
+						target: #enemy
+						at: 3)) isEmpty
+]
+
+{ #category : 'tests' }
+CGTGExoticRiflesTest >> testBittersweetRepairsAlliesAndGadgetsAndRefreshesHeadshotsAtEight [
+	| weapon build effects shot forced resolved |
+	weapon := self generate: 'Bittersweet'.
+	build := CGGearSet equippedItems: {weapon}.
+	self
+		assert: (build
+				receiveConfirmedEvent: (self
+						hitFrom: weapon
+						target: #ally
+						at: 1
+						facts: {#repairTargetKind -> #ally.
+								#damage -> 50.
+								#gadgetRepairBonus -> 0.02.
+								#hitZone -> #head})) isEmpty.
+	9
+		timesRepeat: [ build
+				receiveConfirmedEvent: (self
+						hitFrom: weapon
+						target: #enemy
+						at: 2
+						facts: {#hitZone -> #head}) ].
+	effects := build
+			receiveConfirmedEvent: (self
+					hitFrom: weapon
+					target: #ally
+					at: 3
+					facts: {#repairTargetKind -> #ally.
+							#damage -> 100.
+							#gadgetRepairBonus -> 0.02}).
+	self
+		assert: (effects collect: #kind) asArray
+		equals: #(repairArmor grantBonusArmor).
+	self assert: effects first value equals: 400.
+	self assert: effects second armorFraction closeTo: 0.32.
+	self assert: effects second durationSeconds equals: 10.
+	self
+		assert: (build receiveConfirmedEvent: (effects first confirmedAt: 3)) isEmpty.
+	shot := self
+			shotFrom: weapon
+			target: #enemy
+			at: 10.999.
+	forced := (build receiveConfirmedEvent: shot) first.
+	self assert: forced kind equals: #forceHeadshot.
+	resolved := CGWeaponHitEvent
+			confirmedFrom: weapon
+			target: #enemy
+			at: 10.999
+			facts: {#hitZone -> #head}
+			cause: forced.
+	self assert: (build receiveConfirmedEvent: resolved) isEmpty.
+	self
+		assert: (build
+				receiveConfirmedEvent: (self
+						shotFrom: weapon
+						target: #enemy
+						at: 11)) isEmpty.
+	effects := build
+			receiveConfirmedEvent: (self
+					hitFrom: weapon
+					target: #gadget
+					at: 12
+					facts: {#repairTargetKind -> #gadget.
+							#damage -> 50}).
+	self assert: effects size equals: 1.
+	self assert: effects first kind equals: #repairGadget.
+	self assert: effects first target identicalTo: #gadget.
+	self assert: effects first value equals: 200.
+	self
+		assert: (build
+				receiveConfirmedEvent: (self
+						shotFrom: weapon
+						target: #enemy
+						at: 19.999)) first kind
+		equals: #forceHeadshot.
+	self
+		assert: (build
+				receiveConfirmedEvent: (self
+						shotFrom: weapon
+						target: #enemy
+						at: 20)) isEmpty
 ]
 
 { #category : 'tests' }
@@ -365,6 +516,153 @@ CGTGExoticRiflesTest >> testDoctorHomeCollectsOnePickupForThePartyAfterUnequippi
 ]
 
 { #category : 'tests' }
+CGTGExoticRiflesTest >> testRavenousDefensivePrimersOnlyAmplifyArmorPlateShotsInTheirWindow [
+	| weapon other build earlyShot trigger effects context rule shot |
+	weapon := self generate: 'The Ravenous'.
+	other := self generate: 'Doctor Home'.
+	build := CGGearSet
+			equippedItems: {weapon.
+					other}.
+	rule := self weaponDamage.
+	5
+		timesRepeat: [ build
+				receiveConfirmedEvent: (self
+						barrelsFrom: weapon
+						targets: #(#enemy #enemy)
+						shoulder: #left
+						at: 1) ].
+	earlyShot := self
+			shotFrom: other
+			target: #enemy
+			at: 2.
+	build receiveConfirmedEvent: earlyShot.
+	trigger := self
+			barrelsFrom: weapon
+			targets: {#enemy.
+					nil}
+			shoulder: #right
+			at: 2.
+	effects := build receiveConfirmedEvent: trigger.
+	self
+		assert: (effects collect: #kind) asArray
+		equals: #(grantBonusArmor grantTimedStatBonus).
+	self assert: effects first armorFraction equals: 4 / 5.
+	self assert: effects first durationSeconds equals: 5.
+	self assert: effects second expiresAt equals: 7.
+	context := CGWeaponStatContext sourceItem: weapon recipient: #wearer.
+	context armorPlateHit: true.
+	self
+		assert: (build
+				calculateStat: rule
+				base: 100
+				context: context
+				forShot: trigger
+				applyingTimedEffects: effects) value
+		closeTo: 100.
+	shot := self
+			shotFrom: other
+			target: #enemy
+			at: 3.
+	build receiveConfirmedEvent: shot.
+	context := CGWeaponStatContext sourceItem: other recipient: #wearer.
+	context armorPlateHit: true.
+	self
+		assert: (build
+				calculateStat: rule
+				base: 100
+				context: context
+				forShot: shot
+				applyingTimedEffects: effects) value
+		closeTo: 300.
+	context armorPlateHit: false.
+	self
+		assert: (build
+				calculateStat: rule
+				base: 100
+				context: context
+				forShot: shot
+				applyingTimedEffects: effects) value
+		closeTo: 100.
+	context armorPlateHit: true.
+	build advanceConfirmedTimeTo: 7.
+	self
+		assert: (build
+				calculateStat: rule
+				base: 100
+				context: context
+				applyingTimedEffects: effects) value
+		closeTo: 100.
+	self
+		assert: (build
+				calculateStat: rule
+				base: 100
+				context: context
+				forShot: shot
+				applyingTimedEffects: effects) value
+		closeTo: 300
+]
+
+{ #category : 'tests' }
+CGTGExoticRiflesTest >> testRavenousDetonatesOppositePrimersOncePerTargetAndDoublesAtTen [
+	| weapon build shots effects |
+	weapon := self generate: 'The Ravenous'.
+	self assert: weapon item roundsPerTrigger equals: 2.
+	build := CGGearSet equippedItems: {weapon}.
+	self
+		assert: (build
+				receiveConfirmedEvent: (self
+						barrelsFrom: weapon
+						targets: #(#first #first)
+						shoulder: #right
+						at: 1)) isEmpty.
+	self
+		assert: (build
+				receiveConfirmedEvent: (self
+						barrelsFrom: weapon
+						targets: #(#first #second)
+						shoulder: #right
+						at: 2)) isEmpty.
+	shots := self
+			barrelsFrom: weapon
+			targets: #(#first #first)
+			shoulder: #left
+			at: 3.
+	effects := build receiveConfirmedEvent: shots.
+	self assert: effects size equals: 1.
+	self assert: effects first kind equals: #dealPrimerDamage.
+	self assert: effects first target identicalTo: #first.
+	self assert: effects first value equals: 300.
+	effects := build
+			receiveConfirmedEvent: (self
+					barrelsFrom: weapon
+					targets: {nil.
+							#second}
+					shoulder: #left
+					at: 4).
+	self assert: effects size equals: 1.
+	self assert: effects first value equals: 100.
+	5
+		timesRepeat: [ self
+				assert: (build
+						receiveConfirmedEvent: (self
+								barrelsFrom: weapon
+								targets: #(#third #third)
+								shoulder: #right
+								at: 5)) isEmpty ].
+	effects := build
+			receiveConfirmedEvent: (self
+					barrelsFrom: weapon
+					targets: {nil.
+							#third}
+					shoulder: #left
+					at: 6).
+	self assert: effects size equals: 1.
+	self assert: effects first value equals: 2000.
+	self
+		assert: (build receiveConfirmedEvent: (effects first confirmedAt: 6)) isEmpty
+]
+
+{ #category : 'tests' }
 CGTGExoticRiflesTest >> testTriggerPermissionUsesTheActiveHandheldSlots [
 	| primary secondary binary other build |
 	primary := CGEquipmentSlot primary.
@@ -384,4 +682,106 @@ CGTGExoticRiflesTest >> testTriggerPermissionUsesTheActiveHandheldSlots [
 	build activeHandheldSlots: {primary}.
 	self assert: (build canFireOnTriggerEdge: #pull of: binary).
 	self deny: (build canFireOnTriggerEdge: #pull of: other)
+]
+
+{ #category : 'tests' }
+CGTGExoticRiflesTest >> testVindicatorKeepsOneHighlightPerEnemyUntilScopeEnds [
+	| weapon other build observed effects shot |
+	weapon := self generate: 'Vindicator'.
+	other := self generate: 'Doctor Home'.
+	build := CGGearSet
+			equippedItems: {weapon.
+					other}.
+	observed := CGWeaponTargetSectionsEvent
+			confirmedFor: weapon
+			enemy: #first
+			sections: #(head torso arms)
+			sample: 0.6
+			at: 1.
+	self assert: (build receiveConfirmedEvent: observed) isEmpty.
+	build
+		receiveConfirmedEvent: (CGGameplayEvent
+				confirmed: #weaponScoped
+				source: weapon
+				target: nil
+				at: 2).
+	observed := CGWeaponTargetSectionsEvent
+			confirmedFor: weapon
+			enemy: #first
+			sections: #(head torso arms)
+			sample: 0.6
+			at: 2.
+	effects := build receiveConfirmedEvent: observed.
+	self assert: effects first kind equals: #highlightBodySection.
+	self assert: effects first value identicalTo: #torso.
+	self
+		assert: (build
+				receiveConfirmedEvent: (CGWeaponTargetSectionsEvent
+						confirmedFor: weapon
+						enemy: #first
+						sections: #(head)
+						sample: nil
+						at: 3)) isEmpty.
+	effects := build
+			receiveConfirmedEvent: (CGWeaponTargetSectionsEvent
+					confirmedFor: weapon
+					enemy: #second
+					sections: #(head arms)
+					sample: 0.9
+					at: 3).
+	self assert: effects first value identicalTo: #arms.
+	shot := self
+			shotFrom: weapon
+			enemy: #first
+			section: #torso
+			at: 4.
+	build receiveConfirmedEvent: shot.
+	self assert: (self shotDamage: shot in: build) closeTo: 160.
+	self
+		assert: (build
+				receiveConfirmedEvent: (self
+						shotFrom: weapon
+						enemy: #second
+						section: #torso
+						at: 4)) isEmpty.
+	effects := build
+			receiveConfirmedEvent: (CGEnemyDefeatEvent
+					confirmed: #first
+					at: 5
+					nearby: nil).
+	self assert: effects first kind equals: #clearHighlightedBodySection.
+	effects := build
+			receiveConfirmedEvent: (CGGameplayEvent
+					confirmed: #weaponUnscoped
+					source: weapon
+					target: nil
+					at: 6).
+	self assert: effects first kind equals: #clearHighlightedBodySections.
+	self
+		assert: (build
+				receiveConfirmedEvent: (self
+						shotFrom: weapon
+						enemy: #second
+						section: #arms
+						at: 7)) isEmpty.
+	build
+		receiveConfirmedEvent: (CGGameplayEvent
+				confirmed: #weaponScoped
+				source: weapon
+				target: nil
+				at: 8).
+	effects := build
+			receiveConfirmedEvent: (CGWeaponTargetSectionsEvent
+					confirmedFor: weapon
+					enemy: #second
+					sections: #(head)
+					sample: nil
+					at: 8).
+	self assert: effects first value identicalTo: #head
+]
+
+{ #category : 'private' }
+CGTGExoticRiflesTest >> weaponDamage [
+	^ catalog
+		statRuleFor: (catalog named: 'Weapon Damage' among: catalog attributes)
 ]

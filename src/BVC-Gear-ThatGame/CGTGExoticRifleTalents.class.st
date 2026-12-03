@@ -66,3 +66,64 @@ CGTGExoticRifleTalents >> doctorHomeTalent [
 		addGameplayRule: #doctorHomeRule;
 		yourself
 ]
+
+{ #category : 'definitions' }
+CGTGExoticRifleTalents >> geriAndFreki [
+	<talentDefinition>
+	^ CGTalentSpec new
+		label: 'Geri and Freki';
+		comment: 'Fires both barrels on each trigger pull. Right-shoulder hits add offensive primers and left-shoulder hits add defensive primers. A hit detonates the target’s opposite primers. Each offensive primer deals 100% Weapon Damage. Each defensive primer grants 4% Bonus Armor and 10% amplified damage to armor plates for 5 seconds. At 10 or more primers, their effect doubles.';
+		scope: 'Equipped weapon';
+		addGameplayRule: #geriAndFrekiRule;
+		yourself
+]
+
+{ #category : 'definitions' }
+CGTGExoticRifleTalents >> geriAndFrekiRule [
+	<gameplayRuleSpec>
+	^ CGGameplayRuleSpec
+		references: #(weaponDamage)
+		build: [ :damage | 
+			CGTGGeriAndFrekiRule new
+				weaponDamage: damage;
+				yourself ]
+]
+
+{ #category : 'definitions' }
+CGTGExoticRifleTalents >> ortizAssaultInterface [
+	<talentDefinition>
+	^ CGTalentSpec new
+		label: 'Ortiz Assault Interface';
+		comment: 'While scoped, highlights a random body section on each observed enemy. Hits to highlighted sections deal 60% amplified Weapon Damage.';
+		scope: 'Equipped weapon';
+		addGameplayRule: #ortizAssaultInterfaceRule;
+		yourself
+]
+
+{ #category : 'definitions' }
+CGTGExoticRifleTalents >> ortizAssaultInterfaceRule [
+	<gameplayRuleSpec>
+	^ CGGameplayRuleSpec
+		references: #(weaponDamage)
+		build: [ :damage | 
+			CGTGOrtizAssaultInterfaceRule new
+				weaponDamage: damage;
+				yourself ]
+]
+
+{ #category : 'definitions' }
+CGTGExoticRifleTalents >> transfusion [
+	<talentDefinition>
+	^ CGTalentSpec new
+		label: 'Transfusion';
+		comment: 'Headshots grant up to 8 stacks. Hits on allies or gadgets repair them for 50% of the shot damage per stack. An ally also receives Bonus Armor equal to 200% of the Gadget Repair bonus per stack for 10 seconds. Repair at 8 stacks guarantees headshots on enemy hits for 8 seconds.';
+		scope: 'Equipped weapon';
+		addGameplayRule: #transfusionRule;
+		yourself
+]
+
+{ #category : 'definitions' }
+CGTGExoticRifleTalents >> transfusionRule [
+	<gameplayRuleSpec>
+	^ CGGameplayRuleSpec references: #() build: [ CGTGTransfusionRule new ]
+]

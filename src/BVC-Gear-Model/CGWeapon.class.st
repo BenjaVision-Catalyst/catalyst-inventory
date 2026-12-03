@@ -34,3 +34,8 @@ CGWeapon >> hasDamageFalloff [
 CGWeapon >> isWeapon [
 	^ true
 ]
+
+{ #category : 'gameplay' }
+CGWeapon >> roundsPerTrigger [
+	^ 1
+]

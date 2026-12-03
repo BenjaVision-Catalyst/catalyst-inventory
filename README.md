@@ -449,6 +449,28 @@ collection with `CGPartyArmorPickupCollectedEvent` and the
 affected party members' maximum armor. Apply the resulting
 `#repairArmor` effects, each linked to the confirmed collection.
 
+Bittersweet uses confirmed enemy headshots to build stacks.
+On a friendly hit, report `#repairTargetKind` as `#ally` or
+`#gadget`, supply the shot's `#damage`, and include the
+`#gadgetRepairBonus` for an ally. Apply the resulting repair
+and any timed Bonus Armor. Confirm a resolved
+`#forceHeadshot` as a weapon hit carrying the effect as cause.
+
+Use the weapon's `roundsPerTrigger` for The Ravenous. Submit
+both outcomes in `CGTwinBarrelShotEvent` with `#shoulder`,
+`#wearer`, and `#weaponDamage` before direct-hit multipliers.
+An empty barrel target represents a miss. Resolve
+`#dealPrimerDamage` separately from the triggering shot.
+Set `armorPlateHit:` on the weapon stat context and use
+`calculateStat:base:context:forShot:applyingTimedEffects:`
+to include the eligible timed plate bonus at the shot's time.
+
+For Vindicator, confirm `#weaponScoped` and `#weaponUnscoped`.
+Send `CGWeaponTargetSectionsEvent` with the eligible sections
+and a sample for a newly observed enemy. Pass the observed
+`#bodySection` in a confirmed shot and use the shot stat query
+to resolve any matching highlight.
+
 `validationErrors` lists catalog issues, and `validate` raises with the
 complete list. ThatGame revalidates at publication before sealing the
 definitions and switching the server's active release. Record migration

@@ -141,13 +141,12 @@ CGGearSet >> activeSpecializationDescription [
 ]
 
 { #category : 'private - stats' }
-CGGearSet >> activeTimedStatEffects: someEffects for: aRecipient [
-	| active latest seen time |
+CGGearSet >> activeTimedStatEffects: someEffects for: aRecipient at: time [
+	| active latest seen |
 	someEffects isEmpty ifTrue: [ ^ #() ].
 	active := OrderedCollection new.
 	latest := IdentityDictionary new.
 	seen := IdentitySet new.
-	time := self confirmedServerTime.
 	someEffects
 		do: [ :effect | 
 			(seen includes: effect)
@@ -203,8 +202,11 @@ CGGearSet >> addStatContributions: someContributions for: anAttribute context: a
 ]
 
 { #category : 'private - stats' }
-CGGearSet >> addTimedStatEffects: someEffects for: anAttribute context: aContext to: contributions [
-	(self activeTimedStatEffects: someEffects for: aContext recipient)
+CGGearSet >> addTimedStatEffects: someEffects for: anAttribute context: aContext to: contributions at: aTime [
+	(self
+		activeTimedStatEffects: someEffects
+		for: aContext recipient
+		at: aTime)
 		do: [ :entry | 
 			| effect |
 			effect := entry key.
@@ -266,6 +268,17 @@ CGGearSet >> calculateStat: aRule base: aBase context: aContext applyingShotEffe
 
 { #category : 'private - stats' }
 CGGearSet >> calculateStat: aRule base: aBase context: aContext applyingShotEffects: shotEffects applyingTimedEffects: timedEffects [
+	^ self
+		calculateStat: aRule
+		base: aBase
+		context: aContext
+		applyingShotEffects: shotEffects
+		applyingTimedEffects: timedEffects
+		at: self confirmedServerTime
+]
+
+{ #category : 'private - stats' }
+CGGearSet >> calculateStat: aRule base: aBase context: aContext applyingShotEffects: shotEffects applyingTimedEffects: timedEffects at: aTime [
 	| contributions value |
 	(aRule isKindOf: CGStatRule) ifFalse: [ self error: 'A stat rule is required' ].
 	(aContext isKindOf: CGStatContext)
@@ -280,7 +293,8 @@ CGGearSet >> calculateStat: aRule base: aBase context: aContext applyingShotEffe
 		addTimedStatEffects: timedEffects
 		for: aRule attribute
 		context: aContext
-		to: contributions.
+		to: contributions
+		at: aTime.
 	value := aRule valueFrom: aBase contributions: contributions.
 	^ CGStatResult
 		rule: aRule
@@ -302,16 +316,32 @@ CGGearSet >> calculateStat: aRule base: aBase context: aContext applyingTimedEff
 
 { #category : 'stats' }
 CGGearSet >> calculateStat: aRule base: aBase context: aContext forShot: aShot [
+	^ self
+		calculateStat: aRule
+		base: aBase
+		context: aContext
+		forShot: aShot
+		applyingTimedEffects: #()
+]
+
+{ #category : 'stat calculation' }
+CGGearSet >> calculateStat: aRule base: aBase context: aContext forShot: aShot applyingTimedEffects: someEffects [
+	| laterEvents |
 	(aShot kind == #weaponShot and: [ aShot source == aContext sourceItem ])
 		ifFalse: [ self error: 'The stat and confirmed shot must refer to the same weapon' ].
+	laterEvents := IdentitySet new.
 	self recordedGameplayOutcomes
 		reverseDo: [ :outcome | 
+			laterEvents add: outcome event.
 			outcome event == aShot
 				ifTrue: [ ^ self
 						calculateStat: aRule
 						base: aBase
 						context: aContext
-						applyingShotEffects: outcome effects ] ].
+						applyingShotEffects: outcome effects
+						applyingTimedEffects: (someEffects
+								reject: [ :effect | laterEvents includes: effect event ])
+						at: aShot time ] ].
 	self error: 'The shot must have been confirmed in this encounter'
 ]
 

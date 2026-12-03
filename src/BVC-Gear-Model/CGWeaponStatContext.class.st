@@ -14,11 +14,24 @@ Class {
 		'headshot',
 		'targetArmourAndHealthFraction',
 		'gadgetTier',
-		'target'
+		'target',
+		'armorPlateHit'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
 }
+
+{ #category : 'weapon facts' }
+CGWeaponStatContext >> armorPlateHit [
+	^ armorPlateHit
+]
+
+{ #category : 'weapon facts' }
+CGWeaponStatContext >> armorPlateHit: aBoolean [
+	(#(true false) includes: aBoolean)
+		ifFalse: [ self error: 'Expected a confirmed armor plate fact' ].
+	armorPlateHit := aBoolean
+]
 
 { #category : 'accessing' }
 CGWeaponStatContext >> distanceMetres [

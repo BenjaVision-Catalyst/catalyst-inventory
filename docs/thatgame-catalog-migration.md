@@ -1627,9 +1627,12 @@ The Sheriff's definition.
 | Merciless | C153, E152 and F152 | C200 | Binary Trigger | 15% Accuracy, 10% Reload Speed, 15% Stability, 15% Weapon Handling |
 | Diamondback | C155, E154 and F154 | C237 | Agonizing Bite | 10% Accuracy, 10% Reload Speed, 15% Critical Hit Damage, 10% Stability |
 | Doctor Home | C157, E156 and F156 | C213 | Doctor Home | 10% Accuracy, 10% Reload Speed, 10% Stability, 10% Weapon Handling |
+| Bittersweet | C158, E158 and F158 | C212 | Transfusion | 5% Headshot Damage on each of two fittings, 10 magazine rounds |
+| The Ravenous | C160, E159, F159 and J159 | C229 | Geri and Freki | 5% Critical Hit Chance, 10% Reload Speed, 10% Stability, 5% Critical Hit Damage |
+| Vindicator | C161, E161 and F161 | C220 | Ortiz Assault Interface | 15% Accuracy, 5 magazine rounds, 10% Optimal Range, 15% Stability |
 
-All four definitions carry the 60% innate Headshot Damage
-listed in their weapon stat rows.
+Bittersweet carries 70% innate Headshot Damage and the other
+six rifles each carry 60%, as listed in their weapon stat rows.
 
 Ruthless and Merciless share their Binary Trigger talent and
 four factory fittings. Matching enemy hits on the pull and
@@ -1666,3 +1669,45 @@ grants no bonus armor. The source specifies 10% but leaves
 the armor basis, mark refresh and pickup lifetime open.
 The host controls pickup lifetime and clamps each repair to
 the recipient's missing armor.
+
+Bittersweet adds one stack per confirmed enemy headshot, up to
+eight. A hit on an ally or gadget requests half the supplied
+shot damage per stack as repair. An ally also receives Bonus
+Armor for ten seconds at twice the supplied Gadget Repair
+bonus per stack, using maximum armor as the basis. At cap,
+a positive repair request opens or refreshes the eight-second
+guaranteed-headshot window. Stacks survive repair, reload and
+swaps. The source leaves stack consumption, persistence, the
+armor basis, and overheal handling open. The host applies
+health and armor limits.
+
+The Ravenous fires two barrels per trigger and records which
+enemy each barrel hit. Both barrels can add primers to the
+same target. A hit consumes all of that target's opposite
+primers before adding its own. Offensive primers deal 100%
+of the supplied Weapon Damage each, with no direct-shot
+amplifier carried into the detonation. Defensive primers
+grant 4% Bonus Armor and a separate 10% Weapon Damage
+amplifier per primer against armor plates for five seconds.
+Ten or more detonated primers double those values.
+
+The source leaves primer expiry, overlapping defensive
+bonuses and other weapon eligibility open. Primers persist
+through reload and swaps until detonated or the target dies.
+A new Ravenous plate bonus replaces its previous bonus on the
+same wearer. The current bonus applies to any of the wearer's
+subsequent recorded armor-plate shots. Bonus Armor uses a
+fraction of maximum armor and follows the host's normal armor
+limits and replacement policy.
+
+Vindicator chooses one body section per observed enemy while
+scoped. It uses the confirmed sample and the host's ordered
+eligible sections. A different observation leaves the current
+highlight in place until the enemy dies or the scope session
+ends. A hit to the highlighted section uses an independent
+1.6× shot damage amplifier. Scope exit or swapping away
+clears the highlights. The workbook leaves eligibility and
+refresh cadence open.
+
+All seven Exotic Rifle detail rows now have definitions,
+their fixed talents, and the documented factory fittings.
