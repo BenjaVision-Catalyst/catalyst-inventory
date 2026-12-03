@@ -27,9 +27,11 @@ CGTGAbridgedRule >> grantIn: aBuild origin: aMask [
 	rules := (talents flatCollect: #gameplayRules)
 			reject: [ :rule | ownedRules identityIncludes: rule ].
 	rules ifEmpty: [ ^ nil ].
-	^ CGGameplayRuleGrant
+	^ (CGGameplayRuleGrant
 		from: aMask
 		sourcing: secondary
 		to: primary
-		rules: rules
+		rules: rules)
+		combatMode: #pve;
+		yourself
 ]

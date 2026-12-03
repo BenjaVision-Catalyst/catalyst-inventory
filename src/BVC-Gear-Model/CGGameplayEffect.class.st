@@ -12,7 +12,8 @@ Class {
 		'event',
 		'origin',
 		'rule',
-		'durationSeconds'
+		'durationSeconds',
+		'combatMode'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
@@ -111,6 +112,18 @@ CGGameplayEffect >> bindEvent: anEvent origin: anOrigin rule: aRule [
 	origin := anOrigin.
 	rule := aRule.
 	^ self
+]
+
+{ #category : 'accessing' }
+CGGameplayEffect >> combatMode [
+	^ combatMode
+]
+
+{ #category : 'accessing' }
+CGGameplayEffect >> combatMode: aMode [
+	(aMode notNil and: [ (#(pve pvp) includes: aMode) not ])
+		ifTrue: [ self error: 'Expected PvE or PvP' ].
+	combatMode := aMode
 ]
 
 { #category : 'accessing' }
@@ -214,10 +227,13 @@ CGGameplayEffect >> isStatusSpread [
 CGGameplayEffect >> issuedEffectsForConfirmation: anEvent [
 	^ (self effectsForConfirmation: anEvent)
 		collect: [ :effect | 
-			effect
-				issuedFrom: anEvent
-				origin: self origin
-				rule: self rule ]
+			| issued |
+			issued := effect
+					issuedFrom: anEvent
+					origin: self origin
+					rule: self rule.
+			combatMode ifNotNil: [ issued combatMode: combatMode ].
+			issued ]
 ]
 
 { #category : 'issuance' }
@@ -260,6 +276,11 @@ CGGameplayEffect >> originDescription [
 		priority: 50;
 		beReadOnly;
 		yourself
+]
+
+{ #category : 'testing' }
+CGGameplayEffect >> permitsCombatMode: aMode [
+	^ combatMode isNil or: [ combatMode == aMode ]
 ]
 
 { #category : 'accessing' }

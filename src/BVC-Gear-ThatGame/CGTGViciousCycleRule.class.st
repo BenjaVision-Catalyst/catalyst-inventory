@@ -22,7 +22,7 @@ CGTGViciousCycleRule >> countsDamageFrom: anEvent [
 
 { #category : 'gameplay' }
 CGTGViciousCycleRule >> effectsFor: anEvent in: aBuild origin: aMask [
-	| stacks |
+	| stacks pvp |
 	(self countsDamageFrom: anEvent) ifFalse: [ ^ #() ].
 	stacks := self stacksIn: aBuild for: aMask.
 	stacks < 30
@@ -30,6 +30,7 @@ CGTGViciousCycleRule >> effectsFor: anEvent in: aBuild origin: aMask [
 					kind: #viciousCycleStacks
 					target: anEvent target
 					value: stacks + 1} ].
+	pvp := (aBuild combatModeForEvent: anEvent) == #pvp.
 	^ {CGGameplayEffect
 			kind: #viciousCycleStacks
 			target: anEvent target
@@ -41,8 +42,8 @@ CGTGViciousCycleRule >> effectsFor: anEvent in: aBuild origin: aMask [
 			confirms: #statusEffectsPurged.
 		CGHealingCloudEffect
 			on: anEvent target
-			armorFraction: 0.05
-			forSeconds: 10}
+			armorFraction: (pvp ifTrue: [ 0.04 ] ifFalse: [ 0.05 ])
+			forSeconds: (pvp ifTrue: [ 14 ] ifFalse: [ 10 ])}
 ]
 
 { #category : 'gameplay' }
@@ -65,11 +66,14 @@ CGTGViciousCycleRule >> stacksIn: aBuild for: aMask [
 
 { #category : 'stats' }
 CGTGViciousCycleRule >> statContributionsFor: aContext in: aBuild origin: aMask [
-	| stacks |
+	| stacks perStack |
 	stacks := self stacksIn: aBuild for: aMask.
 	stacks = 0 ifTrue: [ ^ #() ].
+	perStack := aContext effectiveCombatMode == #pvp
+			ifTrue: [ 0.01 ]
+			ifFalse: [ 0.015 ].
 	^ {CGStatContribution
-			groupBonus: stacks * 0.015
+			groupBonus: stacks * perStack
 			to: weaponDamage
 			group: damageGroup
 			scope: CGStatScope unrestricted}

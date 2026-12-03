@@ -78,6 +78,117 @@ CGTGExoticMasksTest >> teamStat: aLabel effects: effects in: aBuild catalog: aCa
 ]
 
 { #category : 'tests' }
+CGTGExoticMasksTest >> testAbridgedDisablesTheGrantInPvpAndClearsItsState [
+	| catalog primary secondary build |
+	catalog := ThatGameCatalog buildCatalog.
+	primary := self
+			weaponNamed: 'ACR'
+			talent: 'Steady Handed'
+			in: catalog.
+	secondary := self
+			weaponNamed: 'Police M4'
+			talent: 'Fast Hands'
+			in: catalog.
+	build := self
+			tinkererBuildWithPrimary: primary
+			secondary: secondary
+			in: catalog.
+	build receiveConfirmedEvent: (self criticalHitFrom: primary at: 1).
+	self
+		assertStat: 'Reload Speed'
+		equals: 0.03
+		in: build
+		catalog: catalog
+		from: primary.
+	build receiveConfirmedEvent: (CGCombatModeChangedEvent confirmed: #pvp at: 2).
+	self assert: build activeRuleGrants isEmpty.
+	self assert: (build activeRuleGrantsInCombatMode: #pve) size equals: 1.
+	build receiveConfirmedEvent: (self criticalHitFrom: primary at: 3).
+	build receiveConfirmedEvent: (self criticalHitFrom: secondary at: 4).
+	self
+		assertStat: 'Reload Speed'
+		equals: 0
+		in: build
+		catalog: catalog
+		from: primary.
+	self
+		assertStat: 'Reload Speed'
+		equals: 0.03
+		in: build
+		catalog: catalog
+		from: secondary.
+	build receiveConfirmedEvent: (CGCombatModeChangedEvent confirmed: #pve at: 5).
+	self
+		assertStat: 'Reload Speed'
+		equals: 0
+		in: build
+		catalog: catalog
+		from: primary.
+	build receiveConfirmedEvent: (self criticalHitFrom: primary at: 6).
+	self
+		assertStat: 'Reload Speed'
+		equals: 0.03
+		in: build
+		catalog: catalog
+		from: primary.
+	self
+		assertStat: 'Reload Speed'
+		equals: 0.03
+		in: build
+		catalog: catalog
+		from: secondary
+]
+
+{ #category : 'tests' }
+CGTGExoticMasksTest >> testAbridgedIssuesPveEffectsWithTheirModeAndRejectsPvpConfirmation [
+	| catalog primary secondary build hit grant issued |
+	catalog := ThatGameCatalog buildCatalog.
+	primary := self
+			weaponNamed: 'ACR'
+			talent: 'Steady Handed'
+			in: catalog.
+	secondary := self
+			weaponNamed: 'Police M4'
+			talent: 'Ignited'
+			in: catalog.
+	build := self
+			tinkererBuildWithPrimary: primary
+			secondary: secondary
+			in: catalog.
+	1
+		to: 4
+		do: [ :time | 
+			hit := CGWeaponHitEvent
+					confirmedFrom: primary
+					target: #enemy
+					at: time
+					facts: {#defeatedTarget -> true}.
+			self assert: (build receiveConfirmedEvent: hit) isEmpty ].
+	hit := CGWeaponHitEvent
+			confirmedFrom: primary
+			target: #enemy
+			at: 5
+			facts: #().
+	grant := self only: (build receiveConfirmedEvent: hit).
+	self assert: grant kind identicalTo: #applyStatus.
+	self assert: grant value identicalTo: #burn.
+	self assert: grant origin identicalTo: primary.
+	self assert: grant combatMode identicalTo: #pve.
+	build receiveConfirmedEvent: (CGCombatModeChangedEvent confirmed: #pvp at: 6).
+	issued := CGStatusAppliedEvent
+			confirmed: #burn
+			from: primary
+			target: #enemy
+			enemy: true
+			combatMode: #pvp
+			at: 7
+			cause: grant.
+	self should: [ build receiveConfirmedEvent: issued ] raise: Error.
+	self assert: build confirmedServerTime equals: 6.
+	self assert: build confirmedCombatMode identicalTo: #pvp
+]
+
+{ #category : 'tests' }
 CGTGExoticMasksTest >> testAbridgedKeepsGrantedAndNativeWeaponStateSeparate [
 	| catalog mask primary secondary replacement primarySlot secondarySlot maskSlot build |
 	catalog := ThatGameCatalog buildCatalog.
@@ -219,6 +330,50 @@ CGTGExoticMasksTest >> testAbridgedRejectsNamedExoticMismatchedDuplicateAndSwapT
 ]
 
 { #category : 'tests' }
+CGTGExoticMasksTest >> testCatharsisUsesPvpStackValuesAndHealingCloud [
+	| catalog mask build context effects cloud |
+	catalog := ThatGameCatalog buildCatalog.
+	mask := self instanceNamed: 'Catharsis' in: catalog.
+	build := CGGearSet equippedItems: {mask}.
+	build receiveConfirmedEvent: (CGCombatModeChangedEvent confirmed: #pvp at: 0).
+	context := CGStatContext sourceItem: nil recipient: #wearer.
+	1
+		to: 30
+		do: [ :time | 
+			effects := build
+					receiveConfirmedEvent: (CGWearerDamagedEvent
+							confirmedFor: #wearer
+							amount: 4
+							from: #enemy
+							at: time).
+			self assert: (self only: effects) value equals: time ].
+	self
+		assert: ((self
+				stat: 'Weapon Damage'
+				base: 100
+				in: build
+				catalog: catalog
+				context: context) closeTo: 130).
+	effects := build
+			receiveConfirmedEvent: (CGWearerDamagedEvent
+					confirmedFor: #wearer
+					amount: 4
+					from: #enemy
+					at: 31).
+	cloud := effects last.
+	self assert: cloud armorFraction equals: 0.04.
+	self assert: cloud durationSeconds equals: 14.
+	self
+		assert: (self
+				stat: 'Weapon Damage'
+				base: 100
+				in: build
+				catalog: catalog
+				context: context)
+		equals: 100
+]
+
+{ #category : 'tests' }
 CGTGExoticMasksTest >> testChemicalAgentUsesConfirmedStatusExposureAndReactsAtTheCap [
 	| catalog mask weapon build exposure effects defeat neutral |
 	catalog := ThatGameCatalog buildCatalog.
@@ -288,6 +443,81 @@ CGTGExoticMasksTest >> testChemicalAgentUsesConfirmedStatusExposureAndReactsAtTh
 	self
 		assert: (self only: (build receiveConfirmedTimeTickAt: 22)) value
 		equals: 0
+]
+
+{ #category : 'tests' }
+CGTGExoticMasksTest >> testChemicalAgentUsesPvpCatalysisAndFourSecondReactant [
+	| catalog mask weapon build context baselineStatus baselineDamage exposure defeat effect |
+	catalog := ThatGameCatalog buildCatalog.
+	mask := self instanceNamed: 'Catalyst' in: catalog.
+	weapon := self
+			weaponNamed: 'ACR'
+			talent: 'Steady Handed'
+			in: catalog.
+	build := CGGearSet
+			equippedItems: {mask.
+					weapon}.
+	build receiveConfirmedEvent: (CGCombatModeChangedEvent confirmed: #pvp at: 0).
+	context := CGStatContext sourceItem: nil recipient: #wearer.
+	baselineStatus := self
+			stat: 'Status Effects'
+			base: 0
+			in: build
+			catalog: catalog
+			context: context.
+	baselineDamage := self
+			stat: 'Weapon Damage'
+			base: 100
+			in: build
+			catalog: catalog
+			context: context.
+	exposure := CGStatusExposureEvent
+			confirmedFor: #wearer
+			statuses: #(burn)
+			enemies: {#near
+						-> {25.
+								#(shock)}}
+			at: 0.
+	build receiveConfirmedEvent: exposure.
+	self
+		assert: (self only: (build receiveConfirmedTimeTickAt: 4)) value
+		equals: 12.
+	self
+		assert: ((self
+				stat: 'Status Effects'
+				base: 0
+				in: build
+				catalog: catalog
+				context: context) closeTo: baselineStatus + 0.096).
+	self
+		assert: ((self
+				stat: 'Weapon Damage'
+				base: 100
+				in: build
+				catalog: catalog
+				context: context) closeTo: baselineDamage + 14.4).
+	defeat := CGWeaponHitEvent
+			confirmedFrom: weapon
+			target: #enemy
+			at: 4.5
+			facts: {#defeatedTarget -> true.
+					#targetStatusAffected -> true}.
+	effect := self only: (build receiveConfirmedEvent: defeat).
+	self assert: effect armorFraction equals: 0.20.
+	self assert: effect durationSeconds equals: 4.
+	self
+		assertStat: 'Reload Speed'
+		equals: 0.20
+		in: build
+		catalog: catalog
+		from: weapon.
+	build receiveConfirmedTimeTickAt: 8.5.
+	self
+		assertStat: 'Reload Speed'
+		equals: 0
+		in: build
+		catalog: catalog
+		from: weapon
 ]
 
 { #category : 'tests' }
@@ -479,6 +709,103 @@ CGTGExoticMasksTest >> testPackInstinctsReplacesTheLastBandAndStacksDistinctBand
 ]
 
 { #category : 'tests' }
+CGTGExoticMasksTest >> testPackInstinctsUsesPvpBandsAndReplaysTheConfirmedMode [
+	| catalog weapon firstMask secondMask first second recipient context damage chance pve near middle far effects shot result |
+	catalog := ThatGameCatalog buildCatalog.
+	weapon := self
+			weaponNamed: 'ACR'
+			talent: 'Steady Handed'
+			in: catalog.
+	firstMask := self instanceNamed: 'Coyote’s Mask' in: catalog.
+	secondMask := self instanceNamed: 'Coyote’s Mask' in: catalog.
+	first := CGGearSet
+			equippedItems: {weapon.
+					firstMask}.
+	second := CGGearSet
+			equippedItems: {weapon.
+					secondMask}.
+	recipient := CGGearSet equippedItems: {weapon}.
+	damage := catalog
+			statRuleFor: (self attributeNamed: 'Critical Hit Damage' in: catalog).
+	chance := catalog
+			statRuleFor: (self attributeNamed: 'Critical Hit Chance' in: catalog).
+	context := CGStatContext sourceItem: weapon recipient: #ally.
+	pve := first
+			receiveConfirmedEvent: (self
+					packHitFrom: weapon
+					wearer: #first
+					distance: 14
+					at: 1).
+	first receiveConfirmedEvent: (CGCombatModeChangedEvent confirmed: #pvp at: 2).
+	second receiveConfirmedEvent: (CGCombatModeChangedEvent confirmed: #pvp at: 2).
+	recipient
+		receiveConfirmedEvent: (CGCombatModeChangedEvent confirmed: #pvp at: 2).
+	near := first
+			receiveConfirmedEvent: (self
+					packHitFrom: weapon
+					wearer: #first
+					distance: 14
+					at: 3).
+	middle := second
+			receiveConfirmedEvent: (self
+					packHitFrom: weapon
+					wearer: #second
+					distance: 15
+					at: 4).
+	recipient receiveConfirmedTimeTickAt: 4.
+	effects := pve , near , middle.
+	self
+		assert: ((recipient
+				calculateStat: damage
+				base: 0
+				context: context
+				applyingTimedEffects: effects) value closeTo: 0.26).
+	self
+		assert: ((recipient
+				calculateStat: chance
+				base: 0
+				context: context
+				applyingTimedEffects: effects) value closeTo: 0.08).
+	far := second
+			receiveConfirmedEvent: (self
+					packHitFrom: weapon
+					wearer: #second
+					distance: 25
+					at: 5).
+	effects := effects , far.
+	shot := CGWeaponShotEvent
+			confirmedFrom: weapon
+			target: #enemy
+			hit: true
+			inCover: false
+			at: 6
+			facts: #().
+	recipient receiveConfirmedEvent: shot.
+	self
+		assert: ((recipient
+				calculateStat: chance
+				base: 0
+				context: context
+				applyingTimedEffects: effects) value closeTo: 0.18).
+	recipient
+		receiveConfirmedEvent: (CGCombatModeChangedEvent confirmed: #pve at: 7).
+	self
+		assert: ((recipient
+				calculateStat: damage
+				base: 0
+				context: context
+				applyingTimedEffects: effects) value closeTo: 0.25).
+	result := recipient
+			calculateStat: damage
+			base: 0
+			context: context
+			forShot: shot
+			applyingTimedEffects: effects.
+	self assert: (result value closeTo: 0.18).
+	self assert: result context effectiveCombatMode identicalTo: #pvp
+]
+
+{ #category : 'tests' }
 CGTGExoticMasksTest >> testToxicDeliveryScalesAConfirmedHostileStatusAndKeepsItsCause [
 	| catalog definition slot mask build status effect foreign |
 	catalog := ThatGameCatalog buildCatalog.
@@ -581,6 +908,63 @@ CGTGExoticMasksTest >> testViciousCyclePurgesOnTheDamageAfterTheCap [
 				catalog: catalog
 				context: (CGStatContext sourceItem: nil recipient: #wearer))
 		equals: 100
+]
+
+{ #category : 'tests' }
+CGTGExoticMasksTest >> testVileUsesThePvpGrenadeFraction [
+	| catalog definition slot statusEffects mask build status effect |
+	catalog := ThatGameCatalog buildCatalog.
+	definition := catalog named: 'Vile' among: catalog items.
+	slot := definition attributeLayout minorSlots first.
+	statusEffects := self attributeNamed: 'Status Effects' in: catalog.
+	mask := definition
+			newInstanceUsing: (Random seed: 23)
+			requests: {CGAttributeRollRequest
+						slot: slot
+						attribute: statusEffects
+						minimum: 0.10
+						maximum: 0.10}.
+	build := CGGearSet equippedItems: {mask}.
+	status := CGStatusAppliedEvent
+			confirmed: #burn
+			from: #wearer
+			target: #enemy
+			wearer: #wearer
+			concussionGrenadeDamage: 1000
+			combatMode: #pvp
+			at: 1
+			cause: nil.
+	effect := self only: (build receiveConfirmedEvent: status).
+	self assert: (effect totalDamage closeTo: 220).
+	self assert: effect durationSeconds equals: 10.
+	self assert: effect event identicalTo: status.
+	self assert: build confirmedCombatMode identicalTo: #pvp
+]
+
+{ #category : 'helpers' }
+CGTGExoticMasksTest >> tinkererBuildWithPrimary: primary secondary: secondary in: catalog [
+	| mask primarySlot secondarySlot maskSlot build |
+	mask := self instanceNamed: 'Tinkerer' in: catalog.
+	primarySlot := CGEquipmentSlot primary.
+	secondarySlot := CGEquipmentSlot secondary.
+	maskSlot := CGEquipmentSlot accepting: CGGearType allowedTypes: {mask type}.
+	build := CGGearSet
+			equipmentSlots: {primarySlot.
+					secondarySlot.
+					maskSlot}.
+	build
+		equip: primary
+		in: primarySlot
+		confirmedAt: 0.
+	build
+		equip: secondary
+		in: secondarySlot
+		confirmedAt: 0.
+	build
+		equip: mask
+		in: maskSlot
+		confirmedAt: 0.
+	^ build
 ]
 
 { #category : 'helpers' }

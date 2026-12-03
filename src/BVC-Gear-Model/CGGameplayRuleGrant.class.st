@@ -5,7 +5,8 @@ Class {
 		'provider',
 		'source',
 		'recipient',
-		'rules'
+		'rules',
+		'combatMode'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
@@ -20,6 +21,18 @@ CGGameplayRuleGrant class >> from: aProvider sourcing: aSource to: aRecipient ru
 		rules: someRules
 ]
 
+{ #category : 'accessing' }
+CGGameplayRuleGrant >> combatMode [
+	^ combatMode
+]
+
+{ #category : 'accessing' }
+CGGameplayRuleGrant >> combatMode: aMode [
+	(aMode notNil and: [ (#(pve pvp) includes: aMode) not ])
+		ifTrue: [ self error: 'Expected PvE or PvP' ].
+	combatMode := aMode
+]
+
 { #category : 'initialization' }
 CGGameplayRuleGrant >> initializeProvider: aProvider source: aSource recipient: aRecipient rules: someRules [
 	provider := aProvider.
@@ -27,6 +40,11 @@ CGGameplayRuleGrant >> initializeProvider: aProvider source: aSource recipient: 
 	recipient := aRecipient.
 	rules := someRules asArray copy.
 	^ self
+]
+
+{ #category : 'testing' }
+CGGameplayRuleGrant >> permitsCombatMode: aMode [
+	^ combatMode isNil or: [ combatMode == aMode ]
 ]
 
 { #category : 'accessing' }

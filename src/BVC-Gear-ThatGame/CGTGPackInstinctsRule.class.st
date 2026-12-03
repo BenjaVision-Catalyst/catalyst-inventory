@@ -17,25 +17,27 @@ CGTGPackInstinctsRule >> bandAt: distance [
 ]
 
 { #category : 'private' }
-CGTGPackInstinctsRule >> bonusesFor: band [
-	| scope |
+CGTGPackInstinctsRule >> bonusesFor: band inCombatMode: aMode [
+	| scope outer middle |
 	scope := CGStatScope unrestricted.
+	outer := aMode == #pvp ifTrue: [ 0.18 ] ifFalse: [ 0.25 ].
+	middle := aMode == #pvp ifTrue: [ 0.08 ] ifFalse: [ 0.10 ].
 	band == #packInstinctsNear
 		ifTrue: [ ^ {CGStatContribution
-					flat: 0.25
+					flat: outer
 					to: criticalDamage
 					scope: scope} ].
 	band == #packInstinctsFar
 		ifTrue: [ ^ {CGStatContribution
-					flat: 0.25
+					flat: outer
 					to: criticalChance
 					scope: scope} ].
 	^ {CGStatContribution
-			flat: 0.10
+			flat: middle
 			to: criticalChance
 			scope: scope.
 		CGStatContribution
-			flat: 0.10
+			flat: middle
 			to: criticalDamage
 			scope: scope}
 ]
@@ -54,7 +56,7 @@ CGTGPackInstinctsRule >> criticalChance: chance damage: damage [
 
 { #category : 'gameplay' }
 CGTGPackInstinctsRule >> effectsFor: anEvent in: aBuild origin: aMask [
-	| wearer distance band bonuses recipients |
+	| wearer distance band bonuses recipients mode |
 	(anEvent hitEnemy and: [ aBuild includesEquippedWeapon: anEvent source ])
 		ifFalse: [ ^ #() ].
 	distance := (anEvent factAt: #distanceMetres) ifNil: [ ^ #() ].
@@ -62,15 +64,18 @@ CGTGPackInstinctsRule >> effectsFor: anEvent in: aBuild origin: aMask [
 			ifNil: [ (anEvent factAt: #wearerArmor) ifNotNil: #wearer ].
 	wearer ifNil: [ ^ #() ].
 	band := self bandAt: distance.
-	bonuses := self bonusesFor: band.
+	mode := aBuild combatModeForEvent: anEvent.
+	bonuses := self bonusesFor: band inCombatMode: mode.
 	recipients := OrderedCollection with: wearer.
 	((anEvent factAt: #allyDistances) ifNil: [ #() ])
 		do: [ :entry | (recipients identityIncludes: entry key) ifFalse: [ recipients add: entry key ] ].
 	^ recipients
 		collect: [ :recipient | 
-			CGTGPackInstinctsEffect
+			(CGTGPackInstinctsEffect
 				grant: bonuses
 				to: recipient
 				from: aMask
-				forBand: band ]
+				forBand: band)
+				combatMode: mode;
+				yourself ]
 ]

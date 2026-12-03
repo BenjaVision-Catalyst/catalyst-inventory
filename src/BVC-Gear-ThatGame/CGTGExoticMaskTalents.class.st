@@ -10,7 +10,7 @@ CGTGExoticMaskTalents >> abridged [
 	<talentDefinition>
 	^ CGTalentSpec new
 		label: 'Abridged';
-		comment: 'When both equipped Primary and Secondary weapons are ordinary weapons of the same type, the Secondary weapon also grants its talent to the Primary. Talents triggered by swapping and talents already present on the Primary are excluded.';
+		comment: 'In PvE, when both equipped Primary and Secondary weapons are ordinary weapons of the same type, the Secondary weapon also grants its talent to the Primary. Talents triggered by swapping and talents already present on the Primary are excluded.';
 		scope: 'Equipped mask';
 		addGameplayRule: #abridgedRule;
 		yourself
@@ -27,7 +27,7 @@ CGTGExoticMaskTalents >> chemicalAgent [
 	<talentDefinition>
 	^ CGTalentSpec new
 		label: 'Chemical Agent';
-		comment: 'Eligible status effects grant Catalysis, up to 12 stacks. Each affected enemy within 25 metres grants one stack per second. Being affected grants two per second. Each stack adds 2% Weapon Damage and Status Effects. With no eligible source, stacks decay by one per second after five seconds. At 12 stacks, defeating a status-affected enemy grants 25% Bonus Armor and 20% Reload Speed for five seconds. Burn does not interrupt aiming.';
+		comment: 'Eligible status effects grant Catalysis, up to 12 stacks. Each affected enemy within 25 metres grants one stack per second. Being affected grants two per second. Each stack adds 2% Weapon Damage and 2% Status Effects in PvE or 1.2% Weapon Damage and 0.8% Status Effects in PvP. With no eligible source, stacks decay by one per second after five seconds. At 12 stacks, defeating a status-affected enemy grants 25% Bonus Armor and 20% Reload Speed for five seconds in PvE or 20% Bonus Armor and 20% Reload Speed for four seconds in PvP. Burn does not interrupt aiming.';
 		scope: 'Equipped mask';
 		addGameplayRule: #chemicalAgentRule;
 		yourself
@@ -52,7 +52,7 @@ CGTGExoticMaskTalents >> packInstincts [
 	<talentDefinition>
 	^ CGTalentSpec new
 		label: 'Pack Instincts';
-		comment: 'The last enemy hit grants a bonus to you and your allies. Under 15 m grants 25% Critical Hit Damage. From 15 m to under 25 m grants 10% Critical Hit Chance and Damage. At 25 m or farther grants 25% Critical Hit Chance. Each distance band contributes once per recipient.';
+		comment: 'The last enemy hit grants a bonus to you and your allies. Under 15 m grants 25% Critical Hit Damage in PvE or 18% in PvP. From 15 m to under 25 m grants 10% Critical Hit Chance and Damage in PvE or 8% of each in PvP. At 25 m or farther, gain 25% Critical Hit Chance in PvE or 18% in PvP. Each distance band contributes once per recipient.';
 		scope: 'Equipped mask';
 		addGameplayRule: #packInstinctsRule;
 		yourself
@@ -140,7 +140,7 @@ CGTGExoticMaskTalents >> toxicDelivery [
 	<talentDefinition>
 	^ CGTalentSpec new
 		label: 'Toxic Delivery';
-		comment: 'Applying a status effect to an enemy deals damage over ten seconds. The total starts at 50% of Concussion Grenade damage and increases with your Status Effects bonus.';
+		comment: 'Applying a status effect to an enemy deals damage over ten seconds. The total starts at 50% of Concussion Grenade damage in PvE or 20% in PvP and increases with your Status Effects bonus.';
 		scope: 'Equipped mask';
 		addGameplayRule: #toxicDeliveryRule;
 		yourself
@@ -162,7 +162,7 @@ CGTGExoticMaskTalents >> viciousCycle [
 	<talentDefinition>
 	^ CGTalentSpec new
 		label: 'Vicious Cycle';
-		comment: 'Damage taken grants one stack, up to 30. Each stack adds 1.5% Weapon Damage. Taking damage at 30 stacks resets the stacks, purges status effects and creates an allied healing cloud for ten seconds that restores 5% of maximum armor.';
+		comment: 'Damage taken grants one stack, up to 30. Each stack adds 1.5% Weapon Damage in PvE or 1% in PvP. Taking damage at 30 stacks resets the stacks, purges status effects and creates an allied healing cloud. The cloud restores 5% of maximum armor for ten seconds in PvE or 4% for fourteen seconds in PvP.';
 		scope: 'Equipped mask';
 		addGameplayRule: #viciousCycleRule;
 		yourself

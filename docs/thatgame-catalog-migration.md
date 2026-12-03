@@ -2514,47 +2514,58 @@ rules, and blue adds 1% Armour Regeneration Rate in PvE or 0.5% in PvP.
 
 Toxic Delivery uses a confirmed status applied to an enemy by the
 wearer. The host supplies the Concussion Grenade damage basis. The
-catalog multiplies half that basis by one plus the calculated Status
-Effects fraction and issues a single ten-second damage-over-time
-effect. The workbook gives no exact formula or tick cadence. The
-multiplier is a migration assumption and the host delivers the
-specified total.
+catalog scales 50% of that basis in PvE or 20% in PvP by one plus the
+calculated Status Effects fraction, then issues one ten-second
+damage-over-time effect. The workbook gives no exact formula or tick
+cadence. The multiplier is a migration assumption and the host
+delivers the specified total.
+[Ubisoft PvP balance tables, p. 19](https://canopy.ubisoft.com/AssetLink/6y3a4x17720a766i5au6t0ersea7lq66.pdf#page=19)
 
-Vicious Cycle uses the workbook’s 1.5% Weapon Damage per stack and counts
-positive confirmed damage, up to 30. The next positive event purges all
-stacks, issues a status cleanse and deploys the allied healing cloud.
-The catalog supplies the 5% maximum armor value and ten-second life.
-Cloud area and repair cadence belong to the host because the workbook
-gives neither. The older Ubisoft title update lists 1% per stack.
-[Ubisoft Title Update 15](https://www.ubisoft.com/en-gb/game/the-division/the-division-2/news-updates/21eVYKAAC5FS0WzeNSOpAE/title-update-15-patch-notes)
+Vicious Cycle counts confirmed positive damage up to 30 stacks. Each
+stack grants 1.5% Weapon Damage in PvE or 1% in PvP. The next positive
+damage event purges the stacks and status effects and deploys the
+allied healing cloud. The cloud uses 5% of maximum armor for ten
+seconds in PvE or 4% for fourteen seconds in PvP. The host determines
+cloud area and repair cadence because the workbook gives neither.
+[Ubisoft PvP balance tables, p. 18](https://canopy.ubisoft.com/AssetLink/6y3a4x17720a766i5au6t0ersea7lq66.pdf#page=18)
 
-Pack Instincts uses confirmed hit distance and ally observations. Exactly
-15 metres belongs to the middle band and exactly 25 metres to the far
-band. The newest hit replaces that mask’s previous grant for each
-recipient. Different masks can supply different bands to the same
-recipient, and each band contributes once. The workbook lacks a finite
-duration, so the effects stay current until replaced or the host removes
-the granting equipment or party relationship.
+Pack Instincts uses confirmed hit distance and ally observations.
+Exactly 15 metres belongs to the middle band and exactly 25 metres
+to the far band. PvE grants 25% Critical Hit Damage in the near band,
+10% Critical Hit Chance and Damage in the middle band, and 25% Critical
+Hit Chance in the far band. PvP grants 18%, 8% of each, and 18%
+respectively. The latest hit for each mask replaces its previous
+grant within that mode. Several masks can grant different bands to
+one recipient. Each band contributes once. The workbook lacks a
+finite duration, so effects stay current until replaced or the host
+removes the granting equipment or party relationship.
+[Ubisoft PvP balance tables, p. 18](https://canopy.ubisoft.com/AssetLink/6y3a4x17720a766i5au6t0ersea7lq66.pdf#page=18)
 
 Chemical Agent uses confirmed wearer and enemy status snapshots.
-The workbook’s newer 25-metre radius is inclusive. Only the listed
-statuses count, and foam is excluded. Affected enemies grant one
-stack per second each and the affected wearer grants two. When all
-eligible sources clear, a five-second grace period precedes decay
-at one stack per second. This uses the noncontradictory reading of the
-workbook’s decay clause. Reactant refreshes its five-second reload
-bonus and issues the documented Bonus Armor on a confirmed qualifying
-defeat at 12 stacks. Entering and leaving Burn issues the Stabilizer
-aiming change.
-[Ubisoft Battle for Brooklyn](https://www.ubisoft.com/en-us/game/the-division/the-division-2/news-updates/4lCW3JXzLU7sMRuqHUjNQH/the-division-2-battle-for-brooklyn-dlc)
+The workbook’s newer 25-metre radius is inclusive. Foam is excluded.
+Affected enemies grant one stack per second each and the affected
+wearer grants two. When all eligible sources clear, a five-second
+grace period precedes decay at one stack per second. This follows the
+workbook’s clear decay case. Each stack gives 2% Weapon Damage and
+2% Status Effects in PvE or 1.2% Weapon Damage and 0.8% Status Effects
+in PvP. A qualifying defeat at 12 stacks grants 25% Bonus Armor and
+20% Reload Speed for five seconds in PvE. PvP grants 20% Bonus Armor
+and 20% Reload Speed for four seconds. Entering and leaving Burn
+issues the Stabilizer aiming change.
+[Ubisoft Battle for Brooklyn](https://www.ubisoft.com/en-us/game/the-division/the-division-2/news-updates/4lCW3JXzLU7sMRuqHUjNQH/the-division-2-battle-for-brooklyn-dlc) · [Ubisoft TUY8S3.1 PvP balance tables, pp. 7–8](https://canopy.ubisoft.com/AssetLink/1t5e63ru15mk53x7w64c351lcm7661kh.pdf#page=7)
 
 Abridged grants the Secondary weapon’s selected rules to the Primary
-when the two ordinary weapon definitions share the same canonical
-type. Named and Exotic weapons, swap-triggered talents and a talent
-already on the Primary are ineligible. The normal weapon rules run
-against the Primary with state separate from the Secondary’s. Replacing
-either role or removing the mask ends that grant and clears its state.
-[Ubisoft Crossroads](https://www.ubisoft.com/en-us/game/the-division/the-division-2/news-updates/HP67k5N5kneQmSCVlVMmi/the-division-2-crossroads)
+in PvE when the two ordinary weapon definitions share a canonical
+type. Named and Exotic weapons, swap-triggered talents and talents
+already on the Primary are ineligible. Grant state belongs to the
+Primary. Replacing either weapon, unequipping the mask or entering
+PvP ends the grant and clears its state. A granted follow-on effect
+keeps the combat mode in which it was issued.
+[Ubisoft Crossroads](https://www.ubisoft.com/en-us/game/the-division/the-division-2/news-updates/HP67k5N5kneQmSCVlVMmi/the-division-2-crossroads) · [Ubisoft PvP balance tables, p. 19](https://canopy.ubisoft.com/AssetLink/6y3a4x17720a766i5au6t0ersea7lq66.pdf#page=19)
+
+The GearSet carries forward the most recent confirmed combat mode
+for events and stat queries that omit it. A historical shot query
+defaults to the mode confirmed at the time of that shot.
 
 
 ## Exotic backpacks

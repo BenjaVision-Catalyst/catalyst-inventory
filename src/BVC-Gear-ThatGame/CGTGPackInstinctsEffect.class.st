@@ -22,6 +22,11 @@ CGTGPackInstinctsEffect >> initializeBand: aBand [
 	^ self
 ]
 
+{ #category : 'testing' }
+CGTGPackInstinctsEffect >> permitsCombatMode: aMode [
+	^ (self combatMode ifNil: [ #pve ]) == aMode
+]
+
 { #category : 'accessing' }
 CGTGPackInstinctsEffect >> timedStatStackingKey [
 	^ band

@@ -21,7 +21,8 @@ Class {
 		'gadgetDeploymentTimes',
 		'equipmentPeriods',
 		'coverObservation',
-		'proximityObservation'
+		'proximityObservation',
+		'confirmedCombatMode'
 	],
 	#category : 'BVC-Gear-Runtime',
 	#package : 'BVC-Gear-Runtime'
@@ -133,13 +134,20 @@ CGGearSet >> activeHandheldSlotsDescription [
 
 { #category : 'gameplay' }
 CGGearSet >> activeRuleGrants [
+	^ self activeRuleGrantsInCombatMode: self confirmedCombatMode
+]
+
+{ #category : 'gameplay' }
+CGGearSet >> activeRuleGrantsInCombatMode: aMode [
 	| grants |
 	grants := OrderedCollection new.
 	self equippedItems
 		do: [ :item | 
 			self
 				gameplayRulesOf: item
-				do: [ :rule :origin | (rule grantIn: self origin: origin) ifNotNil: [ :grant | grants add: grant ] ] ].
+				do: [ :rule :origin | 
+					(rule grantIn: self origin: origin)
+						ifNotNil: [ :grant | (grant permitsCombatMode: aMode) ifTrue: [ grants add: grant ] ] ] ].
 	^ grants
 ]
 
@@ -208,7 +216,8 @@ CGGearSet >> addShotStatEffects: someEffects for: anAttribute context: aContext 
 			select: [ :effect | 
 				(#(modifyShotDamage replaceShotStat) includes: effect kind)
 					and: [ effect target == aContext sourceItem
-							and: [ effect value attribute == anAttribute ] ] ].
+							and: [ effect value attribute == anAttribute
+									and: [ effect permitsCombatMode: aContext effectiveCombatMode ] ] ] ].
 	headhunter := (candidates select: #isHeadhunterDamage)
 			ifNotEmpty: [ :bonuses | bonuses detectMax: [ :effect | effect value magnitude ] ].
 	candidates
@@ -243,7 +252,8 @@ CGGearSet >> addStatContributions: someContributions for: anAttribute context: a
 { #category : 'private - stats' }
 CGGearSet >> addTimedStatEffects: someEffects for: anAttribute context: aContext to: contributions at: aTime [
 	(self
-		activeTimedStatEffects: someEffects
+		activeTimedStatEffects: (someEffects
+				select: [ :effect | effect permitsCombatMode: aContext effectiveCombatMode ])
 		for: aContext recipient
 		at: aTime)
 		do: [ :entry | 
@@ -266,6 +276,7 @@ CGGearSet >> advanceConfirmedTimeTo: aTime [
 
 { #category : 'private - gameplay' }
 CGGearSet >> applyConfirmedEnvironment: anEvent [
+	self observeCombatModeOf: anEvent.
 	anEvent kind == #coverChanged ifTrue: [ coverObservation := anEvent ].
 	anEvent kind == #proximityChanged ifTrue: [ proximityObservation := anEvent ]
 ]
@@ -333,26 +344,27 @@ CGGearSet >> calculateStat: aRule base: aBase context: aContext applyingShotEffe
 
 { #category : 'private - stats' }
 CGGearSet >> calculateStat: aRule base: aBase context: aContext applyingShotEffects: shotEffects applyingTimedEffects: timedEffects at: aTime [
-	| contributions value |
+	| contributions value context |
 	(aRule isKindOf: CGStatRule) ifFalse: [ self error: 'A stat rule is required' ].
 	(aContext isKindOf: CGStatContext)
 		ifFalse: [ self error: 'A stat context is required' ].
-	contributions := self statContributionsFor: aRule attribute context: aContext.
+	context := self statContext: aContext defaultingTo: self confirmedCombatMode.
+	contributions := self statContributionsFor: aRule attribute context: context.
 	self
 		addShotStatEffects: shotEffects
 		for: aRule attribute
-		context: aContext
+		context: context
 		to: contributions.
 	self
 		addTimedStatEffects: timedEffects
 		for: aRule attribute
-		context: aContext
+		context: context
 		to: contributions
 		at: aTime.
 	value := aRule valueFrom: aBase contributions: contributions.
 	^ CGStatResult
 		rule: aRule
-		context: aContext
+		context: context
 		base: aBase
 		value: value
 		contributions: contributions
@@ -391,7 +403,9 @@ CGGearSet >> calculateStat: aRule base: aBase context: aContext forShot: aShot a
 				ifTrue: [ ^ self
 						calculateStat: aRule
 						base: aBase
-						context: aContext
+						context: (self
+								statContext: aContext
+								defaultingTo: (self combatModeAtEvent: aShot))
 						applyingShotEffects: outcome effects
 						applyingTimedEffects: (someEffects
 								reject: [ :effect | laterEvents includes: effect event ])
@@ -436,6 +450,25 @@ CGGearSet >> catalogReleaseDescription [
 		yourself
 ]
 
+{ #category : 'gameplay' }
+CGGearSet >> combatModeAtEvent: anEvent [
+	| reachedEvent |
+	reachedEvent := false.
+	self recordedGameplayOutcomes
+		reverseDo: [ :outcome | 
+			| previous |
+			previous := outcome event.
+			previous == anEvent ifTrue: [ reachedEvent := true ].
+			reachedEvent
+				ifTrue: [ (previous factAt: #combatMode) ifNotNil: [ :mode | ^ mode ] ] ].
+	^ #pve
+]
+
+{ #category : 'gameplay' }
+CGGearSet >> combatModeForEvent: anEvent [
+	^ (anEvent factAt: #combatMode) ifNil: [ self confirmedCombatMode ]
+]
+
 { #category : 'equipment' }
 CGGearSet >> configuredItemAt: aSlot [
 	self requireEquipmentSlot: aSlot.
@@ -449,6 +482,11 @@ CGGearSet >> configuredItems [
 	^ (equipmentSlots
 		collect: [ :slot | equipmentBySlot at: slot ifAbsent: [ nil ] ])
 		reject: #isNil
+]
+
+{ #category : 'accessing' }
+CGGearSet >> confirmedCombatMode [
+	^ confirmedCombatMode ifNil: [ #pve ]
 ]
 
 { #category : 'gadget deployment' }
@@ -508,16 +546,22 @@ CGGearSet >> discardEndedRuleGrants: previousGrants [
 
 { #category : 'private - gameplay' }
 CGGearSet >> effectsForConfirmedEvent: anEvent [
-	| effects |
+	| effects mode |
 	effects := OrderedCollection new.
+	mode := self combatModeForEvent: anEvent.
 	self
 		gameplayRulesFor: self setActivations
-		do: [ :rule :origin | 
-			effects
-				addAll: (rule
-						issuedEffectsFor: anEvent
-						in: self
-						origin: origin) ].
+		combatMode: mode
+		withGrantDo: [ :rule :origin :grant | 
+			(rule
+				issuedEffectsFor: anEvent
+				in: self
+				origin: origin)
+				do: [ :effect | 
+					(effect permitsCombatMode: mode)
+						ifTrue: [ (grant notNil and: [ grant combatMode notNil ])
+								ifTrue: [ effect combatMode: grant combatMode ].
+							effects add: effect ] ] ].
 	anEvent cause
 		ifNotNil: [ :cause | effects addAll: (cause issuedEffectsForConfirmation: anEvent) ].
 	effects addAll: (anEvent encounterEffectsIn: self).
@@ -755,19 +799,47 @@ CGGearSet >> gameplayOutcomesDescription [
 		yourself
 ]
 
-{ #category : 'private - gameplay' }
-CGGearSet >> gameplayRulesFor: activations do: aBlock [
-	| equipped |
+{ #category : 'gameplay' }
+CGGearSet >> gameplayRulesFor: activations combatMode: aMode do: aBlock [
+	self
+		gameplayRulesFor: activations
+		combatMode: aMode
+		withGrantDo: [ :rule :origin :grant | aBlock value: rule value: origin ]
+]
+
+{ #category : 'gameplay' }
+CGGearSet >> gameplayRulesFor: activations combatMode: aMode withGrantDo: aBlock [
+	| equipped directRule |
 	equipped := self equippedItems.
-	equipped do: [ :item | self gameplayRulesOf: item do: aBlock ].
-	self activeRuleGrants
-		do: [ :grant | grant rulesDo: [ :rule | aBlock value: rule value: grant recipient ] ].
+	directRule := [ :rule :origin | 
+		aBlock
+			value: rule
+			value: origin
+			value: nil ].
+	equipped do: [ :item | self gameplayRulesOf: item do: directRule ].
+	(self activeRuleGrantsInCombatMode: aMode)
+		do: [ :grant | 
+			grant
+				rulesDo: [ :rule | 
+					aBlock
+						value: rule
+						value: grant recipient
+						value: grant ] ].
 	retainedRuleOrigins
 		ifNotNil: [ retainedRuleOrigins
 				do: [ :entry | 
 					(equipped identityIncludes: entry key)
-						ifFalse: [ aBlock value: entry value value: entry key ] ] ].
-	activations do: [ :activation | self gameplayRulesIn: activation do: aBlock ]
+						ifFalse: [ directRule value: entry value value: entry key ] ] ].
+	activations
+		do: [ :activation | self gameplayRulesIn: activation do: directRule ]
+]
+
+{ #category : 'private - gameplay' }
+CGGearSet >> gameplayRulesFor: activations do: aBlock [
+	^ self
+		gameplayRulesFor: activations
+		combatMode: self confirmedCombatMode
+		do: aBlock
 ]
 
 { #category : 'private - gameplay' }
@@ -822,6 +894,7 @@ CGGearSet >> headhunterDamageFor: anEvent [
 	| resolved |
 	self
 		gameplayRulesFor: self setActivations
+		combatMode: (self combatModeForEvent: anEvent)
 		do: [ :rule :origin | 
 			(rule
 				headhunterDamageFor: anEvent
@@ -918,6 +991,16 @@ CGGearSet >> newGadgetCooldownFor: anItem [
 	duration := anItem item cooldownDuration.
 	duration ifNil: [ self error: 'An equipped gadget needs a cooldown duration' ].
 	^ CGGadgetCooldown duration: duration
+]
+
+{ #category : 'gameplay' }
+CGGearSet >> observeCombatModeOf: anEvent [
+	| mode previousGrants |
+	mode := self combatModeForEvent: anEvent.
+	mode == self confirmedCombatMode ifTrue: [ ^ self ].
+	previousGrants := self activeRuleGrants.
+	confirmedCombatMode := mode.
+	self discardEndedRuleGrants: previousGrants
 ]
 
 { #category : 'progression' }
@@ -1056,6 +1139,7 @@ CGGearSet >> ruleStateChangesFor: anEvent [
 	changes := OrderedCollection new.
 	self
 		gameplayRulesFor: self setActivations
+		combatMode: (self combatModeForEvent: anEvent)
 		do: [ :rule :origin | 
 			| before after |
 			before := self ruleStateFor: rule origin: origin.
@@ -1119,21 +1203,33 @@ CGGearSet >> setActivationsDescription [
 		yourself
 ]
 
+{ #category : 'stats' }
+CGGearSet >> statContext: aContext defaultingTo: aMode [
+	aContext combatMode ifNotNil: [ ^ aContext ].
+	(aMode == #pve and: [ self confirmedCombatMode == #pve ])
+		ifTrue: [ ^ aContext ].
+	^ aContext copy
+		combatMode: aMode;
+		yourself
+]
+
 { #category : 'private - stats' }
 CGGearSet >> statContributionsFor: anAttribute context: aContext [
-	| applied activations |
+	| applied activations context |
+	context := self statContext: aContext defaultingTo: self confirmedCombatMode.
 	applied := OrderedCollection new.
 	activations := self setActivations.
 	self
 		gameplayRulesFor: activations
+		combatMode: context effectiveCombatMode
 		do: [ :rule :origin | 
 			self
 				addStatContributions: (rule
-						statContributionsFor: aContext
+						statContributionsFor: context
 						in: self
 						origin: origin)
 				for: anAttribute
-				context: aContext
+				context: context
 				origin: origin
 				source: rule
 				to: applied ].
@@ -1144,7 +1240,7 @@ CGGearSet >> statContributionsFor: anAttribute context: aContext [
 					self
 						addStatContributions: bonus statContributions
 						for: anAttribute
-						context: aContext
+						context: context
 						origin: activation
 						source: bonus
 						to: applied ] ].
@@ -1284,6 +1380,8 @@ CGGearSet >> validateCauseOf: anEvent [
 	history := self recordedGameplayOutcomes.
 	(history anySatisfy: [ :entry | entry issuedEffect: cause ])
 		ifFalse: [ self error: 'The follow-on cause was not issued by this equipped build' ].
+	(cause permitsCombatMode: (self combatModeForEvent: anEvent))
+		ifFalse: [ self error: 'The issued effect belongs to another combat mode' ].
 	anEvent kind == cause confirmationKind
 		ifFalse: [ self error: 'The confirmed action does not match its cause' ].
 	(cause target notNil and: [ anEvent confirmationTarget ~~ cause target ])

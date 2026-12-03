@@ -29,7 +29,7 @@ CGTGChemicalAgentRule >> catalogDependencies [
 
 { #category : 'gameplay' }
 CGTGChemicalAgentRule >> effectsFor: anEvent in: aBuild origin: aMask [
-	| before after wearer effects wasBurning |
+	| before after wearer effects wasBurning mode |
 	before := self activeStateIn: aBuild for: aMask.
 	after := (self
 			stateAfter: anEvent
@@ -38,6 +38,7 @@ CGTGChemicalAgentRule >> effectsFor: anEvent in: aBuild origin: aMask [
 			origin: aMask) ifNil: [ ^ #() ].
 	before == after ifTrue: [ ^ #() ].
 	wearer := after exposure target.
+	mode := aBuild combatModeForEvent: anEvent.
 	effects := OrderedCollection new.
 	after stacks = (before ifNil: [ 0 ] ifNotNil: #stacks)
 		ifFalse: [ effects
@@ -59,8 +60,8 @@ CGTGChemicalAgentRule >> effectsFor: anEvent in: aBuild origin: aMask [
 		ifTrue: [ effects
 				add: (CGBonusArmorEffect
 						on: wearer
-						armorFraction: 0.25
-						forSeconds: 5) ].
+						armorFraction: (mode == #pvp ifTrue: [ 0.20 ] ifFalse: [ 0.25 ])
+						forSeconds: (self reactantDurationIn: mode)) ].
 	^ effects
 ]
 
@@ -79,6 +80,11 @@ CGTGChemicalAgentRule >> observes: anEvent [
 ]
 
 { #category : 'private' }
+CGTGChemicalAgentRule >> reactantDurationIn: aMode [
+	^ aMode == #pvp ifTrue: [ 4 ] ifFalse: [ 5 ]
+]
+
+{ #category : 'private' }
 CGTGChemicalAgentRule >> reactsTo: anEvent in: aBuild with: state [
 	^ state notNil
 		and: [ state stacks = 12
@@ -88,20 +94,21 @@ CGTGChemicalAgentRule >> reactsTo: anEvent in: aBuild with: state [
 
 { #category : 'stats' }
 CGTGChemicalAgentRule >> statContributionsFor: aContext in: aBuild origin: aMask [
-	| state time current bonuses |
+	| state time current bonuses pvp |
 	state := (self activeStateIn: aBuild for: aMask) ifNil: [ ^ #() ].
 	time := aBuild confirmedServerTime.
 	current := state advancedTo: time.
+	pvp := aContext effectiveCombatMode == #pvp.
 	bonuses := OrderedCollection new.
 	current stacks > 0
 		ifTrue: [ bonuses
 				add: (CGStatContribution
-						groupBonus: current stacks * 0.02
+						groupBonus: current stacks * (pvp ifTrue: [ 0.012 ] ifFalse: [ 0.02 ])
 						to: weaponDamage
 						group: damageGroup
 						scope: CGStatScope unrestricted);
 				add: (CGStatContribution
-						flat: current stacks * 0.02
+						flat: current stacks * (pvp ifTrue: [ 0.008 ] ifFalse: [ 0.02 ])
 						to: statusEffects
 						scope: CGStatScope unrestricted) ].
 	(current reloadUntil notNil and: [ time < current reloadUntil ])
@@ -131,7 +138,9 @@ CGTGChemicalAgentRule >> stateAfter: anEvent from: previous in: aBuild origin: a
 	(self
 		reactsTo: anEvent
 		in: aBuild
-		with: state) ifTrue: [ ^ state withReloadUntil: anEvent time + 5 ].
+		with: state)
+		ifTrue: [ ^ state
+				withReloadUntil: anEvent time + (self reactantDurationIn: (aBuild combatModeForEvent: anEvent)) ].
 	^ state
 ]
 

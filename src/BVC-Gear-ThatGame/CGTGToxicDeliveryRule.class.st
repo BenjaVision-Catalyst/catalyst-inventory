@@ -15,7 +15,7 @@ CGTGToxicDeliveryRule >> catalogDependencies [
 
 { #category : 'gameplay' }
 CGTGToxicDeliveryRule >> effectsFor: anEvent in: aBuild origin: aMask [
-	| wearer grenadeDamage context statusBonus |
+	| wearer grenadeDamage context statusBonus grenadeFraction |
 	anEvent kind == #statusApplied ifFalse: [ ^ #() ].
 	wearer := (anEvent factAt: #wearer) ifNil: [ ^ #() ].
 	((anEvent factAt: #targetIsEnemy) == true
@@ -25,15 +25,18 @@ CGTGToxicDeliveryRule >> effectsFor: anEvent in: aBuild origin: aMask [
 		ifFalse: [ ^ #() ].
 	grenadeDamage := (anEvent factAt: #concussionGrenadeDamage) ifNil: [ ^ #() ].
 	context := (CGStatContext sourceItem: nil recipient: wearer)
-			combatMode: anEvent combatMode;
+			combatMode: (aBuild combatModeForEvent: anEvent);
 			yourself.
+	grenadeFraction := context effectiveCombatMode == #pvp
+			ifTrue: [ 0.20 ]
+			ifFalse: [ 0.50 ].
 	statusBonus := (aBuild
 			calculateStat: statusEffectsRule
 			base: 0
 			context: context) value.
 	^ {CGDamageOverTimeEffect
 			on: anEvent target
-			totalDamage: grenadeDamage * 0.5 * (1 + statusBonus)
+			totalDamage: grenadeDamage * grenadeFraction * (1 + statusBonus)
 			overSeconds: 10}
 ]
 
