@@ -3031,3 +3031,29 @@ transfers 15%, or 25% with Inner Core, and uses 10% Gadget
 Efficiency per reference Utility tier. The backpack still counts as
 one piece towards the threshold.
 [Ubisoft PvP balance tables, p. 8](https://canopy.ubisoft.com/AssetLink/6y3a4x17720a766i5au6t0ersea7lq66.pdf#page=8)
+
+### Eclipse Protocol
+
+`Gearsets!B15:I15` defines one fixed Utility tier and one basic
+rollable minor on each of the five supported pieces. The mask, vest,
+and backpack have gear mod sockets. Two pieces grant 15% Status
+Effects. Three grant 15% Gadget Haste and 30% Hazard Protection.
+At four, Indirect Transmission activates. Proliferation and Symptom
+Aggravator require the actual set chest and backpack respectively.
+
+| Effect | PvE | PvP |
+| --- | --- | --- |
+| Indirect Transmission | Ten metres and 50% of the status duration | Four metres and 30% of the status duration |
+| Proliferation | 15 metres and 75% of the status duration | Six metres and 40% of the status duration |
+| Symptom Aggravator | 30% amplified Damage Dealt against affected targets | 20% amplified Damage Dealt against affected targets |
+
+The host confirms defeat credit, the remaining durations of statuses
+attributed to the wearer, and the hostile distances from the
+defeated enemy. Indirect Transmission uses positive remaining
+durations, includes the radius boundary, and issues a separately
+confirmed status application for each eligible enemy and status. The workbook
+does not specify whether refresh percentages use the original or
+remaining duration. The legacy encounter multiplies the confirmed
+duration in its death snapshot. Symptom Aggravator uses the common
+Damage Dealt stat so it applies to weapon and gadget damage alike.
+[Ubisoft PvP balance tables, p. 9](https://canopy.ubisoft.com/AssetLink/6y3a4x17720a766i5au6t0ersea7lq66.pdf#page=8)

@@ -49,6 +49,7 @@ ThatGameCatalog class >> definitionSources [
 		CGTGCavalier new.
 		CGTGConcentratedCompany new.
 		CGTGCoreStrength new.
+		CGTGEclipseProtocol new.
 		CGTGNamedKneepadTalents new.
 		CGTGNamedWearableStats new.
 		CGTGGearStats new.

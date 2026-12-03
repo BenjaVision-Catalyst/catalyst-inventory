@@ -53,7 +53,7 @@ CGEnemyDefeatEvent >> defeatedEnemy [
 CGEnemyDefeatEvent >> factAt: aName [
 	| value |
 	value := defeatFacts ifNotNil: [ defeatFacts at: aName ifAbsent: [ nil ] ].
-	^ aName == #contributors ifTrue: [ value ifNotNil: #copy ] ifFalse: [ value ]
+	^ value ifNotNil: [ self snapshotDefeatFact: aName value: value ]
 ]
 
 { #category : 'initialization' }
@@ -69,9 +69,7 @@ CGEnemyDefeatEvent >> initializeDefeatFacts: someFacts [
 			(defeatFacts includesKey: name)
 				ifTrue: [ self error: 'Duplicate confirmed defeat fact' ].
 			self validateDefeatFact: name value: value.
-			defeatFacts
-				at: name
-				put: (name == #contributors ifTrue: [ value asArray copy ] ifFalse: [ value ]) ].
+			defeatFacts at: name put: (self snapshotDefeatFact: name value: value) ].
 	^ self
 ]
 
@@ -93,6 +91,14 @@ CGEnemyDefeatEvent >> nearbyEnemiesOf: anActor [
 	^ nearbyEnemies ifNotNil: [ nearbyEnemies distancesFrom: anActor ]
 ]
 
+{ #category : 'private' }
+CGEnemyDefeatEvent >> snapshotDefeatFact: aName value: aValue [
+	aName == #contributors ifTrue: [ ^ aValue asArray copy ].
+	aName == #wearerStatuses
+		ifTrue: [ ^ aValue collect: [ :entry | entry key -> entry value ] ].
+	^ aValue
+]
+
 { #category : 'initialization' }
 CGEnemyDefeatEvent >> validateDefeatFact: aName value: aValue [
 	(aName == #combatMode and: [ #(pve pvp) includes: aValue ]) ifTrue: [ ^ self ].
@@ -103,6 +109,14 @@ CGEnemyDefeatEvent >> validateDefeatFact: aName value: aValue [
 	aName == #contributors
 		ifTrue: [ ((aValue respondsTo: #asArray) and: [ aValue asArray noneSatisfy: #isNil ])
 				ifFalse: [ self error: 'Expected the confirmed contributing actors or gadgets' ].
+			^ self ].
+	aName == #wearerStatuses
+		ifTrue: [ aValue
+				do: [ :entry | 
+					entry key isSymbol ifFalse: [ self error: 'Expected a status symbol' ].
+					CGAttributeValue validateMagnitude: entry value.
+					entry value < 0
+						ifTrue: [ self error: 'Expected a nonnegative status duration' ] ].
 			^ self ].
 	self error: 'Invalid confirmed defeat fact'
 ]
