@@ -154,17 +154,17 @@ CGTGLauncherGadgets >> chemLauncherReinforcer [
 					track: 'Repair Over Time'
 					unit: nil
 					base: 39817
-					tiers: self unspecifiedTiers.
+					tiers: self unchangedTiers.
 				self
 					track: 'PvP Ally Repair'
 					unit: nil
 					base: 99543
-					tiers: self unspecifiedTiers.
+					tiers: self unchangedTiers.
 				self
 					track: 'PvP Repair Over Time'
 					unit: nil
 					base: 19908
-					tiers: self unspecifiedTiers})
+					tiers: self unchangedTiers})
 		comment: 'Launches charges with a variant-specific field effect.';
 		expertiseBonus: 0.01 on: 'Cloud Duration';
 		yourself

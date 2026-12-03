@@ -78,6 +78,19 @@ CGTGGadgetVariantsTest >> testGadgetTracksDistinguishMissingValuesFromUnchangedT
 ]
 
 { #category : 'tests' }
+CGTGGadgetVariantsTest >> testLaunchGadgetTracksCarryBaseValuesThroughOvercharge [
+	| catalog |
+	catalog := ThatGameCatalog buildCatalog.
+	#(#('Demolisher Firefly' 'Cooldown' 50) #('Sniper Turret' 'Cooldown' 20) #('Incinerator Turret' 'Burn Duration' 4) #('Reinforcer Chem Launcher' 'Repair Over Time' 39817) #('Reinforcer Chem Launcher' 'PvP Ally Repair' 99543) #('Reinforcer Chem Launcher' 'PvP Repair Over Time' 19908))
+		do: [ :entry | 
+			| gadget track |
+			gadget := catalog named: entry first among: catalog items.
+			track := gadget statTrackNamed: entry second.
+			#(1 2 3 4 5 6 overcharge)
+				do: [ :tier | self assert: (track magnitudeAtTier: tier) equals: entry third ] ]
+]
+
+{ #category : 'tests' }
 CGTGGadgetVariantsTest >> testSpecializedGadgetsCarryTheAuthoritativeSpecialization [
 	| catalog |
 	catalog := ThatGameCatalog buildCatalog.

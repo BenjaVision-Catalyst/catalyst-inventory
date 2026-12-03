@@ -2166,12 +2166,19 @@ and independent stack caps and resets across gadgets.
 The catalog has all 43 variants from the workbook gadget sheets across 12
 families. The 270 stat tracks carry a base magnitude where the workbook
 provides one, and adjustments for gadget tiers 1–6 and Overcharge. An
-unchanged tier carries through the base value. An empty cell stays unknown.
-Incomplete adjustments remain descriptive. Seven unlabeled rows are named
+unchanged tier carries through the base value. Incomplete written adjustments
+remain descriptive. Seven unlabeled rows are named
 Cone Angle, Rate of Fire or Drone Speed after their repeated tier text.
 Incinerator's second PvP Damage row (8,494) is interpreted as PvP Burn Damage
 alongside its first PvP Damage row (10,617). Mender's first Duration row
 (25 seconds) is used as cooldown and its second (180 seconds) as duration.
+
+For launch, six tracks with blank adjustments retain their known base value
+at tiers 1–6 and Overcharge. Demolisher Firefly cooldown is 50 seconds,
+Sniper Turret cooldown is 20 seconds, and Incinerator Turret burn duration
+is 4 seconds. Reinforcer Chem Launcher uses 39,817 for Repair Over Time,
+99,543 for PvP Ally Repair, and 19,908 for PvP Repair Over Time. Applicable
+haste and other modifiers still apply. Missing base values remain unknown.
 
 Hives use Refill Speed for the time to the first available charge. Chem
 Launchers use Ammo Cooldown. A confirmed cooldown event supplies the current

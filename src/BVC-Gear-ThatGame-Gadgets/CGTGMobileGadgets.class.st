@@ -273,7 +273,7 @@ CGTGMobileGadgets >> fireflyDemolisher [
 					track: 'Cooldown'
 					unit: #seconds
 					base: 50
-					tiers: self unspecifiedTiers.
+					tiers: self unchangedTiers.
 				self
 					track: 'Max Targets'
 					unit: nil

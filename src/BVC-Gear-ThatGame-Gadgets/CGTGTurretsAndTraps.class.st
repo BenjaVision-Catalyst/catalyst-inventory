@@ -220,7 +220,7 @@ CGTGTurretsAndTraps >> turretIncinerator [
 					track: 'Burn Duration'
 					unit: #seconds
 					base: 4
-					tiers: self unspecifiedTiers.
+					tiers: self unchangedTiers.
 				self
 					track: 'PvP Damage'
 					unit: nil
@@ -254,7 +254,7 @@ CGTGTurretsAndTraps >> turretSniper [
 					track: 'Cooldown'
 					unit: #seconds
 					base: 20
-					tiers: self unspecifiedTiers.
+					tiers: self unchangedTiers.
 				self
 					track: 'Duration'
 					unit: #seconds

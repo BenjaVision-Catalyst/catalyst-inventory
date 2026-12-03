@@ -26,7 +26,7 @@ deferred until the legacy workbook cleanup.
 
 ## Assumptions and remaining source gaps
 
-- Eight gadget tracks lack a base magnitude. Across the six Utility tiers and Overcharge, 170 track values have insufficient numeric evidence or descriptive adjustments. The source descriptions remain available. The simulator returns an unknown magnitude for those cells.
+- Six gadget tracks retain their base values through 42 formerly blank Utility tier or Overcharge adjustments. The simulator still returns an unknown magnitude for 128 values. These include 56 values on eight tracks with missing base magnitudes and 72 written adjustments awaiting numeric interpretation.
 - The six signature weapon rows give names and specialization ownership. Their base damage, reload time and ammunition capacities are host inputs. The ledger records the adopted values for other incomplete behaviors, including the 5% tuning value for My Home is My Castle.
 - Loot selects equally among eligible entries once a reward has been requested. The host applies reported drop chances and encounter eligibility separately. Ten weapon or wearable rows and the Ember Engine set have blank acquisition cells.
 - The Watch bonus table describes account progression. Its values are retained in the migration ledger for future host integration. Level-dependent tier roll scaling and the Prototype conversion recipe remain in the progression scope previously deferred. The ledger retains the source Prototype caps and the ambiguous cells.
