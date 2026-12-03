@@ -45,6 +45,7 @@ ThatGameCatalog class >> definitionSources [
 		CGTGExoticKneepadTalents new.
 		CGTGAcesAndEights new.
 		CGTGAegis new.
+		CGTGBreakingPoint new.
 		CGTGNamedKneepadTalents new.
 		CGTGNamedWearableStats new.
 		CGTGGearStats new.

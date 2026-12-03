@@ -2906,3 +2906,39 @@ and caps its own reduction at 100% so a large group of attackers
 cannot turn damage into healing.
 [Ubisoft PvP balance tables, p. 7](https://canopy.ubisoft.com/AssetLink/6y3a4x17720a766i5au6t0ersea7lq66.pdf#page=7),
 [Ubisoft TUY8S3.2 PvP balance tables, p. 1](https://canopy.ubisoft.com/AssetLink/7nldd32j3808dc3253uf1lt2l685om77.pdf#page=1)
+
+### Breaking Point
+
+`Gearsets!B6:I6` defines the Weapon Damage Bonus core, On Point,
+Point of No Return, and Point of Honor. The five supported pieces
+have one 1.5–15% Weapon Damage Bonus core and one basic minor.
+The mask, vest, and backpack have gear mod sockets. The two- and
+three-piece bonuses use the same magnitudes as Aces & Eights in
+each mode. The upgrade talents activate from actual set chest
+and backpack pieces at four.
+
+| On Point | PvE | PvP |
+| --- | --- | --- |
+| Weapon Handling per stack | 2% | 2.5% |
+| Weapon Damage per stack | 4%, or 9% with Point of Honor | 3.5%, or 6% with Point of Honor |
+| Duration | 20 seconds, or 40 with Point of No Return | Ten seconds, or 18 with Point of No Return |
+
+Confirmed rifle and marksman rifle hits use the reported magazine
+capacity as the stack limit. A hit with no capacity report cannot
+establish a stack limit, so it does not add a stack. The stack is
+attached to the carried weapon that earned it. Reloading that weapon
+spends the stacks. PvE emits a refill as part of activation, following
+the workbook. Reloading a second time ends the buff. Natural expiry
+requests a refill for that weapon in both modes. The host confirms
+refills separately from normal reloads. These requests do not assume
+whether reserve rounds are spent.
+
+The workbook gives no PvE weapon-swap rule. PvE keeps the bonus on
+the original weapon until it expires or that weapon reloads. In PvP a
+swap clears the outgoing eligible weapon's progress, ends its active
+buff and requests a refill for its magazine. The chest upgrade sets
+duration at activation. The backpack bonus applies to stat queries
+while the backpack remains equipped. On Point damage adds within the
+ordinary Weapon Damage group.
+[Ubisoft PvP balance tables, p. 7](https://canopy.ubisoft.com/AssetLink/6y3a4x17720a766i5au6t0ersea7lq66.pdf#page=7),
+[Ubisoft TUY8S3.2 PvP balance tables, p. 1](https://canopy.ubisoft.com/AssetLink/7nldd32j3808dc3253uf1lt2l685om77.pdf#page=1)
