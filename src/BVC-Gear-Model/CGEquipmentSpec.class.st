@@ -60,6 +60,18 @@ CGEquipmentSpec >> addMinorPool: aPoolName minimum: aMinimum maximums: attribute
 				excludingMajor: aBoolean)
 ]
 
+{ #category : 'attributes' }
+CGEquipmentSpec >> addPresetMajor: anAttributeName magnitude: aMagnitude [
+	majorSlots
+		add: (CGAttributeSlotSpec preset: anAttributeName magnitude: aMagnitude)
+]
+
+{ #category : 'attributes' }
+CGEquipmentSpec >> addPresetMinor: anAttributeName magnitude: aMagnitude [
+	minorSlots
+		add: (CGAttributeSlotSpec preset: anAttributeName magnitude: aMagnitude)
+]
+
 { #category : 'talents' }
 CGEquipmentSpec >> addTalent: aTalentName [
 	talentSlots add: #fixed -> aTalentName

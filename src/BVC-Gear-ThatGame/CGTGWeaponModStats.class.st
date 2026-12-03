@@ -190,7 +190,7 @@ CGTGWeaponModStats >> optimalRangeStat [
 	<statRuleDefinition>
 	^ CGStatRuleSpec
 		attribute: #optimalRange
-		groups: #(weaponAttachmentGroup weaponTalentGroup)
+		groups: #(weaponAttachmentGroup weaponTalentGroup wearableRangeGroup)
 		caps: #()
 ]
 

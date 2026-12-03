@@ -31,6 +31,11 @@ ThatGameCatalog class >> definitionSources [
 		CGTGBackpackArmorTalents new.
 		CGTGBackpackSupportTalents new.
 		CGTGNamedBackpacks new.
+		CGTGNamedMasks new.
+		CGTGNamedGloves new.
+		CGTGNamedKneepads new.
+		CGTGNamedKneepadTalents new.
+		CGTGNamedWearableStats new.
 		CGTGGearStats new.
 		CGTGGearMods new.
 		CGTGStatusResistance new.

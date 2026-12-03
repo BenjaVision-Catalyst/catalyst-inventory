@@ -2420,3 +2420,61 @@ order. Its PvE explosions use the host's reference explosion damage in
 full, and PvP uses the documented 15% of that same reference. The
 other five talents use their documented profiles in both modes where
 the workbook leaves PvP blank.
+
+## Named masks, gloves and kneepads
+
+| Gear | Workbook evidence | Authored layout |
+| --- | --- | --- |
+| Punch Drunk | `Gear Named + Exotics!C2:K2` | 20% Headshot Damage and one basic minor that excludes Headshot Damage |
+| Nightwatcher | `Gear Named + Exotics!C3:K3` | 100% Scanner Pulse Haste and one basic minor |
+| Chill Out | `Gear Named + Exotics!C4:K4` | One basic minor and two gear-mod sockets |
+| Visionario | `Gear Named + Exotics!C5:K5` | 50% Optimal Range and one basic minor |
+| The Hollow Man | `Gear Named + Exotics!C6:K6` | 14% Health Damage and one basic minor |
+| Deathgrips | `Gear Named + Exotics!C50:K50` | 10% Armour on Kill and one basic minor |
+| Contractor’s Gloves | `Gear Named + Exotics!C51:K51` | 8% Damage to Armour and one basic minor |
+| Motherly Love | `Gear Named + Exotics!C52:K52` | 25% Gadget Health and one basic minor |
+| Eagles Grasp | `Gear Named + Exotics!C53:K53` | 15% Weapon Handling and one basic minor that excludes Weapon Handling |
+| Firm Handshake | `Gear Named + Exotics!C54:K54` | 16% Status Effects and one basic minor that excludes Status Effects |
+| Fox’s Prayer | `Gear Named + Exotics!C61:K61` | 8% Damage to Targets Out of Cover and one basic minor |
+| Snow Machine | `Gear Named + Exotics!C62:K62` | Three basic minors and Flurry |
+| Turmoil | `Gear Named + Exotics!C63:K63` | 15% Weapon Damage core, 12% Critical Hit Damage, 6% Critical Hit Chance and Bewildered |
+| Emperor’s Guard | `Gear Named + Exotics!C64:K64` | 1% Armour Regeneration Rate and one basic minor |
+| Grease | `Gear Named + Exotics!C65:K65` | 16% Status Effects and one basic minor |
+| Cloak | `Gear Named + Exotics!C66:K66` | 15% Weapon Damage core, 50% Reduced Threat and one basic minor |
+
+All sixteen pieces use the High-End tier and their documented brands and
+cores. Masks get the standard gear-mod socket from `Attribute Info!A66`.
+Chill Out adds a second independently fitted socket. These gloves and
+kneepads have zero sockets. The named layouts use authored presets for
+fixed major and minor slots. A generated preset keeps its catalog value.
+Remaining slots reuse the basic minor pool and its attribute-specific
+ceilings. Grease permits Status Effects in its second slot because the
+workbook says Any Basic. The factory can therefore generate both the
+16% preset and a separate roll up to the existing 10% cap.
+
+Nightwatcher contributes haste only when the stat query identifies the
+catalog's Scanner Pulse definition. Visionario uses a wearable range
+group separate from weapon attachments and talents. Deathgrips' Armour
+on Kill is a percentage of maximum armor in the existing fractional
+stat, alongside the separate flat point stat used by gear mods. The host
+settles the actual restore. Damage to Armour follows the catalog's
+existing armor and plate scope. Health Damage applies to the health
+layer. The out-of-cover stat requires a confirmed target-cover fact.
+
+Flurry issues Snowfall after another hostile status is applied and the
+game confirms the new application. The workbook leaves Snowfall's
+duration and underlying effect unspecified. The grant leaves the
+duration unset for the game host. Bewildered operates on confirmed
+weapon damage before it is applied. It assigns half to the first
+eligible secondary target in the host's ordered observations. Distances
+are measured from the original target and include the 30-metre boundary.
+The split preserves the original total. Without a
+secondary target or against an Armor Plate, the original damage applies
+in full. The host confirms the redirect with the issued effect as its
+cause.
+
+The clean catalog comparison verifies all sixteen rows, their fixed
+values, full rollable attribute limits, socket counts, and fixed talents.
+GT tests cover the named stat scopes, the two independent Chill Out
+fittings, confirmation of both talent effects, Snowfall loop prevention,
+and redirect confirmation replay rejection.

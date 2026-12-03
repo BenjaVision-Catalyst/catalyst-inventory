@@ -73,6 +73,10 @@ CGCatalogBuilder >> buildAttributeModifier: aSpec [
 { #category : 'attributes' }
 CGCatalogBuilder >> buildAttributeSlot: aSpec excluding: someAttributes [
 	| maximums |
+	aSpec presetValue
+		ifNotNil: [ :entry | 
+			^ CGAttributeSlot
+				preset: (CGAttributeValue attribute: (self resolve: entry key) magnitude: entry value) ].
 	maximums := (aSpec maximums
 			collect: [ :entry | (self resolve: entry key) -> entry value ])
 			reject: [ :entry | someAttributes includes: entry key ].

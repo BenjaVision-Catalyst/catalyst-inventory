@@ -15,7 +15,8 @@ Class {
 		'targetArmourAndHealthFraction',
 		'gadgetTier',
 		'target',
-		'armorPlateHit'
+		'armorPlateHit',
+		'targetInCover'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
@@ -124,6 +125,18 @@ CGWeaponStatContext >> targetArmourAndHealthRemaining: remaining maximum: total 
 		ifFalse: [ self
 				error: 'Expected remaining armour and health within the positive target maximum' ].
 	targetArmourAndHealthFraction := remaining / total
+]
+
+{ #category : 'target facts' }
+CGWeaponStatContext >> targetInCover [
+	^ targetInCover
+]
+
+{ #category : 'target facts' }
+CGWeaponStatContext >> targetInCover: aBoolean [
+	(#(nil true false) includes: aBoolean)
+		ifFalse: [ self error: 'Expected a confirmed target cover fact or nil' ].
+	targetInCover := aBoolean
 ]
 
 { #category : 'private - target facts' }

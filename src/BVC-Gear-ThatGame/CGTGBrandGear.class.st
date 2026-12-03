@@ -16,6 +16,15 @@ CGTGBrandGear >> addArmourCoreTo: aPiece [
 		maximum: 170000
 ]
 
+{ #category : 'brand pieces' }
+CGTGBrandGear >> addBasicMinorTo: aPiece excluding: anAttributeName [
+	aPiece
+		addMinorPool: #gearMinorAttributes
+		maximums: (self minorAttributeMaximums
+				reject: [ :entry | entry key == anAttributeName ])
+		excludingMajor: true
+]
+
 { #category : 'gear core' }
 CGTGBrandGear >> addUtilityCoreTo: aPiece [
 	aPiece addFixed: #utility magnitude: 1
@@ -86,6 +95,22 @@ CGTGBrandGear >> gearModInterface [
 		yourself
 ]
 
+{ #category : 'brand pieces' }
+CGTGBrandGear >> gearNamed: aLabel type: aTypeName [
+	| piece |
+	piece := CGItemSpec new
+			itemClass: CGGear;
+			label: aLabel;
+			comment: 'A wearable piece of equipment.';
+			type: aTypeName;
+			yourself.
+	(#(mask chest backpack) includes: aTypeName)
+		ifTrue: [ piece addSocket: CGTGGearMods socket ].
+	#(gearArmourRule gearArmourRegenerationRule gearCriticalHitChanceRule gearCriticalHitDamageRule gearExplosiveResistanceRule gearHazardProtectionRule gearHeadshotDamageRule gearHealthRule gearGadgetHasteRule gearStatusEffectsRule gearWeaponHandlingRule gearGadgetDamageBonusRule gearGadgetRepairBonusRule gearUtilityRule gearWeaponDamageBonusRule)
+		do: [ :rule | piece addGameplayRule: rule ].
+	^ piece
+]
+
 { #category : 'attributes' }
 CGTGBrandGear >> minorAttributeMaximums [
 	^ {#armourRegeneration -> 4925.
@@ -104,24 +129,10 @@ CGTGBrandGear >> minorAttributeMaximums [
 
 { #category : 'brand pieces' }
 CGTGBrandGear >> pieceNamed: aLabel type: aTypeName [
-	| piece maximums |
-	maximums := self minorAttributeMaximums.
-	piece := CGItemSpec new
-			itemClass: CGGear;
-			label: aLabel;
-			comment: 'A wearable piece of equipment.';
-			type: aTypeName;
-			addMinorPool: #gearMinorAttributes
-				maximums: maximums
-				excludingMajor: true;
-			addMinorPool: #gearMinorAttributes
-				maximums: maximums
-				excludingMajor: true;
-			yourself.
-	(#(mask chest backpack) includes: aTypeName)
-		ifTrue: [ piece addSocket: CGTGGearMods socket ].
-	#(gearArmourRule gearArmourRegenerationRule gearCriticalHitChanceRule gearCriticalHitDamageRule gearExplosiveResistanceRule gearHazardProtectionRule gearHeadshotDamageRule gearHealthRule gearGadgetHasteRule gearStatusEffectsRule gearWeaponHandlingRule gearGadgetDamageBonusRule gearGadgetRepairBonusRule gearUtilityRule gearWeaponDamageBonusRule)
-		do: [ :rule | piece addGameplayRule: rule ].
+	| piece |
+	piece := self gearNamed: aLabel type: aTypeName.
+	self addBasicMinorTo: piece excluding: nil.
+	self addBasicMinorTo: piece excluding: nil.
 	^ piece
 ]
 
