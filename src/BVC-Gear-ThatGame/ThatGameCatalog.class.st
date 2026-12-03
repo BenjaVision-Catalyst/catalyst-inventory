@@ -31,6 +31,9 @@ ThatGameCatalog class >> definitionSources [
 		CGTGBackpackArmorTalents new.
 		CGTGBackpackSupportTalents new.
 		CGTGNamedBackpacks new.
+		CGTGExoticBackpacks new.
+		CGTGExoticBackpackTalents new.
+		CGTGExoticBackpackStats new.
 		CGTGNamedMasks new.
 		CGTGExoticMasks new.
 		CGTGExoticMaskTalents new.

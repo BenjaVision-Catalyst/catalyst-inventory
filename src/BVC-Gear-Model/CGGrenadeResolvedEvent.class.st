@@ -7,7 +7,8 @@ Class {
 	#instVars : [
 		'defeats',
 		'combatMode',
-		'wearerArmor'
+		'wearerArmor',
+		'defeatedEnemies'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
@@ -23,6 +24,21 @@ CGGrenadeResolvedEvent class >> confirmedFor: aGrenade armor: anArmorSnapshot de
 		defeats: count
 		combatMode: aMode
 		at: aTime) initializeWearerArmor: anArmorSnapshot
+]
+
+{ #category : 'instance creation' }
+CGGrenadeResolvedEvent class >> confirmedFor: aGrenade thrownBy: aWearer defeatedEnemies: someEnemies combatMode: aMode at: aTime [
+	| targets |
+	targets := someEnemies asArray.
+	((targets noneSatisfy: #isNil)
+		and: [ (IdentitySet withAll: targets) size = targets size ])
+		ifFalse: [ self error: 'Expected distinct confirmed enemy defeats' ].
+	^ (self
+		confirmedFor: aGrenade
+		thrownBy: aWearer
+		defeats: targets size
+		combatMode: aMode
+		at: aTime) initializeDefeatedEnemies: targets
 ]
 
 { #category : 'instance creation' }
@@ -47,6 +63,21 @@ CGGrenadeResolvedEvent class >> confirmedFor: aGrenade thrownBy: aWearer defeats
 		at: aTime) initializeCombatMode: aMode
 ]
 
+{ #category : 'gameplay' }
+CGGrenadeResolvedEvent >> defeatCountIn: aBuild [
+	^ defeats
+]
+
+{ #category : 'gameplay' }
+CGGrenadeResolvedEvent >> defeatCreditActor [
+	^ self target
+]
+
+{ #category : 'gameplay' }
+CGGrenadeResolvedEvent >> defeatedEnemiesIn: aBuild [
+	^ defeatedEnemies ifNil: [ #() ] ifNotNil: [ defeatedEnemies copy ]
+]
+
 { #category : 'facts' }
 CGGrenadeResolvedEvent >> factAt: aName [
 	aName == #grenadeDefeats ifTrue: [ ^ defeats ].
@@ -60,6 +91,12 @@ CGGrenadeResolvedEvent >> initializeCombatMode: aMode [
 	(#(pve pvp) includes: aMode)
 		ifFalse: [ self error: 'Expected PvE or PvP for a resolved grenade' ].
 	combatMode := aMode.
+	^ self
+]
+
+{ #category : 'initialization' }
+CGGrenadeResolvedEvent >> initializeDefeatedEnemies: targets [
+	defeatedEnemies := targets copy.
 	^ self
 ]
 

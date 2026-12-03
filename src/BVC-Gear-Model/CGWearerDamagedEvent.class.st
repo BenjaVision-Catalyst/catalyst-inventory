@@ -5,7 +5,8 @@ Class {
 	#name : 'CGWearerDamagedEvent',
 	#superclass : 'CGGameplayEvent',
 	#instVars : [
-		'damage'
+		'damage',
+		'combatMode'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
@@ -23,10 +24,27 @@ CGWearerDamagedEvent class >> confirmedFor: aWearer amount: anAmount from: anAtt
 		at: aTime) initializeDamage: anAmount
 ]
 
+{ #category : 'instance creation' }
+CGWearerDamagedEvent class >> confirmedFor: aWearer amount: anAmount from: anAttacker combatMode: aMode at: aTime [
+	self validateCombatMode: aMode.
+	^ (self
+		confirmedFor: aWearer
+		amount: anAmount
+		from: anAttacker
+		at: aTime) initializeCombatMode: aMode
+]
+
 { #category : 'facts' }
 CGWearerDamagedEvent >> factAt: aName [
 	aName == #damage ifTrue: [ ^ damage ].
+	aName == #combatMode ifTrue: [ ^ combatMode ].
 	^ super factAt: aName
+]
+
+{ #category : 'initialization' }
+CGWearerDamagedEvent >> initializeCombatMode: aMode [
+	combatMode := aMode.
+	^ self
 ]
 
 { #category : 'initialization' }

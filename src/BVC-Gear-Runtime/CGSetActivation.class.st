@@ -6,7 +6,8 @@ Class {
 	#superclass : 'CFObject',
 	#instVars : [
 		'itemSet',
-		'equippedPieces'
+		'equippedPieces',
+		'substitutingPieces'
 	],
 	#category : 'BVC-Gear-Runtime',
 	#package : 'BVC-Gear-Runtime'
@@ -15,6 +16,12 @@ Class {
 { #category : 'instance creation' }
 CGSetActivation class >> itemSet: aSet equippedPieces: somePieces [
 	^ self new initializeItemSet: aSet equippedPieces: somePieces
+]
+
+{ #category : 'instance creation' }
+CGSetActivation class >> itemSet: aSet equippedPieces: pieces substitutingPieces: substitutes [
+	^ (self itemSet: aSet equippedPieces: pieces)
+		initializeSubstitutingPieces: substitutes
 ]
 
 { #category : 'bonuses' }
@@ -58,6 +65,12 @@ CGSetActivation >> initializeItemSet: aSet equippedPieces: somePieces [
 	^ self
 ]
 
+{ #category : 'initialization' }
+CGSetActivation >> initializeSubstitutingPieces: pieces [
+	substitutingPieces := pieces asArray copy.
+	^ self
+]
+
 { #category : 'accessing' }
 CGSetActivation >> itemSet [
 	^ itemSet
@@ -78,7 +91,7 @@ CGSetActivation >> itemSetDescription [
 
 { #category : 'accessing' }
 CGSetActivation >> pieceCount [
-	^ equippedPieces size
+	^ equippedPieces size + self substitutingPieces size
 ]
 
 { #category : 'descriptions' }
@@ -90,4 +103,9 @@ CGSetActivation >> pieceCountDescription [
 		priority: 30;
 		beReadOnly;
 		yourself
+]
+
+{ #category : 'accessing' }
+CGSetActivation >> substitutingPieces [
+	^ substitutingPieces ifNil: [ #() ] ifNotNil: [ substitutingPieces copy ]
 ]

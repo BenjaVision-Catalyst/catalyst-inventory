@@ -85,6 +85,11 @@ CGGameplayRule >> statContributionsFor: aContext in: aBuild origin: anOrigin [
 	^ #()
 ]
 
+{ #category : 'gameplay' }
+CGGameplayRule >> substitutesPieceFor: aSet in: aBuild origin: anOrigin [
+	^ false
+]
+
 { #category : 'testing' }
 CGGameplayRule >> triggersOnWeaponSwap [
 	^ false

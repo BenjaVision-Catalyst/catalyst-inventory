@@ -2555,3 +2555,74 @@ already on the Primary are ineligible. The normal weapon rules run
 against the Primary with state separate from the Secondary’s. Replacing
 either role or removing the mask ends that grant and clears its state.
 [Ubisoft Crossroads](https://www.ubisoft.com/en-us/game/the-division/the-division-2/news-updates/HP67k5N5kneQmSCVlVMmi/the-division-2-crossroads)
+
+
+## Exotic backpacks
+
+| Gear | Workbook evidence | Talent |
+| --- | --- | --- |
+| Acosta's Go-Bag | `Gear Named + Exotics!D80,F79:K79` | One in the Hand… Two in the Bag |
+| Birdie's Quick Fix Pack | `Gear Named + Exotics!D81,F81:K81` | Combat Medic |
+| Memento | `Gear Named + Exotics!D84,F83:K83` | Kill Confirmed |
+| NinjaBike Messenger Backpack | `Gear Named + Exotics!D86,F85:K85` | Resourceful |
+| Harrier Pride | `Gear Named + Exotics!D88,F87:K87` | Harrier Pride |
+
+Each Backpack has one gear-mod socket and its own fixed talent. Acosta
+and Birdie have fixed Utility and two typed rolled minors. The other
+three have Weapon Damage and Armour cores at the standard bounds,
+fixed Utility, and zero minors. The workbook places two of those cores
+in minor columns. The corresponding definitions and the Memento
+calculation treat them as cores.
+
+Acosta evaluates the confirmed throw and uses a 60-second cooldown.
+PvE refunds the same grenade and grants a tier or Overcharge for 15
+seconds. The workbook gives the tier increase duration without a
+separate Overcharge duration, so the same duration applies. The PvP
+profile refunds the grenade and grants a tier for 10 seconds below
+tier six. PvP Overcharge has no gameplay effect. The five passives
+follow their documented capacity, repair and status values for each
+mode. The cooldown belongs to the carried backpack and continues
+through a temporary unequip during the encounter.
+[Ubisoft PvP balance tables, p. 20](https://canopy.ubisoft.com/AssetLink/6y3a4x17720a766i5au6t0ersea7lq66.pdf#page=20)
+
+Birdie tracks each confirmed revive attempt, including its two
+participants or a Hive self-revive. Protection applies during the
+attempt, expires on interrupt, and lasts after success for the
+documented Hive or manual window. Each wearer-issued protection
+profile contributes once per recipient. Hive Efficiency is scoped to
+the catalog's Hive type. The workbook's 80% manual speed and
+five-second PvE tier bonus take precedence over the different PvE
+figures in Ubisoft's publication. PvP uses the published resistance,
+duration and tier values, with Overcharge inactive. The equipment
+host removes sustained grants when their source leaves the build.
+[Ubisoft PvP balance tables, p. 20](https://canopy.ubisoft.com/AssetLink/6y3a4x17720a766i5au6t0ersea7lq66.pdf#page=20)
+
+Memento creates one collectible per confirmed defeated enemy. A
+grenade resolution can supply the defeated actors alongside the count
+used by existing rules. Only the build that issued a trophy can
+confirm it, and the backpack must still be in the same equipment
+period to earn the buffs. The short bonus snapshots the realized
+wearable cores at pickup. Long stacks share one expiry, refreshed
+by each pickup up to the cap. The workbook leaves stack refresh
+unspecified. PvE uses the documented 10-second and 300-second
+windows with a 30-stack cap. PvP uses 8 seconds, 120 seconds and a
+15-stack cap, with the documented per-core adjustments.
+[Ubisoft PvP balance tables, p. 20](https://canopy.ubisoft.com/AssetLink/6y3a4x17720a766i5au6t0ersea7lq66.pdf#page=20)
+
+NinjaBike advances each represented brand or classified set by one.
+A set's activation exposes its physical members and the substituting
+equipment, so effective thresholds and any physical-piece checks
+can use the information they need. The same backpack can advance
+several sets in one build.
+[Ubisoft Reign of Fire](https://www.ubisoft.com/en-ca/game/the-division/news-updates/5CVCQT1nolOgAToGGYyBsw/season-11-reign-of-fire)
+
+Harrier counts confirmed defeats and groups of hits dealt or taken.
+A killing hit can advance both the hit group and the defeat count.
+The Ubisoft balance table specifies that active stacks clear at the
+80-stack PvE threshold or 60-stack PvP threshold. The conversion
+snapshots the red and blue counts, and the next conversion replaces
+that bonus. Confirmed defeats bundled in one event keep the overflow
+in the new cycle. Partial hit groups reset on conversion because the
+source does not say how to carry them over. The talent uses the
+workbook's Harrier Pride label. Ubisoft calls it Rebalance.
+[Ubisoft PvP balance tables, p. 20](https://canopy.ubisoft.com/AssetLink/6y3a4x17720a766i5au6t0ersea7lq66.pdf#page=20)

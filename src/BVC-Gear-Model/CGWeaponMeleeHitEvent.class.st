@@ -3,7 +3,8 @@ Class {
 	#superclass : 'CGGameplayEvent',
 	#instVars : [
 		'elite',
-		'nearbyEnemies'
+		'nearbyEnemies',
+		'combatMode'
 	],
 	#category : 'BVC-Gear-Model-Gameplay',
 	#package : 'BVC-Gear-Model',
@@ -30,13 +31,31 @@ CGWeaponMeleeHitEvent class >> confirmedFrom: aWeapon target: anEnemy elite: isE
 		at: aTime) initializeNearbyEnemies: distances
 ]
 
+{ #category : 'instance creation' }
+CGWeaponMeleeHitEvent class >> confirmedFrom: aWeapon target: anEnemy elite: isElite nearbyEnemies: distances combatMode: aMode at: aTime [
+	self validateCombatMode: aMode.
+	^ (self
+		confirmedFrom: aWeapon
+		target: anEnemy
+		elite: isElite
+		nearbyEnemies: distances
+		at: aTime) initializeCombatMode: aMode
+]
+
 { #category : 'accessing' }
 CGWeaponMeleeHitEvent >> factAt: aName [
 	aName == #elite ifTrue: [ ^ elite ].
+	aName == #combatMode ifTrue: [ ^ combatMode ].
 	aName == #nearbyEnemies
 		ifTrue: [ ^ nearbyEnemies
 				ifNotNil: [ nearbyEnemies collect: [ :entry | entry key -> entry value ] ] ].
 	^ super factAt: aName
+]
+
+{ #category : 'initialization' }
+CGWeaponMeleeHitEvent >> initializeCombatMode: aMode [
+	combatMode := aMode.
+	^ self
 ]
 
 { #category : 'initialization' }

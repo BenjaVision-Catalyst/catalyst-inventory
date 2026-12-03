@@ -36,6 +36,17 @@ CGGameplayEvent class >> confirmed: aKind source: aSource target: aTarget at: aT
 ]
 
 { #category : 'validation' }
+CGGameplayEvent class >> validateCombatMode: mode [
+	(#(pve pvp) includes: mode) ifFalse: [ self error: 'Expected PvE or PvP' ]
+]
+
+{ #category : 'validation' }
+CGGameplayEvent class >> validateGadgetTier: tier [
+	(tier isInteger and: [ tier between: 0 and: 6 ])
+		ifFalse: [ self error: 'Expected an effective gadget tier from zero to six' ]
+]
+
+{ #category : 'validation' }
 CGGameplayEvent class >> validateTime: aTime [
 	(aTime isNumber and: [ aTime isFloat not or: [ aTime isFinite ] ])
 		ifFalse: [ self error: 'A confirmed gameplay event needs a finite time' ]
@@ -66,6 +77,24 @@ CGGameplayEvent >> combatMode [
 { #category : 'confirmation' }
 CGGameplayEvent >> confirmationTarget [
 	^ self source
+]
+
+{ #category : 'gameplay' }
+CGGameplayEvent >> defeatCountIn: aBuild [
+	^ (self defeatedEnemiesIn: aBuild) size
+]
+
+{ #category : 'gameplay' }
+CGGameplayEvent >> defeatCreditActor [
+	^ (self factAt: #attacker)
+		ifNil: [ (self factAt: #wearerArmor) ifNotNil: #wearer ]
+]
+
+{ #category : 'gameplay' }
+CGGameplayEvent >> defeatedEnemiesIn: aBuild [
+	^ (self isWearerDefeatIn: aBuild)
+		ifTrue: [ {self defeatedEnemy} ]
+		ifFalse: [ #() ]
 ]
 
 { #category : 'gameplay observations' }

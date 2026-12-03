@@ -124,19 +124,25 @@ CGTGStatusTalentsTest >> testArmedStatusBelongsToOneCopyAndItsEncounter [
 
 { #category : 'tests' }
 CGTGStatusTalentsTest >> testEachStatusTalentUsesItsOwnThresholdAndDamage [
-	#(#('Sadist' bleed 4 130) #('Perfect Sadist' bleed 3 135) #('Eyeless' blind 4 130) #('Perfect Eyeless' blind 3 135) #('Ignited' burn 4 125) #('Perfectly Ignited' burn 3 130) #('Flatline' pulse 4 115) #('Perfect Flatline' pulse 3 120) #('Thunder Strike' shock 4 130) #('Perfect Thunder Strike' shock 3 135) #('Immobilize' ensnare 4 120) #('Perfect Immobilize' ensnare 3 125) #('Head Scratcher' confuse 4 130) #('Perfect Head Scratcher' confuse 4 135))
-		do: [ :example | 
-			| talent definition weapon build effects |
-			catalog := ThatGameCatalog buildCatalog.
-			talent := catalog named: example first among: catalog talents.
-			definition := catalog
+	| examples definitions |
+	examples := #(#('Sadist' bleed 4 130) #('Perfect Sadist' bleed 3 135) #('Eyeless' blind 4 130) #('Perfect Eyeless' blind 3 135) #('Ignited' burn 4 125) #('Perfectly Ignited' burn 3 130) #('Flatline' pulse 4 115) #('Perfect Flatline' pulse 3 120) #('Thunder Strike' shock 4 130) #('Perfect Thunder Strike' shock 3 135) #('Immobilize' ensnare 4 120) #('Perfect Immobilize' ensnare 3 125) #('Head Scratcher' confuse 4 130) #('Perfect Head Scratcher' confuse 4 135)).
+	catalog := ThatGameCatalog buildCatalog.
+	definitions := examples
+			collect: [ :example | 
+				| talent |
+				talent := catalog named: example first among: catalog talents.
+				catalog
 					define: CGWeapon
 					named: 'Test ' , talent label
 					configure: [ :item | 
 						item
 							type: (catalog named: 'Assault Rifle' among: catalog itemTypes);
-							talentSlots: {CGTalentSlot fixed: talent} ].
-			release := CGCatalogServer new publish: catalog.
+							talentSlots: {CGTalentSlot fixed: talent} ] ].
+	release := CGCatalogServer new publish: catalog.
+	examples
+		with: definitions
+		do: [ :example :definition | 
+			| weapon build effects |
 			weapon := release
 					generateItem: definition
 					atLevel: 40

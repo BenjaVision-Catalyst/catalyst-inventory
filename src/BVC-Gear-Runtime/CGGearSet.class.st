@@ -58,12 +58,21 @@ CGGearSet class >> equippedItems: someItems confirmedAt: aTime [
 
 { #category : 'sets' }
 CGGearSet >> activationFor: anItemSet [
-	| pieces |
+	| equipment pieces substitutes |
 	(CGItemSet isMembership: anItemSet)
 		ifFalse: [ self error: 'Expected a brand set or a classified set' ].
-	pieces := self equippedItems
-			select: [ :each | each setMembership == anItemSet ].
-	^ CGSetActivation itemSet: anItemSet equippedPieces: pieces
+	equipment := self equippedItems.
+	pieces := equipment select: [ :item | item setMembership == anItemSet ].
+	substitutes := pieces isEmpty
+			ifTrue: [ #() ]
+			ifFalse: [ equipment
+					select: [ :item | 
+						item setMembership ~~ anItemSet
+							and: [ self substitutesPiece: item for: anItemSet ] ] ].
+	^ CGSetActivation
+		itemSet: anItemSet
+		equippedPieces: pieces
+		substitutingPieces: substitutes
 ]
 
 { #category : 'equipment' }
@@ -1168,6 +1177,18 @@ CGGearSet >> storeRuleState: aState for: aRule origin: anOrigin [
 	ruleStates ifNil: [ ruleStates := IdentityDictionary new ].
 	states := ruleStates at: owner ifAbsentPut: [ IdentityDictionary new ].
 	states at: key put: aState
+]
+
+{ #category : 'gameplay' }
+CGGearSet >> substitutesPiece: anItem for: anItemSet [
+	self
+		gameplayRulesOf: anItem
+		do: [ :rule :origin | 
+			(rule
+				substitutesPieceFor: anItemSet
+				in: self
+				origin: origin) ifTrue: [ ^ true ] ].
+	^ false
 ]
 
 { #category : 'equipment' }
