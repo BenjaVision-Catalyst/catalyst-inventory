@@ -43,11 +43,13 @@ CGTGSignatureAmmoRule >> effectsFor: anEvent in: aBuild origin: aPerk [
 		do: [ :actor | (recipients identityIncludes: actor) ifFalse: [ recipients add: actor ] ].
 	^ recipients
 		collect: [ :actor | 
-			CGGameplayEffect
+			(CGGameplayEffect
 				kind: #grantSignatureAmmoPoints
 				target: actor
 				value: points
-				confirms: #signatureAmmoPointsGranted ]
+				confirms: #signatureAmmoPointsGranted)
+				combatMode: #pve;
+				yourself ]
 ]
 
 { #category : 'gameplay' }

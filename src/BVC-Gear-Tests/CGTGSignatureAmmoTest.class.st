@@ -47,6 +47,64 @@ CGTGSignatureAmmoTest >> instance: aDefinition [
 ]
 
 { #category : 'tests' }
+CGTGSignatureAmmoTest >> testConfirmedPointsGrantAmmoAndCarryTheRemainder [
+	| catalog specialization slot build signature weapon defeated award receipt effects grant |
+	catalog := ThatGameCatalog buildCatalog.
+	specialization := catalog named: 'Survivalist' among: catalog specializations.
+	slot := CGEquipmentSlot signature.
+	build := CGGearSet equipmentSlots: {slot}.
+	build
+		selectSpecialization: specialization
+		perks: {specialization perkNamed: 'Explosive Bolt Acquisition'}
+		confirmedAt: 0.
+	signature := self instance: specialization signatureWeapon.
+	build
+		equip: signature
+		in: slot
+		confirmedAt: 0.
+	weapon := self instance: (catalog named: 'Police M4' among: catalog items).
+	#(2 3 3 3 3)
+		withIndexDo: [ :points :index | 
+			defeated := self
+					defeat: index
+					from: weapon
+					at: index
+					facts: {#targetStatusAffected -> true}.
+			award := (self grantsFrom: defeated in: build) first.
+			index = 1
+				ifTrue: [ self
+						should: [ build
+								receiveConfirmedEvent: (CGGameplayEvent
+										confirmed: #signatureAmmoPointsGranted
+										source: #owner
+										target: nil
+										at: index
+										cause: award) ]
+						raise: Error ].
+			receipt := points = award value
+					ifTrue: [ award confirmedAt: index ]
+					ifFalse: [ CGSignatureAmmoPointsEvent
+							confirmed: points
+							for: #owner
+							at: index
+							cause: award ].
+			effects := build receiveConfirmedEvent: receipt.
+			index < 5 ifTrue: [ self assertEmpty: effects ].
+			index = 4 ifTrue: [ self assert: build signatureAmmoPoints equals: 11 ] ].
+	self assert: build signatureAmmoPoints equals: 2.
+	self assert: effects size equals: 1.
+	grant := effects first.
+	self assert: grant kind equals: #grantSignatureAmmo.
+	self assert: grant value equals: 1.
+	self assert: grant target identicalTo: signature.
+	self assert: grant event identicalTo: receipt.
+	self assert: grant event cause identicalTo: award.
+	self assertEmpty: (build receiveConfirmedEvent: receipt).
+	self assertEmpty: (build receiveConfirmedEvent: (grant confirmedAt: 6)).
+	self assert: build signatureAmmoPoints equals: 2
+]
+
+{ #category : 'tests' }
 CGTGSignatureAmmoTest >> testDemolitionistUsesEachExplosiveDefeatForOwnerAndOneMultikillForParty [
 	| catalog grenade build attack facts first second |
 	catalog := ThatGameCatalog buildCatalog.

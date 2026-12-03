@@ -71,10 +71,30 @@ CGInventoryEncounter >> isMissingAt: aSlot [
 	^ requested notNil and: [ (self equippedItemAt: aSlot) ~~ requested ]
 ]
 
+{ #category : 'testing' }
+CGInventoryEncounter >> isOwnedBy: anIdentity [
+	^ owner = anIdentity
+]
+
 { #category : 'gameplay' }
 CGInventoryEncounter >> receiveConfirmedEvent: anEvent [
+	^ self receiveConfirmedEvent: anEvent creditingSignatureAmmoTo: self
+]
+
+{ #category : 'gameplay' }
+CGInventoryEncounter >> receiveConfirmedEvent: anEvent creditingSignatureAmmoTo: aRecipient [
+	(anEvent respondsTo: #isSignatureAmmoPoints)
+		ifFalse: [ self error: 'Expected a confirmed gameplay event' ].
+	anEvent isSignatureAmmoPoints
+		ifTrue: [ (aRecipient isOwnedBy: anEvent confirmationTarget)
+				ifFalse: [ self error: 'The signature ammunition award identifies another recipient' ] ]
+		ifFalse: [ aRecipient == self
+				ifFalse: [ self error: 'Only signature ammo points can be routed to another encounter' ] ].
 	self refreshCarriedItemsAt: nil.
-	^ gearSet receiveConfirmedEvent: anEvent
+	aRecipient == self ifFalse: [ aRecipient refreshCarriedItemsAt: nil ].
+	^ gearSet
+		receiveConfirmedEvent: anEvent
+		creditingSignatureAmmoTo: aRecipient gearSet
 ]
 
 { #category : 'equipment' }

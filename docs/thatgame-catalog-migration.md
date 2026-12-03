@@ -3831,8 +3831,14 @@ deduplicates confirmed allies.
 Effects carry bar points and record the applied count from the host with
 the originating effect as its cause. The workbook provides points per
 trigger. The signature profile supplies per-weapon capacities and ammunition per
-full grant. The threshold from points to a full grant remains a launch
-balance decision.
+full grant. Every 12 confirmed points issues one full grant for the
+recipient’s equipped signature weapon. Any excess stays with the recipient
+for the encounter. If the recipient has no equipped signature weapon,
+the points remain available for settlement on a later confirmed award.
+The Inventory encounter uses the verified recipient identity for party
+awards. Confirm each issued effect through the issuing encounter to retain
+its cause. Tip of the Spear issues direct grants independently of the
+point balance. The host applies weapon capacity when settling each grant.
 
 Clean GT verification covers all 12 signature ammunition perks and passes
 535 Development tests.

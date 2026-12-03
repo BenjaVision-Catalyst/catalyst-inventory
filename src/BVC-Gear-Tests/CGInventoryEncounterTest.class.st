@@ -195,6 +195,76 @@ CGInventoryEncounterTest >> testInventoryForwardsConfirmedActionsAndTheirCauses 
 ]
 
 { #category : 'tests' }
+CGInventoryEncounterTest >> testPartySignatureAmmoPointsGoToTheVerifiedRecipient [
+	| catalog specialization sourceBuild recipientBuild slot signature weapon store source recipient actor defeat award receipt effects |
+	catalog := ThatGameCatalog buildCatalog.
+	specialization := catalog named: 'Survivalist' among: catalog specializations.
+	sourceBuild := CGGearSet equipmentSlots: #().
+	sourceBuild
+		selectSpecialization: specialization
+		perks: {specialization perkNamed: 'Group Signature Ammo Supply'}
+		confirmedAt: 0.
+	slot := CGEquipmentSlot signature.
+	recipientBuild := CGGearSet equipmentSlots: {slot}.
+	recipientBuild
+		selectSpecialization: specialization
+		perks: #()
+		confirmedAt: 0.
+	signature := specialization signatureWeapon newInstance.
+	weapon := (catalog named: 'Police M4' among: catalog items) newInstance.
+	store := CIInventoryReadStore new.
+	actor := 'bob' copy.
+	store replaceRows: {self row: 'signature' carrying: signature} forOwner: actor.
+	source := CGInventoryEncounter
+			gearSet: sourceBuild
+			inventory: store
+			forOwner: 'alice'
+			at: 0
+			loadout: IdentityDictionary new.
+	recipient := CGInventoryEncounter
+			gearSet: recipientBuild
+			inventory: store
+			forOwner: actor
+			at: 0
+			loadout: (self assignments: {slot -> signature}).
+	1
+		to: 4
+		do: [ :time | 
+			defeat := CGEnemyDefeatEvent
+					confirmed: time
+					at: time
+					nearby: nil
+					facts: {#attacker -> 'alice'.
+							#wearerDefeat -> true.
+							#defeatingItem -> weapon.
+							#targetStatusAffected -> true.
+							#partyMembers -> {actor}}
+					cause: nil.
+			award := (source receiveConfirmedEvent: defeat) first.
+			receipt := CGSignatureAmmoPointsEvent
+					confirmed: 3
+					for: actor
+					at: time
+					cause: award.
+			time = 1
+				ifTrue: [ self should: [ source receiveConfirmedEvent: receipt ] raise: Error ].
+			effects := source
+					receiveConfirmedEvent: receipt
+					creditingSignatureAmmoTo: recipient.
+			time < 4
+				ifTrue: [ self assertEmpty: effects.
+					self assert: recipientBuild signatureAmmoPoints equals: time * 3 ] ].
+	self assert: sourceBuild signatureAmmoPoints equals: 0.
+	self assert: recipientBuild signatureAmmoPoints equals: 0.
+	self assert: effects size equals: 1.
+	self assert: effects first kind equals: #grantSignatureAmmo.
+	self assert: effects first value equals: 1.
+	self assert: effects first target identicalTo: signature.
+	self
+		assertEmpty: (source receiveConfirmedEvent: receipt creditingSignatureAmmoTo: recipient)
+]
+
+{ #category : 'tests' }
 CGInventoryEncounterTest >> testRemovingAnItemFromInventoryIsAppliedBeforeConfirmedGameplay [
 	| gadget item row store slot server encounter assignment use |
 	gadget := CGGadget new

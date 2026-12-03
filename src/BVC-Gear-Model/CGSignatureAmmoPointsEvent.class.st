@@ -31,7 +31,17 @@ CGSignatureAmmoPointsEvent >> initializePoints: aCount [
 	^ self
 ]
 
+{ #category : 'testing' }
+CGSignatureAmmoPointsEvent >> isSignatureAmmoPoints [
+	^ true
+]
+
 { #category : 'accessing' }
 CGSignatureAmmoPointsEvent >> points [
 	^ points
+]
+
+{ #category : 'gameplay' }
+CGSignatureAmmoPointsEvent >> settleSignatureAmmoIn: aBuild [
+	^ aBuild creditConfirmedSignatureAmmoPoints: self
 ]

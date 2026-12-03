@@ -274,6 +274,7 @@ CGTGTipOfTheSpearTest >> testSignatureKillsRewardReloadDamageAndConfirmedAmmoWit
 	grants := build receiveConfirmedTimeTickAt: 60.
 	self assert: (grants collect: #value) asArray equals: #(2).
 	self assert: grants first event time equals: 60.
+	self assert: build signatureAmmoPoints equals: 0.
 	self assertEmpty: (build receiveConfirmedTimeTickAt: 60)
 ]
 

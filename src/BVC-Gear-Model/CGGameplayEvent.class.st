@@ -143,6 +143,11 @@ CGGameplayEvent >> isMagazineLoad [
 	^ false
 ]
 
+{ #category : 'testing' }
+CGGameplayEvent >> isSignatureAmmoPoints [
+	^ false
+]
+
 { #category : 'facts' }
 CGGameplayEvent >> isWeaponDefeatFrom: aWeapon [
 	^ self kind == #weaponHit
@@ -194,6 +199,11 @@ CGGameplayEvent >> missedShot [
 { #category : 'gameplay observations' }
 CGGameplayEvent >> nearbyEnemiesOf: anActor [
 	^ nil
+]
+
+{ #category : 'gameplay' }
+CGGameplayEvent >> settleSignatureAmmoIn: aBuild [
+	^ #()
 ]
 
 { #category : 'weapon events' }

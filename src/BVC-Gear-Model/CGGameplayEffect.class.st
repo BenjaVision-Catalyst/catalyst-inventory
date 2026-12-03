@@ -158,6 +158,12 @@ CGGameplayEffect >> confirmationKindDescription [
 CGGameplayEffect >> confirmedAt: aTime [
 	(event notNil and: [ confirmationKind notNil ])
 		ifFalse: [ self error: 'The issued effect does not require a gameplay confirmation' ].
+	confirmationKind == #signatureAmmoPointsGranted
+		ifTrue: [ ^ CGSignatureAmmoPointsEvent
+				confirmed: value
+				for: target
+				at: aTime
+				cause: self ].
 	^ CGGameplayEvent
 		confirmed: confirmationKind
 		source: target

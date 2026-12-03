@@ -23,7 +23,8 @@ Class {
 		'coverObservation',
 		'proximityObservation',
 		'confirmedCombatMode',
-		'activeSpecializationSelection'
+		'activeSpecializationSelection',
+		'signatureAmmoPoints'
 	],
 	#category : 'BVC-Gear-Runtime',
 	#package : 'BVC-Gear-Runtime'
@@ -56,6 +57,11 @@ CGGearSet class >> equippedItems: someItems confirmedAt: aTime [
 	^ self new
 		equippedItems: someItems confirmedAt: aTime;
 		yourself
+]
+
+{ #category : 'gameplay' }
+CGGearSet class >> signatureAmmoPointsPerGrant [
+	^ 12
 ]
 
 { #category : 'sets' }
@@ -601,6 +607,29 @@ CGGearSet >> coolingGadgetsAt: aTime [
 { #category : 'gameplay observations' }
 CGGearSet >> coverObservation [
 	^ coverObservation
+]
+
+{ #category : 'gameplay' }
+CGGearSet >> creditConfirmedSignatureAmmoPoints: anEvent [
+	| points weapon grants threshold cause |
+	(self combatModeForEvent: anEvent) == #pvp ifTrue: [ ^ #() ].
+	points := self signatureAmmoPoints + anEvent points.
+	threshold := self class signatureAmmoPointsPerGrant.
+	weapon := self signatureWeapon.
+	grants := weapon ifNil: [ 0 ] ifNotNil: [ points // threshold ].
+	signatureAmmoPoints := points - (grants * threshold).
+	grants = 0 ifTrue: [ ^ #() ].
+	cause := anEvent cause.
+	^ {((CGGameplayEffect
+			kind: #grantSignatureAmmo
+			target: weapon
+			value: grants
+			confirms: #signatureAmmoGranted)
+			issuedFrom: anEvent
+			origin: cause origin
+			rule: cause rule)
+			combatMode: #pve;
+			yourself}
 ]
 
 { #category : 'gadget deployment' }
@@ -1221,8 +1250,13 @@ CGGearSet >> pulseDamageMultiplierFor: anItem atTier: aTier targetPulsed: isPuls
 
 { #category : 'gameplay' }
 CGGearSet >> receiveConfirmedEvent: anEvent [
-	| outcome newCooldown stateChanges |
-	((anEvent isKindOf: CGGameplayEvent) and: [ anEvent kind isSymbol ])
+	^ self receiveConfirmedEvent: anEvent creditingSignatureAmmoTo: self
+]
+
+{ #category : 'gameplay' }
+CGGearSet >> receiveConfirmedEvent: anEvent creditingSignatureAmmoTo: aRecipientBuild [
+	| effects outcome newCooldown stateChanges |
+	((anEvent respondsTo: #settleSignatureAmmoIn:) and: [ anEvent kind isSymbol ])
 		ifFalse: [ self error: 'Expected a confirmed gameplay event' ].
 	(self recordedGameplayOutcomes anySatisfy: [ :entry | entry event == anEvent ])
 		ifTrue: [ ^ #() ].
@@ -1230,9 +1264,7 @@ CGGearSet >> receiveConfirmedEvent: anEvent [
 	self validateCauseOf: anEvent.
 	self validateConfirmedUse: anEvent.
 	newCooldown := self gadgetCooldownForEvent: anEvent.
-	outcome := CGGameplayOutcome
-			event: anEvent
-			effects: (self effectsForConfirmedEvent: anEvent).
+	effects := self effectsForConfirmedEvent: anEvent.
 	stateChanges := self ruleStateChangesFor: anEvent.
 	anEvent itemUseAmount
 		ifNotNil: [ self playerProgression recordConfirmedUse: anEvent ].
@@ -1242,6 +1274,8 @@ CGGearSet >> receiveConfirmedEvent: anEvent [
 	self applyConfirmedEnvironment: anEvent.
 	self applyConfirmedServerTime: anEvent time.
 	stateChanges do: #value.
+	effects addAll: (anEvent settleSignatureAmmoIn: aRecipientBuild).
+	outcome := CGGameplayOutcome event: anEvent effects: effects.
 	self recordedGameplayOutcomes add: outcome.
 	^ outcome effects
 ]
@@ -1404,6 +1438,11 @@ CGGearSet >> setActivationsDescription [
 		priority: 20;
 		beReadOnly;
 		yourself
+]
+
+{ #category : 'accessing' }
+CGGearSet >> signatureAmmoPoints [
+	^ signatureAmmoPoints ifNil: [ 0 ]
 ]
 
 { #category : 'equipment' }
@@ -1616,6 +1655,10 @@ CGGearSet >> validateArmorKitAction: anEvent [
 CGGearSet >> validateCauseOf: anEvent [
 	| cause history |
 	cause := anEvent cause.
+	anEvent kind == #signatureAmmoPointsGranted
+		ifTrue: [ (cause notNil and: [ anEvent isSignatureAmmoPoints ])
+				ifFalse: [ self
+						error: 'A signature ammo points confirmation needs an issued award and the applied point count' ] ].
 	cause ifNil: [ ^ self ].
 	history := self recordedGameplayOutcomes.
 	(history anySatisfy: [ :entry | entry issuedEffect: cause ])
