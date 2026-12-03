@@ -17,9 +17,7 @@ CGTGPetrovDefense >> contractorsGloves [
 	piece addPresetMinor: #damageToArmour magnitude: 0.08.
 	self addBasicMinorTo: piece excluding: nil.
 	piece addGameplayRule: #wearableDamageToArmourRule.
-	^ piece
-		lootFrom: #(lootLightZone);
-		yourself
+	^ piece yourself
 ]
 
 { #category : 'talents' }

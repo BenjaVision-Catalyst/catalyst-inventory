@@ -16,9 +16,7 @@ CGTGSokolovConcern >> firmHandshake [
 	self addWeaponDamageCoreTo: piece.
 	piece addPresetMinor: #statusEffects magnitude: 0.16.
 	self addBasicMinorTo: piece excluding: #statusEffects.
-	^ piece
-		lootFrom: #(lootLightZone);
-		yourself
+	^ piece yourself
 ]
 
 { #category : 'brand sets' }

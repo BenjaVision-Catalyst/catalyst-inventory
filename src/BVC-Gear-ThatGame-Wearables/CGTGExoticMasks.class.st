@@ -42,7 +42,7 @@ CGTGExoticMasks >> catharsis [
 	piece addTalent: #viciousCycle.
 	piece addGameplayRule: #gearIncomingRepairRule.
 	^ piece
-		lootFrom: #(lootTargetedLoot lootExoticCaches lootSeason9RewardTrack);
+		lootFrom: #(lootMissionExoticRewards lootSeason9RewardTrack);
 		yourself
 ]
 
@@ -62,7 +62,7 @@ CGTGExoticMasks >> coyotesMask [
 		maximum: 0.12.
 	piece addTalent: #packInstincts.
 	^ piece
-		lootFrom: #(lootTargetedLoot lootExoticCaches lootCoyoteAtJeffersonTradeCentre lootSeason1RewardTrack);
+		lootFrom: #(lootCoyoteAtJeffersonTradeCentre lootSeason1RewardTrack);
 		yourself
 ]
 
@@ -88,6 +88,8 @@ CGTGExoticMasks >> investor [
 				excludingMajor: true ].
 	piece addTalent: #slotted.
 	^ piece
+		lootFrom: #(lootMissionExoticRewards);
+		yourself
 ]
 
 { #category : 'catalog building' }
@@ -129,6 +131,6 @@ CGTGExoticMasks >> vile [
 		maximum: 0.1.
 	piece addTalent: #toxicDelivery.
 	^ piece
-		lootFrom: #(lootTargetedLoot lootExoticCaches lootSeason3RewardTrack);
+		lootFrom: #(lootMissionExoticRewards lootSeason3RewardTrack);
 		yourself
 ]

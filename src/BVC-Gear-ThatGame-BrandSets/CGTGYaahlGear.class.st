@@ -17,9 +17,7 @@ CGTGYaahlGear >> theHollowMan [
 	piece addPresetMinor: #healthDamage magnitude: 0.14.
 	self addBasicMinorTo: piece excluding: nil.
 	piece addGameplayRule: #wearableHealthDamageRule.
-	^ piece
-		lootFrom: #(lootDarkZone);
-		yourself
+	^ piece yourself
 ]
 
 { #category : 'brand sets' }

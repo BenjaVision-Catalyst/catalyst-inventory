@@ -14,9 +14,7 @@ CGTGGrupoSombra >> doorKickersKnock [
 			brand: #grupoSombra
 			talent: #perfectSpark.
 	self addWeaponDamageCoreTo: piece.
-	^ piece
-		lootFrom: #(lootDarkZone);
-		yourself
+	^ piece yourself
 ]
 
 { #category : 'named backpacks' }

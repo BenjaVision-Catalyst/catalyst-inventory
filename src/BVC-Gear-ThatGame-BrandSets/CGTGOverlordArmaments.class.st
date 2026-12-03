@@ -17,9 +17,7 @@ CGTGOverlordArmaments >> foxsPrayer [
 	piece addPresetMinor: #damageToTargetsOutOfCover magnitude: 0.08.
 	self addBasicMinorTo: piece excluding: nil.
 	piece addGameplayRule: #wearableOutOfCoverDamageRule.
-	^ piece
-		lootFrom: #(lootLightZone);
-		yourself
+	^ piece yourself
 ]
 
 { #category : 'brand sets' }

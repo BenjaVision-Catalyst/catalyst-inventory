@@ -51,9 +51,7 @@ CGTGAlpsSummit >> percussiveMaintenance [
 			brand: #alpsSummit
 			talent: #perfectTechSupport.
 	self addUtilityCoreTo: piece.
-	^ piece
-		lootFrom: #(lootLightZone);
-		yourself
+	^ piece yourself
 ]
 
 { #category : 'talents' }

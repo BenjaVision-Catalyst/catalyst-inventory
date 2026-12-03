@@ -12,12 +12,6 @@ CGTGZoneLootSources >> lootAshCache [
 ]
 
 { #category : 'catalog loot' }
-CGTGZoneLootSources >> lootCacheRewards [
-	<lootPoolDefinition>
-	^ self sourceNamed: 'Cache Rewards' kind: #cache
-]
-
-{ #category : 'catalog loot' }
 CGTGZoneLootSources >> lootDarkZone [
 	<lootPoolDefinition>
 	^ self sourceNamed: 'Dark Zone' kind: #zone
@@ -27,12 +21,6 @@ CGTGZoneLootSources >> lootDarkZone [
 CGTGZoneLootSources >> lootDarkZoneAirdrops [
 	<lootPoolDefinition>
 	^ self sourceNamed: 'Dark Zone Airdrops' kind: #cache
-]
-
-{ #category : 'catalog loot' }
-CGTGZoneLootSources >> lootExoticCaches [
-	<lootPoolDefinition>
-	^ self sourceNamed: 'Exotic Caches' kind: #cache
 ]
 
 { #category : 'catalog loot' }
@@ -87,10 +75,4 @@ CGTGZoneLootSources >> lootOperationIronHorseNormalEndCache [
 CGTGZoneLootSources >> lootSeasonalCaches [
 	<lootPoolDefinition>
 	^ self sourceNamed: 'Seasonal Caches' kind: #cache
-]
-
-{ #category : 'catalog loot' }
-CGTGZoneLootSources >> lootTargetedLoot [
-	<lootPoolDefinition>
-	^ self sourceNamed: 'Targeted Loot' kind: #targetedLoot
 ]

@@ -14,9 +14,7 @@ CGTGPalisadeSteelworks >> combustor [
 			brand: #palisadeSteelworks
 			talent: #perfectlyExplosiveDelivery.
 	self addArmourCoreTo: piece.
-	^ piece
-		lootFrom: #(lootLightZone);
-		yourself
+	^ piece yourself
 ]
 
 { #category : 'brand sets' }
@@ -88,7 +86,5 @@ CGTGPalisadeSteelworks >> proxy [
 			brand: #palisadeSteelworks
 			talent: #perfectlyTamperProof.
 	self addArmourCoreTo: piece.
-	^ piece
-		lootFrom: #(lootLightZone);
-		yourself
+	^ piece yourself
 ]

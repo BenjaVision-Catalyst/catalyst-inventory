@@ -17,9 +17,7 @@ CGTGMurakamiIndustries >> emperorsGuard [
 	piece addPresetMinor: #armourRegenerationRate magnitude: 0.01.
 	self addBasicMinorTo: piece excluding: nil.
 	piece addGameplayRule: #wearableArmourRegenerationRateRule.
-	^ piece
-		lootFrom: #(lootDarkZone);
-		yourself
+	^ piece yourself
 ]
 
 { #category : 'brand sets' }

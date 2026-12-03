@@ -34,9 +34,7 @@ CGTGFenrisGroup >> ferociousCalm [
 			brand: #fenrisGroup
 			talent: #perfectOverwatch.
 	self addWeaponDamageCoreTo: piece.
-	^ piece
-		lootFrom: #(lootDarkZone);
-		yourself
+	^ piece yourself
 ]
 
 { #category : 'talents' }

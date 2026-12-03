@@ -14,9 +14,7 @@ CGTGLengmo >> backbone [
 			brand: #lengmo
 			talent: #perfectlyUnstoppableForce.
 	self addArmourCoreTo: piece.
-	^ piece
-		lootFrom: #(lootLightZone);
-		yourself
+	^ piece yourself
 ]
 
 { #category : 'named vests' }
@@ -28,9 +26,7 @@ CGTGLengmo >> carpenter [
 			brand: #lengmo
 			talent: #perfectlyMadBomber.
 	self addArmourCoreTo: piece.
-	^ piece
-		lootFrom: #(lootLightZone);
-		yourself
+	^ piece yourself
 ]
 
 { #category : 'brand sets' }

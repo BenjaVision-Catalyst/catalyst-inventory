@@ -57,9 +57,7 @@ CGTGGilaGuard >> nightwatcher [
 	piece addPresetMinor: #scannerPulseHaste magnitude: 1.
 	self addBasicMinorTo: piece excluding: nil.
 	piece addGameplayRule: #wearableScannerHasteRule.
-	^ piece
-		lootFrom: #(lootLightZone);
-		yourself
+	^ piece yourself
 ]
 
 { #category : 'talents' }
@@ -92,7 +90,7 @@ CGTGGilaGuard >> pointman [
 			talent: #perfectVanguard.
 	self addArmourCoreTo: piece.
 	^ piece
-		lootFrom: #(lootLightZone lootJamesDragovStoryBoss);
+		lootFrom: #(lootJamesDragovStoryBoss);
 		yourself
 ]
 

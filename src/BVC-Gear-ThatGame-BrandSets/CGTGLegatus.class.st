@@ -62,9 +62,7 @@ CGTGLegatus >> vigil [
 			brand: #legatus
 			talent: #perfectVersatile.
 	self addWeaponDamageCoreTo: piece.
-	^ piece
-		lootFrom: #(lootLightZone);
-		yourself
+	^ piece yourself
 ]
 
 { #category : 'named gear' }
@@ -79,7 +77,5 @@ CGTGLegatus >> visionario [
 	piece addPresetMinor: #optimalRangeBonus magnitude: 0.5.
 	self addBasicMinorTo: piece excluding: nil.
 	piece addGameplayRule: #wearableOptimalRangeRule.
-	^ piece
-		lootFrom: #(lootLightZone);
-		yourself
+	^ piece yourself
 ]

@@ -14,9 +14,7 @@ CGTGZwiadowka >> bober [
 			brand: #zwiadowka
 			talent: #perfectEntrench.
 	self addWeaponDamageCoreTo: piece.
-	^ piece
-		lootFrom: #(lootLightZone);
-		yourself
+	^ piece yourself
 ]
 
 { #category : 'named gear' }
@@ -30,9 +28,7 @@ CGTGZwiadowka >> eaglesGrasp [
 	self addWeaponDamageCoreTo: piece.
 	piece addPresetMinor: #weaponHandling magnitude: 0.15.
 	self addBasicMinorTo: piece excluding: #weaponHandling.
-	^ piece
-		lootFrom: #(lootLightZone);
-		yourself
+	^ piece yourself
 ]
 
 { #category : 'talents' }

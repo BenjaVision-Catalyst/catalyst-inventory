@@ -14,9 +14,7 @@ CGTGRoyalWorks >> bulldog [
 			brand: #royalWorks
 			talent: #perfectComposure.
 	self addWeaponDamageCoreTo: piece.
-	^ piece
-		lootFrom: #(lootLightZone);
-		yourself
+	^ piece yourself
 ]
 
 { #category : 'talents' }
@@ -64,9 +62,7 @@ CGTGRoyalWorks >> robin [
 			brand: #royalWorks
 			talent: #perfectGunslinger.
 	self addWeaponDamageCoreTo: piece.
-	^ piece
-		lootFrom: #(lootLightZone);
-		yourself
+	^ piece yourself
 ]
 
 { #category : 'brand sets' }

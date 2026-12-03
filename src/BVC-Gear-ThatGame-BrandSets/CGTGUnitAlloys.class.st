@@ -14,9 +14,7 @@ CGTGUnitAlloys >> equalizer [
 			brand: #unitAlloys
 			talent: #perfectObliterate.
 	self addWeaponDamageCoreTo: piece.
-	^ piece
-		lootFrom: #(lootLightZone);
-		yourself
+	^ piece yourself
 ]
 
 { #category : 'talents' }

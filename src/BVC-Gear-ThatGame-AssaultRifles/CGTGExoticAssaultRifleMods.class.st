@@ -42,7 +42,7 @@ CGTGExoticAssaultRifleMods >> agitatorFactoryOptic [
 CGTGExoticAssaultRifleMods >> caduceusFactoryMagazine [
 	<modDefinition>
 	^ (self factoryAttachmentOfType: #fixedMagazineType)
-		label: 'Caduceus (PTS) Factory Magazine';
+		label: 'Caduceus Factory Magazine';
 		addFixed: #magazineCapacity magnitude: 20;
 		addGameplayRule: #attachmentMagazineCapacityRule;
 		yourself
@@ -52,7 +52,7 @@ CGTGExoticAssaultRifleMods >> caduceusFactoryMagazine [
 CGTGExoticAssaultRifleMods >> caduceusFactoryMuzzle [
 	<modDefinition>
 	^ (self factoryAttachmentOfType: #fixedMuzzleType)
-		label: 'Caduceus (PTS) Factory Muzzle';
+		label: 'Caduceus Factory Muzzle';
 		addFixed: #criticalHitChance magnitude: 0.05;
 		addGameplayRule: #attachmentCriticalHitChanceRule;
 		yourself
@@ -62,7 +62,7 @@ CGTGExoticAssaultRifleMods >> caduceusFactoryMuzzle [
 CGTGExoticAssaultRifleMods >> caduceusFactoryOptic [
 	<modDefinition>
 	^ (self factoryAttachmentOfType: #fixedOpticType)
-		label: 'Caduceus (PTS) Factory Optic';
+		label: 'Caduceus Factory Optic';
 		addFixed: #criticalHitChance magnitude: 0.1;
 		addGameplayRule: #attachmentCriticalHitChanceRule;
 		yourself
@@ -72,7 +72,7 @@ CGTGExoticAssaultRifleMods >> caduceusFactoryOptic [
 CGTGExoticAssaultRifleMods >> caduceusFactoryUnderbarrel [
 	<modDefinition>
 	^ (self factoryAttachmentOfType: #fixedUnderbarrelType)
-		label: 'Caduceus (PTS) Factory Underbarrel';
+		label: 'Caduceus Factory Underbarrel';
 		addFixed: #criticalHitDamage magnitude: 0.05;
 		addGameplayRule: #attachmentCriticalHitDamageRule;
 		yourself

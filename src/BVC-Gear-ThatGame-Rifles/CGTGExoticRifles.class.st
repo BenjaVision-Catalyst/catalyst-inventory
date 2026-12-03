@@ -56,7 +56,7 @@ CGTGExoticRifles >> diamondback [
 		addFactorySocket: 'Fixed Underbarrel'
 			interface: #fixedUnderbarrel
 			mod: #diamondbackFactoryUnderbarrel;
-		lootFrom: #(lootTargetedLoot lootExoticCaches lootKenlyCollegeEndCache);
+		lootFrom: #(lootKenlyCollegeEndCache);
 		yourself
 ]
 
@@ -85,7 +85,7 @@ CGTGExoticRifles >> doctorHome [
 		addFactorySocket: 'Fixed Underbarrel'
 			interface: #fixedUnderbarrel
 			mod: #doctorHomeFactoryUnderbarrel;
-		lootFrom: #(lootTargetedLoot lootExoticCaches lootSeason10ManhuntReward);
+		lootFrom: #(lootMissionExoticRewards lootSeason10ManhuntReward);
 		yourself
 ]
 
@@ -114,7 +114,7 @@ CGTGExoticRifles >> merciless [
 		addFactorySocket: 'Fixed Underbarrel'
 			interface: #fixedUnderbarrel
 			mod: #binaryFactoryUnderbarrel;
-		lootFrom: #(lootTargetedLoot lootExoticCaches lootHyenaBosses);
+		lootFrom: #(lootHyenaBosses);
 		yourself
 ]
 
@@ -173,7 +173,7 @@ CGTGExoticRifles >> theRavenous [
 		addFactorySocket: 'Fixed Underbarrel'
 			interface: #fixedUnderbarrel
 			mod: #theRavenousFactoryUnderbarrel;
-		lootFrom: #(lootDarkZone lootOperationIronHorseNormalBosses);
+		lootFrom: #(lootOperationIronHorseNormalBosses);
 		lootFrom: #lootOperationIronHorseNormalEndCache
 			requiringBlueprint: false
 			chance: 0.1;

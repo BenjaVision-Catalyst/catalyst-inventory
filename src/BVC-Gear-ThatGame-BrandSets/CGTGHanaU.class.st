@@ -14,9 +14,7 @@ CGTGHanaU >> forceMultiplier [
 			brand: #hanaU
 			talent: #perfectCombinedArms.
 	self addUtilityCoreTo: piece.
-	^ piece
-		lootFrom: #(lootLightZone);
-		yourself
+	^ piece yourself
 ]
 
 { #category : 'brand sets' }

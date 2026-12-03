@@ -14,9 +14,7 @@ CGTGWalkerHarris >> chainkiller [
 			brand: #walkerHarris
 			talent: #perfectHeadhunter.
 	self addWeaponDamageCoreTo: piece.
-	^ piece
-		lootFrom: #(lootLightZone);
-		yourself
+	^ piece yourself
 ]
 
 { #category : 'named backpacks' }
@@ -28,9 +26,7 @@ CGTGWalkerHarris >> matador [
 			brand: #walkerHarris
 			talent: #perfectAdrenalineRush.
 	self addWeaponDamageCoreTo: piece.
-	^ piece
-		lootFrom: #(lootDarkZone);
-		yourself
+	^ piece yourself
 ]
 
 { #category : 'talents' }

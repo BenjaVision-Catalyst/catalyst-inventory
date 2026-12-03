@@ -30,9 +30,7 @@ CGTGBrazosDeArcabuz >> hermano [
 			brand: #brazosDeArcabuz
 			talent: #perfectOverclock.
 	self addArmourCoreTo: piece.
-	^ piece
-		lootFrom: #(lootLightZone);
-		yourself
+	^ piece yourself
 ]
 
 { #category : 'talents' }

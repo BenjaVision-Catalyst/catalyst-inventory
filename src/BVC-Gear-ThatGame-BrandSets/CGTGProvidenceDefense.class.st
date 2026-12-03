@@ -66,9 +66,7 @@ CGTGProvidenceDefense >> theGift [
 			brand: #providenceDefense
 			talent: #perfectVigilance.
 	self addWeaponDamageCoreTo: piece.
-	^ piece
-		lootFrom: #(lootDarkZone);
-		yourself
+	^ piece yourself
 ]
 
 { #category : 'named vests' }
@@ -80,7 +78,5 @@ CGTGProvidenceDefense >> theSacrifice [
 			brand: #providenceDefense
 			talent: #perfectGlassCannon.
 	self addWeaponDamageCoreTo: piece.
-	^ piece
-		lootFrom: #(lootLightZone);
-		yourself
+	^ piece yourself
 ]

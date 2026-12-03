@@ -210,7 +210,7 @@ CGTGExoticAssaultRiflesTest >> testAdaptiveInstinctsTracksZonesIndependentlyAndR
 { #category : 'tests' }
 CGTGExoticAssaultRiflesTest >> testCaduceusUsesActualDamageAndTheSuppliedRecipients [
 	| weapon build hit effects |
-	weapon := self generate: 'Caduceus (PTS)'.
+	weapon := self generate: 'Caduceus'.
 	build := CGGearSet equippedItems: {weapon}.
 	self
 		assert: (build
@@ -316,7 +316,7 @@ CGTGExoticAssaultRiflesTest >> testCapacitanceKeepsTheArmourCoreAndUsesItsOwnDec
 
 { #category : 'tests' }
 CGTGExoticAssaultRiflesTest >> testExoticDefinitionsGeneratePinnedTalentsAndLockedFittings [
-	#(#('Chameleon' 'Adaptive Instincts' 30 50) #('Caduceus (PTS)' 'Caduceus' 30 50) #('St. Elmo''s Engine' 'Actum Est' 40 70) #('Capacitor' 'Capacitance' 30 41))
+	#(#('Chameleon' 'Adaptive Instincts' 30 50) #('Caduceus' 'Caduceus' 30 50) #('St. Elmo''s Engine' 'Actum Est' 40 70) #('Capacitor' 'Capacitance' 30 41))
 		do: [ :profile | 
 			| weapon build |
 			weapon := self generate: profile first.

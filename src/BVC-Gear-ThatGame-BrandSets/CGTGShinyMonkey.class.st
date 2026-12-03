@@ -14,9 +14,7 @@ CGTGShinyMonkey >> axel [
 			brand: #shinyMonkey
 			talent: #perfectEnergize.
 	self addUtilityCoreTo: piece.
-	^ piece
-		lootFrom: #(lootLightZone);
-		yourself
+	^ piece yourself
 ]
 
 { #category : 'named gear' }
@@ -30,9 +28,7 @@ CGTGShinyMonkey >> grease [
 	self addUtilityCoreTo: piece.
 	piece addPresetMinor: #statusEffects magnitude: 0.16.
 	self addBasicMinorTo: piece excluding: nil.
-	^ piece
-		lootFrom: #(lootLightZone);
-		yourself
+	^ piece yourself
 ]
 
 { #category : 'talents' }

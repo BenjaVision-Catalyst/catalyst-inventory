@@ -54,7 +54,5 @@ CGTGChinaLight >> strategicAlignment [
 			brand: #chinaLight
 			talent: #perfectShockAndAwe.
 	self addUtilityCoreTo: piece.
-	^ piece
-		lootFrom: #(lootLightZone);
-		yourself
+	^ piece yourself
 ]

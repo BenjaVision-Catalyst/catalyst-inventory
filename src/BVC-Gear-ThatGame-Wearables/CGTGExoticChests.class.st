@@ -21,14 +21,16 @@ CGTGExoticChests >> armoredChestNamed: aLabel talent: aTalent [
 { #category : 'catalog building' }
 CGTGExoticChests >> beacon [
 	<itemDefinition>
-	^ self offensiveChestNamed: 'Beacon' talent: #bond
+	^ (self offensiveChestNamed: 'Beacon' talent: #bond)
+		lootFrom: #(lootMissionExoticRewards);
+		yourself
 ]
 
 { #category : 'catalog building' }
 CGTGExoticChests >> collector [
 	<itemDefinition>
 	^ (self offensiveChestNamed: 'Collector' talent: #hoarder)
-		lootFrom: #(lootTargetedLoot lootExoticCaches lootYear5Season2RewardTrack);
+		lootFrom: #(lootMissionExoticRewards lootYear5Season2RewardTrack);
 		yourself
 ]
 
@@ -71,10 +73,7 @@ CGTGExoticChests >> ridgewaysPride [
 	<itemDefinition>
 	^ (self offensiveChestNamed: 'Ridgeway''s Pride' talent: #bleedingEdge)
 		lootFrom: #(lootTheSummitProject);
-		lootFrom: #lootTargetedLoot
-			requiringBlueprint: true
-			chance: nil;
-		lootFrom: #lootExoticCaches
+		lootFrom: #lootMissionExoticRewards
 			requiringBlueprint: true
 			chance: nil;
 		yourself
@@ -92,6 +91,6 @@ CGTGExoticChests >> tardigradeArmorSystem [
 		minimum: 0.01
 		maximum: 0.10.
 	^ piece
-		lootFrom: #(lootTargetedLoot lootExoticCaches lootTrueSonsBosses);
+		lootFrom: #(lootTrueSonsBosses);
 		yourself
 ]

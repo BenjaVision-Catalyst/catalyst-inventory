@@ -32,7 +32,5 @@ CGTGDouglasHarding >> punchDrunk [
 	self addWeaponDamageCoreTo: piece.
 	piece addPresetMinor: #headshotDamage magnitude: 0.2.
 	self addBasicMinorTo: piece excluding: #headshotDamage.
-	^ piece
-		lootFrom: #(lootLightZone);
-		yourself
+	^ piece yourself
 ]

@@ -44,7 +44,6 @@ CGTGNamedLightMachineGuns >> bigShow [
 		addFixed: #reloadTime magnitude: 2.96;
 		addFixed: #optimalRange magnitude: 35;
 		addTalent: #perfectThunderStrike;
-		lootFrom: #(lootLightZone);
 		yourself
 ]
 
@@ -61,7 +60,6 @@ CGTGNamedLightMachineGuns >> blackFriday [
 		addFixed: #optimalRange magnitude: 35;
 		addSocket: 'Underbarrel' interface: #longUnderbarrelRail;
 		addTalent: #perfectlyUnhinged;
-		lootFrom: #(lootDarkZone);
 		yourself
 ]
 
@@ -77,7 +75,6 @@ CGTGNamedLightMachineGuns >> carnage [
 		addFixed: #reloadTime magnitude: 4;
 		addFixed: #optimalRange magnitude: 40;
 		addTalent: #perfectSadist;
-		lootFrom: #(lootLightZone);
 		yourself
 ]
 
@@ -96,7 +93,6 @@ CGTGNamedLightMachineGuns >> cricket [
 			interface: #fixedOptic
 			mod: #hkGr9BuiltInScope;
 		addTalent: #perfectPrecisionStrike;
-		lootFrom: #(lootLightZone);
 		yourself
 ]
 
@@ -115,7 +111,6 @@ CGTGNamedLightMachineGuns >> dare [
 			interface: #fixedOptic
 			mod: #hkGr9BuiltInScope;
 		addTalent: #perfectFlatline;
-		lootFrom: #(lootLightZone);
 		yourself
 ]
 
@@ -132,7 +127,6 @@ CGTGNamedLightMachineGuns >> gearShift [
 		addFixed: #optimalRange magnitude: 35;
 		addSocket: 'Underbarrel' interface: #longUnderbarrelRail;
 		addTalent: #perfectlyMeasured;
-		lootFrom: #(lootLightZone);
 		yourself
 ]
 
@@ -149,7 +143,6 @@ CGTGNamedLightMachineGuns >> goodTimes [
 		addFixed: #optimalRange magnitude: 40;
 		addSocket: 'Underbarrel' interface: #longUnderbarrelRail;
 		addTalent: #perfectFastHands;
-		lootFrom: #(lootDarkZone);
 		yourself
 ]
 
@@ -165,7 +158,6 @@ CGTGNamedLightMachineGuns >> newReliable [
 		addFixed: #reloadTime magnitude: 2.86;
 		addFixed: #optimalRange magnitude: 30;
 		addTalent: #perfectlyOptimized;
-		lootFrom: #(lootLightZone);
 		yourself
 ]
 
@@ -328,7 +320,6 @@ CGTGNamedLightMachineGuns >> quietRoar [
 			interface: #fixedMuzzle
 			mod: #stonerLamgFactoryMuzzle;
 		addTalent: #perfectOverwhelm;
-		lootFrom: #(lootLightZone);
 		yourself
 ]
 
@@ -344,7 +335,6 @@ CGTGNamedLightMachineGuns >> rusty [
 		addFixed: #reloadTime magnitude: 4;
 		addFixed: #optimalRange magnitude: 30;
 		addTalent: #perfectPressurePoint;
-		lootFrom: #(lootLightZone);
 		yourself
 ]
 
@@ -405,7 +395,6 @@ CGTGNamedLightMachineGuns >> tabulaRasa [
 		addFixed: #reloadTime magnitude: 3.18;
 		addFixed: #optimalRange magnitude: 30;
 		addTalent: #perfectlySteadyHanded;
-		lootFrom: #(lootLightZone);
 		yourself
 ]
 

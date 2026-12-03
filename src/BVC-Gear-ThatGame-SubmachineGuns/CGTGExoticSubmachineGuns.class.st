@@ -29,7 +29,7 @@ CGTGExoticSubmachineGuns >> backfire [
 		addFactorySocket: 'Fixed Underbarrel'
 			interface: #fixedUnderbarrel
 			mod: #backfireFactoryUnderbarrel;
-		lootFrom: #(lootTargetedLoot lootExoticCaches lootSeason3RewardTrack);
+		lootFrom: #(lootMissionExoticRewards lootSeason3RewardTrack);
 		yourself
 ]
 
@@ -58,10 +58,7 @@ CGTGExoticSubmachineGuns >> chatterbox [
 			interface: #fixedUnderbarrel
 			mod: #chatterboxFactoryUnderbarrel;
 		lootFrom: #(lootHyenaCacheQuestline);
-		lootFrom: #lootTargetedLoot
-			requiringBlueprint: true
-			chance: nil;
-		lootFrom: #lootExoticCaches
+		lootFrom: #lootMissionExoticRewards
 			requiringBlueprint: true
 			chance: nil;
 		yourself
@@ -91,7 +88,6 @@ CGTGExoticSubmachineGuns >> ladyDeath [
 		addFactorySocket: 'Fixed Underbarrel'
 			interface: #fixedUnderbarrel
 			mod: #ladyDeathFactoryUnderbarrel;
-		lootFrom: #(lootTargetedLoot lootExoticCaches);
 		lootFrom: #lootNewYorkOpenWorldBosses
 			requiringBlueprint: false
 			chance: 0.03;
@@ -152,7 +148,7 @@ CGTGExoticSubmachineGuns >> oxpecker [
 		addFactorySocket: 'Fixed Underbarrel'
 			interface: #fixedUnderbarrel
 			mod: #oxpeckerFactoryUnderbarrel;
-		lootFrom: #(lootTargetedLoot lootExoticCaches lootYear6Season3RewardTrack);
+		lootFrom: #(lootMissionExoticRewards lootYear6Season3RewardTrack);
 		yourself
 ]
 
@@ -160,8 +156,8 @@ CGTGExoticSubmachineGuns >> oxpecker [
 CGTGExoticSubmachineGuns >> underboss [
 	<itemDefinition>
 	^ (self exoticWeaponOfType: #submachineGun)
-		label: 'Underboss (PTS)';
-		comment: 'A TU 28 PTS Exotic SMG that marks targets and gains more damage against targets marked by other agents.';
+		label: 'Underboss';
+		comment: 'An Exotic SMG that marks targets and gains more damage against targets marked by other agents.';
 		addTalent: #ganglandHit;
 		yourself
 ]

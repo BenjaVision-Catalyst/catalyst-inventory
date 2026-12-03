@@ -14,9 +14,7 @@ CGTGEdelweiss >> benefactor [
 			brand: #edelweiss
 			talent: #perfectEmpathicResolve.
 	self addUtilityCoreTo: piece.
-	^ piece
-		lootFrom: #(lootLightZone lootDarkZone);
-		yourself
+	^ piece yourself
 ]
 
 { #category : 'brand sets' }
@@ -44,9 +42,7 @@ CGTGEdelweiss >> mommaBadger [
 			brand: #edelweiss
 			talent: #perfectSafeguard.
 	self addUtilityCoreTo: piece.
-	^ piece
-		lootFrom: #(lootLightZone lootDarkZone);
-		yourself
+	^ piece yourself
 ]
 
 { #category : 'talents' }

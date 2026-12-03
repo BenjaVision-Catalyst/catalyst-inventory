@@ -21,7 +21,6 @@ CGTGNamedSubmachineGuns >> cabaret [
 		addFixed: #optimalRange magnitude: 21;
 		addSocket: 'Underbarrel' interface: #longUnderbarrelRail;
 		addTalent: #perfectThunderStrike;
-		lootFrom: #(lootLightZone);
 		yourself
 ]
 
@@ -37,7 +36,6 @@ CGTGNamedSubmachineGuns >> coldRelations [
 		addFixed: #reloadTime magnitude: 1.46;
 		addFixed: #optimalRange magnitude: 21;
 		addTalent: #perfectlyStrained;
-		lootFrom: #(lootLightZone);
 		yourself
 ]
 
@@ -54,7 +52,6 @@ CGTGNamedSubmachineGuns >> darkWinter [
 		addFixed: #optimalRange magnitude: 15;
 		addSocket: 'Underbarrel' interface: #longUnderbarrelRail;
 		addTalent: #perfectKiller;
-		lootFrom: #(lootDarkZone);
 		yourself
 ]
 
@@ -70,7 +67,6 @@ CGTGNamedSubmachineGuns >> emelinesGuard [
 		addFixed: #reloadTime magnitude: 1.57;
 		addFixed: #optimalRange magnitude: 21;
 		addTalent: #perfectPreservation;
-		lootFrom: #(lootLightZone);
 		yourself
 ]
 
@@ -86,7 +82,6 @@ CGTGNamedSubmachineGuns >> froth [
 		addFixed: #reloadTime magnitude: 1.69;
 		addFixed: #optimalRange magnitude: 15;
 		addTalent: #perfectImmobilize;
-		lootFrom: #(lootLightZone);
 		yourself
 ]
 
@@ -102,7 +97,6 @@ CGTGNamedSubmachineGuns >> grownGreat [
 		addFixed: #reloadTime magnitude: 1.54;
 		addFixed: #optimalRange magnitude: 19;
 		addTalent: #perfectStabilize;
-		lootFrom: #(lootLightZone);
 		yourself
 ]
 
@@ -135,7 +129,6 @@ CGTGNamedSubmachineGuns >> interchange [
 		addFixed: #reloadTime magnitude: 2.31;
 		addFixed: #optimalRange magnitude: 22;
 		addTalent: #perfectBackAndForth;
-		lootFrom: #(lootLightZone);
 		yourself
 ]
 
@@ -221,7 +214,6 @@ CGTGNamedSubmachineGuns >> purist [
 		addFixed: #reloadTime magnitude: 2.3;
 		addFixed: #optimalRange magnitude: 15;
 		addTalent: #perfectStreamline;
-		lootFrom: #(lootLightZone);
 		yourself
 ]
 
@@ -237,7 +229,6 @@ CGTGNamedSubmachineGuns >> safetyDistance [
 		addFixed: #reloadTime magnitude: 2.09;
 		addFixed: #optimalRange magnitude: 22;
 		addTalent: #perfectOutsider;
-		lootFrom: #(lootLightZone);
 		yourself
 ]
 
@@ -270,7 +261,6 @@ CGTGNamedSubmachineGuns >> swapChain [
 		addFixed: #reloadTime magnitude: 1.6;
 		addFixed: #optimalRange magnitude: 21;
 		addTalent: #perfectUnwavering;
-		lootFrom: #(lootLightZone);
 		yourself
 ]
 
@@ -286,7 +276,6 @@ CGTGNamedSubmachineGuns >> theApartment [
 		addFixed: #reloadTime magnitude: 2.09;
 		addFixed: #optimalRange magnitude: 22;
 		addTalent: #perfectlyMeasured;
-		lootFrom: #(lootDarkZone);
 		yourself
 ]
 
@@ -302,7 +291,7 @@ CGTGNamedSubmachineGuns >> theGrudge [
 		addFixed: #reloadTime magnitude: 1.92;
 		addFixed: #optimalRange magnitude: 21;
 		addTalent: #perfectlyVindictive;
-		lootFrom: #(lootLightZone lootAaronKeenerStoryBoss);
+		lootFrom: #(lootAaronKeenerStoryBoss);
 		yourself
 ]
 

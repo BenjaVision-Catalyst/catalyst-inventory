@@ -49,9 +49,7 @@ CGTGElectrique >> henri [
 			brand: #electrique
 			talent: #perfectCompanion.
 	self addUtilityCoreTo: piece.
-	^ piece
-		lootFrom: #(lootLightZone);
-		yourself
+	^ piece yourself
 ]
 
 { #category : 'named backpacks' }
@@ -63,9 +61,7 @@ CGTGElectrique >> lavoisier [
 			brand: #electrique
 			talent: #perfectGalvanize.
 	self addUtilityCoreTo: piece.
-	^ piece
-		lootFrom: #(lootLightZone);
-		yourself
+	^ piece yourself
 ]
 
 { #category : 'talents' }

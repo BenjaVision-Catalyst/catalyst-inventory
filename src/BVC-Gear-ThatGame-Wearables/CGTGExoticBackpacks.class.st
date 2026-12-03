@@ -21,7 +21,6 @@ CGTGExoticBackpacks >> acostasGoBag [
 		maximum: 0.12.
 	piece addTalent: #oneInTheHandTwoInTheBag.
 	^ piece
-		lootFrom: #(lootTargetedLoot lootExoticCaches);
 		lootFrom: #lootFactionLockboxes
 			requiringBlueprint: false
 			chance: 0.03;
@@ -59,6 +58,8 @@ CGTGExoticBackpacks >> harrierPrideBackpack [
 	self addAllCoresTo: piece.
 	piece addTalent: #harrierPride.
 	^ piece
+		lootFrom: #(lootMissionExoticRewards);
+		yourself
 ]
 
 { #category : 'catalog building' }
@@ -69,7 +70,7 @@ CGTGExoticBackpacks >> memento [
 	self addAllCoresTo: piece.
 	piece addTalent: #killConfirmed.
 	^ piece
-		lootFrom: #(lootTargetedLoot lootExoticCaches lootSeason3RewardTrack);
+		lootFrom: #(lootMissionExoticRewards lootSeason3RewardTrack);
 		yourself
 ]
 
@@ -81,6 +82,6 @@ CGTGExoticBackpacks >> ninjaBikeMessengerBackpack [
 	self addAllCoresTo: piece.
 	piece addTalent: #resourceful.
 	^ piece
-		lootFrom: #(lootTargetedLoot lootExoticCaches lootSeason11RewardTrack);
+		lootFrom: #(lootMissionExoticRewards lootSeason11RewardTrack);
 		yourself
 ]

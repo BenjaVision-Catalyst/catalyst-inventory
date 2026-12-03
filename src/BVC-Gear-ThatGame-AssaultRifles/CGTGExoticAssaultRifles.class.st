@@ -37,7 +37,7 @@ CGTGExoticAssaultRifles >> agitator [
 CGTGExoticAssaultRifles >> caduceus [
 	<itemDefinition>
 	^ (self exoticWeaponOfType: #assaultRifle)
-		label: 'Caduceus (PTS)';
+		label: 'Caduceus';
 		comment: 'An Exotic rifle that repairs its wearer and allies after damaging critical hits.';
 		addFixed: #weaponDamage magnitude: 59221;
 		addFixed: #rateOfFire magnitude: 650;
@@ -57,6 +57,7 @@ CGTGExoticAssaultRifles >> caduceus [
 		addFactorySocket: 'Fixed Underbarrel'
 			interface: #fixedUnderbarrel
 			mod: #caduceusFactoryUnderbarrel;
+		lootFrom: #(lootMissionExoticRewards);
 		yourself
 ]
 
@@ -91,10 +92,7 @@ CGTGExoticAssaultRifles >> capacitor [
 			interface: #fixedUnderbarrel
 			mod: #capacitorFactoryUnderbarrel;
 		lootFrom: #(lootTheSummitChallenges);
-		lootFrom: #lootTargetedLoot
-			requiringBlueprint: true
-			chance: nil;
-		lootFrom: #lootExoticCaches
+		lootFrom: #lootMissionExoticRewards
 			requiringBlueprint: true
 			chance: nil;
 		yourself
@@ -125,7 +123,7 @@ CGTGExoticAssaultRifles >> chameleon [
 		addFactorySocket: 'Fixed Underbarrel'
 			interface: #fixedUnderbarrel
 			mod: #chameleonFactoryUnderbarrel;
-		lootFrom: #(lootTargetedLoot lootExoticCaches lootBountyRewards);
+		lootFrom: #(lootBountyRewards);
 		yourself
 ]
 
@@ -153,7 +151,7 @@ CGTGExoticAssaultRifles >> eagleBearer [
 		addFactorySocket: 'Fixed Underbarrel'
 			interface: #fixedUnderbarrel
 			mod: #eagleBearerFactoryUnderbarrel;
-		lootFrom: #(lootDarkZone lootOperationDarkHoursNormalBosses);
+		lootFrom: #(lootOperationDarkHoursNormalBosses);
 		lootFrom: #lootOperationDarkHoursNormalEndCache
 			requiringBlueprint: false
 			chance: 0.1;
@@ -184,7 +182,7 @@ CGTGExoticAssaultRifles >> stElmosEngine [
 		addFactorySocket: 'Fixed Underbarrel'
 			interface: #fixedUnderbarrel
 			mod: #stElmosEngineFactoryUnderbarrel;
-		lootFrom: #(lootTargetedLoot lootExoticCaches lootYear5Season1RewardTrack);
+		lootFrom: #(lootMissionExoticRewards lootYear5Season1RewardTrack);
 		yourself
 ]
 
@@ -212,7 +210,7 @@ CGTGExoticAssaultRifles >> strega [
 		addFactorySocket: 'Fixed Underbarrel'
 			interface: #fixedUnderbarrel
 			mod: #stregaFactoryUnderbarrel;
-		lootFrom: #(lootTargetedLoot lootExoticCaches);
+		lootFrom: #(lootMissionExoticRewards);
 		yourself
 ]
 
@@ -240,7 +238,6 @@ CGTGExoticAssaultRifles >> theBighorn [
 		addFactorySocket: 'Fixed Underbarrel'
 			interface: #fixedUnderbarrel
 			mod: #theBighornFactoryUnderbarrel;
-		lootFrom: #(lootDarkZone);
 		lootFrom: #lootLegendaryBosses
 			requiringBlueprint: false
 			chance: 0.05;

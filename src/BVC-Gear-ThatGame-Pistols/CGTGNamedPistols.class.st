@@ -34,7 +34,6 @@ CGTGNamedPistols >> lightningRod [
 		addFixed: #reloadTime magnitude: 1.77;
 		addFixed: #optimalRange magnitude: 14;
 		addTalent: #perfectSalvage;
-		lootFrom: #(lootLightZone);
 		yourself
 ]
 
@@ -50,7 +49,7 @@ CGTGNamedPistols >> mozambiqueSpecial [
 		addFixed: #reloadTime magnitude: 2.33;
 		addFixed: #optimalRange magnitude: 12;
 		addTalent: #perfectBreadbasket;
-		lootFrom: #(lootLightZone lootJavierKajikaStoryBoss);
+		lootFrom: #(lootJavierKajikaStoryBoss);
 		yourself
 ]
 
@@ -66,7 +65,6 @@ CGTGNamedPistols >> orbit [
 		addFixed: #reloadTime magnitude: 2.54;
 		addFixed: #optimalRange magnitude: 16;
 		addTalent: #perfectFinisher;
-		lootFrom: #(lootDarkZone);
 		yourself
 ]
 
@@ -140,7 +138,6 @@ CGTGNamedPistols >> prophet [
 		addFixed: #reloadTime magnitude: 2.54;
 		addFixed: #optimalRange magnitude: 16;
 		addTalent: #perfectlyDetermined;
-		lootFrom: #(lootLightZone);
 		yourself
 ]
 
@@ -199,7 +196,6 @@ CGTGNamedPistols >> tdiKardCustom [
 		replaceMinorSlotWith: #gadgetTier magnitude: 1;
 		addGameplayRule: #activeGadgetTierRule;
 		withoutTalents;
-		lootFrom: #(lootDarkZone lootCacheRewards);
 		yourself
 ]
 

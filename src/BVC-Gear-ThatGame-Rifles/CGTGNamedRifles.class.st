@@ -21,7 +21,6 @@ CGTGNamedRifles >> achilles [
 		addFixed: #optimalRange magnitude: 55;
 		addSocket: 'Underbarrel' interface: #longUnderbarrelRail;
 		addTalent: #perfectSoftSpot;
-		lootFrom: #(lootLightZone);
 		yourself
 ]
 
@@ -37,7 +36,6 @@ CGTGNamedRifles >> artistsTool [
 		addFixed: #reloadTime magnitude: 2.63;
 		addFixed: #optimalRange magnitude: 45;
 		addTalent: #perfectRifleman;
-		lootFrom: #(lootLightZone);
 		yourself
 ]
 
@@ -54,7 +52,6 @@ CGTGNamedRifles >> bakersDozen [
 		addFixed: #optimalRange magnitude: 60;
 		addSocket: 'Underbarrel' interface: #longUnderbarrelRail;
 		addTalent: #perfectLuckyShot;
-		lootFrom: #(lootLightZone);
 		yourself
 ]
 
@@ -88,7 +85,6 @@ CGTGNamedRifles >> everlastingGaze [
 		addFixed: #optimalRange magnitude: 55;
 		addSocket: 'Underbarrel' interface: #longUnderbarrelRail;
 		addTalent: #perfectPerpetuation;
-		lootFrom: #(lootDarkZone);
 		yourself
 ]
 
@@ -104,7 +100,6 @@ CGTGNamedRifles >> harmony [
 		addFixed: #reloadTime magnitude: 1.94;
 		addFixed: #optimalRange magnitude: 55;
 		addTalent: #perfectlyInSync;
-		lootFrom: #(lootDarkZone);
 		yourself
 ]
 
@@ -243,7 +238,6 @@ CGTGNamedRifles >> stageLeft [
 		addFixed: #optimalRange magnitude: 60;
 		addSocket: 'Underbarrel' interface: #longUnderbarrelRail;
 		addTalent: #perfectSledgehammer;
-		lootFrom: #(lootLightZone);
 		yourself
 ]
 
@@ -260,7 +254,6 @@ CGTGNamedRifles >> surge [
 		addFixed: #optimalRange magnitude: 55;
 		addSocket: 'Underbarrel' interface: #longUnderbarrelRail;
 		addTalent: #perfectSpike;
-		lootFrom: #(lootLightZone);
 		yourself
 ]
 
@@ -276,7 +269,6 @@ CGTGNamedRifles >> theVirginian [
 		addFixed: #reloadTime magnitude: 3.46;
 		addFixed: #optimalRange magnitude: 35;
 		addTalent: #perfectBoomerang;
-		lootFrom: #(lootDarkZone);
 		yourself
 ]
 
@@ -293,7 +285,6 @@ CGTGNamedRifles >> trader [
 		addFixed: #optimalRange magnitude: 45;
 		addSocket: 'Underbarrel' interface: #longUnderbarrelRail;
 		addTalent: #perfectBackAndForth;
-		lootFrom: #(lootLightZone);
 		yourself
 ]
 
@@ -309,7 +300,6 @@ CGTGNamedRifles >> whisper [
 		addFixed: #reloadTime magnitude: 2.44;
 		addFixed: #optimalRange magnitude: 50;
 		addTalent: #whisperPerfectlyBehindYou;
-		lootFrom: #(lootLightZone);
 		yourself
 ]
 

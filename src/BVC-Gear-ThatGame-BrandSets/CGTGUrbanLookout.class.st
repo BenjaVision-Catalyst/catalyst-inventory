@@ -32,9 +32,7 @@ CGTGUrbanLookout >> sleight [
 			brand: #urbanLookout
 			talent: #perfectProtectedReload.
 	self addWeaponDamageCoreTo: piece.
-	^ piece
-		lootFrom: #(lootLightZone);
-		yourself
+	^ piece yourself
 ]
 
 { #category : 'brand sets' }

@@ -1345,7 +1345,7 @@ retain their existing type references and generation policies.
 | Definition | Weapons Named + Exotics | Weapons | Talent | Locked effects |
 | --- | --- | --- | --- | --- |
 | Chameleon | C101, E100:F100 | C62 | Adaptive Instincts | 15% Critical Hit Chance, 20 magazine rounds, 20% Accuracy, 10% Stability |
-| Caduceus (PTS) | C102, E102 and its exotic-mod note | C47 | Caduceus | 10% and 5% Critical Hit Chance from separate mounts, 20 magazine rounds, 5% Critical Hit Damage |
+| Caduceus (workbook: Caduceus (PTS)) | C102, E102 and its exotic-mod note | C47 | Caduceus | 10% and 5% Critical Hit Chance from separate mounts, 20 magazine rounds, 5% Critical Hit Damage |
 | St. Elmo's Engine | C107, E106 and its exotic-mod note | C41 | Actum Est | 15% Critical Hit Damage, 30 magazine rounds, 15% Critical Hit Chance, 10% Weapon Handling |
 | Capacitor | C113, E112:F112 | C55 | Capacitance | 15% Critical Hit Chance, 11 magazine rounds, 20% Critical Hit Damage, 10% Weapon Handling |
 
@@ -1371,7 +1371,7 @@ as in the retained encounter. In a slotted build, the Gadget Damage
 bonus applies while Capacitor is drawn. The stack timer continues
 while holstered.
 
-Caduceus (PTS) requests an immediate repair equal to 1.5% of dealt
+Caduceus requests an immediate repair equal to 1.5% of dealt
 critical damage for the wearer and each supplied ally. The catalog
 interprets the repair as armour points. The host supplies eligible
 recipients and owns their armour limits. The workbook gives no repair
@@ -1498,7 +1498,7 @@ its fixed talent, and the documented factory fittings.
 | The Chatterbox | C131, E130 and F130 | C151 | Incessant Chatter | 15% Critical Hit Chance, 10 magazine rounds, 15% Critical Hit Damage, 10% Weapon Handling |
 | Lady Death | C133, E132 and F132 | C117 | Breathe Free | 15% Critical Hit Chance, 10% Reload Speed, 10% Critical Hit Damage, 500% Melee Damage |
 | Ouroboros | C135, E134 and F134 | C132 | Rule Them All | 10% Critical Hit Damage, 25% Reload Speed, 10% Rate of Fire, 10% Critical Hit Chance |
-| Underboss (PTS) | C136, E136:H136 | C147 | Gangland Hit | Source specifies no factory attachments |
+| Underboss (workbook: Underboss (PTS)) | C136, E136:H136 | C147 | Gangland Hit | Source specifies no factory attachments |
 | Oxpecker | C138, E138 and F138 | C135 | Symbiosis | 50% Optimal Range, 10 magazine rounds on its muzzle, 15% Critical Hit Chance |
 
 Backfire grants 2% Critical Hit Damage for each confirmed positive
@@ -1543,7 +1543,7 @@ spent first, including on a miss or outside combat. Copying the
 status requires an enemy hit in combat. The host supplies its
 duration and strength, which the workbook leaves open.
 
-Underboss retains the TU 28 PTS designation. The workbook leaves
+The workbook lists Underboss as a TU 28 Public Test Server item and leaves
 its weapon-specific base statistics blank. It inherits the SMG
 type's 50% Headshot Damage and attribute slots, with no guessed
 weapon profile or factory fittings. Gangland Hit enters its mark
@@ -1564,7 +1564,7 @@ the health basis, clamping and cadence open.
 
 All six Exotic Submachine Gun detail rows now have their fixed
 talents and documented factory fittings. Underboss's five missing
-weapon-specific base stats remain a PTS data gap.
+weapon-specific base stats remain a source gap.
 
 ## Exotic Shotguns
 
@@ -1871,8 +1871,7 @@ applies the requested AI targeting and reports the damage layer.
 
 All six Exotic Pistol detail rows now have definitions, their
 fixed talents and the documented factory fittings. This completes
-the 43 Exotic weapon definitions. The PTS stat gap recorded for
-Underboss remains visible in catalog coverage.
+the 43 Exotic weapon definitions. Underboss's base stats remain open.
 
 ## Brand sets and regular gear
 
@@ -4026,7 +4025,7 @@ Clean GT verification preserves all 270 gadget stat tracks, checks the
 
 ## Loot sources and item factories
 
-The catalog contains 126 loot sources and 683 item memberships. The same
+The catalog contains 124 loot sources and 516 item memberships. The same
 item can be available from several sources. Source kinds cover zones,
 targeted loot, bosses, caches, missions, historical season and event
 rewards, unlocks, vendors, crafting and blueprint sources. Requested
@@ -4043,16 +4042,23 @@ reward.
 | `Gearsets!I` | 27 annotated sets of 28, applied to their five pieces |
 | `Weapon Mods!F` | 92 acquisition sources of 94 rows. The GR9 and QDC entries document fitting restrictions. |
 
-Light Zone and Dark Zone membership follows explicit zones. A named
-boss, landmark, or cache route is scoped to that source. Seasonal and
+Light Zone and Dark Zone contain classified set pieces, including all five
+Ember Engine pieces. Targeted Loot, Cache Rewards and Exotic Caches are
+absent from the launch catalog. Standard loot carries no named gear. A specific boss,
+landmark or cache route is scoped to that source. Seasonal and
 promotional routes represent the documented reward context. The explicit
 Normal raid, Master first-completion and floor-completion conditions are
 part of the source names. The host supplies encounter eligibility for
 those contexts. Kenly College's reward is tied to the expedition opening.
 Weapon mod sources describe blueprint or perk access where applicable.
 
-Capacitor, The Chatterbox, Nemesis, Liberty and Ridgeway's Pride require
-their direct blueprint unlock in Targeted Loot and Exotic Caches. Their
+Mission Exotic Rewards contains 38 Exotics for provisional mission boss
+drops or mission completion. It replaces generic Exotic availability for items
+without a specific boss, mission or special drop route and for repeat
+drops gated by a blueprint. The host picks which mission bosses or
+completions use it. Capacitor, The Chatterbox,
+Nemesis, Liberty and Ridgeway's Pride require their direct blueprint
+unlock in this pool. Their
 original quest or challenge paths have independent membership. General
 pool lookup still exposes gated entries for catalog inspection. The
 factory filters them before random selection and validates them before
@@ -4075,12 +4081,16 @@ requested generation.
 | Blacklisters | Year 7 Season 2 Master Climax First Completion | 100% | `Gear Named + Exotics!M125` |
 | NinjaBike Messenger Kneepads | Dark Zone Airdrops | 3% | `Gear Named + Exotics!M129` |
 
-Acquisition cells are blank for Caduceus (PTS), Big Alejandro, Underboss
-(PTS), The Sheriff, Whiplash, Impetus, Investor, Harrier Pride, Beacon,
-Nurse's Kneepads and the Ember Engine set. Their item definitions are
-available for explicit pool authoring. Unquantified chances, encounter
-repetition limits, and unspecified blueprint or drop probabilities remain
-source gaps.
+Acquisition cells are blank for the workbook's Caduceus (PTS), Big
+Alejandro, Underboss (PTS), The Sheriff, Whiplash, Impetus, Investor,
+Harrier Pride, Beacon, Nurse's Kneepads and Ember Engine. The catalog
+uses Caduceus and Underboss as the weapon labels. Caduceus, Big Alejandro,
+The Sheriff, Whiplash, Investor, Harrier Pride, Beacon and Nurse's
+Kneepads join Mission Exotic Rewards. Underboss still needs five base
+combat values before receiving a launch source. Impetus needs a dedicated
+source. Named High-End items whose only workbook route was general loot
+also await dedicated sources. Unquantified chances, encounter repetition
+limits and unspecified blueprint or drop probabilities remain source gaps.
 
 ## Workbook progression reference retained for the retirement checkpoint
 

@@ -15,7 +15,7 @@ CGTGGolanGear >> anarchistsCookbook [
 			talent: #perfectlyWicked.
 	self addArmourCoreTo: piece.
 	^ piece
-		lootFrom: #(lootLightZone lootDarkZone lootVivianConleyStoryBoss);
+		lootFrom: #(lootVivianConleyStoryBoss);
 		yourself
 ]
 

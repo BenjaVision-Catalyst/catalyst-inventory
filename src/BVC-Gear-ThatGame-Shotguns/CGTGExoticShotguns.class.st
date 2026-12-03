@@ -52,7 +52,7 @@ CGTGExoticShotguns >> overlord [
 		addFactorySocket: 'Fixed Underbarrel'
 			interface: #fixedUnderbarrel
 			mod: #overlordFactoryUnderbarrel;
-		lootFrom: #(lootTargetedLoot lootExoticCaches);
+		lootFrom: #(lootMissionExoticRewards);
 		yourself
 ]
 
@@ -80,7 +80,7 @@ CGTGExoticShotguns >> scorpio [
 		addFactorySocket: 'Fixed Underbarrel'
 			interface: #fixedUnderbarrel
 			mod: #scorpioFactoryUnderbarrel;
-		lootFrom: #(lootTargetedLoot lootExoticCaches lootSeason4RewardTrack);
+		lootFrom: #(lootMissionExoticRewards lootSeason4RewardTrack);
 		yourself
 ]
 
@@ -106,7 +106,7 @@ CGTGExoticShotguns >> sweetDreams [
 		addFactorySocket: 'Fixed Underbarrel'
 			interface: #fixedUnderbarrel
 			mod: #sandmanFactoryUnderbarrel;
-		lootFrom: #(lootTargetedLoot lootExoticCaches lootOutcastBosses);
+		lootFrom: #(lootOutcastBosses);
 		yourself
 ]
 
@@ -126,5 +126,6 @@ CGTGExoticShotguns >> theSheriff [
 		withoutTalents;
 		addFixed: #intrinsicWeaponDamageBonus magnitude: 0.35;
 		addFixed: #intrinsicAccuracyBonus magnitude: 1;
+		lootFrom: #(lootMissionExoticRewards);
 		yourself
 ]

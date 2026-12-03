@@ -14,9 +14,7 @@ CGTGEmpressInternational >> batteryPack [
 			brand: #empressInternational
 			talent: #perfectlyCalculated.
 	self addUtilityCoreTo: piece.
-	^ piece
-		lootFrom: #(lootLightZone);
-		yourself
+	^ piece yourself
 ]
 
 { #category : 'named vests' }
@@ -28,9 +26,7 @@ CGTGEmpressInternational >> caesarsGuard [
 			brand: #empressInternational
 			talent: #perfectlySkilled.
 	self addUtilityCoreTo: piece.
-	^ piece
-		lootFrom: #(lootLightZone);
-		yourself
+	^ piece yourself
 ]
 
 { #category : 'brand sets' }

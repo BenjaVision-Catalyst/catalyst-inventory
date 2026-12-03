@@ -58,7 +58,5 @@ CGTGBadgerTuff >> zeroFs [
 			brand: #badgerTuff
 			talent: #perfectUnbreakable.
 	self addArmourCoreTo: piece.
-	^ piece
-		lootFrom: #(lootLightZone);
-		yourself
+	^ piece yourself
 ]

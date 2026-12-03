@@ -49,9 +49,7 @@ CGTGCeskaVyroba >> devilsDue [
 			brand: #ceskaVyroba
 			talent: #perfectClutch.
 	self addWeaponDamageCoreTo: piece.
-	^ piece
-		lootFrom: #(lootDarkZone);
-		yourself
+	^ piece yourself
 ]
 
 { #category : 'talents' }

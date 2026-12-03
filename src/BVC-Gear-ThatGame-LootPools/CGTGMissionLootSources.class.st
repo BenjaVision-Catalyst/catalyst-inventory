@@ -132,6 +132,12 @@ CGTGMissionLootSources >> lootLm21MarauderAtArmyTerminal [
 ]
 
 { #category : 'catalog loot' }
+CGTGMissionLootSources >> lootMissionExoticRewards [
+	<lootPoolDefinition>
+	^ self sourceNamed: 'Mission Exotic Rewards' kind: #mission
+]
+
+{ #category : 'catalog loot' }
 CGTGMissionLootSources >> lootNewYorkOpenWorldBosses [
 	<lootPoolDefinition>
 	^ self sourceNamed: 'New York Open World Bosses' kind: #boss

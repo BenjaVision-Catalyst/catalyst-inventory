@@ -53,7 +53,5 @@ CGTGAiraldiHoldings >> pristineExample [
 			brand: #airaldiHoldings
 			talent: #perfectFocus.
 	self addWeaponDamageCoreTo: piece.
-	^ piece
-		lootFrom: #(lootLightZone);
-		yourself
+	^ piece yourself
 ]

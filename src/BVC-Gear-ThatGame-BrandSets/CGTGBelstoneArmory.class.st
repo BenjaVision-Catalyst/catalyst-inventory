@@ -32,9 +32,7 @@ CGTGBelstoneArmory >> everydayCarrier [
 			brand: #belstoneArmory
 			talent: #perfectlyEfficient.
 	self addArmourCoreTo: piece.
-	^ piece
-		lootFrom: #(lootLightZone);
-		yourself
+	^ piece yourself
 ]
 
 { #category : 'named backpacks' }
@@ -46,9 +44,7 @@ CGTGBelstoneArmory >> liquidEngineer [
 			brand: #belstoneArmory
 			talent: #perfectBloodsucker.
 	self addArmourCoreTo: piece.
-	^ piece
-		lootFrom: #(lootDarkZone);
-		yourself
+	^ piece yourself
 ]
 
 { #category : 'talents' }

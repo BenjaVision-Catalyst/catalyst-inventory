@@ -14,9 +14,7 @@ CGTGHabsburgGuard >> cherished [
 			brand: #habsburgGuard
 			talent: #perfectTrauma.
 	self addArmourCoreTo: piece.
-	^ piece
-		lootFrom: #(lootLightZone);
-		yourself
+	^ piece yourself
 ]
 
 { #category : 'brand sets' }
@@ -84,7 +82,5 @@ CGTGHabsburgGuard >> theCourier [
 			brand: #habsburgGuard
 			talent: #perfectCreepingDeath.
 	self addArmourCoreTo: piece.
-	^ piece
-		lootFrom: #(lootLightZone);
-		yourself
+	^ piece yourself
 ]

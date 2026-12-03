@@ -14,9 +14,7 @@ CGTGImminenceArmaments >> capn [
 			brand: #imminenceArmaments
 			talent: #perfectLeadership.
 	self addWeaponDamageCoreTo: piece.
-	^ piece
-		lootFrom: #(lootLightZone);
-		yourself
+	^ piece yourself
 ]
 
 { #category : 'named gear' }
@@ -31,9 +29,7 @@ CGTGImminenceArmaments >> cloak [
 	piece addPresetMinor: #reducedThreat magnitude: 0.5.
 	self addBasicMinorTo: piece excluding: nil.
 	piece addGameplayRule: #wearableReducedThreatRule.
-	^ piece
-		lootFrom: #(lootLightZone);
-		yourself
+	^ piece yourself
 ]
 
 { #category : 'brand sets' }

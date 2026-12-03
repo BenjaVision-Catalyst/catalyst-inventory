@@ -327,7 +327,7 @@ CGTGExoticSubmachineGunsTest >> testChatterboxCountsNearbyEnemiesAndPreservesIts
 CGTGExoticSubmachineGunsTest >> testGanglandHitCommitsMarksAcrossBuildsAndKeepsTheOldMarkWhenTargetIsFull [
 	| weapons builds marks agents first full next context rule |
 	agents := #(first second third fourth fifth).
-	weapons := agents collect: [ :each | self generate: 'Underboss (PTS)' ].
+	weapons := agents collect: [ :each | self generate: 'Underboss' ].
 	builds := weapons collect: [ :weapon | CGGearSet equippedItems: {weapon} ].
 	marks := CGTGGanglandMarks new.
 	rule := self stat: 'Weapon Damage'.

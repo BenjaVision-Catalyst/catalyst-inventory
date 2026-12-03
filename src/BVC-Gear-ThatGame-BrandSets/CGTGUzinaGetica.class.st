@@ -14,9 +14,7 @@ CGTGUzinaGetica >> closer [
 			brand: #uzinaGetica
 			talent: #perfectSpotter.
 	self addArmourCoreTo: piece.
-	^ piece
-		lootFrom: #(lootLightZone);
-		yourself
+	^ piece yourself
 ]
 
 { #category : 'talents' }
@@ -64,9 +62,7 @@ CGTGUzinaGetica >> theSetup [
 			brand: #uzinaGetica
 			talent: #perfectlyOpportunistic.
 	self addArmourCoreTo: piece.
-	^ piece
-		lootFrom: #(lootLightZone);
-		yourself
+	^ piece yourself
 ]
 
 { #category : 'brand sets' }

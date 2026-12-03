@@ -17,9 +17,7 @@ CGTGTactical511 >> deathgrips [
 	piece addPresetMinor: #armourOnKill magnitude: 0.1.
 	self addBasicMinorTo: piece excluding: nil.
 	piece addGameplayRule: #wearableArmourOnKillRule.
-	^ piece
-		lootFrom: #(lootDarkZone);
-		yourself
+	^ piece yourself
 ]
 
 { #category : 'brand sets' }

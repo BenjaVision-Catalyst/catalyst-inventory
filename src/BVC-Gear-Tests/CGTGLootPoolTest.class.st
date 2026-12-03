@@ -65,6 +65,43 @@ CGTGLootPoolTest >> testBlueprintGatesApplyToNormalAndExplicitDraws [
 ]
 
 { #category : 'tests' }
+CGTGLootPoolTest >> testGeneralLootContainsOnlyClassifiedPiecesAtLaunch [
+	| catalog emberPieces |
+	catalog := ThatGameCatalog buildCatalog.
+	emberPieces := catalog items
+			select: [ :item | item classifiedSet notNil and: [ item classifiedSet label = 'Ember Engine' ] ].
+	self assert: emberPieces size equals: 5.
+	#('Light Zone' 'Dark Zone')
+		do: [ :name | 
+			| pool |
+			pool := catalog named: name among: catalog lootPools.
+			self assert: (pool members allSatisfy: [ :item | item classifiedSet notNil ]).
+			self assert: (emberPieces allSatisfy: [ :item | pool includes: item ]) ].
+	self
+		assert: (catalog lootPools
+				noneSatisfy: [ :pool | #('Targeted Loot' 'Cache Rewards' 'Exotic Caches') includes: pool label ])
+]
+
+{ #category : 'tests' }
+CGTGLootPoolTest >> testProvisionalMissionRewardsContainOnlyExotics [
+	| catalog pool underboss impetus |
+	catalog := ThatGameCatalog buildCatalog.
+	pool := catalog named: 'Mission Exotic Rewards' among: catalog lootPools.
+	self assert: pool sourceKind equals: #mission.
+	self
+		assert: (pool members
+				allSatisfy: [ :item | item allowedTiers size = 1 and: [ item allowsTier: CGItemTier exotic ] ]).
+	#('Caduceus' 'Big Alejandro' 'The Sheriff' 'Whiplash' 'Investor' 'Harrier Pride' 'Beacon' 'Nurse''s Kneepads')
+		do: [ :name | self assert: (pool includes: (catalog named: name among: catalog items)) ].
+	underboss := catalog named: 'Underboss' among: catalog items.
+	impetus := catalog named: 'Impetus' among: catalog items.
+	self assertEmpty: (catalog lootPoolsFor: underboss).
+	self assertEmpty: (catalog lootPoolsFor: impetus).
+	self
+		assert: (catalog items noneSatisfy: [ :item | item label includesSubstring: ' (PTS)' ])
+]
+
+{ #category : 'tests' }
 CGTGLootPoolTest >> testRandomLootUsesEligibleTiersAndRequestsWithTheExistingItemFactory [
 	| catalog pool weapon exotic item |
 	catalog := ThatGameCatalog buildCatalog.
@@ -105,21 +142,26 @@ CGTGLootPoolTest >> testRandomLootUsesEligibleTiersAndRequestsWithTheExistingIte
 
 { #category : 'tests' }
 CGTGLootPoolTest >> testThatGamePoolsLinkZonesBlueprintsAndBossSourcesByIdentity [
-	| catalog light dark exotic summit capacitor mask excluded |
+	| catalog light dark mission summit legendary capacitor mask excluded bighorn |
 	catalog := ThatGameCatalog buildCatalog.
 	light := catalog named: 'Light Zone' among: catalog lootPools.
 	dark := catalog named: 'Dark Zone' among: catalog lootPools.
-	exotic := catalog named: 'Exotic Caches' among: catalog lootPools.
+	mission := catalog named: 'Mission Exotic Rewards' among: catalog lootPools.
 	summit := catalog named: 'The Summit Challenges' among: catalog lootPools.
+	legendary := catalog named: 'Legendary Bosses' among: catalog lootPools.
 	capacitor := catalog named: 'Capacitor' among: catalog items.
 	mask := catalog named: 'Punch Drunk' among: catalog items.
 	excluded := catalog named: 'System Corruption Mask' among: catalog items.
-	self assert: (light includes: mask).
+	bighorn := catalog named: 'The Bighorn' among: catalog items.
+	self deny: (light includes: mask).
 	self deny: (light includes: excluded).
 	self assert: (dark includes: excluded).
-	self assert: (exotic entryFor: capacitor) requiresBlueprint.
+	self deny: (dark includes: bighorn).
+	self deny: (mission includes: bighorn).
+	self assert: (legendary entryFor: bighorn) dropChance closeTo: 0.05.
+	self assert: (mission entryFor: capacitor) requiresBlueprint.
 	self deny: (summit entryFor: capacitor) requiresBlueprint.
-	self assert: ((catalog lootPoolsFor: capacitor) identityIncludes: exotic).
+	self assert: ((catalog lootPoolsFor: capacitor) identityIncludes: mission).
 	self assert: ((catalog lootPoolsFor: capacitor) identityIncludes: summit).
 	self
 		assert: (catalog lootPools
