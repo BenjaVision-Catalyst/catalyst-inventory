@@ -93,6 +93,18 @@ CGTGNamedVests >> closer [
 ]
 
 { #category : 'named vests' }
+CGTGNamedVests >> combustor [
+	<itemDefinition>
+	| piece |
+	piece := self
+			vestNamed: 'Combustor'
+			brand: #palisadeSteelworks
+			talent: #perfectlyExplosiveDelivery.
+	self addArmourCoreTo: piece.
+	^ piece
+]
+
+{ #category : 'named vests' }
 CGTGNamedVests >> doorKickersKnock [
 	<itemDefinition>
 	| piece |

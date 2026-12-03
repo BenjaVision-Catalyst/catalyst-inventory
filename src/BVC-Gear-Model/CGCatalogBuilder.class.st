@@ -11,7 +11,8 @@ Class {
 		'typeRules',
 		'talentLinks',
 		'sourceMethod',
-		'setPieces'
+		'setPieces',
+		'gameplayRuleLinks'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
@@ -29,6 +30,7 @@ CGCatalogBuilder >> build: aCatalogClass from: someSources [
 	bindings := Dictionary new.
 	typeRules := IdentityDictionary new.
 	talentLinks := OrderedCollection new.
+	gameplayRuleLinks := OrderedCollection new.
 	setPieces := OrderedCollection new.
 	#(attributeDefinition calculationGroupDefinition socketInterfaceDefinition specializationDefinition)
 		do: [ :pragma | 
@@ -42,7 +44,7 @@ CGCatalogBuilder >> build: aCatalogClass from: someSources [
 		buildWith: [ :spec | self buildAttributeModifier: spec ].
 	self
 		read: #gameplayRuleSpec
-		buildWith: [ :spec | spec buildUsing: [ :names | self resolveAll: names ] ].
+		buildWith: [ :spec | self buildGameplayRule: spec ].
 	self
 		read: #talentDefinition
 		buildWith: [ :declaration | declaration buildTalentIn: self ].
@@ -54,6 +56,7 @@ CGCatalogBuilder >> build: aCatalogClass from: someSources [
 	self buildSetPieces.
 	self read: #itemDefinition buildWith: [ :spec | self buildItem: spec ].
 	self read: #itemPoolDefinition buildWith: [ :spec | self buildPool: spec ].
+	self linkGameplayRules.
 	^ catalog validate
 ]
 
@@ -83,6 +86,18 @@ CGCatalogBuilder >> buildAttributeSlot: aSpec excluding: someAttributes [
 				pool: (self resolve: name)
 				minimum: aSpec minimum
 				maximums: maximums ]
+]
+
+{ #category : 'building' }
+CGCatalogBuilder >> buildGameplayRule: aSpec [
+	| rule |
+	rule := aSpec buildUsing: [ :names | self resolveAll: names ].
+	aSpec needsLinking
+		ifTrue: [ gameplayRuleLinks
+				add: {aSpec.
+						rule.
+						sourceMethod} ].
+	^ rule
 ]
 
 { #category : 'building' }
@@ -309,6 +324,15 @@ CGCatalogBuilder >> layoutFor: aSpec inheriting: aLayout [
 						reject: [ :value | fixedAttributes includes: value attribute ])
 		major: major
 		minor: minor
+]
+
+{ #category : 'building' }
+CGCatalogBuilder >> linkGameplayRules [
+	gameplayRuleLinks
+		do: [ :entry | 
+			[ entry first link: entry second using: [ :names | self resolveAll: names ] ]
+				on: Error
+				do: [ :error | self error: entry third , ': ' , error messageText ] ]
 ]
 
 { #category : 'talents' }

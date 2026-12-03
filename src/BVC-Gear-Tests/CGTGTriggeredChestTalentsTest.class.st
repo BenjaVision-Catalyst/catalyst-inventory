@@ -74,8 +74,14 @@ CGTGTriggeredChestTalentsTest >> testFocusUsesFullSecondsAndResetsOnLowMagnifica
 	catalog := ThatGameCatalog buildCatalog.
 	standard := self vestWith: 'Focus' in: catalog.
 	named := (self itemNamed: 'Pristine Example' in: catalog) newInstance.
-	weapon := (self itemNamed: 'ACR' in: catalog) newInstance.
-	other := (self itemNamed: 'MP7' in: catalog) newInstance.
+	weapon := self
+			weaponNamed: 'ACR'
+			withTalent: 'Steady Handed'
+			in: catalog.
+	other := self
+			weaponNamed: 'MP7'
+			withTalent: 'Steady Handed'
+			in: catalog.
 	stat := self damageStatIn: catalog.
 	{{standard.
 			#pve.
@@ -561,4 +567,14 @@ CGTGTriggeredChestTalentsTest >> weaponHitFrom: aWeapon target: anEnemy zone: aZ
 				at: aTime
 				facts: {#hitZone -> aZone.
 						#combatMode -> aMode})
+]
+
+{ #category : 'fixtures' }
+CGTGTriggeredChestTalentsTest >> weaponNamed: aWeaponName withTalent: aTalentName in: aCatalog [
+	| weapon talent |
+	weapon := self itemNamed: aWeaponName in: aCatalog.
+	talent := aCatalog named: aTalentName among: aCatalog talents.
+	^ weapon
+		newInstanceUsing: (Random seed: 17)
+		requests: {CGTalentSelectionRequest slot: weapon talentSlots first talent: talent}
 ]

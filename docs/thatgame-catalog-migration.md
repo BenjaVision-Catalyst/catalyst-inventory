@@ -2159,3 +2159,60 @@ The clean catalog check compares all three named vest rows.
 `CGTGConsumableChestTalentsTest` verifies both modes, time and chance boundaries,
 unchanged equipment intervals, aim withdrawal, one refund per resolved grenade,
 and independent stack caps and resets across gadgets.
+
+
+## Gadget profiles and deployment talents
+
+The catalog has all 43 variants from the workbook gadget sheets across 12
+families. The 270 stat tracks carry a base magnitude where the workbook
+provides one, and adjustments for gadget tiers 1–6 and Overcharge. An
+unchanged tier carries through the base value. An empty cell stays unknown.
+Incomplete adjustments remain descriptive. Seven unlabeled rows are named
+Cone Angle, Rate of Fire or Drone Speed after their repeated tier text.
+Incinerator's second PvP Damage row (8,494) is interpreted as PvP Burn Damage
+alongside its first PvP Damage row (10,617). Mender's first Duration row
+(25 seconds) is used as cooldown and its second (180 seconds) as duration.
+
+Hives use Refill Speed for the time to the first available charge. Chem
+Launchers use Ammo Cooldown. A confirmed cooldown event supplies the current
+gadget tier and external haste. Haste from a tier adds to external haste
+before the duration is calculated. On equip the gadget starts with its
+positive base cooldown. The Specializations sheet links Artillery to
+Demolitionist, Mender to Survivalist, Artificer to Technician, Banshee to
+Gunner, Tactician to Sharpshooter, and Striker Shield to Firewall. The six
+gadgets reference those catalog specializations directly. Charge accounting,
+gadget expertise upgrades, individual Overcharge behaviors and gadget mods
+remain open.
+
+| Talents | Workbook evidence | Named gear |
+| --- | --- | --- |
+| Explosive Delivery and Perfectly Explosive Delivery | `Gear Talents!D2:F2,K2`, `Gear Named + Exotics!F45:G45` | Combustor, Palisade Steelworks chest |
+| Tamper Proof and Perfectly Tamper Proof | `Gear Talents!D24:K24`, `Gear Named + Exotics!D22:G22` | Proxy, Palisade Steelworks backpack |
+
+The shared regular vest pool now covers all 24 Standard talents. Combustor
+and Proxy have fixed Perfect talents, an Armor core, two basic minor rolls
+and a gear-mod socket.
+
+Explosive Delivery uses a shared pool of 17 gadget variants. It includes
+Remote Pulse, Turrets, Hives, Traps, Decoy and the Explosive, Cluster and
+Mender Seeker Mines. A confirmed landing for a thrown active deployment
+starts its pulse schedule. The PvE profile uses a 1.5-second delay, a
+5-second repeat interval, a 5-meter radius and 25–100% damage. PvP uses
+2.5 seconds, 8 seconds, 3 meters and 20–80% damage. Damage interpolates
+linearly across tiers 0–6 using the host's confirmed reference damage.
+Pulses preserve their scheduled time and landing cause, and the host
+resolves their hits. Ending a deployment or re-equipping its gadget ends
+the previous schedule.
+
+Tamper Proof keeps a separate cooldown for each eligible deployment.
+Both versions arm after two seconds and use a 3-meter PvE radius or
+a 4-meter PvP radius. Standard has a 10-second PvE or 15-second PvP
+cooldown. Perfect has an 8-second PvE or 10-second PvP cooldown and
+adds Decoy to the Standard pool of ten variants. The workbook leaves Shock duration open.
+Gameplay references resolve to the catalog's shared item pools during
+build. The talent definitions carry the rule parameters and item references.
+
+The clean catalog comparison covers all 2,160 gadget tier positions and
+both named items. `CGTGGadgetVariantsTest` and `CGTGDeploymentTalentsTest`
+exercise confirmed cooldowns, specialization eligibility, pulse timing,
+causation, distance boundaries and separate deployment cooldowns.

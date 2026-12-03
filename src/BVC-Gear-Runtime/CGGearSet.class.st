@@ -633,7 +633,7 @@ CGGearSet >> gadgetCooldownForEvent: anEvent [
 		ifNil: [ self error: 'The confirmed action needs an equipped gadget' ].
 	remaining > 0 ifTrue: [ self error: 'The equipped gadget is on cooldown' ].
 	anEvent kind == #gadgetDeployed ifTrue: [ ^ nil ].
-	^ (self newGadgetCooldownFor: anEvent source) startedBy: anEvent
+	^ self gadgetCooldownStartingOn: anEvent
 ]
 
 { #category : 'gadgets' }
@@ -644,6 +644,19 @@ CGGearSet >> gadgetCooldownRemainingFor: anItem [
 { #category : 'private - gadgets' }
 CGGearSet >> gadgetCooldownRemainingFor: anItem at: aTime [
 	^ (self gadgetCooldowns at: anItem ifAbsent: [ ^ nil ]) remainingAt: aTime
+]
+
+{ #category : 'private - gadgets' }
+CGGearSet >> gadgetCooldownStartingOn: anEvent [
+	| tier timer duration |
+	tier := anEvent factAt: #gadgetTier.
+	timer := tier
+			ifNil: [ self newGadgetCooldownFor: anEvent source ]
+			ifNotNil: [ duration := anEvent source item
+						cooldownDurationAtTier: tier
+						additionalHaste: (anEvent factAt: #gadgetHaste).
+				CGGadgetCooldown duration: duration ].
+	^ timer startedBy: anEvent
 ]
 
 { #category : 'private - gadgets' }

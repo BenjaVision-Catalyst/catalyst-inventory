@@ -1,0 +1,95 @@
+"
+Verifies gadget variant definitions, specialization eligibility and cooldown projections.
+"
+Class {
+	#name : 'CGTGGadgetVariantsTest',
+	#superclass : 'TestCase',
+	#category : 'BVC-Gear-Tests',
+	#package : 'BVC-Gear-Tests'
+}
+
+{ #category : 'tests' }
+CGTGGadgetVariantsTest >> testCatalogPublishesEveryGadgetVariantAndItsOwnedTracks [
+	| catalog release gadgets |
+	catalog := ThatGameCatalog buildCatalog.
+	release := CGCatalogServer new publish: catalog.
+	gadgets := release catalog items select: #isGadget.
+	self assert: gadgets size equals: 43.
+	self assert: (gadgets collect: #type) asSet size equals: 12.
+	self assert: (gadgets sum: [ :item | item statTracks size ]) equals: 270.
+	gadgets
+		do: [ :gadget | 
+			self assert: gadget cooldownDuration > 0.
+			self assert: gadget variantLabel notEmpty.
+			self
+				assert: (gadget statTracks collect: #label) asSet size
+				equals: gadget statTracks size.
+			self assert: gadget statTracks first isCatalogSealed ]
+]
+
+{ #category : 'tests' }
+CGTGGadgetVariantsTest >> testConfirmedCooldownUsesTierAndHasteAfterTheInitialEquipCoolDown [
+	| catalog definition gadget build event |
+	catalog := ThatGameCatalog buildCatalog.
+	definition := catalog named: 'Burn Sticky Bomb' among: catalog items.
+	gadget := definition newInstance.
+	build := CGGearSet equippedItems: {gadget} confirmedAt: 0.
+	self assert: (build gadgetCooldownRemainingFor: gadget) equals: 60.
+	event := CGGadgetCooldownStartedEvent
+			confirmedFor: gadget
+			tier: 1
+			haste: 0.35
+			at: 60.
+	build receiveConfirmedEvent: event.
+	self assert: (build gadgetCooldownRemainingFor: gadget) closeTo: 40.
+	build advanceConfirmedTimeTo: 79.
+	self assert: (build gadgetCooldownRemainingFor: gadget) closeTo: 21.
+	self assert: (build receiveConfirmedEvent: event) isEmpty.
+	build advanceConfirmedTimeTo: 100.
+	self assert: (build isGadgetReady: gadget)
+]
+
+{ #category : 'tests' }
+CGTGGadgetVariantsTest >> testGadgetTracksDistinguishMissingValuesFromUnchangedTiersAndHaste [
+	| catalog smart armament incinerator trap cooldown |
+	catalog := ThatGameCatalog buildCatalog.
+	smart := catalog named: 'Precision Smart Cover' among: catalog items.
+	self assert: ((smart statTrackNamed: 'Radius') magnitudeAtTier: 3) closeTo: 7.8.
+	self assert: ((smart statTrackNamed: 'Cooldown') magnitudeAtTier: 3) equals: 45.
+	armament := catalog named: 'EMP Sticky Bomb' among: catalog items.
+	self
+		assert: ((armament statTrackNamed: 'Disrupt Duration') magnitudeAtTier: 3) isNil.
+	incinerator := catalog named: 'Incinerator Turret' among: catalog items.
+	self
+		assert: ((incinerator statTrackNamed: 'PvP Burn Damage') magnitudeAtTier: 0)
+		equals: 8494.
+	self
+		assert: ((incinerator statTrackNamed: 'Cone Angle') adjustmentAtTier: 4)
+		equals: #(relative 0.2).
+	self
+		assert: ((incinerator statTrackNamed: 'Cone Angle') magnitudeAtTier: 4) isNil.
+	trap := catalog named: 'Shock Trap' among: catalog items.
+	self
+		assert: ((trap statTrackNamed: 'Traps') adjustmentAtTier: 1)
+		equals: #(flat 2).
+	cooldown := (catalog named: 'Burn Sticky Bomb' among: catalog items)
+			statTrackNamed: 'Cooldown'.
+	self assert: (cooldown secondsAtTier: 1 additionalHaste: 0.35) closeTo: 40
+]
+
+{ #category : 'tests' }
+CGTGGadgetVariantsTest >> testSpecializedGadgetsCarryTheAuthoritativeSpecialization [
+	| catalog |
+	catalog := ThatGameCatalog buildCatalog.
+	#(#('Artillery Turret' 'Demolitionist') #('Banshee Pulse' 'Gunner') #('Mender Seeker' 'Survivalist') #('Artificer Hive' 'Technician') #('Tactician Drone' 'Sharpshooter') #('Striker Shield' 'Firewall'))
+		do: [ :row | 
+			| gadget required build |
+			gadget := (catalog named: row first among: catalog items) newInstance.
+			required := catalog named: row second among: catalog specializations.
+			self assert: gadget item requiredSpecialization identicalTo: required.
+			build := CGGearSet new.
+			self should: [ build equippedItems: {gadget} ] raise: Error.
+			build selectSpecialization: required confirmedAt: 0.
+			build equippedItems: {gadget} confirmedAt: 0.
+			self assert: build equippedItems first identicalTo: gadget ]
+]

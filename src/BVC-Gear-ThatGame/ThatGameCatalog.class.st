@@ -17,6 +17,15 @@ ThatGameCatalog class >> buildCatalog [
 ThatGameCatalog class >> definitionSources [
 	^ {CGTGAttributes new.
 		CGTGSharedDefinitions new.
+		CGTGSupportGadgets new.
+		CGTGLauncherGadgets new.
+		CGTGTurretsAndTraps new.
+		CGTGSurveillanceGadgets new.
+		CGTGMobileGadgets new.
+		CGTGShieldGadgets new.
+		CGTGGadgetPools new.
+		CGTGDeploymentTalents new.
+		CGTGNamedBackpacks new.
 		CGTGGearStats new.
 		CGTGGearMods new.
 		CGTGStatusResistance new.

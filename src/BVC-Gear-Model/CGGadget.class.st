@@ -5,7 +5,10 @@ Class {
 	#name : 'CGGadget',
 	#superclass : 'CGItem',
 	#instVars : [
-		'cooldownDuration'
+		'cooldownDuration',
+		'variantLabel',
+		'statTracks',
+		'cooldownTrack'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
@@ -14,6 +17,11 @@ Class {
 { #category : 'accessing' }
 CGGadget class >> itemTypeClass [
 	^ CGGadgetType
+]
+
+{ #category : 'publishing' }
+CGGadget >> catalogDependencies [
+	^ super catalogDependencies , self statTracks
 ]
 
 { #category : 'catalog validation' }
@@ -37,6 +45,16 @@ CGGadget >> cooldownDuration: aDuration [
 	cooldownDuration := aDuration
 ]
 
+{ #category : 'cooldowns' }
+CGGadget >> cooldownDurationAtTier: aTier additionalHaste: aHaste [
+	CGAttributeValue validateMagnitude: aHaste.
+	aHaste > -1
+		ifFalse: [ self error: 'Gadget haste must be greater than minus one' ].
+	^ (cooldownTrack
+		ifNotNil: [ cooldownTrack secondsAtTier: aTier additionalHaste: aHaste ])
+		ifNil: [ cooldownDuration / (1 + aHaste) ]
+]
+
 { #category : 'descriptions' }
 CGGadget >> cooldownDurationDescription [
 	<magritteDescription>
@@ -54,4 +72,46 @@ CGGadget >> isGadget [
 { #category : 'testing' }
 CGGadget >> mustUnequipWithSpecialization: aSpecialization [
 	^ (self isAvailableWithSpecialization: aSpecialization) not
+]
+
+{ #category : 'accessing' }
+CGGadget >> statTrackNamed: aLabel [
+	^ self statTracks
+		detect: [ :track | track label = aLabel ]
+		ifNone: [ self error: 'Unknown gadget stat: ' , aLabel ]
+]
+
+{ #category : 'accessing' }
+CGGadget >> statTracks [
+	^ statTracks ifNil: [ #() ] ifNotNil: #copy
+]
+
+{ #category : 'descriptions' }
+CGGadget >> statTracksDescription [
+	<magritteDescription>
+	^ MAToManyRelationDescription new
+		accessor: #statTracks;
+		label: 'Gadget stats';
+		classes: {CGGadgetStatTrack};
+		priority: 75;
+		beReadOnly;
+		yourself
+]
+
+{ #category : 'accessing' }
+CGGadget >> variantLabel [
+	^ variantLabel ifNil: [ self label ]
+]
+
+{ #category : 'catalog authoring' }
+CGGadget >> variantLabel: aLabel tracks: someTracks cooldown: cooldownStat [
+	self requireCatalogDraft.
+	(someTracks identityIncludes: cooldownStat)
+		ifFalse: [ self error: 'The gadget cooldown must be one of its stat tracks' ].
+	(someTracks collect: #label) asSet size = someTracks size
+		ifFalse: [ self error: 'Duplicate gadget stat labels' ].
+	self cooldownDuration: cooldownStat baseMagnitude.
+	variantLabel := aLabel.
+	statTracks := someTracks asArray copy.
+	cooldownTrack := cooldownStat
 ]
