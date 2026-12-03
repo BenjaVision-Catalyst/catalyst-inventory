@@ -321,6 +321,10 @@ hit facts. Pass its timed effect to the target's Burn Resistance stat
 calculation. Gear uses the latest active application for that target.
 The Mop emits `#restoreArmor` with the fraction of maximum armour to
 restore immediately. The host can confirm it with `#armorRestored`.
+For Cooler, confirm `#weaponAllyHit` with Cooler as the source and the
+ally as the target. Pass the resulting grant to the ally's Hazard
+Protection calculation. The grant answers `stacksAt:` on the confirmed
+timeline.
 
 `validationErrors` lists catalog issues, and `validate` raises with the
 complete list. ThatGame revalidates at publication before sealing the

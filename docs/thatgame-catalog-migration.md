@@ -1208,3 +1208,46 @@ keeps the other major and minor slots. The Mop's preset replaces its
 minor roll and restores 10% of maximum armour immediately after it
 defeats an enemy. The workbook supplies no repair duration. Stack
 Broker has no retained talent or independently identified mount.
+
+## Named Rifles
+
+`CGTGNamedRifles` authors all 11 named Rifles as High-End definitions
+with the shared Rifle attribute slots.
+
+| Definition | Weapons Named + Exotics | Weapons | Fixed talent |
+| --- | --- | --- | --- |
+| The Virginian | C65 | C236 | Perfect Boomerang |
+| Trader | C66 | C198 | Perfect Back and Forth |
+| Cooler | C67 | C211 | Refreshing |
+| Baker's Dozen | C68 | C209 | Perfect Lucky Shot |
+| Stage Left | C69 | C210 | Perfect Sledgehammer |
+| Surge | C70 | C217 | Perfect Spike |
+| Everlasting Gaze | C71 | C224 | Perfect Perpetuation |
+| Harmony | C72 | C234 | Perfectly In Sync |
+| Artist's Tool | C73 | C228 | Perfect Rifleman |
+| Achilles | C74 | C232 | Perfect Soft Spot |
+| Whisper | C75 | C204 | Perfectly Behind You (Whisper) |
+
+The reconciled Rifle rule supplies 80% innate Headshot Damage for
+the named rifles, including Achilles, whose older row gives 61%.
+Cooler has zero weapon damage and no printed headshot value. It is
+authored with zero innate Headshot Damage. Baker's Dozen starts at the
+Classic M1A's 10 rounds. Its 30% Perfect Lucky Shot bonus produces the
+recorded 13 rounds.
+
+Trader, Baker's Dozen, Stage Left, Surge, Everlasting Gaze and Achilles
+combine the named row's long-rail notation with a corroborated chassis.
+Surge uses its linked LVOA-C statistics row. The markers on Harmony and
+Artist's Tool remain unresolved. Their matching chassis lack corroborated
+Long Underbarrel Rail compatibility.
+
+Whisper retains the named row's 20% amplifier through the standard
+Behind You rule. It has its own talent definition and value-specific
+comment. The 25% Perfect profile remains available for Brutus.
+
+Refreshing follows the retained decay schedule. The first hit starts
+an ally's two-second decay timer. Later hits add stacks up to five
+without resetting that timer. One stack decays per tick. Gear tracks
+stacks per carried Cooler and recipient, and the recipient receives
+one 50% Hazard Protection bonus while any qualifying window is active.
+The workbook describes the water stream as presentation.

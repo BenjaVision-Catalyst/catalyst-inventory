@@ -134,6 +134,15 @@ CGTGAttributes >> gadgetTier [
 ]
 
 { #category : 'attributes' }
+CGTGAttributes >> hazardProtection [
+	<attributeDefinition>
+	^ CGAttribute new
+		label: 'Hazard Protection';
+		unit: #fraction;
+		yourself
+]
+
+{ #category : 'attributes' }
 CGTGAttributes >> headshotDamage [
 	<attributeDefinition>
 	^ CGAttribute new

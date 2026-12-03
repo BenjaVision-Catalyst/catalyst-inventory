@@ -62,6 +62,30 @@ CGTGSupportWeaponTalents >> perfectlyVindictiveRule [
 ]
 
 { #category : 'talents' }
+CGTGSupportWeaponTalents >> refreshing [
+	<talentDefinition>
+	^ CGTalentSpec new
+		label: 'Refreshing';
+		comment: 'Hitting an ally grants one stack, up to 5. One stack expires every 2 seconds. While any stack remains, the ally gains 50% Hazard Protection.';
+		scope: 'Allies hit by this weapon';
+		addGameplayRule: #refreshingRule;
+		yourself
+]
+
+{ #category : 'gameplay rules' }
+CGTGSupportWeaponTalents >> refreshingRule [
+	<gameplayRuleSpec>
+	^ CGGameplayRuleSpec
+		references: #(hazardProtection)
+		build: [ :attribute | 
+			CGTGRefreshingRule
+				contributions: {CGStatContribution
+							flat: 0.50
+							to: attribute
+							scope: CGStatScope unrestricted} ]
+]
+
+{ #category : 'talents' }
 CGTGSupportWeaponTalents >> scalpelFuturePerfection [
 	<talentDefinition>
 	^ CGTalentSpec new

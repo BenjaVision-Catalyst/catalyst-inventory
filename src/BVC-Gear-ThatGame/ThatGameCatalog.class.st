@@ -26,6 +26,7 @@ ThatGameCatalog class >> definitionSources [
 		CGTGShotguns new.
 		CGTGNamedShotguns new.
 		CGTGRifles new.
+		CGTGNamedRifles new.
 		CGTGMarksmanRifles new.
 		CGTGPistols new.
 		CGTGWeaponModTypes new.

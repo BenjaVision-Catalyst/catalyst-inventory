@@ -272,3 +272,15 @@ CGTGBallisticTalents >> rangerRule [
 				distanceStepMetres: 4;
 				yourself ]
 ]
+
+{ #category : 'talents' }
+CGTGBallisticTalents >> whisperPerfectlyBehindYou [
+	<talentDefinition>
+	^ CGTalentSpec new
+		label: 'Perfectly Behind You (Whisper)';
+		comment: 'Amplifies Weapon Damage by 20% against enemies targeting someone else or with no target.';
+		scope: 'Equipped weapon';
+		addGameplayRule: #behindYouRule;
+		relatedTo: #behindYou;
+		yourself
+]

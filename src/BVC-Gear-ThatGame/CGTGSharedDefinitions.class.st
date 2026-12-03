@@ -153,6 +153,18 @@ CGTGSharedDefinitions >> gunner [
 		yourself
 ]
 
+{ #category : 'stat calculation' }
+CGTGSharedDefinitions >> hazardProtectionStat [
+	<statRuleDefinition>
+	^ CGStatRuleSpec
+		attribute: #hazardProtection
+		groups: #()
+		caps: {CGStatCap
+					at: #final
+					minimum: 0
+					maximum: 1}
+]
+
 { #category : 'item types' }
 CGTGSharedDefinitions >> hive [
 	<itemTypeDefinition>
