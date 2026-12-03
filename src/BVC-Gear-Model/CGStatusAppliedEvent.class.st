@@ -13,7 +13,8 @@ Class {
 		'armorSnapshot',
 		'alliedDistances',
 		'statusDuration',
-		'nearbyStatusEnemies'
+		'nearbyStatusEnemies',
+		'concussionGrenadeDamage'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
@@ -102,6 +103,18 @@ CGStatusAppliedEvent class >> confirmed: aStatus from: anActor target: aTarget e
 		cause: anEffect) initializeEnemy: isEnemy combatMode: aMode
 ]
 
+{ #category : 'instance creation' }
+CGStatusAppliedEvent class >> confirmed: aStatus from: anActor target: anEnemy wearer: theWearer concussionGrenadeDamage: aDamage combatMode: aMode at: aTime cause: anEffect [
+	^ (self
+		confirmed: aStatus
+		from: anActor
+		target: anEnemy
+		enemy: true
+		combatMode: aMode
+		at: aTime
+		cause: anEffect) initializeWearer: theWearer concussionGrenadeDamage: aDamage
+]
+
 { #category : 'confirmation' }
 CGStatusAppliedEvent >> confirmationTarget [
 	^ self target
@@ -110,6 +123,7 @@ CGStatusAppliedEvent >> confirmationTarget [
 { #category : 'facts' }
 CGStatusAppliedEvent >> factAt: aName [
 	aName == #status ifTrue: [ ^ status ].
+	aName == #concussionGrenadeDamage ifTrue: [ ^ concussionGrenadeDamage ].
 	aName == #wearer ifTrue: [ ^ wearer ].
 	aName == #inCombat ifTrue: [ ^ inCombat ].
 	aName == #targetIsEnemy ifTrue: [ ^ targetIsEnemy ].
@@ -159,6 +173,18 @@ CGStatusAppliedEvent >> initializeStatusDuration: seconds nearbyEnemies: someDis
 				ifTrue: [ self error: 'Expected a positive confirmed status duration' ] ].
 	statusDuration := seconds.
 	nearbyStatusEnemies := CGNearbyEnemies validatedDistances: someDistances.
+	^ self
+]
+
+{ #category : 'initialization' }
+CGStatusAppliedEvent >> initializeWearer: anActor concussionGrenadeDamage: aDamage [
+	(anActor isNil or: [ wearer notNil ])
+		ifTrue: [ self error: 'Expected the wearer' ].
+	CGAttributeValue validateMagnitude: aDamage.
+	aDamage < 0
+		ifTrue: [ self error: 'Concussion Grenade damage must be nonnegative' ].
+	wearer := anActor.
+	concussionGrenadeDamage := aDamage.
 	^ self
 ]
 

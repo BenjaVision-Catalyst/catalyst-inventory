@@ -72,24 +72,21 @@ CGCatalogBuilder >> buildAttributeModifier: aSpec [
 
 { #category : 'attributes' }
 CGCatalogBuilder >> buildAttributeSlot: aSpec excluding: someAttributes [
-	| maximums |
+	| rules |
 	aSpec presetValue
 		ifNotNil: [ :entry | 
 			^ CGAttributeSlot
 				preset: (CGAttributeValue attribute: (self resolve: entry key) magnitude: entry value) ].
-	maximums := (aSpec maximums
-			collect: [ :entry | (self resolve: entry key) -> entry value ])
-			reject: [ :entry | someAttributes includes: entry key ].
+	rules := aSpec maximums
+			collect: [ :entry | 
+				CGAttributeRollRule
+					attribute: (self resolve: entry key)
+					minimum: (aSpec minimumFor: entry key)
+					maximum: entry value ].
+	rules := rules reject: [ :rule | someAttributes includes: rule attribute ].
 	^ aSpec pool
-		ifNil: [ CGAttributeSlot
-				attribute: maximums first key
-				minimum: aSpec minimum
-				maximum: maximums first value ]
-		ifNotNil: [ :name | 
-			CGAttributeSlot
-				pool: (self resolve: name)
-				minimum: aSpec minimum
-				maximums: maximums ]
+		ifNil: [ CGAttributeSlot rules: rules ]
+		ifNotNil: [ :name | CGAttributeSlot pool: (self resolve: name) rules: rules ]
 ]
 
 { #category : 'building' }

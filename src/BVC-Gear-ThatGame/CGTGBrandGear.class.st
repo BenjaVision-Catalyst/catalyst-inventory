@@ -77,6 +77,16 @@ CGTGBrandGear >> gadgetEfficiency: aFraction [
 		CGSetStatSpec flat: aFraction to: #statusEffects}
 ]
 
+{ #category : 'catalog building' }
+CGTGBrandGear >> gearCoreAttributes [
+	<poolDefinition>
+	^ CGPoolSpec new
+		poolClass: CGAttributePool;
+		label: 'Gear Core Attributes';
+		members: #(weaponDamageBonus armour utility);
+		yourself
+]
+
 { #category : 'attributes' }
 CGTGBrandGear >> gearMinorAttributes [
 	<poolDefinition>
@@ -97,6 +107,14 @@ CGTGBrandGear >> gearModInterface [
 
 { #category : 'brand pieces' }
 CGTGBrandGear >> gearNamed: aLabel type: aTypeName [
+	^ self
+		gearNamed: aLabel
+		type: aTypeName
+		withModSocket: (#(mask chest backpack) includes: aTypeName)
+]
+
+{ #category : 'catalog building' }
+CGTGBrandGear >> gearNamed: aLabel type: aTypeName withModSocket: hasModSocket [
 	| piece |
 	piece := CGItemSpec new
 			itemClass: CGGear;
@@ -104,8 +122,7 @@ CGTGBrandGear >> gearNamed: aLabel type: aTypeName [
 			comment: 'A wearable piece of equipment.';
 			type: aTypeName;
 			yourself.
-	(#(mask chest backpack) includes: aTypeName)
-		ifTrue: [ piece addSocket: CGTGGearMods socket ].
+	hasModSocket ifTrue: [ piece addSocket: CGTGGearMods socket ].
 	#(gearArmourRule gearArmourRegenerationRule gearCriticalHitChanceRule gearCriticalHitDamageRule gearExplosiveResistanceRule gearHazardProtectionRule gearHeadshotDamageRule gearHealthRule gearGadgetHasteRule gearStatusEffectsRule gearWeaponHandlingRule gearGadgetDamageBonusRule gearGadgetRepairBonusRule gearUtilityRule gearWeaponDamageBonusRule)
 		do: [ :rule | piece addGameplayRule: rule ].
 	^ piece

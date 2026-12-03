@@ -204,6 +204,18 @@ CGTGCatalogTest >> testTalentCommentsAreSpecificToTheirDefinitionAndSealedOnPubl
 ]
 
 { #category : 'tests' }
+CGTGCatalogTest >> testThatGameCatalogOmitsWorkbookHolsters [
+	| catalog excluded |
+	catalog := ThatGameCatalog buildCatalog.
+	excluded := #('Ammo Dump' 'Claws Out' 'Forge' 'Picaros Holster' 'Salvo' 'Spot-On' 'Centurion Scabbard' 'Dodge City Gunslinger''s Holster' 'Imperial Dynasty' 'Nimble Holster' 'Shocker Punch' 'Waveform').
+	self deny: (catalog itemTypes anySatisfy: [ :type | type label = 'Holster' ]).
+	self
+		deny: (catalog items anySatisfy: [ :item | excluded includes: item label ]).
+	self
+		deny: (catalog talents anySatisfy: [ :talent | talent scope = 'Equipped holster' ])
+]
+
+{ #category : 'tests' }
 CGTGCatalogTest >> testValidationReportsDuplicateNamesAndRules [
 	| catalog damage |
 	catalog := ThatGameCatalog buildCatalog.

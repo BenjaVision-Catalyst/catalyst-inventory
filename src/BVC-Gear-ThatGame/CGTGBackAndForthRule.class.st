@@ -73,3 +73,8 @@ CGTGBackAndForthRule >> swapRulesOn: aWeapon [
 	^ (aWeapon talents flatCollect: #gameplayRules)
 		select: [ :rule | rule encounterStateKey == self encounterStateKey ]
 ]
+
+{ #category : 'testing' }
+CGTGBackAndForthRule >> triggersOnWeaponSwap [
+	^ true
+]

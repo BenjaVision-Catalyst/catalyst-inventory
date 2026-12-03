@@ -307,6 +307,11 @@ CGGameplayEffect >> timedStatReplacementKey [
 ]
 
 { #category : 'accessing' }
+CGGameplayEffect >> timedStatStackingKey [
+	^ nil
+]
+
+{ #category : 'accessing' }
 CGGameplayEffect >> value [
 	^ value
 ]

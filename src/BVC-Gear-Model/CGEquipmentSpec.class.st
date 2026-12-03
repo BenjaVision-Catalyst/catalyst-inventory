@@ -35,6 +35,11 @@ CGEquipmentSpec >> addMajor: anAttributeName minimum: aMinimum maximum: aMaximum
 				maximum: aMaximum)
 ]
 
+{ #category : 'catalog building' }
+CGEquipmentSpec >> addMajorPool: aPoolName bounds: attributeBounds [
+	majorSlots add: (CGAttributeSlotSpec pool: aPoolName bounds: attributeBounds)
+]
+
 { #category : 'attributes' }
 CGEquipmentSpec >> addMinor: anAttributeName maximum: aMaximum [
 	minorSlots

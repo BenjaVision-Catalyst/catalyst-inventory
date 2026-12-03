@@ -13,6 +13,12 @@ CGWeapon class >> itemTypeClass [
 	^ CGWeaponType
 ]
 
+{ #category : 'testing' }
+CGWeapon >> canShareTalents [
+	^ (self allowsTier: CGItemTier exotic) not
+		and: [ self talentSlots anySatisfy: [ :slot | slot talentPool notNil ] ]
+]
+
 { #category : 'gameplay' }
 CGWeapon >> damage: anAmount afterFalloff: aMultiplier [
 	CGAttributeValue validateMagnitude: anAmount.

@@ -9,7 +9,8 @@ Class {
 		'maximums',
 		'excludeMajor',
 		'minimum',
-		'presetValue'
+		'presetValue',
+		'minimums'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
@@ -27,6 +28,17 @@ CGAttributeSlotSpec class >> attribute: anAttributeName maximum: aMaximum [
 CGAttributeSlotSpec class >> attribute: anAttributeName minimum: aMinimum maximum: aMaximum [
 	^ (self attribute: anAttributeName maximum: aMaximum)
 		minimum: aMinimum;
+		yourself
+]
+
+{ #category : 'instance creation' }
+CGAttributeSlotSpec class >> pool: aPoolName bounds: attributeBounds [
+	^ (self
+		pool: aPoolName
+		maximums: (attributeBounds
+				collect: [ :entry | entry key -> entry value second ])
+		excludingMajor: false)
+		minimums: (attributeBounds collect: [ :entry | entry key -> entry value first ]);
 		yourself
 ]
 
@@ -87,6 +99,18 @@ CGAttributeSlotSpec >> minimum [
 { #category : 'private' }
 CGAttributeSlotSpec >> minimum: aMagnitude [
 	minimum := aMagnitude
+]
+
+{ #category : 'accessing' }
+CGAttributeSlotSpec >> minimumFor: anAttributeName [
+	^ minimums
+		ifNil: [ minimum ]
+		ifNotNil: [ minimums at: anAttributeName ifAbsent: [ minimum ] ]
+]
+
+{ #category : 'initialization' }
+CGAttributeSlotSpec >> minimums: attributeMinimums [
+	minimums := Dictionary newFrom: attributeMinimums
 ]
 
 { #category : 'accessing' }

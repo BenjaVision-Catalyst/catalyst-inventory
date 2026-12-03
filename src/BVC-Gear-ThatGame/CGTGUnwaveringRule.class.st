@@ -60,3 +60,8 @@ CGTGUnwaveringRule >> stateAfterSwap: aSwap in: aBuild origin: aWeapon previousS
 		ifTrue: [ ^ CGTGUnwaveringState activeFor: aWeapon until: aSwap time + 5 ].
 	^ previousState
 ]
+
+{ #category : 'testing' }
+CGTGUnwaveringRule >> triggersOnWeaponSwap [
+	^ true
+]

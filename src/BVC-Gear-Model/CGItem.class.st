@@ -116,6 +116,11 @@ CGItem >> canSelectTalentsFor: someRequests [
 		and: [ someRequests allSatisfy: [ :request | self acceptsTalentRequest: request ] ]
 ]
 
+{ #category : 'testing' }
+CGItem >> canShareTalents [
+	^ false
+]
+
 { #category : 'publishing' }
 CGItem >> catalogDependencies [
 	| expertiseSource |

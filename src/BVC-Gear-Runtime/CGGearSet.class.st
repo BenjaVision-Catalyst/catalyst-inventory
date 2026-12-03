@@ -122,6 +122,18 @@ CGGearSet >> activeHandheldSlotsDescription [
 		yourself
 ]
 
+{ #category : 'gameplay' }
+CGGearSet >> activeRuleGrants [
+	| grants |
+	grants := OrderedCollection new.
+	self equippedItems
+		do: [ :item | 
+			self
+				gameplayRulesOf: item
+				do: [ :rule :origin | (rule grantIn: self origin: origin) ifNotNil: [ :grant | grants add: grant ] ] ].
+	^ grants
+]
+
 { #category : 'sets' }
 CGGearSet >> activeSetBonuses [
 	^ self setActivations flatCollect: #activeBonuses
@@ -145,7 +157,7 @@ CGGearSet >> activeSpecializationDescription [
 
 { #category : 'private - stats' }
 CGGearSet >> activeTimedStatEffects: someEffects for: aRecipient at: time [
-	| unique latest seen |
+	| unique latest seen appliedGroups |
 	(someEffects isEmpty or: [ time isNil ]) ifTrue: [ ^ #() ].
 	seen := IdentitySet new.
 	unique := someEffects
@@ -165,13 +177,18 @@ CGGearSet >> activeTimedStatEffects: someEffects for: aRecipient at: time [
 							previous := latest at: key ifAbsent: [ nil ].
 							(previous isNil or: [ effect event time >= previous event time ])
 								ifTrue: [ latest at: key put: effect ] ] ] ].
+	appliedGroups := IdentitySet new.
 	^ unique
 		flatCollect: [ :effect | 
-			| key bonuses |
+			| key bonuses stackingKey |
 			key := effect timedStatReplacementKey.
 			(key isNil or: [ (latest at: key ifAbsent: [ nil ]) == effect ])
 				ifTrue: [ bonuses := effect timedStatContributionsFor: aRecipient at: time.
-					bonuses ifEmpty: [ #() ] ifNotEmpty: [ {effect -> bonuses} ] ]
+					stackingKey := effect timedStatStackingKey.
+					(bonuses isEmpty or: [ appliedGroups includes: stackingKey ])
+						ifTrue: [ #() ]
+						ifFalse: [ stackingKey ifNotNil: [ appliedGroups add: stackingKey ].
+							{effect -> bonuses} ] ]
 				ifFalse: [ #() ] ]
 ]
 
@@ -464,6 +481,22 @@ CGGearSet >> deactivateHandheldAt: aSlot [
 			reject: [ :each | each == aSlot ]
 ]
 
+{ #category : 'gameplay' }
+CGGearSet >> discardEndedRuleGrants: previousGrants [
+	| current |
+	previousGrants ifEmpty: [ ^ self ].
+	current := self activeRuleGrants.
+	previousGrants
+		do: [ :ended | 
+			(current anySatisfy: [ :active | active sameActivationAs: ended ])
+				ifFalse: [ ended
+						rulesDo: [ :rule | 
+							self
+								storeRuleState: nil
+								for: rule
+								origin: ended recipient ] ] ]
+]
+
 { #category : 'private - gameplay' }
 CGGearSet >> effectsForConfirmedEvent: anEvent [
 	| effects |
@@ -492,7 +525,7 @@ CGGearSet >> equip: anItem in: aSlot [
 
 { #category : 'equipment' }
 CGGearSet >> equip: anItem in: aSlot confirmedAt: aTime [
-	| current updated |
+	| current updated previousGrants |
 	current := self configuredItemAt: aSlot.
 	(aSlot acceptsItem: anItem)
 		ifFalse: [ self error: 'The item is ineligible for this equipment slot' ].
@@ -504,9 +537,11 @@ CGGearSet >> equip: anItem in: aSlot confirmedAt: aTime [
 		ifTrue: [ self error: 'This item instance is already equipped' ].
 	updated := (self configuredItems reject: [ :item | item == current ])
 			, {anItem}.
+	previousGrants := self activeRuleGrants.
 	self updateEquipment: updated confirmedAt: aTime.
 	equipmentBySlot at: aSlot put: anItem.
 	self deactivateHandheldAt: aSlot.
+	self discardEndedRuleGrants: previousGrants.
 	^ anItem
 ]
 
@@ -542,6 +577,15 @@ CGGearSet >> equipmentSlotsDescription [
 		priority: 30;
 		beReadOnly;
 		yourself
+]
+
+{ #category : 'equipment' }
+CGGearSet >> equippedHandheldInRole: aRole [
+	| slot |
+	slot := self equipmentSlots
+			detect: [ :each | each isHandheld and: [ each role == aRole ] ]
+			ifNone: [ ^ nil ].
+	^ self equippedItemAt: slot
 ]
 
 { #category : 'equipment' }
@@ -707,6 +751,8 @@ CGGearSet >> gameplayRulesFor: activations do: aBlock [
 	| equipped |
 	equipped := self equippedItems.
 	equipped do: [ :item | self gameplayRulesOf: item do: aBlock ].
+	self activeRuleGrants
+		do: [ :grant | grant rulesDo: [ :rule | aBlock value: rule value: grant recipient ] ].
 	retainedRuleOrigins
 		ifNotNil: [ retainedRuleOrigins
 				do: [ :entry | 
@@ -934,7 +980,7 @@ CGGearSet >> recordedGameplayOutcomes [
 
 { #category : 'equipment' }
 CGGearSet >> replaceEquipmentAssignments: someAssignments confirmedAt: aTime [
-	| updated previous |
+	| updated previous previousGrants |
 	equipmentSlots
 		ifNil: [ self error: 'Use a slotted build for equipment assignments' ].
 	updated := IdentityDictionary new.
@@ -947,11 +993,13 @@ CGGearSet >> replaceEquipmentAssignments: someAssignments confirmedAt: aTime [
 			updated at: slot put: item ].
 	(IdentitySet withAll: updated values) size = updated size
 		ifFalse: [ self error: 'An item instance can be equipped only once' ].
+	previousGrants := self activeRuleGrants.
 	self updateEquipment: updated values confirmedAt: aTime.
 	previous := equipmentBySlot.
 	equipmentBySlot := updated.
 	activeHandheldSlots := self activeHandheldSlots
-			select: [ :slot | (updated at: slot ifAbsent: [ nil ]) == (previous at: slot ifAbsent: [ nil ]) ]
+			select: [ :slot | (updated at: slot ifAbsent: [ nil ]) == (previous at: slot ifAbsent: [ nil ]) ].
+	self discardEndedRuleGrants: previousGrants
 ]
 
 { #category : 'private - specialization' }
@@ -1027,16 +1075,18 @@ CGGearSet >> ruleStateFor: aRule origin: anOrigin [
 
 { #category : 'specialization' }
 CGGearSet >> selectSpecialization: aSpecialization confirmedAt: aTime [
-	| retained |
+	| retained previousGrants |
 	aSpecialization
 		ifNotNil: [ CGSpecialization validateReference: aSpecialization ].
 	retained := self configuredItems
 			reject: [ :item | item item mustUnequipWithSpecialization: aSpecialization ].
+	previousGrants := self activeRuleGrants.
 	self updateEquipment: retained confirmedAt: aTime.
 	self retainConfiguredItems: retained.
 	activeSpecialization := aSpecialization.
 	activeHandheldSlots := self activeHandheldSlots
 			select: [ :slot | (self equippedItemAt: slot) notNil ].
+	self discardEndedRuleGrants: previousGrants.
 	^ activeSpecialization
 ]
 
@@ -1127,13 +1177,15 @@ CGGearSet >> unequipAt: aSlot [
 
 { #category : 'equipment' }
 CGGearSet >> unequipAt: aSlot confirmedAt: aTime [
-	| previous |
+	| previous previousGrants |
 	previous := self configuredItemAt: aSlot.
+	previousGrants := self activeRuleGrants.
 	self
 		updateEquipment: (self configuredItems reject: [ :item | item == previous ])
 		confirmedAt: aTime.
 	equipmentBySlot removeKey: aSlot ifAbsent: [ nil ].
 	self deactivateHandheldAt: aSlot.
+	self discardEndedRuleGrants: previousGrants.
 	^ previous
 ]
 

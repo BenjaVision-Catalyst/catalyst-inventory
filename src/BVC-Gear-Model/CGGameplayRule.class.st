@@ -33,6 +33,11 @@ CGGameplayRule >> encounterStateOwnerIn: aBuild origin: anOrigin [
 ]
 
 { #category : 'gameplay' }
+CGGameplayRule >> grantIn: aBuild origin: anOrigin [
+	^ nil
+]
+
+{ #category : 'gameplay' }
 CGGameplayRule >> headhunterDamageFor: anEvent in: aBuild origin: anOrigin [
 	^ nil
 ]
@@ -78,6 +83,11 @@ CGGameplayRule >> receivesEventsWhileUnequipped [
 { #category : 'evaluation' }
 CGGameplayRule >> statContributionsFor: aContext in: aBuild origin: anOrigin [
 	^ #()
+]
+
+{ #category : 'testing' }
+CGGameplayRule >> triggersOnWeaponSwap [
+	^ false
 ]
 
 { #category : 'weapon properties' }

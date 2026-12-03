@@ -351,6 +351,17 @@ CGTGGearStats >> gearHealthRule [
 		scope: CGStatScope unrestricted
 ]
 
+{ #category : 'catalog building' }
+CGTGGearStats >> gearIncomingRepairRule [
+	<attributeModifierDefinition>
+	^ CGAttributeModifierSpec
+		from: #incomingRepair
+		to: #incomingRepair
+		operation: #flat
+		group: nil
+		scope: CGStatScope unrestricted
+]
+
 { #category : 'equipment contributions' }
 CGTGGearStats >> gearStatusEffectsRule [
 	<attributeModifierDefinition>
@@ -409,6 +420,24 @@ CGTGGearStats >> healthStat [
 	<statRuleDefinition>
 	^ CGStatRuleSpec
 		attribute: #health
+		groups: #()
+		caps: #()
+]
+
+{ #category : 'catalog building' }
+CGTGGearStats >> incomingRepair [
+	<attributeDefinition>
+	^ CGAttribute new
+		label: 'Incoming Repair';
+		unit: #fraction;
+		yourself
+]
+
+{ #category : 'catalog building' }
+CGTGGearStats >> incomingRepairStat [
+	<statRuleDefinition>
+	^ CGStatRuleSpec
+		attribute: #incomingRepair
 		groups: #()
 		caps: #()
 ]

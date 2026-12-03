@@ -49,3 +49,8 @@ CGTGFinisherRule >> statContributionsFor: aContext in: aBuild origin: aWeapon [
 	(state isActiveAt: aBuild confirmedServerTime) ifFalse: [ ^ #() ].
 	^ self contributions
 ]
+
+{ #category : 'testing' }
+CGTGFinisherRule >> triggersOnWeaponSwap [
+	^ true
+]
