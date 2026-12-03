@@ -51,7 +51,9 @@ CGEnemyDefeatEvent >> defeatedEnemy [
 
 { #category : 'accessing' }
 CGEnemyDefeatEvent >> factAt: aName [
-	^ defeatFacts ifNotNil: [ defeatFacts at: aName ifAbsent: [ nil ] ]
+	| value |
+	value := defeatFacts ifNotNil: [ defeatFacts at: aName ifAbsent: [ nil ] ].
+	^ aName == #contributors ifTrue: [ value ifNotNil: #copy ] ifFalse: [ value ]
 ]
 
 { #category : 'initialization' }
@@ -67,7 +69,9 @@ CGEnemyDefeatEvent >> initializeDefeatFacts: someFacts [
 			(defeatFacts includesKey: name)
 				ifTrue: [ self error: 'Duplicate confirmed defeat fact' ].
 			self validateDefeatFact: name value: value.
-			defeatFacts at: name put: value ].
+			defeatFacts
+				at: name
+				put: (name == #contributors ifTrue: [ value asArray copy ] ifFalse: [ value ]) ].
 	^ self
 ]
 
@@ -96,5 +100,9 @@ CGEnemyDefeatEvent >> validateDefeatFact: aName value: aValue [
 		and: [ #(true false) includes: aValue ]) ifTrue: [ ^ self ].
 	(aName == #wearerArmor and: [ aValue class == CGArmorSnapshot ])
 		ifTrue: [ ^ self ].
+	aName == #contributors
+		ifTrue: [ ((aValue respondsTo: #asArray) and: [ aValue asArray noneSatisfy: #isNil ])
+				ifFalse: [ self error: 'Expected the confirmed contributing actors or gadgets' ].
+			^ self ].
 	self error: 'Invalid confirmed defeat fact'
 ]

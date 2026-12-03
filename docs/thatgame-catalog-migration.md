@@ -2972,3 +2972,27 @@ Incoming damage must be identified as gadget damage to receive the
 reduction. Normal weapon damage is unaffected. Charging resumes
 after the window when the wearer is still exposed in combat.
 [Ubisoft PvP balance tables, p. 8](https://canopy.ubisoft.com/AssetLink/6y3a4x17720a766i5au6t0ersea7lq66.pdf#page=8)
+
+### Concentrated Company
+
+`Gearsets!B10:I10` defines five supported pieces with a 1.5–15%
+Weapon Damage Bonus core and one basic minor. The mask, vest and
+backpack have gear mod sockets. Two pieces grant 10% Weapon Damage,
+three grant 30% Weapon Handling, and four activate Camaraderie.
+All for One and One for All require the set chest and backpack.
+
+| Camaraderie | PvE | PvP |
+| --- | --- | --- |
+| Mark duration and limit | Ten seconds and four marks, or eight with All for One | Eight seconds and two marks, or four with All for One |
+| Stack limit and decay | 35 stacks, one lost every ten seconds | Six stacks, one lost every eight seconds |
+| Bonus per stack | 3% Weapon Damage, or 6% with One for All, and 3% Critical Hit Damage | 4% Weapon Damage, or 6% with One for All, and 5% Critical Hit Damage |
+
+Each confirmed defeat of a currently marked enemy grants a stack
+per distinct contributor reported by the game host. The list can
+include the wearer, other allied actors and their gadgets. The
+workbook does not specify refresh rules. Hits on an already marked
+enemy preserve the first deadline. A qualifying defeat refreshes
+the decay clock. A defeat without confirmed contribution data
+clears the existing mark without granting stacks. Outgoing Weapon
+Damage adds within the ordinary Weapon Damage group.
+[Ubisoft PvP balance tables, p. 8](https://canopy.ubisoft.com/AssetLink/6y3a4x17720a766i5au6t0ersea7lq66.pdf#page=8)
