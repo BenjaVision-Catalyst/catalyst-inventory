@@ -187,10 +187,18 @@ CGTGSurvivalistPerks >> survivalistMenderPerk [
 { #category : 'catalog definitions' }
 CGTGSurvivalistPerks >> survivalistScrapingByPerk [
 	<specializationPerkDefinition>
-	^ self
+	^ (self
 		perkNamed: 'Scraping By'
 		category: #talent
-		comment: 'Gain 5 ammo per second for your current weapon, while performing a cover-to-cover in combat.'
+		comment: 'Gain 5 ammo per second for your current weapon, while performing a cover-to-cover in combat.')
+		addGameplayRule: #survivalistScrapingByPerkRule;
+		yourself
+]
+
+{ #category : 'catalog definitions' }
+CGTGSurvivalistPerks >> survivalistScrapingByPerkRule [
+	<gameplayRuleDefinition>
+	^ CGTGScrapingByRule new
 ]
 
 { #category : 'catalog definitions' }

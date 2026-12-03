@@ -191,10 +191,18 @@ CGTGGunnerPerks >> gunnerRiotFoamGrenadePerk [
 { #category : 'catalog definitions' }
 CGTGGunnerPerks >> gunnerSupplyLinePerk [
 	<specializationPerkDefinition>
-	^ self
+	^ (self
 		perkNamed: 'Supply Line'
 		category: #talent
-		comment: 'Generate 10% of total ammo capacity, every 60s. Party members recover 5%.'
+		comment: 'Generate 10% of total ammo capacity, every 60s. Party members recover 5%.')
+		addGameplayRule: #gunnerSupplyLinePerkRule;
+		yourself
+]
+
+{ #category : 'catalog definitions' }
+CGTGGunnerPerks >> gunnerSupplyLinePerkRule [
+	<gameplayRuleDefinition>
+	^ CGTGSupplyLineRule new
 ]
 
 { #category : 'catalog building' }

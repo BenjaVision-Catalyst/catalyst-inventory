@@ -3796,3 +3796,27 @@ are supplied by the host.
 
 Clean GT verification covers all 12 signature ammunition perks and passes
 535 Development tests.
+
+## Specialization reserve ammunition
+
+Round After Round, Scraping By and Supply Line are active only while their
+perk is selected. All timer calculations use confirmed server timestamps and
+emit reserve grants with the wearer or party member as recipient.
+
+| Perk | Grant | Workbook |
+| --- | --- | --- |
+| Round After Round | Five Rifle rounds and five Marksman Rifle rounds for each completed ten-second interval after twenty seconds of continuous cover | `Specializations!G6:H6` |
+| Scraping By | Five rounds for the active carried weapon per second of confirmed cover-to-cover movement in combat | `Specializations!K6:L6` |
+| Supply Line | 10% of capacity for the owner and 5% for each party member for every completed 60-second interval | `Specializations!K24:L24` |
+
+Round After Round begins at the first full interval after qualification,
+following the legacy accrual helper. Scraping By applies when exactly one
+weapon is active, since the workbook names the current weapon. Supply
+Line starts at the confirmed selection time and targets the latest confirmed
+owner and party observation. The rule counts missed intervals once, using
+the current membership supplied by the host. The host applies actual reserve
+capacity and confirms the effect with its cause. A new selection starts a
+new accrual window.
+
+Clean GT verification passes 538 Development tests and finds the three
+ordinary and 12 signature ammunition perks.

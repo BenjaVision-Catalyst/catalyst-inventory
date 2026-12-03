@@ -3,7 +3,8 @@ Class {
 	#superclass : 'CFObject',
 	#instVars : [
 		'specialization',
-		'perks'
+		'perks',
+		'confirmedAt'
 	],
 	#category : 'BVC-Gear-Model-Progression',
 	#package : 'BVC-Gear-Model',
@@ -13,6 +14,24 @@ Class {
 { #category : 'instance creation' }
 CGSpecializationSelection class >> specialization: aSpecialization perks: chosenPerks [
 	^ self new initializeSpecialization: aSpecialization perks: chosenPerks
+]
+
+{ #category : 'instance creation' }
+CGSpecializationSelection class >> specialization: aSpecialization perks: chosenPerks confirmedAt: aTime [
+	^ (self specialization: aSpecialization perks: chosenPerks)
+		initializeConfirmedAt: aTime
+]
+
+{ #category : 'accessing' }
+CGSpecializationSelection >> confirmedAt [
+	^ confirmedAt
+]
+
+{ #category : 'initialization' }
+CGSpecializationSelection >> initializeConfirmedAt: aTime [
+	aTime ifNotNil: [ CGGameplayEvent validateTime: aTime ].
+	confirmedAt := aTime.
+	^ self
 ]
 
 { #category : 'initialization' }

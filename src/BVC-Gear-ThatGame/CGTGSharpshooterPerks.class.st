@@ -157,10 +157,24 @@ CGTGSharpshooterPerks >> sharpshooterOneInTheHeadPerkRule [
 { #category : 'catalog definitions' }
 CGTGSharpshooterPerks >> sharpshooterRoundAfterRoundPerk [
 	<specializationPerkDefinition>
-	^ self
+	^ (self
 		perkNamed: 'Round After Round'
 		category: #talent
-		comment: 'After 20 seconds in cover, you start generating 5 marksman and 5 rifle ammo, every 10 seconds.'
+		comment: 'After 20 seconds in cover, you start generating 5 marksman and 5 rifle ammo, every 10 seconds.')
+		addGameplayRule: #sharpshooterRoundAfterRoundPerkRule;
+		yourself
+]
+
+{ #category : 'catalog definitions' }
+CGTGSharpshooterPerks >> sharpshooterRoundAfterRoundPerkRule [
+	<gameplayRuleSpec>
+	^ (CGGameplayRuleSpec references: #() build: [ CGTGRoundAfterRoundRule new ])
+		linking: #(rifle marksmanRifle)
+			configure: [ :rule :rifle :marksman | 
+				rule
+					weaponTypes: {rifle.
+							marksman} ];
+		yourself
 ]
 
 { #category : 'catalog definitions' }

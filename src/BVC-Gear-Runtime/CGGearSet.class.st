@@ -185,6 +185,11 @@ CGGearSet >> activeSpecializationPerks [
 	^ activeSpecializationSelection ifNil: [ #() ] ifNotNil: #perks
 ]
 
+{ #category : 'accessing' }
+CGGearSet >> activeSpecializationSelection [
+	^ activeSpecializationSelection
+]
+
 { #category : 'private - stats' }
 CGGearSet >> activeTimedStatEffects: someEffects for: aRecipient at: time [
 	^ self
@@ -1332,7 +1337,10 @@ CGGearSet >> selectSpecialization: aSpecialization perks: chosenPerks confirmedA
 		ifNil: [ chosenPerks
 				ifNotEmpty: [ self error: 'Choose a specialization for these perks' ] ].
 	selection := aSpecialization
-			ifNotNil: [ CGSpecializationSelection specialization: aSpecialization perks: chosenPerks ].
+			ifNotNil: [ CGSpecializationSelection
+					specialization: aSpecialization
+					perks: chosenPerks
+					confirmedAt: (aTime ifNil: [ self confirmedServerTime ]) ].
 	^ self applySpecializationSelection: selection confirmedAt: aTime
 ]
 
