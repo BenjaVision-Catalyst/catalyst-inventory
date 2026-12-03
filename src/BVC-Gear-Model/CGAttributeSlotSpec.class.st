@@ -37,6 +37,16 @@ CGAttributeSlotSpec class >> pool: aPoolName maximums: attributeMaximums excludi
 		excludingMajor: aBoolean
 ]
 
+{ #category : 'instance creation' }
+CGAttributeSlotSpec class >> pool: aPoolName minimum: aMinimum maximums: attributeMaximums excludingMajor: aBoolean [
+	^ (self
+		pool: aPoolName
+		maximums: attributeMaximums
+		excludingMajor: aBoolean)
+		minimum: aMinimum;
+		yourself
+]
+
 { #category : 'accessing' }
 CGAttributeSlotSpec >> excludeMajor [
 	^ excludeMajor

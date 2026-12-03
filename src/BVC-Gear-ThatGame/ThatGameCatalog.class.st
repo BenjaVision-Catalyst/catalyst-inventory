@@ -18,6 +18,8 @@ ThatGameCatalog class >> definitionSources [
 	^ {CGTGAttributes new.
 		CGTGSharedDefinitions new.
 		CGTGGearStats new.
+		CGTGGearMods new.
+		CGTGStatusResistance new.
 		CGTGBrandGear new.
 		CGTGArmourBrands new.
 		CGTGGadgetBrands new.

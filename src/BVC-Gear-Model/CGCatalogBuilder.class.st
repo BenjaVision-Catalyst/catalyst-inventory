@@ -78,7 +78,11 @@ CGCatalogBuilder >> buildAttributeSlot: aSpec excluding: someAttributes [
 				attribute: maximums first key
 				minimum: aSpec minimum
 				maximum: maximums first value ]
-		ifNotNil: [ :name | CGAttributeSlot pool: (self resolve: name) maximums: maximums ]
+		ifNotNil: [ :name | 
+			CGAttributeSlot
+				pool: (self resolve: name)
+				minimum: aSpec minimum
+				maximums: maximums ]
 ]
 
 { #category : 'building' }
@@ -197,13 +201,20 @@ CGCatalogBuilder >> buildSetStat: aStat combatMode: aMode [
 
 { #category : 'building' }
 CGCatalogBuilder >> buildSocket: aSpec [
-	| interface mod socket |
+	| interface mod limits |
 	interface := self resolve: aSpec interface.
 	mod := aSpec fixedMod ifNotNil: [ :name | self resolve: name ].
-	socket := mod
-			ifNil: [ CGItemSocket interface: interface ]
-			ifNotNil: [ CGItemSocket interface: interface fixedMod: mod ].
-	^ socket
+	limits := aSpec valueLimits
+			collect: [ :bounds | 
+				CGSocketValueLimit
+					attribute: (self resolve: bounds first)
+					minimum: bounds second
+					maximum: bounds third ].
+	^ (CGItemSocket
+		interface: interface
+		allowedMods: nil
+		valueLimits: limits
+		fixedMod: mod)
 		label: aSpec label;
 		yourself
 ]

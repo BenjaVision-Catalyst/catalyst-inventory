@@ -1903,5 +1903,36 @@ The authored core range applies across progression tiers until level and
 tier curves are defined. Each minor slot currently selects independently
 from the shared pool, following the retained slot declarations. The workbook
 catalog has no regular Holster definitions in this batch. Chest and
-Backpack talent pools, compatible gear mods, named and Exotic pieces,
-and Classified sets remain open.
+Backpack talent pools, named and Exotic pieces, and Classified sets remain
+open.
+
+The clean catalog check compares all 222 mode values and the layouts of all
+185 pieces against the retained definitions. `CGTGBrandSetsTest` exercises
+mixed builds, weapon scope, progression core bounds and Gadget Efficiency.
+
+## Wearable gear modifications
+
+`Attribute Info!E38:E48` supplies 11 wearable gear mod definitions and their
+standard maxima. Each mod rolls one attribute and fits by exact carried
+instance. The 111 regular Mask, Vest and Backpack sockets share the Gear Mod
+interface and validate those same limits. A fitted mod contributes its rolled
+value while its host gear is equipped. Each carried copy can be fitted in only
+one socket at a time.
+
+The source gives standard maxima without minima. Generation and socket
+authoring use zero as the minimum until gear progression defines a stronger
+lower bound. Column F leaves Prototype maxima unspecified.
+The Status Effect Resistance entry rolls one of the eight statuses listed in
+the sheet, each with the same 10% maximum. Fire maps to the existing Burn
+Resistance attribute and the source spelling “Ensare” maps to Ensnare.
+
+Armour on Kill from the mod is a flat point amount, separate from the
+fractional bonus from brand sets. Gadget Duration joins its proportional
+calculation group. Incoming Repairs reports an additive repair bonus and
+the host settles the actual repair. The other mods feed the calculation rules
+for their named stats.
+
+The clean catalog check compares the 11 definitions with the retained rows,
+including 18 accepted attribute bounds on every regular gear socket.
+`CGTGGearModsTest` verifies fitting, generation, rejection of incompatible
+mods, and the effect of installing or removing the exact carried mod.

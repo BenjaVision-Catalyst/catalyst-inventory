@@ -98,7 +98,7 @@ CGTGBrandGear >> pieceNamed: aLabel type: aTypeName [
 				excludingMajor: true;
 			yourself.
 	(#(mask chest backpack) includes: aTypeName)
-		ifTrue: [ piece addSocket: 'Gear Mod' interface: #gearModInterface ].
+		ifTrue: [ piece addSocket: CGTGGearMods socket ].
 	#(gearArmourRule gearArmourRegenerationRule gearCriticalHitChanceRule gearCriticalHitDamageRule gearExplosiveResistanceRule gearHazardProtectionRule gearHeadshotDamageRule gearHealthRule gearGadgetHasteRule gearStatusEffectsRule gearWeaponHandlingRule gearGadgetDamageBonusRule gearGadgetRepairBonusRule gearUtilityRule gearWeaponDamageBonusRule)
 		do: [ :rule | piece addGameplayRule: rule ].
 	^ piece

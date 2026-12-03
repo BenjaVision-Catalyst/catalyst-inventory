@@ -33,8 +33,20 @@ CGAttributeSlot class >> pool: anAttributePool maximums: attributeMaximums [
 
 	^ self
 		pool: anAttributePool
+		minimum: nil
+		maximums: attributeMaximums
+]
+
+{ #category : 'instance creation' }
+CGAttributeSlot class >> pool: anAttributePool minimum: aMinimum maximums: attributeMaximums [
+	^ self
+		pool: anAttributePool
 		rules: (attributeMaximums
-				collect: [ :entry | CGAttributeRollRule attribute: entry key maximum: entry value ])
+				collect: [ :entry | 
+					CGAttributeRollRule
+						attribute: entry key
+						minimum: aMinimum
+						maximum: entry value ])
 ]
 
 { #category : 'instance creation' }

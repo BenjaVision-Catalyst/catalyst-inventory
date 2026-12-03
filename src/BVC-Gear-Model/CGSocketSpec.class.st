@@ -7,11 +7,20 @@ Class {
 	#instVars : [
 		'label',
 		'interface',
-		'fixedMod'
+		'fixedMod',
+		'valueLimits'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
 }
+
+{ #category : 'instance creation' }
+CGSocketSpec class >> label: aLabel interface: anInterfaceName [
+	^ self
+		label: aLabel
+		interface: anInterfaceName
+		fixedMod: nil
+]
 
 { #category : 'instance creation' }
 CGSocketSpec class >> label: aLabel interface: anInterfaceName fixedMod: aModName [
@@ -42,4 +51,18 @@ CGSocketSpec >> interface [
 { #category : 'accessing' }
 CGSocketSpec >> label [
 	^ label
+]
+
+{ #category : 'value limits' }
+CGSocketSpec >> limit: anAttributeName minimum: aMinimum maximum: aMaximum [
+	valueLimits ifNil: [ valueLimits := OrderedCollection new ].
+	valueLimits
+		add: {anAttributeName.
+				aMinimum.
+				aMaximum}
+]
+
+{ #category : 'value limits' }
+CGSocketSpec >> valueLimits [
+	^ valueLimits ifNil: [ #() ] ifNotNil: [ valueLimits collect: #copy ]
 ]

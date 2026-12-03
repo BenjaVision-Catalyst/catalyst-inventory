@@ -36,12 +36,13 @@ CGItemSpec >> addGameplayRule: aRuleName [
 ]
 
 { #category : 'sockets' }
+CGItemSpec >> addSocket: aSocketSpec [
+	sockets add: aSocketSpec
+]
+
+{ #category : 'sockets' }
 CGItemSpec >> addSocket: aLabel interface: anInterfaceName [
-	sockets
-		add: (CGSocketSpec
-				label: aLabel
-				interface: anInterfaceName
-				fixedMod: nil)
+	self addSocket: (CGSocketSpec label: aLabel interface: anInterfaceName)
 ]
 
 { #category : 'tiers' }
