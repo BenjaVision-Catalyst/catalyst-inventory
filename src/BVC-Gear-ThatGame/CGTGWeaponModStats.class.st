@@ -116,6 +116,17 @@ CGTGWeaponModStats >> attachmentStabilityRule [
 		scope: CGStatScope equippedItem
 ]
 
+{ #category : 'gameplay rules' }
+CGTGWeaponModStats >> attachmentSwapSpeedRule [
+	<attributeModifierDefinition>
+	^ CGAttributeModifierSpec
+		from: #swapSpeed
+		to: #swapSpeed
+		operation: #flat
+		group: nil
+		scope: CGStatScope equippedItem
+]
+
 { #category : 'modifiers' }
 CGTGWeaponModStats >> attachmentWeaponHandlingRule [
 	<attributeModifierDefinition>
@@ -186,6 +197,15 @@ CGTGWeaponModStats >> stabilityStat [
 	<statRuleDefinition>
 	^ CGStatRuleSpec
 		attribute: #stability
+		groups: #()
+		caps: #()
+]
+
+{ #category : 'stat rules' }
+CGTGWeaponModStats >> swapSpeedStat [
+	<statRuleDefinition>
+	^ CGStatRuleSpec
+		attribute: #swapSpeed
 		groups: #()
 		caps: #()
 ]

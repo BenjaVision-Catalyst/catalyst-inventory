@@ -9,6 +9,36 @@ Class {
 }
 
 { #category : 'factory attachments' }
+CGTGExoticAssaultRifleMods >> agitatorFactoryMagazine [
+	<modDefinition>
+	^ (self factoryAttachmentOfType: #fixedMagazineType)
+		label: 'Agitator Factory Magazine';
+		addFixed: #magazineCapacity magnitude: 20;
+		addGameplayRule: #attachmentMagazineCapacityRule;
+		yourself
+]
+
+{ #category : 'factory attachments' }
+CGTGExoticAssaultRifleMods >> agitatorFactoryMuzzle [
+	<modDefinition>
+	^ (self factoryAttachmentOfType: #fixedMuzzleType)
+		label: 'Agitator Factory Muzzle';
+		addFixed: #swapSpeed magnitude: 0.5;
+		addGameplayRule: #attachmentSwapSpeedRule;
+		yourself
+]
+
+{ #category : 'factory attachments' }
+CGTGExoticAssaultRifleMods >> agitatorFactoryOptic [
+	<modDefinition>
+	^ (self factoryAttachmentOfType: #fixedOpticType)
+		label: 'Agitator Factory Optic';
+		addFixed: #criticalHitChance magnitude: 0.1;
+		addGameplayRule: #attachmentCriticalHitChanceRule;
+		yourself
+]
+
+{ #category : 'factory attachments' }
 CGTGExoticAssaultRifleMods >> caduceusFactoryMagazine [
 	<modDefinition>
 	^ (self factoryAttachmentOfType: #fixedMagazineType)
@@ -128,6 +158,46 @@ CGTGExoticAssaultRifleMods >> chameleonFactoryUnderbarrel [
 		yourself
 ]
 
+{ #category : 'factory attachments' }
+CGTGExoticAssaultRifleMods >> eagleBearerFactoryMagazine [
+	<modDefinition>
+	^ (self factoryAttachmentOfType: #fixedMagazineType)
+		label: 'Eagle Bearer Factory Magazine';
+		addFixed: #magazineCapacity magnitude: 30;
+		addGameplayRule: #attachmentMagazineCapacityRule;
+		yourself
+]
+
+{ #category : 'factory attachments' }
+CGTGExoticAssaultRifleMods >> eagleBearerFactoryMuzzle [
+	<modDefinition>
+	^ (self factoryAttachmentOfType: #fixedMuzzleType)
+		label: 'Eagle Bearer Factory Muzzle';
+		addFixed: #criticalHitDamage magnitude: 0.2;
+		addGameplayRule: #attachmentCriticalHitDamageRule;
+		yourself
+]
+
+{ #category : 'factory attachments' }
+CGTGExoticAssaultRifleMods >> eagleBearerFactoryOptic [
+	<modDefinition>
+	^ (self factoryAttachmentOfType: #fixedOpticType)
+		label: 'Eagle Bearer Factory Optic';
+		addFixed: #criticalHitChance magnitude: 0.15;
+		addGameplayRule: #attachmentCriticalHitChanceRule;
+		yourself
+]
+
+{ #category : 'factory attachments' }
+CGTGExoticAssaultRifleMods >> eagleBearerFactoryUnderbarrel [
+	<modDefinition>
+	^ (self factoryAttachmentOfType: #fixedUnderbarrelType)
+		label: 'Eagle Bearer Factory Underbarrel';
+		addFixed: #weaponHandling magnitude: 0.1;
+		addGameplayRule: #attachmentWeaponHandlingRule;
+		yourself
+]
+
 { #category : 'authoring' }
 CGTGExoticAssaultRifleMods >> factoryAttachmentOfType: aTypeName [
 	^ CGItemSpec new
@@ -174,5 +244,85 @@ CGTGExoticAssaultRifleMods >> stElmosEngineFactoryUnderbarrel [
 		label: 'St. Elmo''s Engine Factory Underbarrel';
 		addFixed: #weaponHandling magnitude: 0.1;
 		addGameplayRule: #attachmentWeaponHandlingRule;
+		yourself
+]
+
+{ #category : 'factory attachments' }
+CGTGExoticAssaultRifleMods >> stregaFactoryMagazine [
+	<modDefinition>
+	^ (self factoryAttachmentOfType: #fixedMagazineType)
+		label: 'Strega Factory Magazine';
+		addFixed: #magazineCapacity magnitude: 20;
+		addGameplayRule: #attachmentMagazineCapacityRule;
+		yourself
+]
+
+{ #category : 'factory attachments' }
+CGTGExoticAssaultRifleMods >> stregaFactoryMuzzle [
+	<modDefinition>
+	^ (self factoryAttachmentOfType: #fixedMuzzleType)
+		label: 'Strega Factory Muzzle';
+		addFixed: #criticalHitDamage magnitude: 0.05;
+		addGameplayRule: #attachmentCriticalHitDamageRule;
+		yourself
+]
+
+{ #category : 'factory attachments' }
+CGTGExoticAssaultRifleMods >> stregaFactoryOptic [
+	<modDefinition>
+	^ (self factoryAttachmentOfType: #fixedOpticType)
+		label: 'Strega Factory Optic';
+		addFixed: #criticalHitChance magnitude: 0.05;
+		addGameplayRule: #attachmentCriticalHitChanceRule;
+		yourself
+]
+
+{ #category : 'factory attachments' }
+CGTGExoticAssaultRifleMods >> stregaFactoryUnderbarrel [
+	<modDefinition>
+	^ (self factoryAttachmentOfType: #fixedUnderbarrelType)
+		label: 'Strega Factory Underbarrel';
+		addFixed: #weaponHandling magnitude: 0.1;
+		addGameplayRule: #attachmentWeaponHandlingRule;
+		yourself
+]
+
+{ #category : 'factory attachments' }
+CGTGExoticAssaultRifleMods >> theBighornFactoryMagazine [
+	<modDefinition>
+	^ (self factoryAttachmentOfType: #fixedMagazineType)
+		label: 'The Bighorn Factory Magazine';
+		addFixed: #reloadSpeed magnitude: 0.2;
+		addGameplayRule: #attachmentReloadSpeedRule;
+		yourself
+]
+
+{ #category : 'factory attachments' }
+CGTGExoticAssaultRifleMods >> theBighornFactoryMuzzle [
+	<modDefinition>
+	^ (self factoryAttachmentOfType: #fixedMuzzleType)
+		label: 'The Bighorn Factory Muzzle';
+		addFixed: #accuracy magnitude: 0.2;
+		addGameplayRule: #attachmentAccuracyRule;
+		yourself
+]
+
+{ #category : 'factory attachments' }
+CGTGExoticAssaultRifleMods >> theBighornFactoryOptic [
+	<modDefinition>
+	^ (self factoryAttachmentOfType: #fixedOpticType)
+		label: 'The Bighorn Factory Optic';
+		addFixed: #headshotDamage magnitude: 0.4;
+		addGameplayRule: #attachmentHeadshotDamageRule;
+		yourself
+]
+
+{ #category : 'factory attachments' }
+CGTGExoticAssaultRifleMods >> theBighornFactoryUnderbarrel [
+	<modDefinition>
+	^ (self factoryAttachmentOfType: #fixedUnderbarrelType)
+		label: 'The Bighorn Factory Underbarrel';
+		addFixed: #stability magnitude: 0.2;
+		addGameplayRule: #attachmentStabilityRule;
 		yourself
 ]

@@ -338,6 +338,14 @@ confirm combat exit with `#weaponLeftCombat`. St. Elmo's Engine returns
 `#loadShockAmmo` for a charged magazine load. Supply the actual hit
 damage and eligible ally recipients for Caduceus. Capacitor's weapon
 stat query takes the effective Gadget Tier on `CGWeaponStatContext`.
+Submit incoming damage for Tenacity through `CGIncomingDamageEvent`.
+Subtract the returned `#deferDamage` amount before settling the hit.
+Feed the encounter's confirmed server ticks through
+`receiveConfirmedTimeTickAt:` and settle any `#settleDeferredDamage`
+effects. For The Bighorn, confirm `#weaponScoped` and `#weaponUnscoped`
+when the scope changes and use `calculateStat:base:context:forShot:`
+to resolve the recorded shot's damage. Pass Strega the nearby enemies
+and their distances from the defeated target in `#nearbyEnemies`.
 
 `validationErrors` lists catalog issues, and `validate` raises with the
 complete list. ThatGame revalidates at publication before sealing the

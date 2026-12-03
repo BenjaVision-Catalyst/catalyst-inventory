@@ -1376,3 +1376,49 @@ critical damage for the wearer and each supplied ally. The catalog
 interprets the repair as armour points. The host supplies eligible
 recipients and owns their armour limits. The workbook gives no repair
 pool or range for this talent.
+
+## Remaining Exotic Assault Rifles
+
+| Definition | Weapons Named + Exotics | Weapons | Talent | Locked effects |
+| --- | --- | --- | --- | --- |
+| Eagle Bearer | C105, E104 and its exotic-mod note | C51 | Eagle Strike | 15% Critical Hit Chance, 30 magazine rounds, 20% Critical Hit Damage, 10% Weapon Handling |
+| The Bighorn | C109, E108 and its exotic-mod note | C12 | Big Game Hunter | 40% Headshot Damage, 20% Reload Speed, 20% Accuracy, 20% Stability |
+| Strega | C111, E110 and its exotic-mod note | C24 | Unnerve | 5% Critical Hit Chance, 20 magazine rounds, 5% Critical Hit Damage, 10% Weapon Handling |
+| Agitator | C114 and its exotic-mod note | C18 | Perturb | 10% Critical Hit Chance, 20 magazine rounds, 50% Swap Speed |
+
+Eagle Strike gains one percentage point of Accuracy per confirmed shot
+during uninterrupted fire, capped at 30%. The workbook gives the cap
+but leaves the ramp unspecified. A confirmed firing stop or swap away
+resets the bonus. A headshot defeat starts Tenacity for 15 seconds.
+The delay starts at 40%, grows by one point per body hit or five per
+headshot with Eagle Bearer, and caps at 80%.
+
+Tenacity has one active window per build. Incoming damage reports issue
+an immediate deferral, and expiry issues the amount payable from the
+accumulated damage. The window continues to settle if the weapon is
+unequipped. For the workbook's unspecified one- and two-defeat
+settlements, the catalog removes one third of deferred damage per
+confirmed defeat by the wearer, reaching full cancellation after
+three. Confirmed server ticks allow expiry to settle during idle time.
+
+The Bighorn requests semi-automatic fire on confirmed scoping and
+clears that override on unscoping. Its scoped shot damage factor is
+4.5. Headshot stacks grant 6% each and cap at 25. Decay removes 10
+stacks every four seconds after reaching cap. A headshot during decay
+starts a fresh four-second interval because the source leaves the
+length of that postponement unspecified.
+
+Strega tracks marks by target within its carried weapon's encounter
+state. Confirmed defeats add a mark to each supplied enemy within
+20 metres of the defeated target. Each added mark resets that target's
+ten-second expiry and increases the source weapon's amplifier by 15%.
+At five marks, additional defeats preserve the existing expiry.
+
+Agitator's one-half Threat multiplier applies to shots from another
+equipped weapon while Agitator is holstered. The priming timer starts
+on an observed swap away. A draw at or after ten seconds grants the
+documented bonuses until the earlier of the next swap away or twenty
+seconds. The workbook leaves initial holster time unspecified.
+
+All eight Exotic Assault Rifle detail rows now have definitions,
+fixed talents and the documented locked attachments.

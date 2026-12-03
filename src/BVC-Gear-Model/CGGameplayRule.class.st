@@ -60,6 +60,11 @@ CGGameplayRule >> nextStateAfter: anEvent state: previousState origin: anOrigin 
 	^ previousState
 ]
 
+{ #category : 'encounter state' }
+CGGameplayRule >> receivesEventsWhileUnequipped [
+	^ false
+]
+
 { #category : 'evaluation' }
 CGGameplayRule >> statContributionsFor: aContext in: aBuild origin: anOrigin [
 	^ #()

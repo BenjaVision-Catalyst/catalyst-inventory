@@ -16,7 +16,8 @@ Class {
 		'playerProgression',
 		'catalogRelease',
 		'ruleStates',
-		'deployedGadgets'
+		'deployedGadgets',
+		'retainedRuleOrigins'
 	],
 	#category : 'BVC-Gear-Runtime',
 	#package : 'BVC-Gear-Runtime'
@@ -505,7 +506,14 @@ CGGearSet >> gameplayOutcomesDescription [
 
 { #category : 'private - gameplay' }
 CGGearSet >> gameplayRulesFor: activations do: aBlock [
-	self equippedItems do: [ :item | self gameplayRulesOf: item do: aBlock ].
+	| equipped |
+	equipped := self equippedItems.
+	equipped do: [ :item | self gameplayRulesOf: item do: aBlock ].
+	retainedRuleOrigins
+		ifNotNil: [ retainedRuleOrigins
+				do: [ :entry | 
+					(equipped identityIncludes: entry key)
+						ifFalse: [ aBlock value: entry value value: entry key ] ] ].
 	activations do: [ :activation | self gameplayRulesIn: activation do: aBlock ]
 ]
 
@@ -676,6 +684,16 @@ CGGearSet >> receiveConfirmedEvent: anEvent [
 	^ outcome effects
 ]
 
+{ #category : 'gameplay' }
+CGGearSet >> receiveConfirmedTimeTickAt: aTime [
+	^ self
+		receiveConfirmedEvent: (CGGameplayEvent
+				confirmed: #encounterTick
+				source: nil
+				target: nil
+				at: aTime)
+]
+
 { #category : 'private - gameplay' }
 CGGearSet >> recordedGameplayOutcomes [
 	^ gameplayOutcomes ifNil: [ gameplayOutcomes := OrderedCollection new ]
@@ -727,6 +745,19 @@ CGGearSet >> retainConfiguredItems: someItems [
 		do: [ :slot | 
 			(self configuredItemAt: slot)
 				ifNotNil: [ :item | (retained includes: item) ifFalse: [ equipmentBySlot removeKey: slot ] ] ]
+]
+
+{ #category : 'private - gameplay' }
+CGGearSet >> retainRule: aRule origin: anOrigin whileState: aState [
+	| entry |
+	retainedRuleOrigins ifNil: [ retainedRuleOrigins := OrderedCollection new ].
+	entry := retainedRuleOrigins
+			detect: [ :each | each key == anOrigin and: [ each value == aRule ] ]
+			ifNone: [ nil ].
+	aState
+		ifNil: [ entry ifNotNil: [ retainedRuleOrigins remove: entry ].
+			^ self ].
+	entry ifNil: [ retainedRuleOrigins add: anOrigin -> aRule ]
 ]
 
 { #category : 'encounter state' }
@@ -838,6 +869,11 @@ CGGearSet >> statSourceItemOf: anOrigin [
 { #category : 'encounter state' }
 CGGearSet >> storeRuleState: aState for: aRule origin: anOrigin [
 	| owner key states |
+	aRule receivesEventsWhileUnequipped
+		ifTrue: [ self
+				retainRule: aRule
+				origin: anOrigin
+				whileState: aState ].
 	owner := aRule encounterStateOwnerIn: self origin: anOrigin.
 	key := aRule encounterStateKey.
 	aState

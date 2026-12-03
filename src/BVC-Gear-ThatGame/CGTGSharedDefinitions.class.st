@@ -412,6 +412,15 @@ CGTGSharedDefinitions >> technician [
 ]
 
 { #category : 'stat calculation' }
+CGTGSharedDefinitions >> threatStat [
+	<statRuleDefinition>
+	^ CGStatRuleSpec
+		attribute: #threat
+		groups: #()
+		caps: #()
+]
+
+{ #category : 'stat calculation' }
 CGTGSharedDefinitions >> totalWeaponDamageGroup [
 	<calculationGroupDefinition>
 	^ CGCalculationGroup new

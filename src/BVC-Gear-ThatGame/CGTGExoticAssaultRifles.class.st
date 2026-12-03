@@ -9,6 +9,30 @@ Class {
 }
 
 { #category : 'weapons' }
+CGTGExoticAssaultRifles >> agitator [
+	<itemDefinition>
+	^ (self exoticWeaponOfType: #assaultRifle)
+		label: 'Agitator';
+		comment: 'An Exotic rifle that reduces threat when holstered and gains offensive bonuses when drawn after a delay.';
+		addFixed: #weaponDamage magnitude: 49104;
+		addFixed: #rateOfFire magnitude: 850;
+		addFixed: #magazineCapacity magnitude: 30;
+		addFixed: #reloadTime magnitude: 2.4;
+		addFixed: #optimalRange magnitude: 31;
+		addTalent: #perturb;
+		addFactorySocket: 'Fixed Optic'
+			interface: #fixedOptic
+			mod: #agitatorFactoryOptic;
+		addFactorySocket: 'Fixed Magazine'
+			interface: #fixedMagazine
+			mod: #agitatorFactoryMagazine;
+		addFactorySocket: 'Fixed Muzzle'
+			interface: #fixedMuzzle
+			mod: #agitatorFactoryMuzzle;
+		yourself
+]
+
+{ #category : 'weapons' }
 CGTGExoticAssaultRifles >> caduceus [
 	<itemDefinition>
 	^ (self exoticWeaponOfType: #assaultRifle)
@@ -97,6 +121,33 @@ CGTGExoticAssaultRifles >> chameleon [
 ]
 
 { #category : 'weapons' }
+CGTGExoticAssaultRifles >> eagleBearer [
+	<itemDefinition>
+	^ (self exoticWeaponOfType: #assaultRifle)
+		label: 'Eagle Bearer';
+		comment: 'An Exotic rifle that improves accuracy during sustained fire and can defer incoming damage.';
+		addFixed: #weaponDamage magnitude: 47364.5;
+		addFixed: #rateOfFire magnitude: 850;
+		addFixed: #magazineCapacity magnitude: 30;
+		addFixed: #reloadTime magnitude: 2.13;
+		addFixed: #optimalRange magnitude: 26;
+		addTalent: #eagleStrike;
+		addFactorySocket: 'Fixed Optic'
+			interface: #fixedOptic
+			mod: #eagleBearerFactoryOptic;
+		addFactorySocket: 'Fixed Magazine'
+			interface: #fixedMagazine
+			mod: #eagleBearerFactoryMagazine;
+		addFactorySocket: 'Fixed Muzzle'
+			interface: #fixedMuzzle
+			mod: #eagleBearerFactoryMuzzle;
+		addFactorySocket: 'Fixed Underbarrel'
+			interface: #fixedUnderbarrel
+			mod: #eagleBearerFactoryUnderbarrel;
+		yourself
+]
+
+{ #category : 'weapons' }
 CGTGExoticAssaultRifles >> stElmosEngine [
 	<itemDefinition>
 	^ (self exoticWeaponOfType: #assaultRifle)
@@ -120,5 +171,59 @@ CGTGExoticAssaultRifles >> stElmosEngine [
 		addFactorySocket: 'Fixed Underbarrel'
 			interface: #fixedUnderbarrel
 			mod: #stElmosEngineFactoryUnderbarrel;
+		yourself
+]
+
+{ #category : 'weapons' }
+CGTGExoticAssaultRifles >> strega [
+	<itemDefinition>
+	^ (self exoticWeaponOfType: #assaultRifle)
+		label: 'Strega';
+		comment: 'An Exotic rifle that marks enemies near a defeated target.';
+		addFixed: #weaponDamage magnitude: 57646;
+		addFixed: #rateOfFire magnitude: 700;
+		addFixed: #magazineCapacity magnitude: 20;
+		addFixed: #reloadTime magnitude: 1.95;
+		addFixed: #optimalRange magnitude: 35;
+		addTalent: #unnerve;
+		addFactorySocket: 'Fixed Optic'
+			interface: #fixedOptic
+			mod: #stregaFactoryOptic;
+		addFactorySocket: 'Fixed Magazine'
+			interface: #fixedMagazine
+			mod: #stregaFactoryMagazine;
+		addFactorySocket: 'Fixed Muzzle'
+			interface: #fixedMuzzle
+			mod: #stregaFactoryMuzzle;
+		addFactorySocket: 'Fixed Underbarrel'
+			interface: #fixedUnderbarrel
+			mod: #stregaFactoryUnderbarrel;
+		yourself
+]
+
+{ #category : 'weapons' }
+CGTGExoticAssaultRifles >> theBighorn [
+	<itemDefinition>
+	^ (self exoticWeaponOfType: #assaultRifle)
+		label: 'The Bighorn';
+		comment: 'An Exotic rifle with a powerful scoped firing mode and stacking headshot damage.';
+		addFixed: #weaponDamage magnitude: 57218;
+		addFixed: #rateOfFire magnitude: 800;
+		addFixed: #magazineCapacity magnitude: 42;
+		addFixed: #reloadTime magnitude: 1.8;
+		addFixed: #optimalRange magnitude: 40;
+		addTalent: #bigGameHunter;
+		addFactorySocket: 'Fixed Optic'
+			interface: #fixedOptic
+			mod: #theBighornFactoryOptic;
+		addFactorySocket: 'Fixed Magazine'
+			interface: #fixedMagazine
+			mod: #theBighornFactoryMagazine;
+		addFactorySocket: 'Fixed Muzzle'
+			interface: #fixedMuzzle
+			mod: #theBighornFactoryMuzzle;
+		addFactorySocket: 'Fixed Underbarrel'
+			interface: #fixedUnderbarrel
+			mod: #theBighornFactoryUnderbarrel;
 		yourself
 ]

@@ -278,6 +278,15 @@ CGTGAttributes >> swapSpeed [
 ]
 
 { #category : 'attributes' }
+CGTGAttributes >> threat [
+	<attributeDefinition>
+	^ CGAttribute new
+		label: 'Threat';
+		unit: #points;
+		yourself
+]
+
+{ #category : 'attributes' }
 CGTGAttributes >> utility [
 	<attributeDefinition>
 	^ CGAttribute new

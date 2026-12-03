@@ -13,7 +13,8 @@ Class {
 		'targetStatuses',
 		'headshot',
 		'targetArmourAndHealthFraction',
-		'gadgetTier'
+		'gadgetTier',
+		'target'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
@@ -85,6 +86,16 @@ CGWeaponStatContext >> statusAffected: answer [
 	(#(nil true false) includes: answer)
 		ifFalse: [ self error: 'A target fact must be true, false or unknown' ].
 	statusAffected := answer
+]
+
+{ #category : 'accessing' }
+CGWeaponStatContext >> target [
+	^ target
+]
+
+{ #category : 'accessing' }
+CGWeaponStatContext >> target: aTarget [
+	target := aTarget
 ]
 
 { #category : 'target facts' }

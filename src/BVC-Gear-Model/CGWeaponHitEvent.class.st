@@ -41,8 +41,8 @@ CGWeaponHitEvent class >> confirmedFrom: aWeapon target: aTarget at: aTime facts
 CGWeaponHitEvent >> factAt: aName [
 	| value |
 	value := hitFacts ifNotNil: [ :facts | facts at: aName ifAbsent: [ nil ] ].
-	^ (aName == #allyDistances and: [ value notNil ])
-		ifTrue: [ self snapshotAllyDistances: value ]
+	^ ((self isDistanceListFact: aName) and: [ value notNil ])
+		ifTrue: [ self snapshotDistances: value ]
 		ifFalse: [ value ]
 ]
 
@@ -59,33 +59,38 @@ CGWeaponHitEvent >> initializeFacts: someFacts [
 			self validateFact: name value: value.
 			hitFacts
 				at: name
-				put: (name == #allyDistances
-						ifTrue: [ self snapshotAllyDistances: value ]
+				put: ((self isDistanceListFact: name)
+						ifTrue: [ self snapshotDistances: value ]
 						ifFalse: [ value ]) ].
 	^ self
 ]
 
 { #category : 'private - facts' }
-CGWeaponHitEvent >> snapshotAllyDistances: someDistances [
+CGWeaponHitEvent >> isDistanceListFact: aName [
+	^ #(allyDistances nearbyEnemies) includes: aName
+]
+
+{ #category : 'private - facts' }
+CGWeaponHitEvent >> snapshotDistances: someDistances [
 	^ someDistances asArray collect: [ :entry | entry key -> entry value ]
 ]
 
 { #category : 'validation' }
-CGWeaponHitEvent >> validateAllyDistances: someDistances [
+CGWeaponHitEvent >> validateDistances: someDistances [
 	| seen |
 	someDistances isSequenceable
-		ifFalse: [ self error: 'Expected an ordered list of ally distances' ].
+		ifFalse: [ self error: 'Expected an ordered list of actor distances' ].
 	seen := IdentitySet new.
 	someDistances
 		do: [ :entry | 
-			| ally distance |
-			ally := entry key.
+			| actor distance |
+			actor := entry key.
 			distance := entry value.
-			(ally isNil or: [ seen includes: ally ])
-				ifTrue: [ self error: 'Expected one distance per ally' ].
+			(actor isNil or: [ seen includes: actor ])
+				ifTrue: [ self error: 'Expected one distance per actor' ].
 			CGAttributeValue validateMagnitude: distance.
-			distance < 0 ifTrue: [ self error: 'Expected a nonnegative ally distance' ].
-			seen add: ally ]
+			distance < 0 ifTrue: [ self error: 'Expected a nonnegative actor distance' ].
+			seen add: actor ]
 ]
 
 { #category : 'validation' }
@@ -114,7 +119,7 @@ CGWeaponHitEvent >> validateFact: aName value: aValue [
 	aName == #attacker
 		ifTrue: [ aValue ifNil: [ self error: 'Expected the attacking actor' ].
 			^ self ].
-	aName == #allyDistances ifTrue: [ ^ self validateAllyDistances: aValue ].
+	(self isDistanceListFact: aName) ifTrue: [ ^ self validateDistances: aValue ].
 	((#(critical defeatedTarget targetArmored headshot targetStatusAffected)
 		includes: aName) and: [ #(true false) includes: aValue ])
 		ifFalse: [ self error: 'Invalid confirmed hit fact' ]

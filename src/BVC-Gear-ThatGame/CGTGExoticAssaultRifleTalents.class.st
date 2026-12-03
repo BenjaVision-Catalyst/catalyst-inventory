@@ -88,6 +88,28 @@ CGTGExoticAssaultRifleTalents >> adaptiveLegRule [
 				yourself ]
 ]
 
+{ #category : 'talents' }
+CGTGExoticAssaultRifleTalents >> bigGameHunter [
+	<talentDefinition>
+	^ CGTalentSpec new
+		label: 'Big Game Hunter';
+		comment: 'Scoped shots use semi-automatic fire and deal 4.5 times Weapon Damage. Headshots add 6% Headshot Damage per stack up to 25 stacks. At cap, 10 stacks decay every 4 seconds. A headshot delays the next decay.';
+		scope: 'Equipped weapon';
+		addGameplayRule: #bigGameHunterRule;
+		yourself
+]
+
+{ #category : 'gameplay rules' }
+CGTGExoticAssaultRifleTalents >> bigGameHunterRule [
+	<gameplayRuleSpec>
+	^ CGGameplayRuleSpec
+		references: #(weaponDamage headshotDamage)
+		build: [ :weaponDamage :headshotDamage | 
+			CGTGBigGameHunterRule new
+				damage: weaponDamage headshotDamage: headshotDamage;
+				yourself ]
+]
+
 { #category : 'gameplay rules' }
 CGTGExoticAssaultRifleTalents >> caduceusRule [
 	<gameplayRuleDefinition>
@@ -125,5 +147,95 @@ CGTGExoticAssaultRifleTalents >> capacitanceRule [
 			CGTGCapacitanceRule new
 				weaponDamage: weapon group: weaponGroup;
 				gadgetDamage: gadget group: gadgetGroup;
+				yourself ]
+]
+
+{ #category : 'gameplay rules' }
+CGTGExoticAssaultRifleTalents >> eagleAccuracyRule [
+	<gameplayRuleSpec>
+	^ CGGameplayRuleSpec
+		references: #(accuracy)
+		build: [ :accuracy | 
+			CGTGEagleStrikeRule
+				contributions: {CGStatContribution
+							flat: 0.01
+							to: accuracy
+							scope: CGStatScope equippedItem} ]
+]
+
+{ #category : 'talents' }
+CGTGExoticAssaultRifleTalents >> eagleStrike [
+	<talentDefinition>
+	^ CGTalentSpec new
+		label: 'Eagle Strike';
+		comment: 'Continuous fire adds Accuracy up to 30%. Headshot defeats grant Tenacity for 15 seconds. Body hits raise the amount of damage delayed by 1 percentage point and headshots raise it by 5, from 40% up to 80%. Each defeat during Tenacity removes one third of the deferred damage.';
+		scope: 'Equipped weapon';
+		addGameplayRule: #eagleAccuracyRule;
+		addGameplayRule: #tenacityRule;
+		yourself
+]
+
+{ #category : 'talents' }
+CGTGExoticAssaultRifleTalents >> perturb [
+	<talentDefinition>
+	^ CGTalentSpec new
+		label: 'Perturb';
+		comment: 'While holstered, this weapon reduces Threat from shooting by 50%. Drawing it after 10 seconds holstered grants 25% Rate of Fire, 30% Weapon Damage and double Threat for 20 seconds. Holstering ends those bonuses.';
+		scope: 'Equipped weapon';
+		addGameplayRule: #perturbRule;
+		yourself
+]
+
+{ #category : 'gameplay rules' }
+CGTGExoticAssaultRifleTalents >> perturbRule [
+	<gameplayRuleSpec>
+	^ CGGameplayRuleSpec
+		references: #(weaponDamage weaponDamageGroup rateOfFire weaponTalentGroup threat)
+		build: [ :damage :damageGroup :rate :rateGroup :threat | 
+			(CGTGPerturbRule
+				contributions: {CGStatContribution
+							groupBonus: 0.30
+							to: damage
+							group: damageGroup
+							scope: CGStatScope equippedItem.
+						CGStatContribution
+							groupBonus: 0.25
+							to: rate
+							group: rateGroup
+							scope: CGStatScope equippedItem.
+						CGStatContribution
+							amplifier: 2
+							to: threat
+							scope: CGStatScope equippedItem})
+				threat: threat;
+				yourself ]
+]
+
+{ #category : 'gameplay rules' }
+CGTGExoticAssaultRifleTalents >> tenacityRule [
+	<gameplayRuleDefinition>
+	^ CGTGTenacityRule new
+]
+
+{ #category : 'talents' }
+CGTGExoticAssaultRifleTalents >> unnerve [
+	<talentDefinition>
+	^ CGTalentSpec new
+		label: 'Unnerve';
+		comment: 'Defeats mark enemies within 20 metres of the defeated target. Marks last 10 seconds and stack up to 5 on each target. This weapon amplifies damage by 15% per mark.';
+		scope: 'Equipped weapon';
+		addGameplayRule: #unnerveRule;
+		yourself
+]
+
+{ #category : 'gameplay rules' }
+CGTGExoticAssaultRifleTalents >> unnerveRule [
+	<gameplayRuleSpec>
+	^ CGGameplayRuleSpec
+		references: #(weaponDamage)
+		build: [ :damage | 
+			CGTGUnnerveRule new
+				attribute: damage;
+				magnitude: 0.15;
 				yourself ]
 ]
