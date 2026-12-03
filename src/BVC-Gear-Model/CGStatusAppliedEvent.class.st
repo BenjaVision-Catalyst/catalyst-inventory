@@ -14,7 +14,8 @@ Class {
 		'alliedDistances',
 		'statusDuration',
 		'nearbyStatusEnemies',
-		'concussionGrenadeDamage'
+		'concussionGrenadeDamage',
+		'procObservation'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
@@ -122,6 +123,7 @@ CGStatusAppliedEvent >> confirmationTarget [
 
 { #category : 'facts' }
 CGStatusAppliedEvent >> factAt: aName [
+	aName == #procObservation ifTrue: [ ^ procObservation ].
 	aName == #status ifTrue: [ ^ status ].
 	aName == #concussionGrenadeDamage ifTrue: [ ^ concussionGrenadeDamage ].
 	aName == #wearer ifTrue: [ ^ wearer ].
@@ -160,18 +162,28 @@ CGStatusAppliedEvent >> initializeEnemy: isEnemy combatMode: aMode [
 ]
 
 { #category : 'initialization' }
+CGStatusAppliedEvent >> initializeProcObservation: anObservation [
+	procObservation := anObservation
+]
+
+{ #category : 'initialization' }
 CGStatusAppliedEvent >> initializeStatus: aStatus [
 	status := aStatus.
 	^ self
 ]
 
 { #category : 'initialization' }
-CGStatusAppliedEvent >> initializeStatusDuration: seconds nearbyEnemies: someDistances [
+CGStatusAppliedEvent >> initializeStatusDuration: seconds [
 	seconds
 		ifNotNil: [ CGAttributeValue validateMagnitude: seconds.
 			seconds <= 0
 				ifTrue: [ self error: 'Expected a positive confirmed status duration' ] ].
-	statusDuration := seconds.
+	statusDuration := seconds
+]
+
+{ #category : 'initialization' }
+CGStatusAppliedEvent >> initializeStatusDuration: seconds nearbyEnemies: someDistances [
+	self initializeStatusDuration: seconds.
 	nearbyStatusEnemies := CGNearbyEnemies validatedDistances: someDistances.
 	^ self
 ]
@@ -195,4 +207,14 @@ CGStatusAppliedEvent >> initializeWearer: anActor inCombat: aBoolean [
 	wearer := anActor.
 	inCombat := aBoolean.
 	^ self
+]
+
+{ #category : 'instance creation' }
+CGStatusAppliedEvent >> withConfirmedDuration: seconds [
+	^ self copy initializeStatusDuration: seconds
+]
+
+{ #category : 'instance creation' }
+CGStatusAppliedEvent >> withProcObservation: anObservation [
+	^ self copy initializeProcObservation: anObservation
 ]

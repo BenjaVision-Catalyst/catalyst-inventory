@@ -3057,3 +3057,32 @@ remaining duration. The legacy encounter multiplies the confirmed
 duration in its death snapshot. Symptom Aggravator uses the common
 Damage Dealt stat so it applies to weapon and gadget damage alike.
 [Ubisoft PvP balance tables, p. 9](https://canopy.ubisoft.com/AssetLink/6y3a4x17720a766i5au6t0ersea7lq66.pdf#page=8)
+
+### Ember Engine
+
+`Gearsets!B17:G17` defines one fixed Utility tier and one basic
+rollable minor on each of the five supported pieces. The mask,
+vest and backpack have gear mod sockets. Two pieces grant 8%
+Gadget Efficiency, three grant 30% Status Effects and four
+activate Spontaneous Combustion. Flashpoint and White Hot require
+the actual set chest and backpack.
+
+| Effect | PvE | PvP |
+| --- | --- | --- |
+| Chance of applying Burn | 40%, or 60% with Flashpoint | 6%, or 10% with Flashpoint |
+| Additional Burn Damage on a target initially affected by Burn | 25% | 10% |
+| White Hot extension to the Burn Damage debuff | 50% | 10% |
+
+The server supplies a confirmed proc sample, the credited actor
+and an optional secondary Burn duration. The proc compares that
+sample to the talent chance. If the caller omits the secondary
+duration, the host uses its normal duration for Burn. An initial
+Burn also applies a timed target debuff using its confirmed
+duration, even if the secondary proc does not activate. The
+source leaves overlapping debuffs unspecified. The newest Ember
+Engine debuff replaces the previous one on that target. A Burn
+created by Spontaneous Combustion keeps the original cause,
+which prevents it from triggering the same rule again. Pulse
+itself cannot trigger Spontaneous Combustion in PvP. An EMP or
+Confuse applied alongside it remains eligible.
+[Ubisoft TUY8S3.1 PvP balance tables, p. 6](https://canopy.ubisoft.com/AssetLink/1t5e63ru15mk53x7w64c351lcm7661kh.pdf#page=6)

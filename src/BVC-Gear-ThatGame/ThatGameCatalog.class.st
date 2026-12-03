@@ -50,6 +50,7 @@ ThatGameCatalog class >> definitionSources [
 		CGTGConcentratedCompany new.
 		CGTGCoreStrength new.
 		CGTGEclipseProtocol new.
+		CGTGEmberEngine new.
 		CGTGNamedKneepadTalents new.
 		CGTGNamedWearableStats new.
 		CGTGGearStats new.
