@@ -3660,3 +3660,33 @@ specialization progression migration.
 The 12 mods are included in the 1,032 catalog item definitions. Clean GT
 verification preserves the 43 gadget profiles and 270 tracks, finds no
 catalog validation errors and passes 518 Development tests.
+
+## Gadget Expertise
+
+Migrated all 43 per-level contributions in `Skill List!M15:M277`. Each
+gadget variant holds its Expertise behavior. Requirements use the existing
+level-100 progression and confirmed proficiency credit. All 12 gadget types
+use 10 host-confirmed proficiency units and all gadgets have a 30-level cap,
+from the legacy progression evidence. An award belongs to its catalog
+definition and benefits every carried copy of that variant.
+
+A rank adds 1% of the stat track's base magnitude to the selected tier's value.
+Active socket effects retain their separate calculation on the tier's value.
+This follows the additive damage rule in `Attribute Info!B70:C70` and the
+legacy Artificer calculation. The same base-relative treatment is applied
+to the other track-based bonuses where the workbook specifies a percentage
+without a calculation group. Unknown tier values stay unknown. Artificer
+Tech Efficiency uses Buff Amount, Booster Stim Efficiency uses Buff Amount,
+and Striker Shield Regeneration uses its Active Regeneration track, following
+the legacy mappings. The canonical track names are recorded by the author
+definitions. Restorer Hive uses the +1% at Skill List M117. The Skill Info
+R10 summary gives +1 second per level, which conflicts with the detailed row.
+
+Achilles Pulse uses its documented independent +1% per level damage multiplier
+only for hits the host confirms struck the marked zone. The server queries
+`CGGearSet>>markedHitMultiplierFor:hitMarkedZone:`; the normal stat query
+`gadgetStat:atTier:for:` applies all track-based bonuses.
+
+Clean GT verification covers 43 Expertise definitions and passes 522
+Development tests. The 43 unmodified gadget profiles, 270 tracks,
+12 specialization gadget mods and 174 base weapon definitions pass parity checks.

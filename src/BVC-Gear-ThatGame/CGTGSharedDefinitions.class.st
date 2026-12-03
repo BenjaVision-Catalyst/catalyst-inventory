@@ -41,10 +41,7 @@ CGTGSharedDefinitions >> burnResistanceStat [
 { #category : 'item types' }
 CGTGSharedDefinitions >> chemLauncher [
 	<itemTypeDefinition>
-	^ CGItemTypeSpec new
-		typeClass: CGGadgetType;
-		label: 'Chem Launcher';
-		yourself
+	^ self gadgetTypeNamed: 'Chem Launcher'
 ]
 
 { #category : 'item types' }
@@ -72,6 +69,7 @@ CGTGSharedDefinitions >> decoy [
 	^ CGItemTypeSpec new
 		typeClass: CGDecoyType;
 		label: 'Decoy';
+		configure: [ :type | type proficiencyTarget: 10 ];
 		yourself
 ]
 
@@ -86,19 +84,13 @@ CGTGSharedDefinitions >> demolitionist [
 { #category : 'item types' }
 CGTGSharedDefinitions >> drone [
 	<itemTypeDefinition>
-	^ CGItemTypeSpec new
-		typeClass: CGGadgetType;
-		label: 'Drone';
-		yourself
+	^ self gadgetTypeNamed: 'Drone'
 ]
 
 { #category : 'item types' }
 CGTGSharedDefinitions >> firefly [
 	<itemTypeDefinition>
-	^ CGItemTypeSpec new
-		typeClass: CGGadgetType;
-		label: 'Firefly';
-		yourself
+	^ self gadgetTypeNamed: 'Firefly'
 ]
 
 { #category : 'specializations' }
@@ -183,6 +175,15 @@ CGTGSharedDefinitions >> gadgetTierStat [
 					maximum: 6}
 ]
 
+{ #category : 'catalog building' }
+CGTGSharedDefinitions >> gadgetTypeNamed: aLabel [
+	^ CGItemTypeSpec new
+		typeClass: CGGadgetType;
+		label: aLabel;
+		configure: [ :type | type proficiencyTarget: 10 ];
+		yourself
+]
+
 { #category : 'item types' }
 CGTGSharedDefinitions >> gloves [
 	<itemTypeDefinition>
@@ -223,10 +224,7 @@ CGTGSharedDefinitions >> highMagnificationOpticMount [
 { #category : 'item types' }
 CGTGSharedDefinitions >> hive [
 	<itemTypeDefinition>
-	^ CGItemTypeSpec new
-		typeClass: CGGadgetType;
-		label: 'Hive';
-		yourself
+	^ self gadgetTypeNamed: 'Hive'
 ]
 
 { #category : 'socket interfaces' }
@@ -340,19 +338,13 @@ CGTGSharedDefinitions >> movementSpeedStat [
 { #category : 'item types' }
 CGTGSharedDefinitions >> pulse [
 	<itemTypeDefinition>
-	^ CGItemTypeSpec new
-		typeClass: CGGadgetType;
-		label: 'Pulse';
-		yourself
+	^ self gadgetTypeNamed: 'Pulse'
 ]
 
 { #category : 'item types' }
 CGTGSharedDefinitions >> seeker [
 	<itemTypeDefinition>
-	^ CGItemTypeSpec new
-		typeClass: CGGadgetType;
-		label: 'Seeker';
-		yourself
+	^ self gadgetTypeNamed: 'Seeker'
 ]
 
 { #category : 'specializations' }
@@ -369,6 +361,7 @@ CGTGSharedDefinitions >> shield [
 	^ CGItemTypeSpec new
 		typeClass: CGShieldType;
 		label: 'Shield';
+		configure: [ :type | type proficiencyTarget: 10 ];
 		yourself
 ]
 
@@ -391,19 +384,13 @@ CGTGSharedDefinitions >> shortUnderbarrelRail [
 { #category : 'item types' }
 CGTGSharedDefinitions >> smartCover [
 	<itemTypeDefinition>
-	^ CGItemTypeSpec new
-		typeClass: CGGadgetType;
-		label: 'Smart Cover';
-		yourself
+	^ self gadgetTypeNamed: 'Smart Cover'
 ]
 
 { #category : 'item types' }
 CGTGSharedDefinitions >> stickyBomb [
 	<itemTypeDefinition>
-	^ CGItemTypeSpec new
-		typeClass: CGGadgetType;
-		label: 'Sticky Bomb';
-		yourself
+	^ self gadgetTypeNamed: 'Sticky Bomb'
 ]
 
 { #category : 'specializations' }
@@ -442,10 +429,7 @@ CGTGSharedDefinitions >> totalWeaponDamageGroup [
 { #category : 'item types' }
 CGTGSharedDefinitions >> trap [
 	<itemTypeDefinition>
-	^ CGItemTypeSpec new
-		typeClass: CGGadgetType;
-		label: 'Trap';
-		yourself
+	^ self gadgetTypeNamed: 'Trap'
 ]
 
 { #category : 'socket interfaces' }
@@ -459,10 +443,7 @@ CGTGSharedDefinitions >> tubularMagazine [
 { #category : 'item types' }
 CGTGSharedDefinitions >> turret [
 	<itemTypeDefinition>
-	^ CGItemTypeSpec new
-		typeClass: CGGadgetType;
-		label: 'Turret';
-		yourself
+	^ self gadgetTypeNamed: 'Turret'
 ]
 
 { #category : 'stat calculation' }

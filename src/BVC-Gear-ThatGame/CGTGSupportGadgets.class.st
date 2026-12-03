@@ -84,6 +84,7 @@ CGTGSupportGadgets >> hiveArtificer [
 				accepting: #liquidCooling
 				attribute: #gadgetDurationBonus
 				maximum: 0.10);
+		expertiseBonus: 0.01 on: 'Buff Amount';
 		yourself
 ]
 
@@ -148,6 +149,7 @@ CGTGSupportGadgets >> hiveBooster [
 					base: nil
 					tiers: (self relativeTiers: #(0.05 0.1 0.15 0.2 0.25 0.3 0.8))})
 		comment: 'Deploys a recharge-based set of small devices.';
+		expertiseBonus: 0.01 on: 'Buff Amount';
 		yourself
 ]
 
@@ -206,6 +208,7 @@ CGTGSupportGadgets >> hiveRestorer [
 					base: nil
 					tiers: (self relativeTiers: #(0.1 0.2 0.3 0.4 0.5 0.6 0.8))})
 		comment: 'Deploys a recharge-based set of small devices.';
+		expertiseBonus: 0.01 on: 'Duration';
 		yourself
 ]
 
@@ -265,6 +268,7 @@ CGTGSupportGadgets >> hiveReviver [
 					base: nil
 					tiers: (self relativeTiers: #(0.05 0.1 0.15 0.2 0.25 0.3 0.8))})
 		comment: 'Deploys a recharge-based set of small devices.';
+		expertiseBonus: 0.01 on: 'Range';
 		yourself
 ]
 
@@ -338,6 +342,7 @@ CGTGSupportGadgets >> hiveStinger [
 					base: nil
 					tiers: (self relativeTiers: #(0.05 0.1 0.15 0.2 0.25 0.3 0.8))})
 		comment: 'Deploys a recharge-based set of small devices.';
+		expertiseBonus: 0.01 on: 'Damage';
 		yourself
 ]
 
@@ -403,6 +408,7 @@ CGTGSupportGadgets >> smartCoverFortified [
 					base: 663623
 					tiers: (self relativeTiers: #(0.7 1.4 2.1 2.8 3.5 4.2 4.2))})
 		comment: 'Creates a support area for the wearer and nearby allies.';
+		expertiseBonus: 0.01 on: 'Bonus Armor';
 		yourself
 ]
 
@@ -457,5 +463,6 @@ CGTGSupportGadgets >> smartCoverPrecision [
 					base: 663623
 					tiers: (self relativeTiers: #(0.7 1.4 2.1 2.8 3.5 4.2 4.2))})
 		comment: 'Creates a support area for the wearer and nearby allies.';
+		expertiseBonus: 0.01 on: 'Duration';
 		yourself
 ]

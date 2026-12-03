@@ -53,6 +53,7 @@ CGTGMobileGadgets >> droneBombardier [
 					base: 152301
 					tiers: self unchangedTiers})
 		comment: 'Deploys an airborne gadget with a variant-specific role.';
+		expertiseBonus: 0.01 on: 'Explosion Damage';
 		yourself
 ]
 
@@ -96,6 +97,7 @@ CGTGMobileGadgets >> droneDefender [
 					base: 0.1
 					tiers: self unchangedTiers})
 		comment: 'Deploys an airborne gadget with a variant-specific role.';
+		expertiseBonus: 0.01 on: 'Damage Reduction';
 		yourself
 ]
 
@@ -133,6 +135,7 @@ CGTGMobileGadgets >> droneFixer [
 					base: 8958
 					tiers: self unchangedTiers})
 		comment: 'Deploys an airborne gadget with a variant-specific role.';
+		expertiseBonus: 0.01 on: 'Duration';
 		yourself
 ]
 
@@ -170,6 +173,7 @@ CGTGMobileGadgets >> droneStriker [
 					base: 3318
 					tiers: self unchangedTiers})
 		comment: 'Deploys an airborne gadget with a variant-specific role.';
+		expertiseBonus: 0.01 on: 'Damage';
 		yourself
 ]
 
@@ -213,6 +217,7 @@ CGTGMobileGadgets >> droneTactician [
 				accepting: #carbonFiberFrame
 				attribute: #gadgetRangeBonus
 				maximum: 0.20);
+		expertiseBonus: 0.01 on: 'Scan Range';
 		yourself
 ]
 
@@ -255,6 +260,7 @@ CGTGMobileGadgets >> fireflyBlinder [
 					base: 2
 					tiers: self unchangedTiers})
 		comment: 'Sends a compact device toward marked targets.';
+		expertiseBonus: 0.01 on: 'Blind Duration';
 		yourself
 ]
 
@@ -292,6 +298,7 @@ CGTGMobileGadgets >> fireflyBurster [
 					base: 663623
 					tiers: (self relativeTiers: #(0.15 0.3 0.45 0.6 0.75 0.9 1.375))})
 		comment: 'Sends a compact device toward marked targets.';
+		expertiseBonus: 0.01 on: 'Damage';
 		yourself
 ]
 
@@ -334,6 +341,7 @@ CGTGMobileGadgets >> fireflyDemolisher [
 					base: 3318112
 					tiers: self unchangedTiers})
 		comment: 'Sends a compact device toward marked targets.';
+		expertiseBonus: 0.01 on: 'Damage';
 		yourself
 ]
 
@@ -386,6 +394,7 @@ CGTGMobileGadgets >> seekerAirburst [
 					base: 6
 					tiers: self unchangedTiers})
 		comment: 'Deploys a mobile device that searches for eligible targets.';
+		expertiseBonus: 0.01 on: 'Damage';
 		yourself
 ]
 
@@ -428,6 +437,7 @@ CGTGMobileGadgets >> seekerCluster [
 					base: 131397
 					tiers: self unchangedTiers})
 		comment: 'Deploys a mobile device that searches for eligible targets.';
+		expertiseBonus: 0.01 on: 'Damage';
 		yourself
 ]
 
@@ -480,6 +490,7 @@ CGTGMobileGadgets >> seekerExplosive [
 					base: 7465
 					tiers: self unchangedTiers})
 		comment: 'Deploys a mobile device that searches for eligible targets.';
+		expertiseBonus: 0.01 on: 'Damage';
 		yourself
 ]
 
@@ -538,5 +549,6 @@ CGTGMobileGadgets >> seekerMender [
 				accepting: #larreaTridentataInfusion
 				attribute: #gadgetRepairBonus
 				maximum: 0.15);
+		expertiseBonus: 0.01 on: 'Healing';
 		yourself
 ]

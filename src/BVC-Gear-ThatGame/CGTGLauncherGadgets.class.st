@@ -62,6 +62,7 @@ CGTGLauncherGadgets >> chemLauncherFirestarter [
 					base: 12741
 					tiers: self unchangedTiers})
 		comment: 'Launches charges with a variant-specific field effect.';
+		expertiseBonus: 0.01 on: 'Damage';
 		yourself
 ]
 
@@ -104,6 +105,7 @@ CGTGLauncherGadgets >> chemLauncherOxidizer [
 					base: 18581
 					tiers: self unchangedTiers})
 		comment: 'Launches charges with a variant-specific field effect.';
+		expertiseBonus: 0.01 on: 'Cloud Damage';
 		yourself
 ]
 
@@ -162,6 +164,7 @@ CGTGLauncherGadgets >> chemLauncherReinforcer [
 					base: 19908
 					tiers: self unspecifiedTiers})
 		comment: 'Launches charges with a variant-specific field effect.';
+		expertiseBonus: 0.01 on: 'Cloud Duration';
 		yourself
 ]
 
@@ -204,6 +207,7 @@ CGTGLauncherGadgets >> chemLauncherRiotFoam [
 					base: 2
 					tiers: self unchangedTiers})
 		comment: 'Launches charges with a variant-specific field effect.';
+		expertiseBonus: 0.01 on: 'Foam Health';
 		yourself
 ]
 
@@ -252,6 +256,7 @@ CGTGLauncherGadgets >> stickyBombBurn [
 					base: 218995
 					tiers: self unchangedTiers})
 		comment: 'Launches a sticky device with a variant-specific effect.';
+		expertiseBonus: 0.01 on: 'Burn damage';
 		yourself
 ]
 
@@ -284,6 +289,7 @@ CGTGLauncherGadgets >> stickyBombEmp [
 					base: 4
 					tiers: (self relativeTiers: #(0.1 0.2 0.3 0.4 0.5 0.6 1.5))})
 		comment: 'Launches a sticky device with a variant-specific effect.';
+		expertiseBonus: 0.01 on: 'EMP / Blast Radius';
 		yourself
 ]
 
@@ -327,5 +333,6 @@ CGTGLauncherGadgets >> stickyBombExplosive [
 					base: 291993
 					tiers: self unchangedTiers})
 		comment: 'Launches a sticky device with a variant-specific effect.';
+		expertiseBonus: 0.01 on: 'Damage';
 		yourself
 ]

@@ -43,6 +43,7 @@ CGTGSurveillanceGadgets >> decoyHolographicDistraction [
 					base: 1
 					tiers: (self relativeTiers: #(0.15 0.3 0.45 0.6 0.75 0.9 2.5))})
 		comment: 'Draws enemy attention to a projected distraction.';
+		expertiseBonus: 0.01 on: 'Threat';
 		yourself
 ]
 
@@ -87,6 +88,7 @@ CGTGSurveillanceGadgets >> pulseAchilles [
 							#(haste 0.6).
 							#(haste 1)}})
 		comment: 'Scans or disrupts targets using the selected Pulse variant.';
+		markedHitExpertiseBonus: 0.01;
 		yourself
 ]
 
@@ -147,6 +149,7 @@ CGTGSurveillanceGadgets >> pulseBanshee [
 				accepting: #directionalTransmitter
 				attribute: #gadgetRangeBonus
 				maximum: 0.15);
+		expertiseBonus: 0.01 on: 'Disorient Duration';
 		yourself
 ]
 
@@ -179,6 +182,7 @@ CGTGSurveillanceGadgets >> pulseJammerEmp [
 					base: 2
 					tiers: self unchangedTiers})
 		comment: 'Scans or disrupts targets using the selected Pulse variant.';
+		expertiseBonus: 0.01 on: 'Radius';
 		yourself
 ]
 
@@ -206,6 +210,7 @@ CGTGSurveillanceGadgets >> pulseRemote [
 					base: 15
 					tiers: (self relativeTiers: #(0.15 0.3 0.45 0.6 0.75 0.9 1.2))})
 		comment: 'Scans or disrupts targets using the selected Pulse variant.';
+		expertiseBonus: 0.01 on: 'Effect Radius';
 		yourself
 ]
 
@@ -238,5 +243,6 @@ CGTGSurveillanceGadgets >> pulseScanner [
 					base: 120
 					tiers: self unchangedTiers})
 		comment: 'Scans or disrupts targets using the selected Pulse variant.';
+		expertiseBonus: 0.01 on: 'Duration';
 		yourself
 ]

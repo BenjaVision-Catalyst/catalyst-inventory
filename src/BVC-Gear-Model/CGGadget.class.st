@@ -8,7 +8,8 @@ Class {
 		'cooldownDuration',
 		'variantLabel',
 		'statTracks',
-		'cooldownTrack'
+		'cooldownTrack',
+		'expertise'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
@@ -22,6 +23,7 @@ CGGadget class >> itemTypeClass [
 { #category : 'publishing' }
 CGGadget >> catalogDependencies [
 	^ super catalogDependencies , self statTracks
+		, (expertise ifNil: [ #() ] ifNotNil: [ {expertise} ])
 ]
 
 { #category : 'catalog validation' }
@@ -64,6 +66,17 @@ CGGadget >> cooldownDurationDescription [
 		yourself
 ]
 
+{ #category : 'accessing' }
+CGGadget >> expertise [
+	^ expertise
+]
+
+{ #category : 'accessing' }
+CGGadget >> expertise: anExpertiseRule [
+	self requireCatalogDraft.
+	expertise := anExpertiseRule
+]
+
 { #category : 'testing' }
 CGGadget >> isGadget [
 	^ true
@@ -71,12 +84,23 @@ CGGadget >> isGadget [
 
 { #category : 'gadget stats' }
 CGGadget >> magnitudeOf: aTrack atTier: aTier withFittings: someFittings [
+	^ self
+		magnitudeOf: aTrack
+		atTier: aTier
+		withFittings: someFittings
+		expertiseLevel: 0
+]
+
+{ #category : 'gadget stats' }
+CGGadget >> magnitudeOf: aTrack atTier: aTier withFittings: someFittings expertiseLevel: aLevel [
 	| base bonus |
 	(self statTracks identityIncludes: aTrack)
 		ifFalse: [ self error: 'The stat track does not belong to this gadget' ].
 	base := aTrack magnitudeAtTier: aTier.
 	base ifNil: [ ^ nil ].
-	bonus := 0.
+	bonus := expertise
+			ifNil: [ 0 ]
+			ifNotNil: [ expertise statBonusFor: aTrack atLevel: aLevel ].
 	someFittings
 		do: [ :fitting | 
 			fitting modDefinition gameplayRules
@@ -87,6 +111,13 @@ CGGadget >> magnitudeOf: aTrack atTier: aTier withFittings: someFittings [
 									base: base
 									fitting: fitting) ] ].
 	^ base + bonus
+]
+
+{ #category : 'gadget stats' }
+CGGadget >> markedHitMultiplierAtLevel: aLevel whenMarked: aBoolean [
+	^ expertise
+		ifNil: [ 1 ]
+		ifNotNil: [ expertise markedHitMultiplierAtLevel: aLevel whenMarked: aBoolean ]
 ]
 
 { #category : 'testing' }

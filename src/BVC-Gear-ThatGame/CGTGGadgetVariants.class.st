@@ -28,15 +28,16 @@ CGTGGadgetVariants >> gadgetModSocketNamed: aLabel accepting: aModName attribute
 
 { #category : 'gadget authoring' }
 CGTGGadgetVariants >> gadgetNamed: aName variant: aVariant type: aType cooldown: cooldownName tracks: someTracks [
-	^ CGItemSpec new
+	^ CGGadgetSpec new
 		itemClass: CGGadget;
 		type: aType;
 		label: aName;
 		configure: [ :gadget | 
 			gadget
+				maximumExpertiseLevel: 30;
 				variantLabel: aVariant
-				tracks: someTracks
-				cooldown: (someTracks detect: [ :track | track label = cooldownName ]) ];
+					tracks: someTracks
+					cooldown: (someTracks detect: [ :track | track label = cooldownName ]) ];
 		yourself
 ]
 

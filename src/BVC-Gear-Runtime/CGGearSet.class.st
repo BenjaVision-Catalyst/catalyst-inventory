@@ -846,6 +846,7 @@ CGGearSet >> gadgetStat: aTrack atTier: aTier for: anItem [
 		magnitudeOf: aTrack
 		atTier: aTier
 		withFittings: activeFittings
+		expertiseLevel: (self expertiseLevelFor: anItem)
 ]
 
 { #category : 'gameplay' }
@@ -1065,6 +1066,14 @@ CGGearSet >> isGadgetReady: anItem [
 	| remaining |
 	remaining := self gadgetCooldownRemainingFor: anItem.
 	^ remaining notNil and: [ remaining = 0 ]
+]
+
+{ #category : 'gadget stats' }
+CGGearSet >> markedHitMultiplierFor: anItem hitMarkedZone: aBoolean [
+	(self includesEquippedGadget: anItem) ifFalse: [ ^ 1 ].
+	^ anItem item
+		markedHitMultiplierAtLevel: (self expertiseLevelFor: anItem)
+		whenMarked: aBoolean
 ]
 
 { #category : 'private - gadgets' }

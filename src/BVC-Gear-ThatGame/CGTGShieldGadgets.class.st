@@ -42,6 +42,7 @@ CGTGShieldGadgets >> shieldBulwark [
 					base: 8
 					tiers: self unchangedTiers})
 		comment: 'Deploys a carried shield to protect the wearer.';
+		expertiseBonus: 0.01 on: 'Active / Regeneration';
 		yourself
 ]
 
@@ -79,6 +80,7 @@ CGTGShieldGadgets >> shieldCrusader [
 					base: 8
 					tiers: self unchangedTiers})
 		comment: 'Deploys a carried shield to protect the wearer.';
+		expertiseBonus: 0.01 on: 'Active  / Regeneration';
 		yourself
 ]
 
@@ -121,6 +123,7 @@ CGTGShieldGadgets >> shieldDeflector [
 					base: 8
 					tiers: self unchangedTiers})
 		comment: 'Deploys a carried shield to protect the wearer.';
+		expertiseBonus: 0.01 on: 'Active / Regeneration';
 		yourself
 ]
 
@@ -190,5 +193,6 @@ CGTGShieldGadgets >> shieldStriker [
 				accepting: #macromolecularCoverings
 				attribute: #gadgetActiveRegenerationBonus
 				maximum: 0.08);
+		expertiseBonus: 0.01 on: 'Active / Regeneration';
 		yourself
 ]

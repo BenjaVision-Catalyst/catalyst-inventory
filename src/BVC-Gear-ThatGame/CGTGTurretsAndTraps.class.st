@@ -47,6 +47,7 @@ CGTGTurretsAndTraps >> trapHealing [
 					base: 82952
 					tiers: self unchangedTiers})
 		comment: 'Deploys a field of devices that react when actors enter it.';
+		expertiseBonus: 0.01 on: 'Repair';
 		yourself
 ]
 
@@ -89,6 +90,7 @@ CGTGTurretsAndTraps >> trapShock [
 					base: 1.5
 					tiers: self unchangedTiers})
 		comment: 'Deploys a field of devices that react when actors enter it.';
+		expertiseBonus: 0.01 on: 'Shock Duration';
 		yourself
 ]
 
@@ -131,6 +133,7 @@ CGTGTurretsAndTraps >> trapShrapnel [
 					base: 6636
 					tiers: self unchangedTiers})
 		comment: 'Deploys a field of devices that react when actors enter it.';
+		expertiseBonus: 0.01 on: 'Damage';
 		yourself
 ]
 
@@ -204,6 +207,7 @@ CGTGTurretsAndTraps >> turretArtillery [
 				accepting: #shdCpuV2
 				attribute: #gadgetDamageBonus
 				maximum: 0.10);
+		expertiseBonus: 0.01 on: 'Damage';
 		yourself
 ]
 
@@ -241,6 +245,7 @@ CGTGTurretsAndTraps >> turretAssault [
 					base: 6636
 					tiers: self unchangedTiers})
 		comment: 'Deploys a turret with a variant-specific firing behavior.';
+		expertiseBonus: 0.01 on: 'Damage';
 		yourself
 ]
 
@@ -303,6 +308,7 @@ CGTGTurretsAndTraps >> turretIncinerator [
 					base: nil
 					tiers: (self relativeTiers: #(0.05 0.1 0.15 0.2 0.25 0.3 2))})
 		comment: 'Deploys a turret with a variant-specific firing behavior.';
+		expertiseBonus: 0.01 on: 'Damage';
 		yourself
 ]
 
@@ -356,5 +362,6 @@ CGTGTurretsAndTraps >> turretSniper [
 							#unchanged.
 							#(relative 1)}})
 		comment: 'Deploys a turret with a variant-specific firing behavior.';
+		expertiseBonus: 0.01 on: 'Damage';
 		yourself
 ]
