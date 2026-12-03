@@ -203,6 +203,16 @@ CGTGMobileGadgets >> droneTactician [
 					tiers: (self flatTiers: #(5 10 15 20 25 30 40))})
 		comment: 'Deploys an airborne gadget with a variant-specific role.';
 		requiredSpecialization: #sharpshooter;
+		addSocket: (self
+				gadgetModSocketNamed: 'Duration'
+				accepting: #grapheneBattery
+				attribute: #gadgetDurationBonus
+				maximum: 0.15);
+		addSocket: (self
+				gadgetModSocketNamed: 'Scan Range'
+				accepting: #carbonFiberFrame
+				attribute: #gadgetRangeBonus
+				maximum: 0.20);
 		yourself
 ]
 
@@ -518,5 +528,15 @@ CGTGMobileGadgets >> seekerMender [
 					tiers: self unchangedTiers})
 		comment: 'Deploys a mobile device that searches for eligible targets.';
 		requiredSpecialization: #survivalist;
+		addSocket: (self
+				gadgetModSocketNamed: 'Health'
+				accepting: #magneticDisc
+				attribute: #gadgetHealthBonus
+				maximum: 0.15);
+		addSocket: (self
+				gadgetModSocketNamed: 'Healing'
+				accepting: #larreaTridentataInfusion
+				attribute: #gadgetRepairBonus
+				maximum: 0.15);
 		yourself
 ]

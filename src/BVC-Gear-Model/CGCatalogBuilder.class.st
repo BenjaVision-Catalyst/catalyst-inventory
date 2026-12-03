@@ -235,7 +235,7 @@ CGCatalogBuilder >> buildSocket: aSpec [
 					maximum: bounds third ].
 	^ (CGItemSocket
 		interface: interface
-		allowedMods: nil
+		allowedMods: (aSpec allowedMods ifNotNil: [ :names | self resolveAll: names ])
 		valueLimits: limits
 		fixedMod: mod)
 		label: aSpec label;

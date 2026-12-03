@@ -194,6 +194,16 @@ CGTGTurretsAndTraps >> turretArtillery [
 					tiers: self unchangedTiers})
 		comment: 'Deploys a turret with a variant-specific firing behavior.';
 		requiredSpecialization: #demolitionist;
+		addSocket: (self
+				gadgetModSocketNamed: 'Ammunition'
+				accepting: #cycloneMagazine
+				attribute: #gadgetAmmoBonus
+				maximum: 1);
+		addSocket: (self
+				gadgetModSocketNamed: 'Damage'
+				accepting: #shdCpuV2
+				attribute: #gadgetDamageBonus
+				maximum: 0.10);
 		yourself
 ]
 

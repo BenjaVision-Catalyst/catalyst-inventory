@@ -25,6 +25,7 @@ ThatGameCatalog class >> definitionSources [
 		CGTGMobileGadgets new.
 		CGTGShieldGadgets new.
 		CGTGGadgetPools new.
+		CGTGSpecializationGadgetMods new.
 		CGTGDeploymentTalents new.
 		CGTGBackpackTalents new.
 		CGTGBackpackDamageTalents new.

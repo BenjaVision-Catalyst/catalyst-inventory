@@ -69,6 +69,26 @@ CGGadget >> isGadget [
 	^ true
 ]
 
+{ #category : 'gadget stats' }
+CGGadget >> magnitudeOf: aTrack atTier: aTier withFittings: someFittings [
+	| base bonus |
+	(self statTracks identityIncludes: aTrack)
+		ifFalse: [ self error: 'The stat track does not belong to this gadget' ].
+	base := aTrack magnitudeAtTier: aTier.
+	base ifNil: [ ^ nil ].
+	bonus := 0.
+	someFittings
+		do: [ :fitting | 
+			fitting modDefinition gameplayRules
+				do: [ :rule | 
+					bonus := bonus
+							+ (rule
+									gadgetStatBonusFor: aTrack
+									base: base
+									fitting: fitting) ] ].
+	^ base + bonus
+]
+
 { #category : 'testing' }
 CGGadget >> mustUnequipWithSpecialization: aSpecialization [
 	^ (self isAvailableWithSpecialization: aSpecialization) not

@@ -137,6 +137,16 @@ CGTGSurveillanceGadgets >> pulseBanshee [
 							'+150% Cone Size'}})
 		comment: 'Scans or disrupts targets using the selected Pulse variant.';
 		requiredSpecialization: #gunner;
+		addSocket: (self
+				gadgetModSocketNamed: 'Disorient Duration'
+				accepting: #microwaveAmplifier
+				attribute: #gadgetDurationBonus
+				maximum: 0.15);
+		addSocket: (self
+				gadgetModSocketNamed: 'Radius'
+				accepting: #directionalTransmitter
+				attribute: #gadgetRangeBonus
+				maximum: 0.15);
 		yourself
 ]
 

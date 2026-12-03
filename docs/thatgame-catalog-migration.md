@@ -3622,3 +3622,41 @@ The runtime starts its 60-second ammunition interval when the four-piece bonus f
 The workbook defines the six names and their specialization associations. It omits base damage, reload speed, ammunition capacity, attribute distributions, talents and sockets for these weapons. Each weapon uses the host's base stat inputs, with no authored rolls or mod sockets. The Signature equipment slot is restricted to signature weapons. The active specialization and carried instance are resolved by direct references.
 
 The clean GT model check compares all 28 classified rows to the catalog and checks 359 talent comments. The fresh Development baseline passes 515 tests. The 174 base weapon fixture remains unchanged. The catalog has 1,020 item definitions and no validation errors.
+
+## Specialization gadget mods
+
+Migrated the 12 gadget mods in the Skill & Skill Mods sections of
+`Specializations`. The `Skill List`, `Skill Info` and `Skill Info Old` tabs
+contain gadget profiles and expertise data. The separate `Weapon Mods` tab
+contains weapon attachments. No additional general gadget mod definitions
+were found in the workbook.
+
+| Gadget | Fixed mods | Workbook |
+| --- | --- | --- |
+| Tactician Drone | Graphene Battery +15% duration, Carbon Fiber Frame +20% scan range | `Specializations!G13:H14` |
+| Mender Seeker | Magnetic Disc +15% health, Larrea tridentata Infusion +15% healing | `Specializations!K13:L14` |
+| Artificer Hive | Upgraded Sensor Package +10% range, Liquid Cooling +10% duration | `Specializations!G33:H34` |
+| Banshee Pulse | Microwave Amplifier +15% disorient duration, Directional Transmitter +15% radius | `Specializations!K32:L33` |
+| Artillery Turret | Cyclone Magazine +1 mortar round, SHD CPU V.2 +10% damage | `Specializations!G52:H53` |
+| Striker Shield | Shock Hardened Frame +8% health, Macromolecular Coverings +8% active regeneration | `Specializations!K52:L53` |
+
+The numerical rows for Carbon Fiber Frame, Magnetic Disc and Liquid Cooling
+specify Scan Range, positive Health and Duration. Those values take precedence
+over the conflicting descriptions of cooldown, reduced health and recovery.
+Catalog labels drop the workbook's generic “(Upgrade)” suffix. The workbook
+identifies the device and unlock sequence without specifying physical socket
+names. Each eligible variant gets two function-labeled sockets. Each socket
+references its allowed mod directly and enforces its documented magnitude as
+the socket maximum. The mods are carried fittings with fixed values.
+Specialization requirements apply independently of acquisition. A specialization
+change unequips the ineligible gadget and its fittings cease to contribute.
+
+`CGGearSet>>gadgetStat:atTier:for:` reports the authoritative value with
+active fittings. Relative mod bonuses add on the selected tier's value.
+The Cyclone Magazine adds one round directly. An unknown tier value stays unknown.
+The unlock prerequisites are tracked in the workbook ledger pending the
+specialization progression migration.
+
+The 12 mods are included in the 1,032 catalog item definitions. Clean GT
+verification preserves the 43 gadget profiles and 270 tracks, finds no
+catalog validation errors and passes 518 Development tests.

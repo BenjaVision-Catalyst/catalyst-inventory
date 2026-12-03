@@ -16,6 +16,16 @@ CGTGGadgetVariants >> flatTiers: amounts [
 				amount} ]
 ]
 
+{ #category : 'catalog building' }
+CGTGGadgetVariants >> gadgetModSocketNamed: aLabel accepting: aModName attribute: anAttributeName maximum: aMaximum [
+	^ (CGSocketSpec label: aLabel interface: #gadgetModInterface)
+		allowedMods: {aModName};
+		limit: anAttributeName
+			minimum: 0
+			maximum: aMaximum;
+		yourself
+]
+
 { #category : 'gadget authoring' }
 CGTGGadgetVariants >> gadgetNamed: aName variant: aVariant type: aType cooldown: cooldownName tracks: someTracks [
 	^ CGItemSpec new

@@ -37,6 +37,11 @@ CGGameplayRule >> encounterStateOwnerIn: aBuild origin: anOrigin [
 	^ anOrigin
 ]
 
+{ #category : 'gadget stats' }
+CGGameplayRule >> gadgetStatBonusFor: aTrack base: aMagnitude fitting: aFitting [
+	^ 0
+]
+
 { #category : 'gameplay' }
 CGGameplayRule >> grantIn: aBuild origin: anOrigin [
 	^ nil

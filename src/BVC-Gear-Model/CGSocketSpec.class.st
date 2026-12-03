@@ -8,7 +8,8 @@ Class {
 		'label',
 		'interface',
 		'fixedMod',
-		'valueLimits'
+		'valueLimits',
+		'allowedMods'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
@@ -28,6 +29,16 @@ CGSocketSpec class >> label: aLabel interface: anInterfaceName fixedMod: aModNam
 		initializeLabel: aLabel
 		interface: anInterfaceName
 		fixedMod: aModName
+]
+
+{ #category : 'accessing' }
+CGSocketSpec >> allowedMods [
+	^ allowedMods ifNotNil: #copy
+]
+
+{ #category : 'accessing' }
+CGSocketSpec >> allowedMods: someNames [
+	allowedMods := someNames asArray copy
 ]
 
 { #category : 'accessing' }

@@ -180,5 +180,15 @@ CGTGShieldGadgets >> shieldStriker [
 					tiers: self unchangedTiers})
 		comment: 'Deploys a carried shield to protect the wearer.';
 		requiredSpecialization: #firewall;
+		addSocket: (self
+				gadgetModSocketNamed: 'Health'
+				accepting: #shockHardenedFrame
+				attribute: #gadgetHealthBonus
+				maximum: 0.08);
+		addSocket: (self
+				gadgetModSocketNamed: 'Active Regeneration'
+				accepting: #macromolecularCoverings
+				attribute: #gadgetActiveRegenerationBonus
+				maximum: 0.08);
 		yourself
 ]

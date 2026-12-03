@@ -836,6 +836,18 @@ CGGearSet >> gadgetCooldowns [
 			gadgetCooldowns := timers ]
 ]
 
+{ #category : 'gadget stats' }
+CGGearSet >> gadgetStat: aTrack atTier: aTier for: anItem [
+	| activeFittings |
+	(self includesEquippedGadget: anItem) ifFalse: [ ^ nil ].
+	activeFittings := anItem fittings
+			select: [ :fitting | fitting isAvailableWithSpecialization: self activeSpecialization ].
+	^ anItem item
+		magnitudeOf: aTrack
+		atTier: aTier
+		withFittings: activeFittings
+]
+
 { #category : 'gameplay' }
 CGGearSet >> gameplayOutcomes [
 	^ self recordedGameplayOutcomes copy
