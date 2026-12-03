@@ -295,7 +295,8 @@ CGGearSet >> applyConfirmedGadgetDeployment: anEvent [
 				ifNil: [ gadgetDeploymentTimes := IdentityDictionary new ].
 			gadgetDeploymentTimes at: gadget ifAbsentPut: [ anEvent time ].
 			deployedGadgets add: gadget ].
-	(#(gadgetDeploymentEnded gadgetBroken gadgetDetonated) includes: anEvent kind)
+	(#(gadgetDeploymentEnded gadgetBroken gadgetDetonated gadgetCancelled)
+		includes: anEvent kind)
 		ifTrue: [ deployedGadgets ifNotNil: [ deployedGadgets remove: gadget ifAbsent: [  ] ].
 			gadgetDeploymentTimes
 				ifNotNil: [ gadgetDeploymentTimes removeKey: gadget ifAbsent: [  ] ] ]
@@ -560,7 +561,14 @@ CGGearSet >> discardInactiveClassifiedRuleStatesAmong: someItems [
 				gameplayRulesIn: (self activationFor: itemSet among: someItems)
 				do: [ :rule :origin | activeKeys add: rule encounterStateKey ].
 			states := ruleStates at: itemSet.
-			(states keys reject: [ :key | activeKeys includes: key ])
+			(states keys
+				reject: [ :key | 
+					(activeKeys includes: key)
+						or: [ retainedRuleOrigins notNil
+								and: [ retainedRuleOrigins
+										anySatisfy: [ :entry | 
+											(entry key respondsTo: #itemSet)
+												and: [ entry key itemSet == itemSet and: [ entry value encounterStateKey == key ] ] ] ] ] ])
 				do: [ :key | states removeKey: key ].
 			states ifEmpty: [ ruleStates removeKey: itemSet ] ]
 ]
@@ -825,6 +833,21 @@ CGGearSet >> gameplayOutcomesDescription [
 		yourself
 ]
 
+{ #category : 'private - rules' }
+CGGearSet >> gameplayRule: aRule retainedFrom: anOrigin among: equipment do: aBlock [
+	| activation active |
+	(anOrigin respondsTo: #itemSet)
+		ifFalse: [ (equipment identityIncludes: anOrigin)
+				ifFalse: [ aBlock value: aRule value: anOrigin ].
+			^ self ].
+	activation := self activationFor: anOrigin itemSet among: equipment.
+	active := false.
+	self
+		gameplayRulesIn: activation
+		do: [ :each :origin | each == aRule ifTrue: [ active := true ] ].
+	active ifFalse: [ aBlock value: aRule value: activation ]
+]
+
 { #category : 'gameplay' }
 CGGearSet >> gameplayRulesFor: activations combatMode: aMode do: aBlock [
 	self
@@ -854,8 +877,11 @@ CGGearSet >> gameplayRulesFor: activations combatMode: aMode withGrantDo: aBlock
 	retainedRuleOrigins
 		ifNotNil: [ retainedRuleOrigins
 				do: [ :entry | 
-					(equipped identityIncludes: entry key)
-						ifFalse: [ directRule value: entry value value: entry key ] ] ].
+					self
+						gameplayRule: entry value
+						retainedFrom: entry key
+						among: equipped
+						do: directRule ] ].
 	activations
 		do: [ :activation | self gameplayRulesIn: activation do: directRule ]
 ]
@@ -1149,12 +1175,19 @@ CGGearSet >> retainRule: aRule origin: anOrigin whileState: aState [
 	| entry |
 	retainedRuleOrigins ifNil: [ retainedRuleOrigins := OrderedCollection new ].
 	entry := retainedRuleOrigins
-			detect: [ :each | each key == anOrigin and: [ each value == aRule ] ]
+			detect: [ :each | each value == aRule and: [ self retainedOrigin: each key matches: anOrigin ] ]
 			ifNone: [ nil ].
 	aState
 		ifNil: [ entry ifNotNil: [ retainedRuleOrigins remove: entry ].
 			^ self ].
 	entry ifNil: [ retainedRuleOrigins add: anOrigin -> aRule ]
+]
+
+{ #category : 'private - rules' }
+CGGearSet >> retainedOrigin: retained matches: current [
+	^ retained == current
+		or: [ (retained respondsTo: #itemSet)
+				and: [ (current respondsTo: #itemSet) and: [ retained itemSet == current itemSet ] ] ]
 ]
 
 { #category : 'encounter state' }

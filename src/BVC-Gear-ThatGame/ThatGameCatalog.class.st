@@ -52,6 +52,8 @@ ThatGameCatalog class >> definitionSources [
 		CGTGEclipseProtocol new.
 		CGTGEmberEngine new.
 		CGTGFoundryBulwark new.
+		CGTGFutureInitiative new.
+		CGTGHardWired new.
 		CGTGNamedKneepadTalents new.
 		CGTGNamedWearableStats new.
 		CGTGGearStats new.

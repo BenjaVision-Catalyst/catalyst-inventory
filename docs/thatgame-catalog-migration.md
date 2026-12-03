@@ -3117,3 +3117,64 @@ that shield and one for its wearer. Each damage event issues its
 own repair schedule. The game host applies those amounts over the
 specified duration and confirms each schedule against the effect
 that caused it.
+
+### Future Initiative
+
+`Gearsets!B21:I21` defines one fixed Utility tier, one basic minor
+slot and the supported mask, vest, backpack, gloves and kneepads.
+The mask, vest and backpack have gear mod sockets. Two pieces grant
+30% Gadget Repair Bonus. Three grant 30% Gadget Duration and 15%
+Gadget Haste. Four activate Ground Control.
+
+| Effect | PvE | PvP |
+| --- | --- | --- |
+| Ground Control at full armour | 15% total Weapon Damage and Gadget Damage | 10% total Weapon Damage and Gadget Damage |
+| Tactical Superiority chest | 25% total Weapon Damage and Gadget Damage | 14% total Weapon Damage and Gadget Damage |
+| Proximity repair | 60% of the triggering repair | 40% of the triggering repair |
+| Advanced Combat Tactics backpack | 120% of the triggering repair | 60% of the triggering repair |
+
+Each recipient qualifies using their own confirmed regular armour.
+The wearer uses the active gear set directly. Allies receive the
+damage contribution through the sustained effect associated with
+the provider and validated against each ally's armour when damage
+is calculated. The latest ally observation supplies the eligible
+group. Removing a group member or dropping below four pieces
+issues the corresponding revocation on the next confirmed event.
+The sources give no stacking rule for multiple providers, so
+the normal total-damage groups combine contributions from distinct
+providers.
+
+A confirmed repair of an ally by the wearer or an equipped gadget
+triggers a repair for the wearer and each confirmed ally at most
+five metres from the wearer. A recipient at the radius boundary
+qualifies, including the original ally if they are in range. Each
+repair is based on the confirmed amount restored. Ground Control's
+own follow-on repair confirmations carry their cause and cannot
+trigger another round of proximity repairs.
+[Ubisoft PvP balance tables, p. 9](https://canopy.ubisoft.com/AssetLink/6y3a4x17720a766i5au6t0ersea7lq66.pdf#page=9)
+
+### Hard Wired
+
+`Gearsets!B23:I23` specifies one Utility tier and one basic rollable
+minor on the five supported pieces. The mask, vest and backpack have
+gear mod sockets. Two pieces grant 15% Gadget Haste. Three pieces
+grant 15% Gadget Damage and 30% Gadget Repair. Four activate Feedback
+Loop.
+
+| Effect | PvE | PvP |
+| --- | --- | --- |
+| Alternate gadget cooldown reduction | 30 seconds | 15 seconds |
+| Feedback Loop total gadget damage and repair | 10% for 20 seconds | 8% for 12 seconds |
+| Positive Reinforcement chest | 25% | 16% |
+| Trigger cooldown | Ten seconds | 16 seconds |
+| Short Circuit backpack trigger cooldown | Five seconds | Eight seconds |
+
+A confirmed deployment, use or cancellation of an equipped gadget
+can trigger Feedback Loop. The event can name the alternate gadget.
+A build with exactly one other equipped gadget can infer it. A build
+with several candidates needs the explicit identity to issue a
+reduction. The total damage and repair buffs still activate when
+there is no eligible cooling alternate. A reduction carries the
+active cooldown token so a delayed confirmation cannot shorten a
+different cooldown.
+[Ubisoft PvP balance tables, p. 9](https://canopy.ubisoft.com/AssetLink/6y3a4x17720a766i5au6t0ersea7lq66.pdf#page=9)
