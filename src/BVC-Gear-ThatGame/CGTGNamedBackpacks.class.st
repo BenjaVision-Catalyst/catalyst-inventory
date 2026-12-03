@@ -21,6 +21,18 @@ CGTGNamedBackpacks >> anarchistsCookbook [
 ]
 
 { #category : 'named backpacks' }
+CGTGNamedBackpacks >> backbone [
+	<itemDefinition>
+	| piece |
+	piece := self
+			backpackNamed: 'Backbone'
+			brand: #lengmo
+			talent: #perfectlyUnstoppableForce.
+	self addArmourCoreTo: piece.
+	^ piece
+]
+
+{ #category : 'named backpacks' }
 CGTGNamedBackpacks >> backpackNamed: aLabel brand: aBrand talent: aTalent [
 	^ (self pieceNamed: aLabel type: #backpack)
 		comment: 'A named brand backpack that always comes with its listed talent.';
@@ -28,6 +40,18 @@ CGTGNamedBackpacks >> backpackNamed: aLabel brand: aBrand talent: aTalent [
 		allowedTiers: {CGItemTier highEnd};
 		addTalent: aTalent;
 		yourself
+]
+
+{ #category : 'named backpacks' }
+CGTGNamedBackpacks >> bulldog [
+	<itemDefinition>
+	| piece |
+	piece := self
+			backpackNamed: 'Bulldog'
+			brand: #royalWorks
+			talent: #perfectComposure.
+	self addWeaponDamageCoreTo: piece.
+	^ piece
 ]
 
 { #category : 'named backpacks' }
@@ -86,6 +110,18 @@ CGTGNamedBackpacks >> theGift [
 			backpackNamed: 'The Gift'
 			brand: #providenceDefense
 			talent: #perfectVigilance.
+	self addWeaponDamageCoreTo: piece.
+	^ piece
+]
+
+{ #category : 'named backpacks' }
+CGTGNamedBackpacks >> vigil [
+	<itemDefinition>
+	| piece |
+	piece := self
+			backpackNamed: 'Vigil'
+			brand: #legatus
+			talent: #perfectVersatile.
 	self addWeaponDamageCoreTo: piece.
 	^ piece
 ]

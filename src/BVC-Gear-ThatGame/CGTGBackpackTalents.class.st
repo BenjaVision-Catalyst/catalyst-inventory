@@ -14,6 +14,6 @@ CGTGBackpackTalents >> backpackTalents [
 	^ CGPoolSpec new
 		poolClass: CGTalentPool;
 		label: 'Backpack Talents';
-		members: #(combinedArms shockAndAwe techSupport vigilance wicked);
+		members: #(combinedArms companion composure concussion shockAndAwe techSupport unstoppableForce versatile vigilance wicked);
 		yourself
 ]

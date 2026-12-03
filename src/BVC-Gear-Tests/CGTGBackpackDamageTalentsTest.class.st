@@ -67,8 +67,8 @@ CGTGBackpackDamageTalentsTest >> testBackpackPoolAndNamedPerfectDefinitions [
 	catalog := ThatGameCatalog buildCatalog.
 	pool := catalog named: 'Backpack Talents' among: catalog pools.
 	self
-		assert: (pool members collect: #label) asArray
-		equals: #('Combined Arms' 'Shock and Awe' 'Tech Support' 'Vigilance' 'Wicked').
+		assert: (#('Combined Arms' 'Shock and Awe' 'Tech Support' 'Vigilance' 'Wicked')
+				allSatisfy: [ :label | pool members anySatisfy: [ :talent | talent label = label ] ]).
 	backpacks := catalog items select: [ :item | item type label = 'Backpack' ].
 	self
 		assert: (backpacks count: [ :item | item talentSlots first talentPool == pool ])

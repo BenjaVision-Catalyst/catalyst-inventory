@@ -153,6 +153,18 @@ CGTGNamedVests >> ferociousCalm [
 ]
 
 { #category : 'named vests' }
+CGTGNamedVests >> henri [
+	<itemDefinition>
+	| piece |
+	piece := self
+			vestNamed: 'Henri'
+			brand: #electrique
+			talent: #perfectCompanion.
+	self addUtilityCoreTo: piece.
+	^ piece
+]
+
+{ #category : 'named vests' }
 CGTGNamedVests >> hunterKiller [
 	<itemDefinition>
 	| piece |

@@ -79,6 +79,11 @@ CGGameplayEvent >> factAt: aName [
 ]
 
 { #category : 'gameplay observations' }
+CGGameplayEvent >> hasEligibleCompanionWithin: metres [
+	^ false
+]
+
+{ #category : 'gameplay observations' }
 CGGameplayEvent >> hitEnemy [
 	^ self kind == #weaponHit
 		and: [ self target notNil and: [ (self factAt: #targetIsEnemy) ~~ false ] ]

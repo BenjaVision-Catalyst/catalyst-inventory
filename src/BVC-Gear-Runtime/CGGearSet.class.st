@@ -19,7 +19,9 @@ Class {
 		'deployedGadgets',
 		'retainedRuleOrigins',
 		'gadgetDeploymentTimes',
-		'equipmentPeriods'
+		'equipmentPeriods',
+		'coverObservation',
+		'proximityObservation'
 	],
 	#category : 'BVC-Gear-Runtime',
 	#package : 'BVC-Gear-Runtime'
@@ -236,6 +238,12 @@ CGGearSet >> advanceConfirmedTimeTo: aTime [
 	self applyConfirmedServerTime: aTime
 ]
 
+{ #category : 'private - gameplay' }
+CGGearSet >> applyConfirmedEnvironment: anEvent [
+	anEvent kind == #coverChanged ifTrue: [ coverObservation := anEvent ].
+	anEvent kind == #proximityChanged ifTrue: [ proximityObservation := anEvent ]
+]
+
 { #category : 'private - gadgets' }
 CGGearSet >> applyConfirmedGadgetDeployment: anEvent [
 	| gadget |
@@ -438,6 +446,11 @@ CGGearSet >> coolingGadgetsAt: aTime [
 			(self gadgetCooldownRemainingFor: item at: aTime)
 				ifNil: [ false ]
 				ifNotNil: [ :remaining | remaining > 0 ] ]
+]
+
+{ #category : 'gameplay observations' }
+CGGearSet >> coverObservation [
+	^ coverObservation
 ]
 
 { #category : 'gadget deployment' }
@@ -782,6 +795,21 @@ CGGearSet >> includesEquippedWeapon: anItem [
 ]
 
 { #category : 'equipment' }
+CGGearSet >> includesPrimarySecondaryWeaponsInSwap: aSwap [
+	| slots primary secondary |
+	(self includesWeaponsInSwap: aSwap) ifFalse: [ ^ false ].
+	slots := self equipmentSlots.
+	primary := slots detect: [ :slot | slot role == #primary ] ifNone: [ ^ false ].
+	secondary := slots
+			detect: [ :slot | slot role == #secondary ]
+			ifNone: [ ^ false ].
+	^ ((self equippedItemAt: primary) == aSwap source
+		and: [ (self equippedItemAt: secondary) == aSwap target ])
+		or: [ (self equippedItemAt: secondary) == aSwap source
+				and: [ (self equippedItemAt: primary) == aSwap target ] ]
+]
+
+{ #category : 'equipment' }
 CGGearSet >> includesWeaponsInSwap: aSwap [
 	^ (self includesEquippedWeapon: aSwap source)
 		and: [ self includesEquippedWeapon: aSwap target ]
@@ -856,6 +884,11 @@ CGGearSet >> playerProgressionDescription [
 		yourself
 ]
 
+{ #category : 'gameplay observations' }
+CGGearSet >> proximityObservation [
+	^ proximityObservation
+]
+
 { #category : 'gameplay' }
 CGGearSet >> receiveConfirmedEvent: anEvent [
 	| outcome newCooldown stateChanges |
@@ -876,6 +909,7 @@ CGGearSet >> receiveConfirmedEvent: anEvent [
 	newCooldown
 		ifNotNil: [ self gadgetCooldowns at: anEvent source put: newCooldown ].
 	self applyConfirmedGadgetDeployment: anEvent.
+	self applyConfirmedEnvironment: anEvent.
 	self applyConfirmedServerTime: anEvent time.
 	stateChanges do: #value.
 	self recordedGameplayOutcomes add: outcome.

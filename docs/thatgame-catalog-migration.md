@@ -2256,3 +2256,50 @@ The clean model check compares all five named rows. The GT tests cover
 regular and fixed selection, both combat modes, refresh, exact expiry,
 hostile eligibility, and the difference between keeping and restarting
 an equipment period.
+
+## Combat backpack talents
+
+| Talents | Workbook evidence | Named gear |
+| --- | --- | --- |
+| Versatile and Perfect Versatile | `Gear Talents!D30:G30`, `Gear Named + Exotics!D17:K17` | Vigil, Legatus S.p.A. |
+| Unstoppable Force and Perfectly Unstoppable Force | `Gear Talents!D31:G31`, `Gear Named + Exotics!D10:K10` | Backbone, Lengmo |
+| Companion and Perfect Companion | `Gear Talents!D32:G32`, `Gear Named + Exotics!D28:K28` | Henri chest, Electrique |
+| Composure and Perfect Composure | `Gear Talents!D33:G33`, `Gear Named + Exotics!D25:K25` | Bulldog, Royal Works |
+| Concussion and Perfect Concussion | `Gear Talents!D34:G34` | Workbook gives no named assignment |
+
+The regular Backpack Talents pool now contains ten Standard talents. The
+four named pieces carry their fixed Perfect talents, two basic minor rolls
+and one gear-mod socket. Henri has a Utility core, Backbone rolls Armor,
+and Vigil and Bulldog roll Weapon Damage. Henri's Perfect Companion is
+a chest talent. Perfect Concussion is a separate executable definition
+with no production acquisition in this batch. The workbook's Legatus
+S.p.A. maps to the existing Legatus S.p.A brand definition.
+
+Versatile requires a confirmed swap between equipped Primary and Secondary
+weapons. It applies an independent amplifier to the incoming weapon.
+Ranges below 15 metres belong to the close band and ranges beyond 25
+metres belong to the far band. Both boundaries belong to the middle band.
+A blocked equipped swap clears the active window. A different instance
+of the same weapon type shares that type's five-second cooldown, and a
+qualifying ten-second window belongs to the particular incoming copy and
+its current equipment period.
+
+Unstoppable Force uses the PvP values reconciled from TUY8S3.2. Each
+confirmed grenade defeat contributes the authored number of stacks. When
+the game confirms several defeats from one grenade, the per-defeat grant
+is multiplied by the confirmed count and limited by the cap. All active
+stacks share a window and a new defeat refreshes it even at the cap.
+
+Companion reads the server's latest eligible ally and gadget distances.
+Either source qualifies at the inclusive radius, and both sources together
+grant one bonus. The host identifies eligible devices from the game state.
+Composure uses confirmed cover observations and pauses during cover-to-cover
+movement. Active observations continue when equipment changes. Concussion
+tracks the headshot and headshot-defeat windows separately. A qualifying
+headshot starts a fresh hit window using the current weapon's duration.
+
+Versatile, Companion, Composure and Concussion use the documented PvE
+profiles where the workbook leaves PvP blank. The clean catalog check
+compares all four named rows. Live GT tests exercise the full distance
+bands, cooldown, expiry, grenade stack caps, cover and proximity changes
+and both headshot windows.
