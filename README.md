@@ -377,6 +377,24 @@ its cause. On a defeat, provide eligible enemies in the desired
 transfer order. The rule selects the first within range and
 preserves the transferred stacks' remaining damage.
 
+Backfire reads confirmed `#damage` on enemy hits. Its reload
+can identify the `#wearer` and a `#viaParkour` exception using
+`CGWeaponReloadEvent class>>confirmedFrom:at:facts:`. Apply an
+issued Bleed using its `armorDamageFraction` over its
+`durationSeconds` and confirm the status with the effect as cause.
+Use the shot stat query for Backfire's recorded Critical Hit Damage.
+
+For The Chatterbox, pass the enemies and their distances from the
+wearer as `#nearbyEnemies` on a confirmed load. Supply
+`#roundsRemaining` on a confirmed enemy defeat and include
+`#magazineCapacity` if the loaded capacity differs from the
+ordinary fitted amount. Apply `#restoreMagazineRounds` before
+confirming `#weaponMagazineEnded` if the magazine stays empty.
+For Lady Death, confirm movement intervals with
+`CGWeaponMovementEvent` before the affected shots. Use the shot
+stat query for its recorded damage and the regular Movement Speed
+query for its current defeat bonus.
+
 `validationErrors` lists catalog issues, and `validate` raises with the
 complete list. ThatGame revalidates at publication before sealing the
 definitions and switching the server's active release. Record migration

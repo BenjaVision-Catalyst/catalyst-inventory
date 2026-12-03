@@ -7,11 +7,31 @@ Class {
 	#instVars : [
 		'roundsBeforeReload',
 		'magazineCapacity',
-		'roundsAfterReload'
+		'roundsAfterReload',
+		'reloadFacts'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
 }
+
+{ #category : 'instance creation' }
+CGWeaponReloadEvent class >> confirmedFrom: aWeapon at: aTime facts: someFacts [
+	^ self
+		confirmedFrom: aWeapon
+		at: aTime
+		facts: someFacts
+		cause: nil
+]
+
+{ #category : 'instance creation' }
+CGWeaponReloadEvent class >> confirmedFrom: aWeapon at: aTime facts: someFacts cause: anEffect [
+	^ (self
+		confirmed: #weaponReloaded
+		source: aWeapon
+		target: nil
+		at: aTime
+		cause: anEffect) initializeFacts: someFacts
+]
 
 { #category : 'instance creation' }
 CGWeaponReloadEvent class >> confirmedFrom: aWeapon magazineCapacity: capacity roundsBeforeReload: rounds at: aTime [
@@ -48,9 +68,35 @@ CGWeaponReloadEvent class >> confirmedFrom: aWeapon roundsBeforeReload: rounds a
 
 { #category : 'facts' }
 CGWeaponReloadEvent >> factAt: aName [
+	| value |
 	aName == #magazineCapacity ifTrue: [ ^ magazineCapacity ].
 	aName == #roundsAfterReload ifTrue: [ ^ roundsAfterReload ].
-	^ aName == #roundsBeforeReload ifTrue: [ roundsBeforeReload ]
+	aName == #roundsBeforeReload ifTrue: [ ^ roundsBeforeReload ].
+	value := reloadFacts ifNotNil: [ reloadFacts at: aName ifAbsent: [ nil ] ].
+	(aName == #nearbyEnemies and: [ value notNil ])
+		ifTrue: [ ^ value collect: [ :entry | entry key -> entry value ] ].
+	^ value
+]
+
+{ #category : 'initialization' }
+CGWeaponReloadEvent >> initializeFacts: someFacts [
+	| facts |
+	reloadFacts
+		ifNotNil: [ self error: 'A confirmed reload already has its facts' ].
+	facts := Dictionary new.
+	someFacts
+		do: [ :entry | 
+			| name value |
+			name := entry key.
+			(facts includesKey: name) ifTrue: [ self error: 'Duplicate reload fact' ].
+			value := self validatedReloadFact: name value: entry value.
+			facts at: name put: value ].
+	self
+		initializeRoundsBeforeReload: (facts at: #roundsBeforeReload ifAbsent: [ nil ])
+		magazineCapacity: (facts at: #magazineCapacity ifAbsent: [ nil ])
+		roundsAfterReload: (facts at: #roundsAfterReload ifAbsent: [ nil ]).
+	reloadFacts := facts.
+	^ self
 ]
 
 { #category : 'initialization' }
@@ -89,4 +135,18 @@ CGWeaponReloadEvent >> initializeRoundsBeforeReload: before magazineCapacity: ca
 { #category : 'weapon events' }
 CGWeaponReloadEvent >> isMagazineLoad [
 	^ roundsAfterReload isNil or: [ roundsAfterReload > roundsBeforeReload ]
+]
+
+{ #category : 'initialization' }
+CGWeaponReloadEvent >> validatedReloadFact: aName value: aValue [
+	(#(roundsBeforeReload magazineCapacity roundsAfterReload) includes: aName)
+		ifTrue: [ ^ aValue ].
+	aName == #nearbyEnemies
+		ifTrue: [ ^ CGNearbyEnemies validatedDistances: aValue ].
+	aName == #wearer
+		ifTrue: [ aValue ifNil: [ self error: 'Expected the wearer on reload' ].
+			^ aValue ].
+	(aName == #viaParkour and: [ #(true false) includes: aValue ])
+		ifTrue: [ ^ aValue ].
+	self error: 'Invalid confirmed reload fact'
 ]

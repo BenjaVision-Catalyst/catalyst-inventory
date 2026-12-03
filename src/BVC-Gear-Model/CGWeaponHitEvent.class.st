@@ -120,6 +120,10 @@ CGWeaponHitEvent >> validateFact: aName value: aValue [
 		ifTrue: [ CGAttributeValue validateMagnitude: aValue.
 			aValue < 0 ifTrue: [ self error: 'Damage must be nonnegative' ].
 			^ self ].
+	(#(roundsRemaining magazineCapacity) includes: aName)
+		ifTrue: [ (aValue isInteger and: [ aValue >= 0 ])
+				ifFalse: [ self error: 'A magazine fact needs nonnegative whole rounds' ].
+			^ self ].
 	aName == #distanceMetres
 		ifTrue: [ CGAttributeValue validateMagnitude: aValue.
 			aValue < 0 ifTrue: [ self error: 'Target distance must be nonnegative' ].

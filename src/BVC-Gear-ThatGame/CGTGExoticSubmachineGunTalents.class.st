@@ -1,0 +1,76 @@
+Class {
+	#name : 'CGTGExoticSubmachineGunTalents',
+	#superclass : 'Object',
+	#category : 'BVC-Gear-ThatGame-Weapons',
+	#package : 'BVC-Gear-ThatGame',
+	#tag : 'Weapons'
+}
+
+{ #category : 'definitions' }
+CGTGExoticSubmachineGunTalents >> breatheFree [
+	<talentDefinition>
+	^ CGTalentSpec new
+		label: 'Breathe Free';
+		comment: 'Moving adds 4 stacks per second and sprinting adds 8, up to the fitted magazine capacity. Each shot spends one available stack and amplifies its damage by 75%. Defeating an enemy grants 20% Movement Speed for 10 seconds.';
+		scope: 'Equipped weapon';
+		addGameplayRule: #breatheFreeRule;
+		yourself
+]
+
+{ #category : 'definitions' }
+CGTGExoticSubmachineGunTalents >> breatheFreeRule [
+	<gameplayRuleSpec>
+	^ CGGameplayRuleSpec
+		references: #(weaponDamage movementSpeed movementSpeedGroup magazineCapacityStat)
+		build: [ :damage :move :group :capacity | 
+			CGTGBreatheFreeRule new
+				weaponDamage: damage
+				movementSpeed: move
+				group: group
+				magazineCapacity: capacity ]
+]
+
+{ #category : 'definitions' }
+CGTGExoticSubmachineGunTalents >> incessantChatter [
+	<talentDefinition>
+	^ CGTalentSpec new
+		label: 'Incessant Chatter';
+		comment: 'Reloading gives 25% Rate of Fire per enemy within 15 metres, up to 5 stacks, until the magazine ends. Defeating an enemy restores up to 50% of the magazine’s capacity.';
+		scope: 'Equipped weapon';
+		addGameplayRule: #incessantChatterRule;
+		yourself
+]
+
+{ #category : 'definitions' }
+CGTGExoticSubmachineGunTalents >> incessantChatterRule [
+	<gameplayRuleSpec>
+	^ CGGameplayRuleSpec
+		references: #(rateOfFire weaponTalentGroup magazineCapacityStat)
+		build: [ :rate :group :capacity | 
+			CGTGIncessantChatterRule new
+				rateOfFire: rate
+				group: group
+				magazineCapacity: capacity ]
+]
+
+{ #category : 'definitions' }
+CGTGExoticSubmachineGunTalents >> paymentInKind [
+	<talentDefinition>
+	^ CGTalentSpec new
+		label: 'Payment in Kind';
+		comment: 'Dealing damage to an enemy adds 2% Critical Hit Damage for 10 seconds, up to 100 stacks. Reloading applies a 10-second Bleed to the wearer that deals 0.5% armor damage per active stack. Parkour! reloads do not apply Bleed.';
+		scope: 'Equipped weapon';
+		addGameplayRule: #paymentInKindRule;
+		yourself
+]
+
+{ #category : 'definitions' }
+CGTGExoticSubmachineGunTalents >> paymentInKindRule [
+	<gameplayRuleSpec>
+	^ CGGameplayRuleSpec
+		references: #(criticalHitDamage)
+		build: [ :damage | 
+			CGTGPaymentInKindRule new
+				criticalHitDamage: damage;
+				yourself ]
+]

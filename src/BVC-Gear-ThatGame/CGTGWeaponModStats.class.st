@@ -72,6 +72,17 @@ CGTGWeaponModStats >> attachmentMagazineCapacityRule [
 		scope: CGStatScope equippedItem
 ]
 
+{ #category : 'definitions' }
+CGTGWeaponModStats >> attachmentMeleeDamageRule [
+	<attributeModifierDefinition>
+	^ CGAttributeModifierSpec
+		from: #meleeDamageBonus
+		to: #meleeDamage
+		operation: #groupBonus
+		group: #weaponAttachmentGroup
+		scope: CGStatScope equippedItem
+]
+
 { #category : 'modifiers' }
 CGTGWeaponModStats >> attachmentRangeRule [
 	<attributeModifierDefinition>
@@ -162,6 +173,15 @@ CGTGWeaponModStats >> headshotDamageStat [
 	^ CGStatRuleSpec
 		attribute: #headshotDamage
 		groups: #()
+		caps: #()
+]
+
+{ #category : 'definitions' }
+CGTGWeaponModStats >> meleeDamageStat [
+	<statRuleDefinition>
+	^ CGStatRuleSpec
+		attribute: #meleeDamage
+		groups: #(weaponAttachmentGroup)
 		caps: #()
 ]
 

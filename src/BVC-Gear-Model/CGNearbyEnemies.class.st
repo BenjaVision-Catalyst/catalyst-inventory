@@ -14,6 +14,25 @@ CGNearbyEnemies class >> groups: targetGroups [
 	^ self new initializeGroups: targetGroups
 ]
 
+{ #category : 'validating' }
+CGNearbyEnemies class >> validatedDistances: someDistances [
+	| seen |
+	someDistances isSequenceable
+		ifFalse: [ self error: 'Expected an ordered list of actor distances' ].
+	seen := IdentitySet new.
+	^ someDistances asArray
+		collect: [ :entry | 
+			| actor distance |
+			actor := entry key.
+			distance := entry value.
+			(actor isNil or: [ seen includes: actor ])
+				ifTrue: [ self error: 'Expected one distance per actor' ].
+			CGAttributeValue validateMagnitude: distance.
+			distance < 0 ifTrue: [ self error: 'Expected a nonnegative actor distance' ].
+			seen add: actor.
+			actor -> distance ]
+]
+
 { #category : 'accessing' }
 CGNearbyEnemies >> distancesFrom: aTarget [
 	byTarget
@@ -30,25 +49,10 @@ CGNearbyEnemies >> initializeGroups: targetGroups [
 	byTarget := IdentityDictionary new.
 	targetGroups
 		do: [ :group | 
-			| target seen distances |
+			| target |
 			target := group key.
 			(target isNil or: [ byTarget includesKey: target ])
 				ifTrue: [ self error: 'Expected one group per target' ].
-			group value isSequenceable
-				ifFalse: [ self error: 'Expected an ordered list of enemy distances' ].
-			seen := IdentitySet new.
-			distances := group value asArray
-					collect: [ :entry | 
-						| enemy distance |
-						enemy := entry key.
-						distance := entry value.
-						(enemy isNil or: [ seen includes: enemy ])
-							ifTrue: [ self error: 'Expected one distance per enemy' ].
-						CGAttributeValue validateMagnitude: distance.
-						distance < 0
-							ifTrue: [ self error: 'Expected a nonnegative enemy distance' ].
-						seen add: enemy.
-						enemy -> distance ].
-			byTarget at: target put: distances ].
+			byTarget at: target put: (self class validatedDistances: group value) ].
 	^ self
 ]

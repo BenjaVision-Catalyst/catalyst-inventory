@@ -187,6 +187,24 @@ CGTGAttributes >> magazineSizeBonus [
 		yourself
 ]
 
+{ #category : 'definitions' }
+CGTGAttributes >> meleeDamage [
+	<attributeDefinition>
+	^ CGAttribute new
+		label: 'Melee Damage';
+		unit: #points;
+		yourself
+]
+
+{ #category : 'definitions' }
+CGTGAttributes >> meleeDamageBonus [
+	<attributeDefinition>
+	^ CGAttribute new
+		label: 'Melee Damage Bonus';
+		unit: #fraction;
+		yourself
+]
+
 { #category : 'attributes' }
 CGTGAttributes >> movementSpeed [
 	<attributeDefinition>

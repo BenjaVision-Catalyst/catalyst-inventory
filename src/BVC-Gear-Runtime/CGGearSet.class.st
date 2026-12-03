@@ -467,6 +467,17 @@ CGGearSet >> expertiseLevelFor: anItem [
 		ifNotNil: [ :progression | progression expertiseLevelFor: anItem ]
 ]
 
+{ #category : 'weapon properties' }
+CGGearSet >> fittedMagazineCapacityFor: aWeapon rule: aStatRule [
+	| base |
+	base := (aWeapon fixedAttributes
+			detect: [ :entry | entry attribute == aStatRule attribute ]) magnitude.
+	^ (self
+		calculateStat: aStatRule
+		base: base
+		context: (CGStatContext sourceItem: aWeapon recipient: nil)) value
+]
+
 { #category : 'private - gadgets' }
 CGGearSet >> gadgetCooldownForEvent: anEvent [
 	| remaining |

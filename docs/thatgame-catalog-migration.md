@@ -1489,3 +1489,42 @@ stays outside Eclipse Protocol's status spreading.
 
 All six Exotic Light Machine Gun detail rows have a definition,
 its fixed talent, and the documented factory fittings.
+
+## Exotic Submachine Guns
+
+| Definition | Weapons Named + Exotics | Weapons | Talent | Locked effects |
+| --- | --- | --- | --- | --- |
+| Backfire | C129, E128, F128 and J128 | C155 | Payment in Kind | 15% Critical Hit Chance, 20 magazine rounds, 15% Critical Hit Damage, 10% Stability |
+| The Chatterbox | C131, E130 and F130 | C151 | Incessant Chatter | 15% Critical Hit Chance, 10 magazine rounds, 15% Critical Hit Damage, 10% Weapon Handling |
+| Lady Death | C133, E132 and F132 | C117 | Breathe Free | 15% Critical Hit Chance, 10% Reload Speed, 10% Critical Hit Damage, 500% Melee Damage |
+
+Backfire grants 2% Critical Hit Damage for each confirmed positive
+enemy damage event. Stacks expire individually ten seconds after
+they were earned, and a hit at the 100-stack cap preserves existing
+expiries. The shot records its bonus before any later hit. A normal
+reload snapshots the current stacks and requests ten seconds of
+Bleed without spending them. The source specifies a cumulative
+fraction of 0.5% armor damage per stack. The host uses maximum armor
+at application as the reference and applies its usual scheduling,
+mitigation and overlapping Bleed policy. The source exempts
+Parkour! reloads.
+
+The Chatterbox counts confirmed enemies at distances up to and
+including 15 metres on a magazine load. It grants 25% Rate of Fire
+per enemy, up to five stacks, until the magazine ends. A confirmed
+defeat requests the smaller of the free space or half the loaded
+capacity. Half rounds round down because the source gives no
+rounding rule. Without an observed capacity, the catalog uses
+fitted capacity. The factory magazine fits 60 rounds. The host
+applies the requested refill and settles reserve accounting.
+
+Breathe Free accumulates four charges per second of confirmed
+movement or eight per second of sprinting and preserves fractional
+progress. The host submits non-overlapping movement intervals before
+the shots they affect. Charge caps at the fitted 32-round magazine
+on the workbook profile. A confirmed shot spends one whole charge
+even on a miss and records an independent 1.75 damage amplifier.
+Each confirmed enemy defeat refreshes the single 20% Movement Speed
+bonus for ten seconds. The retained encounter leaves reload and swap
+behavior open. The catalog preserves charge across a reload or
+holster and keeps recording it for eligible confirmed movement.

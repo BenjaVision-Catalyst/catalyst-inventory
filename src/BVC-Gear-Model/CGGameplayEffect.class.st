@@ -72,10 +72,17 @@ CGGameplayEffect class >> replaceShotStatOf: aWeapon with: contribution [
 
 { #category : 'instance creation' }
 CGGameplayEffect class >> restoreMagazineRoundOf: aWeapon [
+	^ self restoreMagazineRounds: 1 to: aWeapon
+]
+
+{ #category : 'instance creation' }
+CGGameplayEffect class >> restoreMagazineRounds: aCount to: aWeapon [
+	(aCount isInteger and: [ aCount > 0 ])
+		ifFalse: [ self error: 'Expected positive magazine rounds' ].
 	^ self
 		kind: #restoreMagazineRounds
 		target: aWeapon
-		value: 1
+		value: aCount
 		confirms: #magazineRoundsRestored
 ]
 
