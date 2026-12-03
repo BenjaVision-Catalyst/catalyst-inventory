@@ -8,7 +8,9 @@ Class {
 		'attributeLayout',
 		'talentSlots',
 		'sockets',
-		'proficiencyTarget'
+		'proficiencyTarget',
+		'expertiseFractionPerLevel',
+		'maximumExpertiseLevel'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
@@ -43,9 +45,29 @@ CGItemType >> catalogDependencies [
 	^ {attributeLayout} , self talentSlots , self sockets
 ]
 
+{ #category : 'progression' }
+CGItemType >> expertiseFractionPerLevel [
+	^ expertiseFractionPerLevel ifNil: [ 0 ]
+]
+
+{ #category : 'progression' }
+CGItemType >> expertisePerLevel: aFraction cap: aLevel [
+	self requireCatalogDraft.
+	CGAttributeValue validateMagnitude: aFraction.
+	(aFraction >= 0 and: [ aLevel isInteger and: [ aLevel >= 0 ] ])
+		ifFalse: [ self error: 'Expected a nonnegative expertise contribution and level cap' ].
+	expertiseFractionPerLevel := aFraction.
+	maximumExpertiseLevel := aLevel
+]
+
 { #category : 'testing' }
 CGItemType >> isSignatureWeaponType [
 	^ false
+]
+
+{ #category : 'progression' }
+CGItemType >> maximumExpertiseLevel [
+	^ maximumExpertiseLevel ifNil: [ 0 ]
 ]
 
 { #category : 'accessing' }

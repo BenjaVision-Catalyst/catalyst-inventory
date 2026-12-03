@@ -7,7 +7,10 @@ Class {
 	#instVars : [
 		'typeClass',
 		'socketInterfaces',
-		'itemRules'
+		'itemRules',
+		'expertiseFractionPerLevel',
+		'expertiseCap',
+		'proficiencyUse'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
@@ -21,6 +24,21 @@ CGItemTypeSpec >> addItemRule: aRuleName [
 { #category : 'sockets' }
 CGItemTypeSpec >> addSocketInterface: anInterfaceName [
 	socketInterfaces add: anInterfaceName
+]
+
+{ #category : 'building' }
+CGItemTypeSpec >> configureDefinition: anItemType [
+	super configureDefinition: anItemType.
+	expertiseFractionPerLevel
+		ifNotNil: [ anItemType expertisePerLevel: expertiseFractionPerLevel cap: expertiseCap ].
+	proficiencyUse ifNotNil: [ anItemType proficiencyTarget: proficiencyUse ]
+]
+
+{ #category : 'authoring' }
+CGItemTypeSpec >> expertisePerLevel: aFraction cap: aLevel requiringUse: anAmount [
+	expertiseFractionPerLevel := aFraction.
+	expertiseCap := aLevel.
+	proficiencyUse := anAmount
 ]
 
 { #category : 'initialization' }

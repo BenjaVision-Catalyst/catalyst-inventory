@@ -16,6 +16,10 @@ CGTGBaseWeapons >> baseWeaponType [
 		addMinorPool: #weaponMinorAttributes
 			maximums: CGTGAttributes weaponMinorMaximums
 			excludingMajor: true;
+		expertisePerLevel: 0.01
+			cap: 30
+			requiringUse: 10;
 		addItemRule: #weaponDamageBonusRule;
+		addItemRule: #weaponExpertiseRule;
 		yourself
 ]

@@ -370,6 +370,15 @@ CGGearSet >> applySpecializationSelection: aSelection confirmedAt: aTime [
 	^ activeSpecialization
 ]
 
+{ #category : 'progression' }
+CGGearSet >> armorExpertiseBonusFor: anItem base: aBase [
+	((self equippedItems identityIncludes: anItem) and: [ anItem item isGear ])
+		ifFalse: [ ^ 0 ].
+	^ anItem item
+		expertiseArmorBonusAtLevel: (self expertiseLevelFor: anItem)
+		base: aBase
+]
+
 { #category : 'gameplay' }
 CGGearSet >> armorKitReplacement [
 	self

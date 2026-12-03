@@ -19,9 +19,7 @@ CGTGSharedDefinitions >> ammunitionBelt [
 { #category : 'item types' }
 CGTGSharedDefinitions >> backpack [
 	<itemTypeDefinition>
-	^ CGItemTypeSpec new
-		typeClass: CGGearType;
-		label: 'Backpack';
+	^ (self wearableTypeNamed: 'Backpack')
 		addTalentPool: #backpackTalents;
 		yourself
 ]
@@ -47,9 +45,7 @@ CGTGSharedDefinitions >> chemLauncher [
 { #category : 'item types' }
 CGTGSharedDefinitions >> chest [
 	<itemTypeDefinition>
-	^ CGItemTypeSpec new
-		typeClass: CGGearType;
-		label: 'Chest';
+	^ (self wearableTypeNamed: 'Chest')
 		addTalentPool: #chestTalents;
 		yourself
 ]
@@ -187,10 +183,7 @@ CGTGSharedDefinitions >> gadgetTypeNamed: aLabel [
 { #category : 'item types' }
 CGTGSharedDefinitions >> gloves [
 	<itemTypeDefinition>
-	^ CGItemTypeSpec new
-		typeClass: CGGearType;
-		label: 'Gloves';
-		yourself
+	^ self wearableTypeNamed: 'Gloves'
 ]
 
 { #category : 'specializations' }
@@ -246,10 +239,7 @@ CGTGSharedDefinitions >> ironSights [
 { #category : 'item types' }
 CGTGSharedDefinitions >> kneepads [
 	<itemTypeDefinition>
-	^ CGItemTypeSpec new
-		typeClass: CGGearType;
-		label: 'Kneepads';
-		yourself
+	^ self wearableTypeNamed: 'Kneepads'
 ]
 
 { #category : 'socket interfaces' }
@@ -304,10 +294,7 @@ CGTGSharedDefinitions >> marksman762Magazine [
 { #category : 'item types' }
 CGTGSharedDefinitions >> mask [
 	<itemTypeDefinition>
-	^ CGItemTypeSpec new
-		typeClass: CGGearType;
-		label: 'Mask';
-		yourself
+	^ self wearableTypeNamed: 'Mask'
 ]
 
 { #category : 'socket interfaces' }
@@ -490,4 +477,26 @@ CGTGSharedDefinitions >> weaponDamageStat [
 		attribute: #weaponDamage
 		groups: #(weaponDamageGroup totalWeaponDamageGroup)
 		caps: #()
+]
+
+{ #category : 'catalog definitions' }
+CGTGSharedDefinitions >> weaponExpertiseRule [
+	<gameplayRuleSpec>
+	^ CGGameplayRuleSpec
+		references: #(weaponDamage weaponDamageGroup)
+		build: [ :damage :group | 
+			CGTGWeaponExpertiseRule new
+				weaponDamage: damage group: group;
+				yourself ]
+]
+
+{ #category : 'catalog building' }
+CGTGSharedDefinitions >> wearableTypeNamed: aLabel [
+	^ CGItemTypeSpec new
+		typeClass: CGGearType;
+		label: aLabel;
+		expertisePerLevel: 0.01
+			cap: 30
+			requiringUse: 10;
+		yourself
 ]

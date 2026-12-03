@@ -155,6 +155,11 @@ CGItem >> expertiseDefinitionDescription [
 		yourself
 ]
 
+{ #category : 'progression' }
+CGItem >> expertiseFractionAtLevel: aLevel [
+	^ aLevel * (self type ifNil: [ 0 ] ifNotNil: #expertiseFractionPerLevel)
+]
+
 { #category : 'accessing' }
 CGItem >> gameplayRules [
 	^ gameplayRules ifNil: [ #() ] ifNotNil: [ gameplayRules copy ]
@@ -218,9 +223,8 @@ CGItem >> isWeapon [
 { #category : 'accessing' }
 CGItem >> maximumExpertiseLevel [
 	maximumExpertiseLevel ifNotNil: [ ^ maximumExpertiseLevel ].
-	^ expertiseDefinition
-		ifNil: [ 0 ]
-		ifNotNil: [ expertiseDefinition maximumExpertiseLevel ]
+	expertiseDefinition ifNotNil: [ ^ expertiseDefinition maximumExpertiseLevel ].
+	^ self type ifNil: [ 0 ] ifNotNil: #maximumExpertiseLevel
 ]
 
 { #category : 'accessing' }

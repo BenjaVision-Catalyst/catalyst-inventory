@@ -13,6 +13,13 @@ CGGear class >> itemTypeClass [
 	^ CGGearType
 ]
 
+{ #category : 'progression' }
+CGGear >> expertiseArmorBonusAtLevel: aLevel base: aBase [
+	CGAttributeValue validateMagnitude: aBase.
+	aBase < 0 ifTrue: [ self error: 'Expected nonnegative base armor' ].
+	^ aBase * (self expertiseFractionAtLevel: aLevel)
+]
+
 { #category : 'testing' }
 CGGear >> isGear [
 	^ true

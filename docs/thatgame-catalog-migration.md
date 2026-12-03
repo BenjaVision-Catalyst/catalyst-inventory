@@ -3933,3 +3933,26 @@ Clean GT verification accounts for all 100 specialization rows, comprising
 42 equipment rewards and 58 executable gameplay perks. Granular armor
 kit and grenade effects have their own regression checks. The Development
 baseline passes 555 tests.
+
+## Weapon and wearable Expertise
+
+Migrated the weapon and armor formulas in `Attribute Info!B69:C71`.
+All 323 weapon definitions and 410 wearable definitions carry the
+30-level Expertise limit. Their types use the same ten confirmed
+proficiency units as the gadget types. Confirmed use establishes
+proficiency, and awards still require player level 100. The learned level
+is held against the definition, which applies to all carried copies and
+keeps different named items independent.
+
+Weapons contribute 1% per earned level within the ordinary Weapon
+Damage group. All weapon types, including the six signature definitions,
+use that authored rate. A signature weapon's base values remain host
+inputs. Wearable gear contributes 1% of the supplied individual base
+armor per earned level. The server exposes that amount for each equipped
+piece, so gear core rolls and later global armor multipliers can be
+applied separately. The workbook gives no mode-specific Expertise
+rate. The same rate is available when the host uses these stat paths.
+
+Clean GT verification checks every weapon and wearable definition and
+all 43 gadgets. The Development baseline passes 558 tests, and the
+174 base weapon generation fixture remains byte-identical.

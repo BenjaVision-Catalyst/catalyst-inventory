@@ -43,6 +43,10 @@ CGTGSignatureWeapons >> signatureWeapon [
 	^ CGItemTypeSpec new
 		typeClass: CGSignatureWeaponType;
 		label: 'Signature Weapon';
+		expertisePerLevel: 0.01
+			cap: 30
+			requiringUse: 10;
+		addItemRule: #weaponExpertiseRule;
 		yourself
 ]
 
