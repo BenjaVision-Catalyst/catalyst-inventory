@@ -58,6 +58,11 @@ CGGameplayEvent >> causeDescription [
 		yourself
 ]
 
+{ #category : 'confirmation' }
+CGGameplayEvent >> confirmationTarget [
+	^ self source
+]
+
 { #category : 'facts' }
 CGGameplayEvent >> factAt: aName [
 	^ nil

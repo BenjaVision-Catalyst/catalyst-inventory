@@ -292,6 +292,15 @@ For Brazen, supply `#pelletsOnTarget` for one enemy and `#combatMode`
 in each confirmed shot's facts. When resolving damage, call
 `CGGearSet>>calculateStat:base:context:forShot:` with the confirmed shot
 to include its recorded one-shot modifiers.
+Submit status applications to the applying player's build with
+`CGStatusAppliedEvent`. When it returns `#modifyStatusApplication`,
+multiply the unadjusted status damage and duration by the effect's value.
+Include the issued cause when confirming an application requested by Gear.
+Submit confirmed grenade damage with `CGGrenadeDamageEvent` and the
+weapon credited by the host. Sledgehammer's returned mark can be used by
+any source attacking that target. Resolve the latest mark through
+`CGTGSledgehammerMark class>>activeOn:at:fromEffects:` and query its damage
+or movement multiplier at the confirmed server time.
 
 `validationErrors` lists catalog issues, and `validate` raises with the
 complete list. ThatGame revalidates at publication before sealing the

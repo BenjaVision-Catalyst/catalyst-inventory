@@ -847,7 +847,7 @@ CGGearSet >> validateCauseOf: anEvent [
 		ifFalse: [ self error: 'The follow-on cause was not issued by this equipped build' ].
 	anEvent kind == cause confirmationKind
 		ifFalse: [ self error: 'The confirmed action does not match its cause' ].
-	(cause target notNil and: [ anEvent source ~~ cause target ])
+	(cause target notNil and: [ anEvent confirmationTarget ~~ cause target ])
 		ifTrue: [ self error: 'The confirmed action identifies the wrong effect target' ].
 	(history anySatisfy: [ :entry | entry event cause == cause ])
 		ifTrue: [ self error: 'The follow-on effect has already been confirmed' ]

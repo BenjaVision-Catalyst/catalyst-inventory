@@ -52,7 +52,8 @@ ThatGameCatalog class >> definitionSources [
 		CGTGWeaponDefeatTalents new.
 		CGTGWeaponSwapTalents new.
 		CGTGHeadshotResolutionTalents new.
-		CGTGShotDamageTalents new}
+		CGTGShotDamageTalents new.
+		CGTGStatusApplicationTalents new}
 ]
 
 { #category : 'catalog publishing' }

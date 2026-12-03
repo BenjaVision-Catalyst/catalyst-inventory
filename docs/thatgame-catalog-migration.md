@@ -970,3 +970,27 @@ Boomerang joins the Rifle pool for 20 base weapons and Brazen joins the
 Shotgun pool for 19. Perfect variants have their own comments and remain
 available for explicit assignment. Base-weapon pool coverage now stands
 at 45 of the 49 distinct retained talents.
+
+## Perpetuation and Sledgehammer
+
+| Talent | Evidence and implemented behavior |
+| --- | --- |
+| Perpetuation and Perfect Perpetuation | Weapon Talents D16 and Weapons Named + Exotics E71 give 75% more damage and duration to the next status applied, with respective cooldowns of 20 and 16 seconds. As in the retained encounter, the cooldown begins on the arming headshot, a pending bonus persists until consumed, and headshots during that time leave it unchanged. |
+| Sledgehammer | Weapon Talents D20:E20 gives 15% amplified damage to armour and armour plating and a 20% movement reduction for 10 seconds. The same entry and the retained encounter apply the damage multiplier to all sources. |
+| Perfect Sledgehammer | Weapon Talents D20 lists 20% more armour damage and 30% slower movement. Weapons Named + Exotics E53 and E69 and the retained encounter for Lefty and Stage Left give 40% more armour damage and 10% slower movement. The catalog uses the named profile and retains the common ten-second duration. |
+
+The host routes confirmed status applications to the applier's build.
+Perpetuation can be spent by a status from a different carried item or
+gadget. The issued multiplier adjusts damage and duration on that
+application and retains its causal chain.
+
+The host attributes positive grenade damage to the weapon, and Gear
+records the mark and its expiry on the confirmed outcome. A subsequent
+mark on the same target replaces it. Across builds, the most recent
+active mark wins, with encounter effect order breaking a timestamp tie.
+The marked target's health damage is unaffected.
+
+Both standard talents join the ordinary pools across all seven weapon
+families, covering 152 base weapons each. Curated pools keep their own
+membership. Base-weapon pool coverage is now 47 of the 49 distinct
+retained talents.
