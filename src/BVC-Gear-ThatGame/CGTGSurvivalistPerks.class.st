@@ -234,10 +234,18 @@ CGTGSurvivalistPerks >> survivalistSurvivalistD50Perk [
 { #category : 'catalog definitions' }
 CGTGSurvivalistPerks >> survivalistTacticalLinkPerk [
 	<specializationPerkDefinition>
-	^ self
+	^ (self
 		perkNamed: 'Survivalist Tactical Link'
 		category: #talent
-		comment: 'Group members get 10% bonus damage to targets with status effects.'
+		comment: 'Group members get 10% bonus damage to targets with status effects.')
+		addGameplayRule: #survivalistTacticalLinkPerkRule;
+		yourself
+]
+
+{ #category : 'catalog definitions' }
+CGTGSurvivalistPerks >> survivalistTacticalLinkPerkRule [
+	<gameplayRuleSpec>
+	^ self tacticalDamageBonus: 0.10 when: #statusAffected
 ]
 
 { #category : 'catalog definitions' }

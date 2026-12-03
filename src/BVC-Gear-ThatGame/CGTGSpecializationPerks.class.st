@@ -80,6 +80,25 @@ CGTGSpecializationPerks >> specialization [
 ]
 
 { #category : 'catalog building' }
+CGTGSpecializationPerks >> tacticalDamageBonus: aFraction when: aCondition [
+	^ CGGameplayRuleSpec
+		references: #(weaponDamage gadgetDamage grenadeDamage meleeDamage)
+		build: [ :weapon :gadget :grenade :melee | 
+			CGTGTacticalLinkRule new
+				condition: aCondition
+					contributions: ({weapon.
+							gadget.
+							grenade.
+							melee}
+							collect: [ :attribute | 
+								CGStatContribution
+									amplifier: 1 + aFraction
+									to: attribute
+									scope: CGStatScope unrestricted ]);
+				yourself ]
+]
+
+{ #category : 'catalog building' }
 CGTGSpecializationPerks >> weaponDamageBonus: anAmount for: aTypeName [
 	^ (CGGameplayRuleSpec
 		references: #()

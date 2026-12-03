@@ -218,10 +218,27 @@ CGTGSharpshooterPerks >> sharpshooterTac50CRiflePerk [
 { #category : 'catalog definitions' }
 CGTGSharpshooterPerks >> sharpshooterTacticalLinkPerk [
 	<specializationPerkDefinition>
-	^ self
+	^ (self
 		perkNamed: 'Sharpshooter Tactical Link'
 		category: #talent
-		comment: 'All group members that are closer to enemies than you get +10% headshot damage.'
+		comment: 'All group members that are closer to enemies than you get +10% headshot damage.')
+		addGameplayRule: #sharpshooterTacticalLinkPerkRule;
+		yourself
+]
+
+{ #category : 'catalog definitions' }
+CGTGSharpshooterPerks >> sharpshooterTacticalLinkPerkRule [
+	<gameplayRuleSpec>
+	^ CGGameplayRuleSpec
+		references: #(headshotDamage)
+		build: [ :attribute | 
+			CGTGTacticalLinkRule new
+				condition: #attackerCloser
+					contributions: {CGStatContribution
+								flat: 0.10
+								to: attribute
+								scope: CGStatScope unrestricted};
+				yourself ]
 ]
 
 { #category : 'catalog definitions' }

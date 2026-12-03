@@ -231,10 +231,18 @@ CGTGDemolitionistPerks >> demolitionistStimulantPatchPerkRule [
 { #category : 'catalog definitions' }
 CGTGDemolitionistPerks >> demolitionistTacticalLinkPerk [
 	<specializationPerkDefinition>
-	^ self
+	^ (self
 		perkNamed: 'Demolitionist Tactical Link'
 		category: #talent
-		comment: '[Sub-]Group members gain 5% damage to targets out of cover.'
+		comment: '[Sub-]Group members gain 5% damage to targets out of cover.')
+		addGameplayRule: #demolitionistTacticalLinkPerkRule;
+		yourself
+]
+
+{ #category : 'catalog definitions' }
+CGTGDemolitionistPerks >> demolitionistTacticalLinkPerkRule [
+	<gameplayRuleSpec>
+	^ self tacticalDamageBonus: 0.05 when: #outOfCover
 ]
 
 { #category : 'catalog building' }

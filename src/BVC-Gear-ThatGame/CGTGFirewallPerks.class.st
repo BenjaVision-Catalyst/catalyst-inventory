@@ -214,10 +214,18 @@ CGTGFirewallPerks >> firewallStrikerShieldPerk [
 { #category : 'catalog definitions' }
 CGTGFirewallPerks >> firewallTacticalLinkPerk [
 	<specializationPerkDefinition>
-	^ self
+	^ (self
 		perkNamed: 'Firewall Tactical Link'
 		category: #talent
-		comment: 'Allies deal +10% more damage to enemies within 10 meters of you.'
+		comment: 'Allies deal +10% more damage to enemies within 10 meters of you.')
+		addGameplayRule: #firewallTacticalLinkPerkRule;
+		yourself
+]
+
+{ #category : 'catalog definitions' }
+CGTGFirewallPerks >> firewallTacticalLinkPerkRule [
+	<gameplayRuleSpec>
+	^ self tacticalDamageBonus: 0.10 when: #nearWearer
 ]
 
 { #category : 'catalog definitions' }

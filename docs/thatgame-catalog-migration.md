@@ -3909,3 +3909,27 @@ The incoming Outgoing Healing stat rule exposes Triage Specialist's
 previously authored 15% contribution to the standard calculator. Clean GT
 verification finds 54 perks with executable rules and passes 552
 Development tests.
+
+## Specialization tactical links
+
+| Perk | Confirmed eligible party attack | Workbook |
+| --- | --- | --- |
+| Sharpshooter Tactical Link | The party member is closer to the target than the specialist and gains +10% Headshot Damage | `Specializations!G5:H5` |
+| Survivalist Tactical Link | The party member deals 10% more damage to a target with a status effect | `Specializations!K5:L5` |
+| Demolitionist Tactical Link | The party member deals 5% more damage to an out-of-cover target | `Specializations!G44:H44` |
+| Firewall Tactical Link | The party member deals 10% more damage to a target within ten metres of the specialist | `Specializations!K44:L44` |
+
+The specialist's build evaluates the confirmed party attack and issues
+a contribution anchored to that recipient, target and server timestamp.
+The recipient's build uses it in the standard stat calculator. Confirming
+the applied link records the specialist's issued effect as its cause.
+The source does not identify calculation groups for the three general
+damage bonuses. They use separate multipliers across supported weapon,
+gadget, grenade and melee damage. Sharpshooter uses an additive headshot
+bonus. The same canonical perk contributes once to a calculation, while
+different eligible perks can combine.
+
+Clean GT verification accounts for all 100 specialization rows, comprising
+42 equipment rewards and 58 executable gameplay perks. Granular armor
+kit and grenade effects have their own regression checks. The Development
+baseline passes 555 tests.
