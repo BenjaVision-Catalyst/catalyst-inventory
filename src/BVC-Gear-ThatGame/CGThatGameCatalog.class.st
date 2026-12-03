@@ -30,7 +30,10 @@ CGThatGameCatalog class >> definitionSources [
 		CGThatGameMagazineMods new.
 		CGThatGameMuzzleMods new.
 		CGThatGameUnderbarrelMods new.
-		CGThatGameWeaponGadgetMods new}
+		CGThatGameWeaponGadgetMods new.
+		CGThatGameBallisticTalents new.
+		CGThatGameHandlingTalents new.
+		CGThatGameWeaponTalentPools new}
 ]
 
 { #category : 'catalog publishing' }

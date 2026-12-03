@@ -174,7 +174,7 @@ CGThatGameSharedDefinitions >> magazineCapacityStat [
 	<statRuleDefinition>
 	^ CGStatRuleSpec
 		attribute: #magazineCapacity
-		groups: #()
+		groups: #(weaponTalentGroup)
 		caps: #()
 ]
 

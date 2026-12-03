@@ -52,7 +52,9 @@ CGThatGameBaseWeaponsTest >> testPreservesLockedFactoryBonuses [
 					atLevel: 40
 					tier: CGItemTier highEnd
 					using: (Random seed: 15)
-					requests: #().
+					requests: {CGTalentSelectionRequest
+								slot: definition talentSlots first
+								talent: (catalog named: 'Optimist' among: catalog talents)}.
 			socket := instance sockets first.
 			self assert: socket isLocked.
 			attribute := catalog named: example second among: catalog attributes.

@@ -65,3 +65,8 @@ CGStatContext >> sourceItemDescription [
 CGStatContext >> sourceType [
 	^ sourceItem ifNotNil: #type
 ]
+
+{ #category : 'weapon context' }
+CGStatContext >> weaponContext [
+	^ nil
+]

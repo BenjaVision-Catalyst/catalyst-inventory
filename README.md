@@ -216,6 +216,13 @@ A mod can declare `requiredSpecialization:` with the specialization method
 name. For an ordinary option such as an Auxiliary flag,
 `configure:` receives the new type or item and uses its existing setters.
 
+Use `addTalentPool:` on a type to declare a shared talent slot for its
+items. An individual item's explicit talent slots supply its own selection
+policy. The factory accepts a `CGTalentSelectionRequest` for that slot.
+For weapon calculations, `CGWeaponStatContext` carries the relevant
+magazine, distance and target facts. Runtime effects from confirmed shots
+use `CGWeaponShotEvent`.
+
 `validationErrors` lists catalog issues, and `validate` raises with the
 complete list. ThatGame revalidates at publication before sealing the
 definitions and switching the server's active release. Record migration

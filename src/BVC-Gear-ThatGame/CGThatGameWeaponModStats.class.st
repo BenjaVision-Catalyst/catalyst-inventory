@@ -159,7 +159,7 @@ CGThatGameWeaponModStats >> optimalRangeStat [
 	<statRuleDefinition>
 	^ CGStatRuleSpec
 		attribute: #optimalRange
-		groups: #(weaponAttachmentGroup)
+		groups: #(weaponAttachmentGroup weaponTalentGroup)
 		caps: #()
 ]
 
@@ -168,7 +168,7 @@ CGThatGameWeaponModStats >> rateOfFireStat [
 	<statRuleDefinition>
 	^ CGStatRuleSpec
 		attribute: #rateOfFire
-		groups: #(weaponAttachmentGroup)
+		groups: #(weaponAttachmentGroup weaponTalentGroup)
 		caps: #()
 ]
 

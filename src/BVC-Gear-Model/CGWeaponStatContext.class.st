@@ -1,0 +1,77 @@
+"
+Supplies verified weapon and target facts to stat calculations.
+"
+Class {
+	#name : 'CGWeaponStatContext',
+	#superclass : 'CGStatContext',
+	#instVars : [
+		'distanceMetres',
+		'magazineCapacity',
+		'roundsRemaining',
+		'targetingWearer',
+		'statusAffected'
+	],
+	#category : 'BVC-Gear-Model',
+	#package : 'BVC-Gear-Model'
+}
+
+{ #category : 'accessing' }
+CGWeaponStatContext >> distanceMetres [
+	^ distanceMetres
+]
+
+{ #category : 'accessing' }
+CGWeaponStatContext >> distanceMetres: aDistance [
+	CGAttributeValue validateMagnitude: aDistance.
+	aDistance < 0 ifTrue: [ self error: 'Target distance must be nonnegative' ].
+	distanceMetres := aDistance
+]
+
+{ #category : 'accessing' }
+CGWeaponStatContext >> magazineCapacity [
+	^ magazineCapacity
+]
+
+{ #category : 'accessing' }
+CGWeaponStatContext >> magazineCapacity: aCapacity remaining: rounds [
+	(aCapacity isInteger
+		and: [ aCapacity > 0
+				and: [ rounds isInteger and: [ rounds between: 0 and: aCapacity ] ] ])
+		ifFalse: [ self error: 'Invalid magazine capacity or remaining rounds' ].
+	magazineCapacity := aCapacity.
+	roundsRemaining := rounds
+]
+
+{ #category : 'accessing' }
+CGWeaponStatContext >> roundsRemaining [
+	^ roundsRemaining
+]
+
+{ #category : 'accessing' }
+CGWeaponStatContext >> statusAffected [
+	^ statusAffected
+]
+
+{ #category : 'accessing' }
+CGWeaponStatContext >> statusAffected: answer [
+	(#(nil true false) includes: answer)
+		ifFalse: [ self error: 'A target fact must be true, false or unknown' ].
+	statusAffected := answer
+]
+
+{ #category : 'accessing' }
+CGWeaponStatContext >> targetingWearer [
+	^ targetingWearer
+]
+
+{ #category : 'accessing' }
+CGWeaponStatContext >> targetingWearer: answer [
+	(#(nil true false) includes: answer)
+		ifFalse: [ self error: 'A target fact must be true, false or unknown' ].
+	targetingWearer := answer
+]
+
+{ #category : 'accessing' }
+CGWeaponStatContext >> weaponContext [
+	^ self
+]

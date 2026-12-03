@@ -8,7 +8,6 @@ Class {
 		'itemClass',
 		'type',
 		'sockets',
-		'talentSlots',
 		'gameplayRules',
 		'requiredSpecialization'
 	],
@@ -39,16 +38,6 @@ CGItemSpec >> addSocket: aLabel interface: anInterfaceName [
 				fixedMod: nil)
 ]
 
-{ #category : 'talents' }
-CGItemSpec >> addTalent: aTalentName [
-	talentSlots add: #fixed -> aTalentName
-]
-
-{ #category : 'talents' }
-CGItemSpec >> addTalentPool: aPoolName [
-	talentSlots add: #pool -> aPoolName
-]
-
 { #category : 'accessing' }
 CGItemSpec >> gameplayRules [
 	^ gameplayRules copy
@@ -58,7 +47,6 @@ CGItemSpec >> gameplayRules [
 CGItemSpec >> initialize [
 	super initialize.
 	sockets := OrderedCollection new.
-	talentSlots := OrderedCollection new.
 	gameplayRules := OrderedCollection new
 ]
 
@@ -85,11 +73,6 @@ CGItemSpec >> requiredSpecialization: aName [
 { #category : 'accessing' }
 CGItemSpec >> sockets [
 	^ sockets copy
-]
-
-{ #category : 'accessing' }
-CGItemSpec >> talentSlots [
-	^ talentSlots copy
 ]
 
 { #category : 'accessing' }

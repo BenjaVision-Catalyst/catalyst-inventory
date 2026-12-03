@@ -37,6 +37,7 @@ CGThatGameRifles >> classicM1a [
 		addFixed: #reloadTime magnitude: 2.6;
 		addFixed: #optimalRange magnitude: 60;
 		addSocket: 'Underbarrel' interface: #longUnderbarrelRail;
+		addTalentPool: #optimistAndRangerTalents;
 		yourself
 ]
 
@@ -52,6 +53,7 @@ CGThatGameRifles >> leverAction1886 [
 		addFixed: #magazineCapacity magnitude: 8;
 		addFixed: #reloadTime magnitude: 3.46;
 		addFixed: #optimalRange magnitude: 35;
+		addTalentPool: #optimistAndRangerTalents;
 		yourself
 ]
 
@@ -235,6 +237,7 @@ CGThatGameRifles >> rifle [
 		label: 'Rifle';
 		addFixed: #headshotDamage magnitude: 0.80;
 		addMajor: #criticalHitDamage maximum: 0.34;
+		addTalentPool: #rifleTalents;
 		yourself
 ]
 
@@ -329,6 +332,7 @@ CGThatGameRifles >> urbanMdr [
 		addFixed: #reloadTime magnitude: 2.85;
 		addFixed: #optimalRange magnitude: 60;
 		addSocket: 'Underbarrel' interface: #longUnderbarrelRail;
+		addTalentPool: #optimistAndRangerTalents;
 		yourself
 ]
 

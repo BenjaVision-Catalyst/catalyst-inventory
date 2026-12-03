@@ -52,6 +52,7 @@ CGThatGameAssaultRifles >> akM [
 		addFixed: #magazineCapacity magnitude: 30;
 		addFixed: #reloadTime magnitude: 2.3;
 		addFixed: #optimalRange magnitude: 27;
+		addTalentPool: #optimistOnlyTalents;
 		yourself
 ]
 
@@ -62,6 +63,7 @@ CGThatGameAssaultRifles >> assaultRifle [
 		label: 'Assault Rifle';
 		addFixed: #headshotDamage magnitude: 0.55;
 		addMajor: #healthDamage maximum: 0.21;
+		addTalentPool: #assaultRifleTalents;
 		yourself
 ]
 
@@ -265,6 +267,7 @@ CGThatGameAssaultRifles >> famas2010 [
 		addFixed: #magazineCapacity magnitude: 30;
 		addFixed: #reloadTime magnitude: 2.49;
 		addFixed: #optimalRange magnitude: 26;
+		addTalentPool: #optimistOnlyTalents;
 		yourself
 ]
 
@@ -500,6 +503,7 @@ CGThatGameAssaultRifles >> tacticalMk16 [
 		addFixed: #reloadTime magnitude: 2.02;
 		addFixed: #optimalRange magnitude: 31;
 		addSocket: 'Underbarrel' interface: #longUnderbarrelRail;
+		addTalentPool: #optimistOnlyTalents;
 		yourself
 ]
 

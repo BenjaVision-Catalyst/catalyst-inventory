@@ -421,3 +421,56 @@ Weapon Mods Compatibility sheet cited in the reconciliation.
 | M700 Carbon Replica | `Weapons!C245` | `L135` |
 | SRS A1 | `Weapons!C258` | `L145` |
 | SRS A1 Replica | `Weapons!C259` | `L146` |
+
+## Weapon talents
+
+This batch moves seven Standard talents and eleven Perfect variants. The
+ordinary pools contain the seven executable Standard talents where the
+legacy definitions allowed them. Perfect variants are separate talent
+objects for explicit use in named definitions.
+
+| Talent | Evidence and implemented behavior |
+| --- | --- |
+| Optimist and Perfect Optimist | Weapon Talents B5:D5 and the prior Optimist balance audit. Add 3.5% or 4.5% ordinary Weapon Damage for each complete 10% of the magazine missing. The calculation uses the reported capacity and remaining rounds. The item-specific Diceros Special value belongs to the named weapon batch. |
+| Ranger and Perfect Ranger | Weapon Talents B13:D13 and Weapons Named + Exotics E3 and E78. Amplify by 2% for each complete 4 metres or 3 metres respectively. |
+| Behind You and Perfectly Behind You | Weapon Talents D33 and D49. Apply a 20% or 25% amplifier when the target is explicitly reported as targeting somebody else or having no target. Unknown targeting grants no bonus. Weapons Named + Exotics E75 and E87 retain Whisper's 20% exception and Brutus's 25% value for the named weapon batch. |
+| Pressure Point | Weapon Talents D23. Amplify Weapon Damage by 15% against a target explicitly reported as affected by a status. |
+| Near Sighted and Perfectly Near Sighted | Weapon Talents D37 and Weapons Named + Exotics E15. Add 80% or 100% Stability and apply a 35% Optimal Range penalty to the equipped weapon. |
+| Unhinged and Perfectly Unhinged | Weapon Talents D59 and Weapons Named + Exotics E25. Add 18% or 22% ordinary Weapon Damage and subtract 25% Stability and Accuracy. |
+| Lucky Shot and Perfect Lucky Shot | Weapon Talents D31, D47 and D74 and Weapons Named + Exotics E68. Increase Magazine Capacity by 20% or 30%. A confirmed miss from cover by the weapon carrying the talent requests one magazine round back. The following confirmation preserves the cause. |
+| Perfect Allegro, Perfectly Accurate, Perfectly Optimized, Perfect Distance, and Perfect Jazz Hands | Weapons Named + Exotics E7, E22, E34, E55 and E56 give +15% Rate of Fire, +80% Accuracy, +40% Weapon Handling, +100% Optimal Range and +50% Reload Speed respectively. The Standard magnitudes and eligibility remain unspecified. |
+
+The host supplies distance, magazine counts, and target facts during
+calculation. Unknown facts produce no conditional contribution. It also
+supplies hit and cover facts on the confirmed weapon shot. For physical
+stats such as range, rate and magazine capacity, the existing calculation
+order adds flat changes before applying percentage groups. This batch
+places talent percentages in their own group where no shared group is
+documented. The workbook leaves interaction with attachments, magazine
+rounding, and reload-time conversion unspecified. Optimist and Unhinged
+contribute to the ordinary Weapon Damage group. Ranger, Behind You, and
+Pressure Point use independent amplifiers.
+
+### Base weapon pools
+
+The default members below are the migrated subset of the retained legacy
+pools from `CIGameItemTypes class>>talentPoolProfiles` and
+`CIWorkbookWeaponData class>>registerWeaponStatistics:detail:kind:identifier:in:`.
+The three curated launch weapons in each family keep their original
+narrower eligibility for this subset. Other retained talents await their
+gameplay migration.
+
+| Family | Default Standard talents | Curated exceptions |
+| --- | --- | --- |
+| Assault Rifle | Optimist, Pressure Point, Near Sighted | AK-M, FAMAS 2010, Tactical Mk 16 use Optimist Only. |
+| Light Machine Gun | Optimist, Pressure Point, Unhinged | Classic RPK-74, M249 B, MG5 use Optimist Only. |
+| Submachine Gun | Optimist, Pressure Point | MP5 ST, PP-19, Vector SBR 9mm use Optimist Only. |
+| Shotgun | Optimist, Pressure Point | ACS-12, M870 Express, Super 90 use Optimist Only. |
+| Rifle | Optimist, Ranger, Pressure Point, Lucky Shot, Behind You | 1886, Classic M1A, Urban MDR use Optimist and Ranger. |
+| Marksman Rifle | Ranger, Pressure Point, Lucky Shot, Behind You | Model 700, Paratrooper SVD, SR-1 use Ranger Only. |
+| Pistol | Optimist, Pressure Point, Lucky Shot | 93R, D50, M45A1 use Optimist Only. |
+
+The migration comparison checks the eligible talent objects for all 174
+base weapons against the migrated subset of the retained pools. GT tests
+cover selection, scope, whole-interval boundaries, separate Perfect values,
+passive stat changes, and the confirmed Lucky Shot effect.

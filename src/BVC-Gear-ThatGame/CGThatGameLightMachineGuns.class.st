@@ -114,6 +114,7 @@ CGThatGameLightMachineGuns >> classicRpk74 [
 		addFixed: #magazineCapacity magnitude: 40;
 		addFixed: #reloadTime magnitude: 4;
 		addFixed: #optimalRange magnitude: 30;
+		addTalentPool: #optimistOnlyTalents;
 		yourself
 ]
 
@@ -279,6 +280,7 @@ CGThatGameLightMachineGuns >> lightMachineGun [
 		label: 'Light Machine Gun';
 		addFixed: #headshotDamage magnitude: 0.65;
 		addMajor: #damageToTargetsOutOfCover maximum: 0.12;
+		addTalentPool: #lightMachineGunTalents;
 		yourself
 ]
 
@@ -295,6 +297,7 @@ CGThatGameLightMachineGuns >> m249B [
 		addFixed: #reloadTime magnitude: 4.54;
 		addFixed: #optimalRange magnitude: 35;
 		addSocket: 'Underbarrel' interface: #longUnderbarrelRail;
+		addTalentPool: #optimistOnlyTalents;
 		yourself
 ]
 
@@ -310,6 +313,7 @@ CGThatGameLightMachineGuns >> mg5 [
 		addFixed: #magazineCapacity magnitude: 50;
 		addFixed: #reloadTime magnitude: 2.96;
 		addFixed: #optimalRange magnitude: 35;
+		addTalentPool: #optimistOnlyTalents;
 		yourself
 ]
 

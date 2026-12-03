@@ -94,6 +94,11 @@ CGGameplayEvent >> kindDescription [
 		yourself
 ]
 
+{ #category : 'weapon events' }
+CGGameplayEvent >> missedFromCover [
+	^ false
+]
+
 { #category : 'accessing' }
 CGGameplayEvent >> source [
 	^ source

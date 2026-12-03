@@ -8,7 +8,9 @@ Class {
 		'catalog',
 		'sources',
 		'bindings',
-		'typeRules'
+		'typeRules',
+		'talentLinks',
+		'sourceMethod'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
@@ -25,7 +27,8 @@ CGCatalogBuilder >> build: aCatalogClass from: someSources [
 	sources := someSources asArray.
 	bindings := Dictionary new.
 	typeRules := IdentityDictionary new.
-	#(attributeDefinition calculationGroupDefinition socketInterfaceDefinition specializationDefinition talentDefinition)
+	talentLinks := OrderedCollection new.
+	#(attributeDefinition calculationGroupDefinition socketInterfaceDefinition specializationDefinition)
 		do: [ :pragma | 
 			self
 				read: pragma
@@ -35,6 +38,13 @@ CGCatalogBuilder >> build: aCatalogClass from: someSources [
 	self
 		read: #attributeModifierDefinition
 		buildWith: [ :spec | self buildAttributeModifier: spec ].
+	self
+		read: #gameplayRuleSpec
+		buildWith: [ :spec | spec buildUsing: [ :names | self resolveAll: names ] ].
+	self
+		read: #talentDefinition
+		buildWith: [ :declaration | declaration buildTalentIn: self ].
+	self linkTalents.
 	self read: #poolDefinition buildWith: [ :spec | self buildPool: spec ].
 	self read: #itemTypeDefinition buildWith: [ :spec | self buildItemType: spec ].
 	self read: #modDefinition buildWith: [ :spec | self buildItem: spec ].
@@ -95,6 +105,8 @@ CGCatalogBuilder >> buildItemType: aSpec [
 				type attributeLayout: (self layoutFor: aSpec inheriting: CGAttributeLayout new).
 				aSpec socketInterfaces
 					ifNotEmpty: [ :names | type socketInterfaces: (self resolveAll: names) ].
+				aSpec talentSlots
+					ifNotEmpty: [ :slots | type talentSlots: (slots collect: [ :slot | self buildTalentSlot: slot ]) ].
 				aSpec configureDefinition: type ].
 	typeRules at: definition put: (self resolveAll: aSpec itemRules).
 	^ definition
@@ -127,6 +139,24 @@ CGCatalogBuilder >> buildStatRule: aSpec [
 		defineStatRuleFor: (self resolve: aSpec attribute)
 		groups: (self resolveAll: aSpec groups)
 		caps: aSpec caps
+]
+
+{ #category : 'talents' }
+CGCatalogBuilder >> buildTalent: aSpec [
+	| talent |
+	talent := catalog
+			define: CGTalent
+			named: aSpec label
+			configure: [ :definition | 
+				definition gameplayRules: (self resolveAll: aSpec gameplayRules).
+				aSpec scope ifNotNil: [ :scope | definition scope: scope ] ].
+	aSpec relatedTalents
+		ifNotEmpty: [ :names | 
+			talentLinks
+				add: {talent.
+						names.
+						sourceMethod} ].
+	^ talent
 ]
 
 { #category : 'building' }
@@ -163,6 +193,22 @@ CGCatalogBuilder >> layoutFor: aSpec inheriting: aLayout [
 		minor: minor
 ]
 
+{ #category : 'talents' }
+CGCatalogBuilder >> linkTalents [
+	talentLinks
+		do: [ :link | 
+			| talent |
+			talent := link first.
+			[ link second
+				do: [ :name | 
+					| related |
+					related := self resolve: name.
+					talent addRelatedTalent: related.
+					related addRelatedTalent: talent ] ]
+				on: Error
+				do: [ :error | self error: link third , ': ' , error messageText ] ]
+]
+
 { #category : 'building' }
 CGCatalogBuilder >> read: aPragma buildWith: aBlock [
 	sources
@@ -170,13 +216,17 @@ CGCatalogBuilder >> read: aPragma buildWith: aBlock [
 			((Pragma allNamed: aPragma in: source class) collect: #methodSelector)
 				asSortedCollection
 				do: [ :selector | 
-					| sourceMethod |
 					sourceMethod := source class name asString , '>>' , selector asString.
 					[ (bindings includesKey: selector)
 						ifTrue: [ self error: 'Duplicate definition name #' , selector asString ].
 					bindings at: selector put: (aBlock value: (source perform: selector)) ]
 						on: Error
 						do: [ :error | self error: sourceMethod , ': ' , error messageText ] ] ]
+]
+
+{ #category : 'talents' }
+CGCatalogBuilder >> registerTalent: aTalent [
+	^ catalog registerTalent: aTalent
 ]
 
 { #category : 'resolving' }

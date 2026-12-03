@@ -23,6 +23,11 @@ CGTalent >> addRelatedTalent: aTalent [
 	^ aTalent
 ]
 
+{ #category : 'catalog authoring' }
+CGTalent >> buildTalentIn: aBuilder [
+	^ aBuilder registerTalent: self
+]
+
 { #category : 'publishing' }
 CGTalent >> catalogDependencies [
 	^ self relatedTalents , self gameplayRules

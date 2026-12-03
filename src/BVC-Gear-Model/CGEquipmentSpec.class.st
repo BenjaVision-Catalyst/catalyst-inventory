@@ -9,7 +9,8 @@ Class {
 		'fixedAttributes',
 		'majorSlots',
 		'minorSlots',
-		'configuration'
+		'configuration',
+		'talentSlots'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
@@ -41,6 +42,16 @@ CGEquipmentSpec >> addMinorPool: aPoolName maximums: attributeMaximums excluding
 				excludingMajor: aBoolean)
 ]
 
+{ #category : 'talents' }
+CGEquipmentSpec >> addTalent: aTalentName [
+	talentSlots add: #fixed -> aTalentName
+]
+
+{ #category : 'talents' }
+CGEquipmentSpec >> addTalentPool: aPoolName [
+	talentSlots add: #pool -> aPoolName
+]
+
 { #category : 'configuring' }
 CGEquipmentSpec >> configure: aBlock [
 	configuration := aBlock
@@ -61,7 +72,8 @@ CGEquipmentSpec >> initialize [
 	super initialize.
 	fixedAttributes := OrderedCollection new.
 	majorSlots := OrderedCollection new.
-	minorSlots := OrderedCollection new
+	minorSlots := OrderedCollection new.
+	talentSlots := OrderedCollection new
 ]
 
 { #category : 'accessing' }
@@ -82,4 +94,9 @@ CGEquipmentSpec >> majorSlots [
 { #category : 'accessing' }
 CGEquipmentSpec >> minorSlots [
 	^ minorSlots copy
+]
+
+{ #category : 'accessing' }
+CGEquipmentSpec >> talentSlots [
+	^ talentSlots copy
 ]

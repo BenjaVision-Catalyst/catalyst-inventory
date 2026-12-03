@@ -189,6 +189,7 @@ CGThatGameSubmachineGuns >> mp5St [
 		addFixed: #reloadTime magnitude: 1.79;
 		addFixed: #optimalRange magnitude: 21;
 		addSocket: 'Underbarrel' interface: #longUnderbarrelRail;
+		addTalentPool: #optimistOnlyTalents;
 		yourself
 ]
 
@@ -326,6 +327,7 @@ CGThatGameSubmachineGuns >> pp19 [
 		addFixed: #magazineCapacity magnitude: 53;
 		addFixed: #reloadTime magnitude: 1.46;
 		addFixed: #optimalRange magnitude: 21;
+		addTalentPool: #optimistOnlyTalents;
 		yourself
 ]
 
@@ -336,6 +338,7 @@ CGThatGameSubmachineGuns >> submachineGun [
 		label: 'Submachine Gun';
 		addFixed: #headshotDamage magnitude: 0.50;
 		addMajor: #criticalHitChance maximum: 0.21;
+		addTalentPool: #smgAndShotgunTalents;
 		yourself
 ]
 
@@ -475,5 +478,6 @@ CGThatGameSubmachineGuns >> vectorSbr9mm [
 		addFixed: #magazineCapacity magnitude: 33;
 		addFixed: #reloadTime magnitude: 2.38;
 		addFixed: #optimalRange magnitude: 15;
+		addTalentPool: #optimistOnlyTalents;
 		yourself
 ]

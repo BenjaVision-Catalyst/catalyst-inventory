@@ -20,6 +20,7 @@ CGThatGameShotguns >> acs12 [
 		addFixed: #magazineCapacity magnitude: 20;
 		addFixed: #reloadTime magnitude: 3.35;
 		addFixed: #optimalRange magnitude: 16;
+		addTalentPool: #optimistOnlyTalents;
 		yourself
 ]
 
@@ -143,6 +144,7 @@ CGThatGameShotguns >> m870Express [
 		addFixed: #reloadTime magnitude: 3.35;
 		addFixed: #optimalRange magnitude: 11;
 		addSocket: 'Underbarrel' interface: #longUnderbarrelRail;
+		addTalentPool: #optimistOnlyTalents;
 		yourself
 ]
 
@@ -230,6 +232,7 @@ CGThatGameShotguns >> shotgun [
 		label: 'Shotgun';
 		addFixed: #headshotDamage magnitude: 0.45;
 		addMajor: #damageToArmour maximum: 0.12;
+		addTalentPool: #smgAndShotgunTalents;
 		yourself
 ]
 
@@ -290,6 +293,7 @@ CGThatGameShotguns >> super90 [
 		addFixed: #magazineCapacity magnitude: 8;
 		addFixed: #reloadTime magnitude: 4.65;
 		addFixed: #optimalRange magnitude: 11;
+		addTalentPool: #optimistOnlyTalents;
 		yourself
 ]
 

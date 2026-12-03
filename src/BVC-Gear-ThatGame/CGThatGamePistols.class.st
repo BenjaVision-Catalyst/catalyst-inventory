@@ -35,6 +35,7 @@ CGThatGamePistols >> d50 [
 		addFixed: #magazineCapacity magnitude: 8;
 		addFixed: #reloadTime magnitude: 2.24;
 		addFixed: #optimalRange magnitude: 18;
+		addTalentPool: #optimistOnlyTalents;
 		yourself
 ]
 
@@ -125,6 +126,7 @@ CGThatGamePistols >> m45a1 [
 		addFixed: #magazineCapacity magnitude: 7;
 		addFixed: #reloadTime magnitude: 2.33;
 		addFixed: #optimalRange magnitude: 12;
+		addTalentPool: #optimistOnlyTalents;
 		yourself
 ]
 
@@ -195,6 +197,7 @@ CGThatGamePistols >> pistol [
 		label: 'Pistol';
 		addFixed: #headshotDamage magnitude: 1.0;
 		configure: [ :type | type auxiliary: true ];
+		addTalentPool: #pistolTalents;
 		yourself
 ]
 
@@ -210,6 +213,7 @@ CGThatGamePistols >> pistol93R [
 		addFixed: #magazineCapacity magnitude: 20;
 		addFixed: #reloadTime magnitude: 1.71;
 		addFixed: #optimalRange magnitude: 12;
+		addTalentPool: #optimistOnlyTalents;
 		yourself
 ]
 
