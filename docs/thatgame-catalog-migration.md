@@ -3518,3 +3518,62 @@ pauses only for a confirmed non-player enemy. Suppression can end
 through observation, defeat, or combat end. The workbook's LZ
 and DZ availability remains a loot migration input.
 [Ubisoft PvP balance tables, p. 12](https://canopy.ubisoft.com/AssetLink/6y3a4x17720a766i5au6t0ersea7lq66.pdf#page=12)
+
+
+### True Patriot
+
+`Gearsets!B53:I53` and `Gearsets!A54` define the five supported
+Armor-core pieces with one basic minor. Two pieces add 15% Weapon
+Handling and three add 30% Magazine Capacity.
+
+The first confirmed observation anchors the Red, White and Blue
+rotation at Red. The base interval is two seconds. Waving the
+Flag reduces it to one second in PvE and 1.4 in PvP. An equipped
+weapon's confirmed hit applies the current flag. Each wearer owns
+the flags they applied and clears them on target defeat, combat end,
+mode change, or losing the four-piece bonus. Red amplifies damage
+taken by the flagged target and Blue reduces its outgoing damage.
+Their effects use the actual target or attacking actor in the stat
+context, so allied calculations can use the same confirmed flags.
+
+White restores the wearer's armor and that of the confirmed allies
+when the wearer or an observed ally hits a White target. One
+such hit can trigger the repair per wearer each second. PvE
+Red, White and Blue values are 15%, 2% and 10%, or 30%, 5% and
+20% with Patriotic Boost. PvP uses 6%, 1% and 6%, or 10%, 2% and
+10% with the backpack.
+
+A target defeated with all three flags produces a Full Flag
+explosion. The confirmed wearer health and armor total sets the
+damage, following the workbook's calculation note. The radius
+is five metres in PvE and six in PvP. The workbook specifies a
+reduction on named defeats without giving a fraction. The model
+uses half strength for those deaths. The workbook's LZ and DZ
+availability remains a loot migration input.
+[Ubisoft PvP balance tables, p. 12](https://canopy.ubisoft.com/AssetLink/6y3a4x17720a766i5au6t0ersea7lq66.pdf#page=12)
+
+### Umbra Initiative
+
+`Gearsets!B55:I55` and `Gearsets!A56` define the five supported
+Weapon Damage core pieces with one basic minor. Two pieces add
+15% Critical Hit Chance and three add 30% Reload Speed.
+
+The armor pool gains ten stacks per second outside cover in
+combat. It holds 50 stacks, or 100 with Into the Light, which
+also doubles acquisition. Cover consumes ten armor stacks per
+second, each restoring 0.8% armor in PvE or 0.4% in PvP.
+The weapon pool gains ten per second in cover, or twenty with
+From the Shadows, which also raises the cap from 50 to 100.
+The chest follows the legacy runtime's gain and cap change.
+Armor-stack consumption retains its ten-per-second rate.
+
+The weapon pool applies only when firing outside cover. Each
+PvE stack adds 1.2% Critical Hit Damage and 0.4% Rate of Fire.
+Each PvP stack adds 0.5% and 0.2%. Outside cover the PvE pool
+loses two stacks per second, or one while sprinting. PvP loses
+ten or five. The server applies whole elapsed seconds in the
+last confirmed position, including cover-to-cover movement as
+outside cover. A cover, combat, or sprint transition starts a
+new interval. The workbook's LZ and DZ availability remains a
+loot migration input.
+[Ubisoft PvP balance tables, pp. 12–13](https://canopy.ubisoft.com/AssetLink/6y3a4x17720a766i5au6t0ersea7lq66.pdf#page=13)

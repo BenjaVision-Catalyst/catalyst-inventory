@@ -334,6 +334,16 @@ CGGameplayEffect >> timedStatContributionsFor: aRecipient at: aTime [
 	^ #()
 ]
 
+{ #category : 'gameplay' }
+CGGameplayEffect >> timedStatContributionsForContext: aContext at: aTime [
+	^ self timedStatContributionsFor: aContext recipient at: aTime
+]
+
+{ #category : 'gameplay' }
+CGGameplayEffect >> timedStatReplacementAppliesTo: aContext [
+	^ self target == aContext recipient
+]
+
 { #category : 'stats' }
 CGGameplayEffect >> timedStatReplacementKey [
 	^ nil

@@ -67,6 +67,8 @@ ThatGameCatalog class >> definitionSources [
 		CGTGStrikersBattlegear new.
 		CGTGSystemCorruption new.
 		CGTGTippingScales new.
+		CGTGTruePatriot new.
+		CGTGUmbraInitiative new.
 		CGTGNamedKneepadTalents new.
 		CGTGNamedWearableStats new.
 		CGTGGearStats new.

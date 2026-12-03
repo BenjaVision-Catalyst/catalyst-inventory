@@ -36,6 +36,11 @@ CGWeaponStatContext >> armorPlateHit: aBoolean [
 ]
 
 { #category : 'accessing' }
+CGWeaponStatContext >> damageTarget [
+	^ super damageTarget ifNil: [ target ]
+]
+
+{ #category : 'accessing' }
 CGWeaponStatContext >> distanceMetres [
 	^ distanceMetres
 ]

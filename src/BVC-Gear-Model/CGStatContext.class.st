@@ -12,7 +12,8 @@ Class {
 		'inCover',
 		'targetStatusSet',
 		'wearerArmor',
-		'wearerBonusArmorFraction'
+		'wearerBonusArmorFraction',
+		'damageTarget'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
@@ -50,6 +51,16 @@ CGStatContext >> damageLayer: aLayer [
 	(#(armor armorPlate health) includes: aLayer)
 		ifFalse: [ self error: 'Expected armor, armor plate, or health damage' ].
 	damageLayer := aLayer
+]
+
+{ #category : 'accessing' }
+CGStatContext >> damageTarget [
+	^ damageTarget
+]
+
+{ #category : 'accessing' }
+CGStatContext >> damageTarget: anActor [
+	damageTarget := anActor
 ]
 
 { #category : 'accessing' }

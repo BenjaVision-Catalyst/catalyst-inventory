@@ -101,8 +101,13 @@ CGEnemyDefeatEvent >> snapshotDefeatFact: aName value: aValue [
 
 { #category : 'initialization' }
 CGEnemyDefeatEvent >> validateDefeatFact: aName value: aValue [
+	aName == #wearerTotalHealthAndArmor
+		ifTrue: [ CGAttributeValue validateMagnitude: aValue.
+			aValue > 0
+				ifFalse: [ self error: 'Expected positive confirmed wearer health and armor' ].
+			^ self ].
 	(aName == #combatMode and: [ #(pve pvp) includes: aValue ]) ifTrue: [ ^ self ].
-	((#(headshot inCover wearerDefeat) includes: aName)
+	((#(headshot inCover wearerDefeat targetIsNamed) includes: aName)
 		and: [ #(true false) includes: aValue ]) ifTrue: [ ^ self ].
 	(aName == #wearerArmor and: [ aValue class == CGArmorSnapshot ])
 		ifTrue: [ ^ self ].

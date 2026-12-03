@@ -178,6 +178,14 @@ CGGearSet >> activeSpecializationDescription [
 
 { #category : 'private - stats' }
 CGGearSet >> activeTimedStatEffects: someEffects for: aRecipient at: time [
+	^ self
+		activeTimedStatEffects: someEffects
+		forContext: (CGStatContext sourceItem: nil recipient: aRecipient)
+		at: time
+]
+
+{ #category : 'calculating' }
+CGGearSet >> activeTimedStatEffects: someEffects forContext: aContext at: time [
 	| unique latest seen appliedGroups |
 	(someEffects isEmpty or: [ time isNil ]) ifTrue: [ ^ #() ].
 	seen := IdentitySet new.
@@ -193,7 +201,8 @@ CGGearSet >> activeTimedStatEffects: someEffects for: aRecipient at: time [
 			effect timedStatReplacementKey
 				ifNotNil: [ :key | 
 					(effect event notNil
-						and: [ effect target == aRecipient and: [ effect event time <= time ] ])
+						and: [ (effect timedStatReplacementAppliesTo: aContext)
+								and: [ effect event time <= time ] ])
 						ifTrue: [ | previous |
 							previous := latest at: key ifAbsent: [ nil ].
 							(previous isNil or: [ effect event time >= previous event time ])
@@ -204,7 +213,7 @@ CGGearSet >> activeTimedStatEffects: someEffects for: aRecipient at: time [
 			| key bonuses stackingKey |
 			key := effect timedStatReplacementKey.
 			(key isNil or: [ (latest at: key ifAbsent: [ nil ]) == effect ])
-				ifTrue: [ bonuses := effect timedStatContributionsFor: aRecipient at: time.
+				ifTrue: [ bonuses := effect timedStatContributionsForContext: aContext at: time.
 					stackingKey := effect timedStatStackingKey.
 					(bonuses isEmpty or: [ appliedGroups includes: stackingKey ])
 						ifTrue: [ #() ]
@@ -258,7 +267,7 @@ CGGearSet >> addTimedStatEffects: someEffects for: anAttribute context: aContext
 	(self
 		activeTimedStatEffects: (someEffects
 				select: [ :effect | effect permitsCombatMode: aContext effectiveCombatMode ])
-		for: aContext recipient
+		forContext: aContext
 		at: aTime)
 		do: [ :entry | 
 			| effect |
