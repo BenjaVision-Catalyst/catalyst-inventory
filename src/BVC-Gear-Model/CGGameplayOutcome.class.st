@@ -8,8 +8,9 @@ Class {
 		'event',
 		'effects'
 	],
-	#category : 'BVC-Gear-Runtime',
-	#package : 'BVC-Gear-Runtime'
+	#category : 'BVC-Gear-Model-Gameplay',
+	#package : 'BVC-Gear-Model',
+	#tag : 'Gameplay'
 }
 
 { #category : 'instance creation' }

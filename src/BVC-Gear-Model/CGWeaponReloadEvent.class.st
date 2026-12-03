@@ -143,6 +143,9 @@ CGWeaponReloadEvent >> validatedReloadFact: aName value: aValue [
 		ifTrue: [ ^ aValue ].
 	aName == #nearbyEnemies
 		ifTrue: [ ^ CGNearbyEnemies validatedDistances: aValue ].
+	aName == #targetSample
+		ifTrue: [ CGWeaponTargetScanEvent validateTargetSample: aValue.
+			^ aValue ].
 	aName == #wearer
 		ifTrue: [ aValue ifNil: [ self error: 'Expected the wearer on reload' ].
 			^ aValue ].

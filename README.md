@@ -430,6 +430,25 @@ the weapon definition with the usual distance factor. The
 Sheriff answers its shot damage at any distance. Its fixed
 Autentico annotations describe the listed base profile.
 
+Check `canFireOnTriggerEdge:of:` for Ruthless and Merciless. Pass
+`#triggerEdge` on confirmed shots and resolve the direct shot
+through the shot stat query. `#weaponExplosion` requests a
+separate radial effect. Its value supplies `radiusMetres` and
+`damageForWeaponDamage:`, taking Weapon Damage before the direct
+shot amplifier.
+
+Send `CGWeaponTargetScanEvent` for Diamondback's initial
+enemies and when it requests a target scan. Include
+`#nearbyEnemies` and `#targetSample` on confirmed reloads. Apply
+`#guaranteeCriticalHit` to the recorded shot and use the shot
+stat query for the marked hit's separate damage amplifier.
+
+For Doctor Home, report marked enemy defeats from any source.
+The rule issues `#spawnPartyArmorRepairPickup`. Confirm
+collection with `CGPartyArmorPickupCollectedEvent` and the
+affected party members' maximum armor. Apply the resulting
+`#repairArmor` effects, each linked to the confirmed collection.
+
 `validationErrors` lists catalog issues, and `validate` raises with the
 complete list. ThatGame revalidates at publication before sealing the
 definitions and switching the server's active release. Record migration

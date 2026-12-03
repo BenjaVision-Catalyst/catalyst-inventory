@@ -1618,3 +1618,51 @@ replaces the previous Scorpio amplifier on that recipient.
 All five Exotic Shotgun detail rows have definitions and the
 documented factory fittings. Autentico remains intrinsic to
 The Sheriff's definition.
+
+## Exotic Rifles
+
+| Definition | Weapons Named + Exotics | Weapons | Talent | Locked effects |
+| --- | --- | --- | --- | --- |
+| Ruthless | C151, E150 and F150 | C199 | Binary Trigger | 15% Accuracy, 10% Reload Speed, 15% Stability, 15% Weapon Handling |
+| Merciless | C153, E152 and F152 | C200 | Binary Trigger | 15% Accuracy, 10% Reload Speed, 15% Stability, 15% Weapon Handling |
+| Diamondback | C155, E154 and F154 | C237 | Agonizing Bite | 10% Accuracy, 10% Reload Speed, 15% Critical Hit Damage, 10% Stability |
+| Doctor Home | C157, E156 and F156 | C213 | Doctor Home | 10% Accuracy, 10% Reload Speed, 10% Stability, 10% Weapon Handling |
+
+All four definitions carry the 60% innate Headshot Damage
+listed in their weapon stat rows.
+
+Ruthless and Merciless share their Binary Trigger talent and
+four factory fittings. Matching enemy hits on the pull and
+release earn one stack. The seventh pair arms the next enemy
+hit, which requests a 6× direct hit and a separate 7-metre
+explosion at 5× Weapon Damage. The direct factor follows
+the retained interpretation of “500% amplified damage” as a
+500% increase. The explosion uses weapon damage before the
+direct hit's amplifier. Misses leave an armed charge intact.
+A spent pair earns no stack. Reloading or swapping away
+cancels an unfinished pair and keeps the earned stacks. The
+source leaves that interruption policy and explosion recipient
+selection open. The host resolves the explosion recipients.
+
+Diamondback selects uniformly among eligible enemies within
+20 metres using a confirmed sample and the host's ordered
+candidate list. With no enemy in range it selects the closest
+one, using supplied order for distance ties. The marked hit
+is guaranteed critical and gets a 1.2× damage amplifier.
+It consumes the mark and starts the five-second window. The
+window grants critical hits without the marked-hit amplifier.
+Reloading can select another mark while the window runs and
+preserves its expiry. After expiry, the rule requests a
+target scan if it has no mark. Defeat of the marked target
+clears the mark and requests a scan when the window is idle.
+The source leaves distance ties and death handling open.
+
+Doctor Home marks an enemy for five seconds and refreshes the
+mark on another hit. Defeat from any source during that window
+consumes the mark and drops one pickup, including after the
+weapon is unequipped. A confirmed collection emits repair equal
+to 10% of each supplied party member's maximum armor and
+grants no bonus armor. The source specifies 10% but leaves
+the armor basis, mark refresh and pickup lifetime open.
+The host controls pickup lifetime and clamps each repair to
+the recipient's missing armor.

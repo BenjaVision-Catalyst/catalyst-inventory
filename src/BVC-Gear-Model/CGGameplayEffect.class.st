@@ -127,6 +127,11 @@ CGGameplayEffect >> durationSeconds [
 	^ durationSeconds
 ]
 
+{ #category : 'confirmation' }
+CGGameplayEffect >> effectsForConfirmation: anEvent [
+	^ #()
+]
+
 { #category : 'accessing' }
 CGGameplayEffect >> event [
 	^ event
@@ -164,6 +169,16 @@ CGGameplayEffect >> initializeKind: aKind target: aTarget value: aValue confirma
 	value := aValue.
 	confirmationKind := aConfirmationKind.
 	^ self
+]
+
+{ #category : 'confirmation' }
+CGGameplayEffect >> issuedEffectsForConfirmation: anEvent [
+	^ (self effectsForConfirmation: anEvent)
+		collect: [ :effect | 
+			effect
+				issuedFrom: anEvent
+				origin: self origin
+				rule: self rule ]
 ]
 
 { #category : 'issuance' }

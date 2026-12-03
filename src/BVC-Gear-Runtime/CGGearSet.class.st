@@ -315,6 +315,27 @@ CGGearSet >> calculateStat: aRule base: aBase context: aContext forShot: aShot [
 	self error: 'The shot must have been confirmed in this encounter'
 ]
 
+{ #category : 'weapon properties' }
+CGGearSet >> canFireOnTriggerEdge: anEdge of: aWeapon [
+	(#(pull release) includes: anEdge)
+		ifFalse: [ self error: 'Expected a trigger pull or release' ].
+	(self includesEquippedWeapon: aWeapon) ifFalse: [ ^ false ].
+	(equipmentSlots notNil
+		and: [ (self activeHandheldItems identityIncludes: aWeapon) not ])
+		ifTrue: [ ^ false ].
+	self
+		gameplayRulesOf: aWeapon
+		do: [ :rule :origin | 
+			| decision |
+			origin == aWeapon
+				ifTrue: [ decision := rule
+							permitsTriggerEdge: anEdge
+							in: self
+							origin: aWeapon.
+					decision ifNotNil: [ ^ decision ] ] ].
+	^ anEdge == #pull
+]
+
 { #category : 'accessing' }
 CGGearSet >> catalogRelease [
 	^ catalogRelease
@@ -378,6 +399,8 @@ CGGearSet >> effectsForConfirmedEvent: anEvent [
 						issuedEffectsFor: anEvent
 						in: self
 						origin: origin) ].
+	anEvent cause
+		ifNotNil: [ :cause | effects addAll: (cause issuedEffectsForConfirmation: anEvent) ].
 	^ effects
 ]
 

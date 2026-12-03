@@ -112,6 +112,10 @@ CGWeaponShotEvent >> validateShotFact: aName value: aValue [
 			aValue <= 0
 				ifTrue: [ self error: 'A scoped shot needs positive magnification' ].
 			^ self ].
+	aName == #triggerEdge
+		ifTrue: [ (#(pull release) includes: aValue)
+				ifFalse: [ self error: 'Expected a confirmed trigger pull or release' ].
+			^ self ].
 	aName == #combatMode
 		ifTrue: [ (#(pve pvp) includes: aValue)
 				ifFalse: [ self error: 'Expected PvE or PvP for a confirmed shot' ].

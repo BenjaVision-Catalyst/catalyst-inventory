@@ -60,6 +60,11 @@ CGGameplayRule >> nextStateAfter: anEvent state: previousState origin: anOrigin 
 	^ previousState
 ]
 
+{ #category : 'gameplay' }
+CGGameplayRule >> permitsTriggerEdge: anEdge in: aBuild origin: aWeapon [
+	^ nil
+]
+
 { #category : 'encounter state' }
 CGGameplayRule >> receivesEventsWhileUnequipped [
 	^ false
