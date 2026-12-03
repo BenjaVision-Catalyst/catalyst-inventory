@@ -48,6 +48,7 @@ CGTGTurretsAndTraps >> trapHealing [
 					tiers: self unchangedTiers})
 		comment: 'Deploys a field of devices that react when actors enter it.';
 		expertiseBonus: 0.01 on: 'Repair';
+		overchargeRule: CGTGImmunizingSerumRule new;
 		yourself
 ]
 

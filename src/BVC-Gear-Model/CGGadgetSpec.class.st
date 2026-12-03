@@ -2,7 +2,8 @@ Class {
 	#name : 'CGGadgetSpec',
 	#superclass : 'CGItemSpec',
 	#instVars : [
-		'expertiseConfiguration'
+		'expertiseConfiguration',
+		'overchargeRule'
 	],
 	#category : 'BVC-Gear-Model-Catalog',
 	#package : 'BVC-Gear-Model',
@@ -13,7 +14,8 @@ Class {
 CGGadgetSpec >> configureDefinition: aGadget [
 	super configureDefinition: aGadget.
 	expertiseConfiguration
-		ifNotNil: [ aGadget expertise: (expertiseConfiguration value: aGadget) ]
+		ifNotNil: [ aGadget expertise: (expertiseConfiguration value: aGadget) ].
+	overchargeRule ifNotNil: [ aGadget overchargeRule: overchargeRule ]
 ]
 
 { #category : 'authoring' }
@@ -27,4 +29,9 @@ CGGadgetSpec >> expertiseBonus: aFraction on: aLabel [
 { #category : 'authoring' }
 CGGadgetSpec >> markedHitExpertiseBonus: aFraction [
 	expertiseConfiguration := [ :gadget | CGMarkedHitExpertise perLevel: aFraction ]
+]
+
+{ #category : 'authoring' }
+CGGadgetSpec >> overchargeRule: aRule [
+	overchargeRule := aRule
 ]

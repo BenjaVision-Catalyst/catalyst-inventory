@@ -105,7 +105,7 @@ CGTGSpecializationGadgetModsTest >> testSwitchingSpecializationUnequipsTheGadget
 	self assert: (build activeFittingAt: socket in: gadget) identicalTo: fitting.
 	build
 		selectSpecialization: (catalog named: 'Firewall' among: catalog specializations)
-		confirmedAt: 1.
+		confirmedAt: 2.
 	self assertEmpty: build configuredItems.
 	self assert: (build activeFittingAt: socket in: gadget) isNil.
 	self

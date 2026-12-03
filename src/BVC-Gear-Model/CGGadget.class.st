@@ -9,7 +9,8 @@ Class {
 		'variantLabel',
 		'statTracks',
 		'cooldownTrack',
-		'expertise'
+		'expertise',
+		'overchargeRule'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
@@ -77,6 +78,12 @@ CGGadget >> expertise: anExpertiseRule [
 	expertise := anExpertiseRule
 ]
 
+{ #category : 'gameplay' }
+CGGadget >> gameplayRules [
+	^ super gameplayRules
+		, (overchargeRule ifNil: [ #() ] ifNotNil: [ {overchargeRule} ])
+]
+
 { #category : 'testing' }
 CGGadget >> isGadget [
 	^ true
@@ -123,6 +130,17 @@ CGGadget >> markedHitMultiplierAtLevel: aLevel whenMarked: aBoolean [
 { #category : 'testing' }
 CGGadget >> mustUnequipWithSpecialization: aSpecialization [
 	^ (self isAvailableWithSpecialization: aSpecialization) not
+]
+
+{ #category : 'accessing' }
+CGGadget >> overchargeRule: aRule [
+	self requireCatalogDraft.
+	overchargeRule := aRule
+]
+
+{ #category : 'accessing' }
+CGGadget >> overchargeRuleAtTier: aTier [
+	^ aTier == #overcharge ifTrue: [ overchargeRule ]
 ]
 
 { #category : 'accessing' }

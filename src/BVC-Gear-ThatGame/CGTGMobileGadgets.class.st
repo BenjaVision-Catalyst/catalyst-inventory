@@ -218,6 +218,7 @@ CGTGMobileGadgets >> droneTactician [
 				attribute: #gadgetRangeBonus
 				maximum: 0.20);
 		expertiseBonus: 0.01 on: 'Scan Range';
+		overchargeRule: CGTGWeaknessExploitRule new;
 		yourself
 ]
 

@@ -150,6 +150,7 @@ CGTGSurveillanceGadgets >> pulseBanshee [
 				attribute: #gadgetRangeBonus
 				maximum: 0.15);
 		expertiseBonus: 0.01 on: 'Disorient Duration';
+		overchargeRule: CGTGWeaknessExploitRule new;
 		yourself
 ]
 
@@ -211,6 +212,7 @@ CGTGSurveillanceGadgets >> pulseRemote [
 					tiers: (self relativeTiers: #(0.15 0.3 0.45 0.6 0.75 0.9 1.2))})
 		comment: 'Scans or disrupts targets using the selected Pulse variant.';
 		expertiseBonus: 0.01 on: 'Effect Radius';
+		overchargeRule: CGTGWeaknessExploitRule new;
 		yourself
 ]
 
@@ -244,5 +246,6 @@ CGTGSurveillanceGadgets >> pulseScanner [
 					tiers: self unchangedTiers})
 		comment: 'Scans or disrupts targets using the selected Pulse variant.';
 		expertiseBonus: 0.01 on: 'Duration';
+		overchargeRule: CGTGWeaknessExploitRule new;
 		yourself
 ]

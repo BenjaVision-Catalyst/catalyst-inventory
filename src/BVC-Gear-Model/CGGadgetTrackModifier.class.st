@@ -29,6 +29,11 @@ CGGadgetTrackModifier >> catalogDependencies [
 				track}
 ]
 
+{ #category : 'gameplay' }
+CGGadgetTrackModifier >> effectsFor: anEvent in: aBuild origin: anOrigin [
+	^ #()
+]
+
 { #category : 'gadget stats' }
 CGGadgetTrackModifier >> gadgetStatBonusFor: aTrack base: aMagnitude fitting: aFitting [
 	| value |

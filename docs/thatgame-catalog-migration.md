@@ -3690,3 +3690,30 @@ only for hits the host confirms struck the marked zone. The server queries
 Clean GT verification covers 43 Expertise definitions and passes 522
 Development tests. The 43 unmodified gadget profiles, 270 tracks,
 12 specialization gadget mods and 174 base weapon definitions pass parity checks.
+
+## Named gadget Overcharge effects
+
+Migrated all nine named effects in `Skill List!L49:L277`. The gear server uses
+the effective tier confirmed by the host, with Overcharge distinct from tier 6.
+
+| Effect | Applicable variants | Workbook |
+| --- | --- | --- |
+| Immunizing Serum | Healing Trap | `Skill List!L49` |
+| Weakness Exploit | Scanner Pulse, Remote Pulse, Banshee Pulse and Tactician Drone | `Skill List!L65,L69,L80,L257` |
+| Shield Wall | Bulwark, Crusader, Deflector and Striker Shields | `Skill List!L261,L266,L271,L277` |
+
+A confirmed ally contact with a deployed Healing Trap at Overcharge issues a
+ten-second status immunity effect. The host confirmation retains that effect
+as its cause. Weakness Exploit returns a separate 1.15 damage multiplier when
+the host confirms the target was pulsed and the attacker is the owner or an ally.
+Shield Wall makes incoming damage zero for a confirmed deployed shield at
+Overcharge. Deployment ending or tier returning to 6 removes that condition.
+The workbook gives no rule for multiple overlapping pulses. The damage query
+applies to the source pulse supplied by the host.
+
+Confirmed gameplay actions can pass through an active gadget mod without
+producing a gameplay event from its stat-only modifier. The regression test
+confirms that the equipped fitting remains active through a server time tick.
+
+Clean GT verification preserves all 43 gadget profiles and their 270 tracks,
+verifies the nine effects and passes 526 Development tests.

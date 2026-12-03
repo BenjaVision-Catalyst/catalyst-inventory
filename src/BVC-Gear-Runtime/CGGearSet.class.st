@@ -837,6 +837,15 @@ CGGearSet >> gadgetCooldowns [
 ]
 
 { #category : 'gadget stats' }
+CGGearSet >> gadgetDamageTakenMultiplierFor: anItem atTier: aTier [
+	((self includesEquippedGadget: anItem) and: [ self isGadgetDeployed: anItem ])
+		ifFalse: [ ^ 1 ].
+	^ (anItem item overchargeRuleAtTier: aTier)
+		ifNil: [ 1 ]
+		ifNotNil: #damageTakenMultiplier
+]
+
+{ #category : 'gadget stats' }
 CGGearSet >> gadgetStat: aTrack atTier: aTier for: anItem [
 	| activeFittings |
 	(self includesEquippedGadget: anItem) ifFalse: [ ^ nil ].
@@ -1117,6 +1126,14 @@ CGGearSet >> playerProgressionDescription [
 { #category : 'gameplay observations' }
 CGGearSet >> proximityObservation [
 	^ proximityObservation
+]
+
+{ #category : 'gadget stats' }
+CGGearSet >> pulseDamageMultiplierFor: anItem atTier: aTier targetPulsed: isPulsed ownerOrAlly: isEligible [
+	(self includesEquippedGadget: anItem) ifFalse: [ ^ 1 ].
+	^ (anItem item overchargeRuleAtTier: aTier)
+		ifNil: [ 1 ]
+		ifNotNil: [ :rule | rule damageMultiplierForPulsedTarget: isPulsed ownerOrAlly: isEligible ]
 ]
 
 { #category : 'gameplay' }
