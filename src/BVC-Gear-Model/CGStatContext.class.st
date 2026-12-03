@@ -93,6 +93,11 @@ CGStatContext >> initializeSourceItem: anItem recipient: aRecipient [
 	^ self
 ]
 
+{ #category : 'testing' }
+CGStatContext >> isIncomingGadgetDamage [
+	^ false
+]
+
 { #category : 'movement facts' }
 CGStatContext >> otherMovementBonusActive [
 	^ nil

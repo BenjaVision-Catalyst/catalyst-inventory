@@ -3,7 +3,8 @@ Class {
 	#superclass : 'CGStatContext',
 	#instVars : [
 		'distanceFromAttackingEnemy',
-		'attackingActor'
+		'attackingActor',
+		'incomingGadgetDamage'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
@@ -37,4 +38,16 @@ CGIncomingDamageStatContext >> distanceFromAttackingEnemy: distance [
 	distance < 0
 		ifTrue: [ self error: 'Expected a nonnegative distance to the attacking enemy' ].
 	distanceFromAttackingEnemy := distance
+]
+
+{ #category : 'accessing' }
+CGIncomingDamageStatContext >> incomingGadgetDamage: aBoolean [
+	(aBoolean == true or: [ aBoolean == false ])
+		ifFalse: [ self error: 'Expected a confirmed gadget damage flag' ].
+	incomingGadgetDamage := aBoolean
+]
+
+{ #category : 'testing' }
+CGIncomingDamageStatContext >> isIncomingGadgetDamage [
+	^ incomingGadgetDamage == true
 ]

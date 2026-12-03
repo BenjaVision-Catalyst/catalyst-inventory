@@ -46,6 +46,7 @@ ThatGameCatalog class >> definitionSources [
 		CGTGAcesAndEights new.
 		CGTGAegis new.
 		CGTGBreakingPoint new.
+		CGTGCavalier new.
 		CGTGNamedKneepadTalents new.
 		CGTGNamedWearableStats new.
 		CGTGGearStats new.

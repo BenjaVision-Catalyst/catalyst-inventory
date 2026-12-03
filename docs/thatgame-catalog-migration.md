@@ -2942,3 +2942,33 @@ while the backpack remains equipped. On Point damage adds within the
 ordinary Weapon Damage group.
 [Ubisoft PvP balance tables, p. 7](https://canopy.ubisoft.com/AssetLink/6y3a4x17720a766i5au6t0ersea7lq66.pdf#page=7),
 [Ubisoft TUY8S3.2 PvP balance tables, p. 1](https://canopy.ubisoft.com/AssetLink/7nldd32j3808dc3253uf1lt2l685om77.pdf#page=1)
+
+### Cavalier
+
+`Gearsets!B8:I8` defines the Armour core, 30% Hazard Protection at
+two pieces, 40% Gadget Repair Bonus at three, and Charging / Charged
+at four. Five supported pieces have a 16,594–170,000 Armour core and
+one basic rollable minor. The mask, vest, and backpack have gear mod
+sockets. Overcharging and Safe Charging require actual set chest
+and backpack pieces respectively.
+
+| Charging / Charged | PvE | PvP |
+| --- | --- | --- |
+| Gadget damage reduction per exposed combat second | 5%, or 10% with Safe Charging | 8%, or 12% with Safe Charging |
+| Maximum reduction | 50%, or 70% with Overcharging | 48%, or 72% with Overcharging |
+| Charged duration | Ten seconds | 18 seconds |
+
+The host supplies confirmed cover, combat, and ally observations.
+Full seconds spent exposed in combat accrue charge. Partial charge
+pauses in cover and clears when combat ends. Charged starts
+automatically when a confirmed server action reaches the maximum.
+It grants personal movement debuff immunity and keeps the maximum
+incoming gadget damage reduction for its duration. The effect shares
+those bonuses and the wearer's calculated Hazard Protection with
+the confirmed allies. PvP shares with a premade party. The workbook
+does not specify whether allies receive the movement immunity
+separately from the other benefits. The shared grant includes it.
+Incoming damage must be identified as gadget damage to receive the
+reduction. Normal weapon damage is unaffected. Charging resumes
+after the window when the wearer is still exposed in combat.
+[Ubisoft PvP balance tables, p. 8](https://canopy.ubisoft.com/AssetLink/6y3a4x17720a766i5au6t0ersea7lq66.pdf#page=8)
