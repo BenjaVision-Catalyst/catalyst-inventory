@@ -47,7 +47,8 @@ ThatGameCatalog class >> definitionSources [
 		CGTGPummelTalents new.
 		CGTGOverflowingTalents new.
 		CGTGFrenzyTalents new.
-		CGTGFastHandsTalents new}
+		CGTGFastHandsTalents new.
+		CGTGConditionalHitTalents new}
 ]
 
 { #category : 'catalog publishing' }

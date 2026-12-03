@@ -268,6 +268,10 @@ Supply the weapon's effective magazine capacity at the reload.
 Fast Hands counts confirmed critical hits. For Soft Spot, send a
 confirmed `#weaponWeakpointDestroyed` event with the carried weapon
 as its source and the destroyed weakpoint as its target.
+For Breadbasket, supply `headshot:` in the weapon stat context before
+confirming the hit. Report the hit region on the confirmed hit to award
+or spend stacks. Precision Strike uses the confirmed hit distance for
+its triggers and the stat context distance for its damage bonus.
 
 `validationErrors` lists catalog issues, and `validate` raises with the
 complete list. ThatGame revalidates at publication before sealing the

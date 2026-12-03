@@ -10,7 +10,8 @@ Class {
 		'roundsRemaining',
 		'targetingWearer',
 		'statusAffected',
-		'targetStatuses'
+		'targetStatuses',
+		'headshot'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
@@ -26,6 +27,18 @@ CGWeaponStatContext >> distanceMetres: aDistance [
 	CGAttributeValue validateMagnitude: aDistance.
 	aDistance < 0 ifTrue: [ self error: 'Target distance must be nonnegative' ].
 	distanceMetres := aDistance
+]
+
+{ #category : 'accessing' }
+CGWeaponStatContext >> headshot [
+	^ headshot
+]
+
+{ #category : 'accessing' }
+CGWeaponStatContext >> headshot: answer [
+	(#(nil true false) includes: answer)
+		ifFalse: [ self error: 'The headshot fact must be true, false or unknown' ].
+	headshot := answer
 ]
 
 { #category : 'accessing' }

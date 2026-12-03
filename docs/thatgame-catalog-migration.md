@@ -842,3 +842,24 @@ Preservation, Salvage, Sledgehammer and Vindictive. This comparison
 covers base-weapon pool eligibility. Named and exotic weapons,
 specialization equipment, gear sets and gadgets have their own migration
 coverage.
+
+## Breadbasket and Precision Strike
+
+| Talent | Evidence and implemented behavior |
+| --- | --- |
+| Breadbasket and Perfect Breadbasket | Weapon Talents D2 and Weapons Named + Exotics E92 give 55% Headshot Damage per stack up to three, or 70% per stack up to two. Each body hit adds a stack with its own ten-second expiry. The next confirmed headshot spends the stacks. |
+| Precision Strike and Perfect Precision Strike | Weapon Talents D34 and Weapons Named + Exotics E6 and E35 give one stack per defeat beyond 20 metres, up to three or two, respectively. A hit at or within 20 metres spends the stacks to start five seconds of 20% or 35% amplified Weapon Damage against targets in range. |
+
+For Breadbasket, the host supplies the hit region explicitly. A headshot
+damage query reads the unexpired stacks before the host confirms the hit.
+The rule preserves each original stack expiry at cap. Precision Strike
+starts its window after the host confirms the in-range hit. The workbook
+leaves triggering-hit damage ordering unspecified. As in the legacy
+encounter, a new distant defeat can earn stacks during the window.
+Those stacks remain available when the current window ends.
+
+Breadbasket joins all seven shared family pools, covering 153 base
+weapons. Precision Strike joins the Assault Rifle, Rifle, Marksman Rifle
+and Light Machine Gun pools, covering 86. Perfect variants have their own
+comments and remain available for explicit assignment. The retained
+base-weapon pools now have 37 of their 49 distinct talents migrated.
