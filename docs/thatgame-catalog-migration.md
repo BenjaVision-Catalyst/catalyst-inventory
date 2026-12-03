@@ -2996,3 +2996,38 @@ the decay clock. A defeat without confirmed contribution data
 clears the existing mark without granting stacks. Outgoing Weapon
 Damage adds within the ordinary Weapon Damage group.
 [Ubisoft PvP balance tables, p. 8](https://canopy.ubisoft.com/AssetLink/6y3a4x17720a766i5au6t0ersea7lq66.pdf#page=8)
+
+### Core Strength
+
+`Gearsets!B12:I12, B13:B14` defines its three eligible core types,
+the two- and three-piece thresholds, Core Exercise, Inner Core and
+Outer Core. Two pieces grant 10% Weapon Handling. Three grant 5%
+Weapon Damage, 5% Total Armour and 5% Gadget Efficiency. Four
+activate Core Exercise. No separate PvP two- or three-piece values
+were found in the reviewed balance tables.
+
+The mask, vest, gloves and kneepads each have one rollable core
+slot that draws from the shared Gear Core Attributes pool. Its
+Weapon Damage Bonus bounds are 1.5–15%, Armour bounds are
+16,594–170,000, and Utility is exactly one tier. The workbook gives
+no separate choice weights, so the factory uses the existing pool
+selection. The backpack always has those three physical cores.
+Its Outer Core talent describes this layout and does not change the
+transfer rate. The mask, vest and backpack have gear mod sockets.
+
+Core Exercise applies to each physical core in the equipped gear,
+including cores on other sets and each individual backpack core.
+It grants a fraction of the other two core bonuses. The workbook
+and legacy method leave the reference values to the caller. This
+migration uses the catalogue's shared nominal upper values of 15%
+Weapon Damage Bonus, 170,000 Armour, and one Utility tier. The roll
+on an individual carried item does not alter those reference values.
+The transferred Weapon Damage joins the normal Weapon Damage group
+and transferred Armour adds core points. The Utility conversion contributes Gadget Efficiency.
+
+PvE transfers 40%, or 75% with Inner Core. One reference Utility
+tier equals 15% Gadget Efficiency for that calculation. PvP
+transfers 15%, or 25% with Inner Core, and uses 10% Gadget
+Efficiency per reference Utility tier. The backpack still counts as
+one piece towards the threshold.
+[Ubisoft PvP balance tables, p. 8](https://canopy.ubisoft.com/AssetLink/6y3a4x17720a766i5au6t0ersea7lq66.pdf#page=8)

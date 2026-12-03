@@ -8,12 +8,20 @@ Class {
 	#package : 'BVC-Gear-ThatGame'
 }
 
+{ #category : 'catalog building' }
+CGTGBrandGear >> addAllCoresTo: piece [
+	self
+		addWeaponDamageCoreTo: piece;
+		addArmourCoreTo: piece;
+		addUtilityCoreTo: piece
+]
+
 { #category : 'gear core' }
 CGTGBrandGear >> addArmourCoreTo: aPiece [
 	aPiece
 		addMajor: #armour
-		minimum: 16594
-		maximum: 170000
+		minimum: self armourCoreBounds first
+		maximum: self armourCoreBounds second
 ]
 
 { #category : 'brand pieces' }
@@ -23,6 +31,15 @@ CGTGBrandGear >> addBasicMinorTo: aPiece excluding: anAttributeName [
 		maximums: (self minorAttributeMaximums
 				reject: [ :entry | entry key == anAttributeName ])
 		excludingMajor: true
+]
+
+{ #category : 'catalog building' }
+CGTGBrandGear >> addGearCoreChoiceTo: aPiece [
+	aPiece
+		addMajorPool: #gearCoreAttributes
+		bounds: {#weaponDamageBonus -> self weaponDamageCoreBounds.
+				#armour -> self armourCoreBounds.
+				#utility -> #(1 1)}
 ]
 
 { #category : 'catalog building' }
@@ -43,8 +60,13 @@ CGTGBrandGear >> addUtilityCoreTo: aPiece [
 CGTGBrandGear >> addWeaponDamageCoreTo: aPiece [
 	aPiece
 		addMajor: #weaponDamageBonus
-		minimum: 0.015
-		maximum: 0.15
+		minimum: self weaponDamageCoreBounds first
+		maximum: self weaponDamageCoreBounds second
+]
+
+{ #category : 'catalog building' }
+CGTGBrandGear >> armourCoreBounds [
+	^ #(16594 170000)
 ]
 
 { #category : 'brand pieces' }
@@ -200,4 +222,9 @@ CGTGBrandGear >> weaponDamage: aFraction for: aWeaponType [
 			group: #weaponDamageGroup)
 			sourceType: aWeaponType;
 			yourself}
+]
+
+{ #category : 'catalog building' }
+CGTGBrandGear >> weaponDamageCoreBounds [
+	^ #(0.015 0.15)
 ]

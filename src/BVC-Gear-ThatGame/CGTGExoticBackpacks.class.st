@@ -24,14 +24,6 @@ CGTGExoticBackpacks >> acostasGoBag [
 ]
 
 { #category : 'catalog building' }
-CGTGExoticBackpacks >> addAllCoresTo: piece [
-	self
-		addWeaponDamageCoreTo: piece;
-		addArmourCoreTo: piece;
-		addUtilityCoreTo: piece
-]
-
-{ #category : 'catalog building' }
 CGTGExoticBackpacks >> birdiesQuickFixPack [
 	<itemDefinition>
 	| piece |

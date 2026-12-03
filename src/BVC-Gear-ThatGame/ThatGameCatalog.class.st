@@ -48,6 +48,7 @@ ThatGameCatalog class >> definitionSources [
 		CGTGBreakingPoint new.
 		CGTGCavalier new.
 		CGTGConcentratedCompany new.
+		CGTGCoreStrength new.
 		CGTGNamedKneepadTalents new.
 		CGTGNamedWearableStats new.
 		CGTGGearStats new.
