@@ -70,3 +70,64 @@ CGTGExoticPistolTalents >> libertyOrDeathRule [
 		references: #(weaponDamage weaponDamageGroup)
 		build: [ :damage :group | CGTGLibertyOrDeathRule new weaponDamage: damage group: group ]
 ]
+
+{ #category : 'definitions' }
+CGTGExoticPistolTalents >> mosquitoSong [
+	<talentDefinition>
+	^ CGTalentSpec new
+		label: 'Mosquito Song';
+		comment: 'Enemy hits add stacks shared by all participating players. The fifth stack forces the enemy to target the last player who applied a stack and take 25% more damage to armor and armor plating for 5 seconds. Stacks expire after 5 seconds. Activation clears the pending stacks on all enemies.';
+		scope: 'Equipped weapon';
+		addGameplayRule: #mosquitoSongRule;
+		yourself
+]
+
+{ #category : 'definitions' }
+CGTGExoticPistolTalents >> mosquitoSongRule [
+	<gameplayRuleSpec>
+	^ CGGameplayRuleSpec
+		references: #(damageTaken)
+		build: [ :damage | 
+			CGTGMosquitoSongRule new
+				damageTaken: damage;
+				yourself ]
+]
+
+{ #category : 'definitions' }
+CGTGExoticPistolTalents >> regicide [
+	<talentDefinition>
+	^ CGTalentSpec new
+		label: 'Regicide';
+		comment: 'Headshot defeats create a 5-metre explosion dealing 400% Weapon Damage. Enemies hit by the explosion receive Bleed.';
+		scope: 'Equipped weapon';
+		addGameplayRule: #regicideRule;
+		yourself
+]
+
+{ #category : 'definitions' }
+CGTGExoticPistolTalents >> regicideRule [
+	<gameplayRuleSpec>
+	^ CGGameplayRuleSpec references: #() build: [ CGTGRegicideRule new ]
+]
+
+{ #category : 'definitions' }
+CGTGExoticPistolTalents >> restrained [
+	<talentDefinition>
+	^ CGTalentSpec new
+		label: 'Restrained';
+		comment: 'Fires fully automatically. A break of the wearer’s Shield grants 25% amplified Weapon Damage for 20 seconds.';
+		scope: 'Equipped weapon';
+		addGameplayRule: #restrainedRule;
+		yourself
+]
+
+{ #category : 'definitions' }
+CGTGExoticPistolTalents >> restrainedRule [
+	<gameplayRuleSpec>
+	^ CGGameplayRuleSpec
+		references: #(weaponDamage)
+		build: [ :damage | 
+			CGTGRestrainedRule new
+				weaponDamage: damage;
+				yourself ]
+]

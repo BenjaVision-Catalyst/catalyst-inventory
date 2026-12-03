@@ -520,6 +520,24 @@ weapon swap. Use the shot stat query on the drawn weapon.
 Supply the separate resolved `#headhunterBonus` when
 applicable so its composition is recorded with the shot.
 
+For Regulus, supply `#nearbyEnemies` with confirmed distances
+from the defeated enemy. Apply the emitted blast to its
+`eligibleEnemies`. Record the actual enemies reached through
+`CGWeaponExplosionAppliedEvent` with the issued blast as
+cause, then apply the returned Bleed effects.
+
+Read Tempest's `fireMode` from its weapon definition. Report
+Shield breaks through `CGGadgetBrokenEvent` and resolve shots
+through the shot stat query.
+
+Use one `CGTGMosquitoEncounter` per server encounter. Send
+participating players' hits through
+`confirmHitFrom:agent:target:facts:at:in:` and report confirmed
+target defeats to the same object. Apply the issued forced
+targeting effect with its duration. Set `damageLayer:` on the
+Damage Taken stat context and supply the issued timed effect
+to apply Mosquito's armor or armor-plate amplifier.
+
 `validationErrors` lists catalog issues, and `validate` raises with the
 complete list. ThatGame revalidates at publication before sealing the
 definitions and switching the server's active release. Record migration

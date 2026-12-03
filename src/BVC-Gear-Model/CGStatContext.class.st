@@ -7,7 +7,8 @@ Class {
 	#instVars : [
 		'sourceItem',
 		'recipient',
-		'combatMode'
+		'combatMode',
+		'damageLayer'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
@@ -28,6 +29,18 @@ CGStatContext >> combatMode: aMode [
 	(#(pve pvp) includes: aMode)
 		ifFalse: [ self error: 'Expected PvE or PvP for a gear stat query' ].
 	combatMode := aMode
+]
+
+{ #category : 'damage facts' }
+CGStatContext >> damageLayer [
+	^ damageLayer
+]
+
+{ #category : 'damage facts' }
+CGStatContext >> damageLayer: aLayer [
+	(#(armor armorPlate health) includes: aLayer)
+		ifFalse: [ self error: 'Expected armor, armor plate, or health damage' ].
+	damageLayer := aLayer
 ]
 
 { #category : 'initialization' }

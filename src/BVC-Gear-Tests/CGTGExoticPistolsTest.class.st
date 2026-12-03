@@ -11,6 +11,18 @@ Class {
 }
 
 { #category : 'private' }
+CGTGExoticPistolsTest >> damageTakenBy: anEnemy layer: aLayer in: aBuild effects: effects [
+	| context |
+	context := CGStatContext sourceItem: nil recipient: anEnemy.
+	context damageLayer: aLayer.
+	^ (aBuild
+		calculateStat: (self stat: 'Damage Taken')
+		base: 100
+		context: context
+		applyingTimedEffects: effects) value
+]
+
+{ #category : 'private' }
 CGTGExoticPistolsTest >> generate: aLabel [
 	| item |
 	item := catalog named: aLabel among: catalog items.
@@ -39,6 +51,14 @@ CGTGExoticPistolsTest >> setUp [
 	super setUp.
 	catalog := ThatGameCatalog buildCatalog.
 	release := CGCatalogServer new publish: catalog
+]
+
+{ #category : 'private' }
+CGTGExoticPistolsTest >> shield [
+	^ CGGadget new
+		type: (catalog named: 'Shield' among: catalog itemTypes);
+		cooldownDuration: 1;
+		newInstance
 ]
 
 { #category : 'private' }
@@ -371,6 +391,314 @@ CGTGExoticPistolsTest >> testLibertyHeadshotConsumesStacksEvenWithoutAnEquippedS
 				stat: 'Weapon Damage'
 				in: build)
 		closeTo: 100
+]
+
+{ #category : 'tests' }
+CGTGExoticPistolsTest >> testMosquitoReactivationReplacesItsActiveArmorAmplifier [
+	| weapon build combat outcome effects |
+	weapon := self generate: 'Mosquito'.
+	build := CGGearSet equippedItems: {weapon}.
+	combat := CGTGMosquitoEncounter new.
+	5
+		timesRepeat: [ outcome := combat
+					confirmHitFrom: weapon
+					agent: #actor
+					target: #enemy
+					facts: #()
+					at: 1
+					in: build ].
+	effects := OrderedCollection with: outcome effects second.
+	5
+		timesRepeat: [ outcome := combat
+					confirmHitFrom: weapon
+					agent: #actor
+					target: #enemy
+					facts: #()
+					at: 2
+					in: build ].
+	effects add: outcome effects second.
+	self
+		assert: (self
+				damageTakenBy: #enemy
+				layer: #armor
+				in: build
+				effects: effects)
+		closeTo: 125.
+	build advanceConfirmedTimeTo: 6.
+	self
+		assert: (self
+				damageTakenBy: #enemy
+				layer: #armor
+				in: build
+				effects: effects)
+		closeTo: 125.
+	build advanceConfirmedTimeTo: 7.
+	self
+		assert: (self
+				damageTakenBy: #enemy
+				layer: #armor
+				in: build
+				effects: effects)
+		closeTo: 100
+]
+
+{ #category : 'tests' }
+CGTGExoticPistolsTest >> testMosquitoSharesStacksAndActivatesForThePlayerWhoLandsTheFifthHit [
+	| aWeapon bWeapon first second combat outcome force timed |
+	aWeapon := self generate: 'Mosquito'.
+	bWeapon := self generate: 'Mosquito'.
+	first := CGGearSet equippedItems: {aWeapon}.
+	second := CGGearSet equippedItems: {bWeapon}.
+	combat := CGTGMosquitoEncounter new.
+	combat
+		confirmHitFrom: aWeapon
+		agent: #first
+		target: #enemy
+		facts: #()
+		at: 0
+		in: first.
+	combat
+		confirmHitFrom: bWeapon
+		agent: #second
+		target: #enemy
+		facts: #()
+		at: 1
+		in: second.
+	combat
+		confirmHitFrom: bWeapon
+		agent: #second
+		target: #other
+		facts: #()
+		at: 2
+		in: second.
+	combat
+		confirmHitFrom: aWeapon
+		agent: #first
+		target: #enemy
+		facts: #()
+		at: 3
+		in: first.
+	combat
+		confirmHitFrom: bWeapon
+		agent: #second
+		target: #enemy
+		facts: #()
+		at: 4
+		in: second.
+	self assert: (combat stackCountOn: #enemy at: 5) equals: 3.
+	outcome := combat
+			confirmHitFrom: aWeapon
+			agent: #first
+			target: #enemy
+			facts: #()
+			at: 5
+			in: first.
+	self
+		assert: (outcome effects collect: #kind) asArray
+		equals: #(addMosquitoStack).
+	outcome := combat
+			confirmHitFrom: bWeapon
+			agent: #second
+			target: #enemy
+			facts: #()
+			at: 5
+			in: second.
+	self
+		assert: (outcome effects collect: #kind) asArray
+		equals: #(forceEnemyTarget grantTimedStatBonus).
+	force := outcome effects first.
+	self assert: force target identicalTo: #enemy.
+	self assert: force value identicalTo: #second.
+	self assert: force durationSeconds equals: 5.
+	self assert: (second receiveConfirmedEvent: (force confirmedAt: 5)) isEmpty.
+	self assert: (combat stackCountOn: #enemy at: 5) equals: 0.
+	self assert: (combat stackCountOn: #other at: 5) equals: 0.
+	first advanceConfirmedTimeTo: 5.
+	timed := {outcome effects second}.
+	self
+		assert: (self
+				damageTakenBy: #enemy
+				layer: #armor
+				in: first
+				effects: timed)
+		closeTo: 125.
+	self
+		assert: (self
+				damageTakenBy: #enemy
+				layer: #armorPlate
+				in: first
+				effects: timed)
+		closeTo: 125.
+	self
+		assert: (self
+				damageTakenBy: #enemy
+				layer: #health
+				in: first
+				effects: timed)
+		closeTo: 100.
+	self
+		assert: (self
+				damageTakenBy: #other
+				layer: #armor
+				in: first
+				effects: timed)
+		closeTo: 100.
+	first advanceConfirmedTimeTo: 10.
+	self
+		assert: (self
+				damageTakenBy: #enemy
+				layer: #armor
+				in: first
+				effects: timed)
+		closeTo: 100
+]
+
+{ #category : 'tests' }
+CGTGExoticPistolsTest >> testRegulusEmitsABlastWithNoEligibleSurvivors [
+	| weapon build explosion |
+	weapon := self generate: 'Regulus'.
+	build := CGGearSet equippedItems: {weapon}.
+	explosion := (build
+			receiveConfirmedEvent: (self
+					hitFrom: weapon
+					target: #alone
+					facts: {#defeatedTarget -> true.
+							#headshot -> true.
+							#nearbyEnemies -> #()}
+					at: 1)) first.
+	self assert: explosion kind equals: #weaponExplosion.
+	self assert: explosion eligibleEnemies isEmpty.
+	self
+		assert: (build
+				receiveConfirmedEvent: (CGWeaponExplosionAppliedEvent
+						confirmedFor: explosion
+						hitting: #()
+						at: 1)) isEmpty
+]
+
+{ #category : 'tests' }
+CGTGExoticPistolsTest >> testRegulusLimitsBlastRecipientsAndBleedsOnlyConfirmedHits [
+	| weapon build explosion confirmation effects |
+	weapon := self generate: 'Regulus'.
+	build := CGGearSet equippedItems: {weapon}.
+	self
+		assert: (build
+				receiveConfirmedEvent: (self
+						hitFrom: weapon
+						target: #enemy
+						facts: {#defeatedTarget -> true.
+								#hitZone -> #body}
+						at: 1)) isEmpty.
+	explosion := (build
+			receiveConfirmedEvent: (self
+					hitFrom: weapon
+					target: #enemy
+					facts: {#defeatedTarget -> true.
+							#hitZone -> #head.
+							#nearbyEnemies
+								-> {#enemy -> 0.
+										#near -> 2.
+										#boundary -> 5.
+										#far -> 5.01}}
+					at: 2)) first.
+	self assert: explosion kind equals: #weaponExplosion.
+	self assert: explosion target identicalTo: #enemy.
+	self assert: explosion eligibleEnemies equals: #(near boundary).
+	self assert: explosion value radiusMetres equals: 5.
+	self assert: (explosion value damageForWeaponDamage: 100) equals: 400.
+	self
+		should: [ build
+				receiveConfirmedEvent: (CGWeaponExplosionAppliedEvent
+						confirmedFor: explosion
+						hitting: #(#far)
+						at: 2) ]
+		raise: Error.
+	confirmation := CGWeaponExplosionAppliedEvent
+			confirmedFor: explosion
+			hitting: #(#boundary)
+			at: 2.
+	effects := build receiveConfirmedEvent: confirmation.
+	self assert: effects size equals: 1.
+	self assert: effects first kind equals: #applyStatus.
+	self assert: effects first target identicalTo: #boundary.
+	self assert: effects first value equals: #bleed.
+	self assert: effects first durationSeconds isNil.
+	self assert: effects first event cause identicalTo: explosion.
+	self
+		assert: (build
+				receiveConfirmedEvent: (CGStatusAppliedEvent
+						confirmed: #bleed
+						from: #wearer
+						target: #boundary
+						at: 3
+						cause: effects first)) isEmpty
+]
+
+{ #category : 'tests' }
+CGTGExoticPistolsTest >> testTempestUsesItsFireModeAndRefreshesAfterTheWearersShieldBreaks [
+	| weapon shield foreign build other shot |
+	weapon := self generate: 'Tempest'.
+	other := self generate: 'Whiplash'.
+	shield := self shield.
+	foreign := self shield.
+	build := CGGearSet
+			equippedItems: {weapon.
+					other.
+					shield}
+			confirmedAt: 0.
+	self assert: weapon item fireMode equals: #fullyAutomatic.
+	self
+		assert: (build receiveConfirmedEvent: (CGGadgetBrokenEvent confirmedFor: foreign at: 1))
+				isEmpty.
+	shot := self
+			shotFrom: weapon
+			facts: #()
+			at: 1.
+	build receiveConfirmedEvent: shot.
+	self assert: (self shotDamage: shot in: build) closeTo: 100.
+	build
+		receiveConfirmedEvent: (CGGadgetDeployedEvent
+				confirmedFor: shield
+				at: 1
+				nearby: nil).
+	self
+		assert: (build receiveConfirmedEvent: (CGGadgetBrokenEvent confirmedFor: shield at: 2))
+				first value
+		equals: 22.
+	self deny: (build isGadgetDeployed: shield).
+	shot := self
+			shotFrom: weapon
+			facts: #()
+			at: 2.
+	build receiveConfirmedEvent: shot.
+	self assert: (self shotDamage: shot in: build) closeTo: 125.
+	shot := self
+			shotFrom: other
+			facts: #()
+			at: 3.
+	build receiveConfirmedEvent: shot.
+	self assert: (self shotDamage: shot in: build) closeTo: 100.
+	build
+		receiveConfirmedEvent: (CGGadgetDeployedEvent
+				confirmedFor: shield
+				at: 10
+				nearby: nil).
+	self
+		assert: (build receiveConfirmedEvent: (CGGadgetBrokenEvent confirmedFor: shield at: 11))
+				first value
+		equals: 31.
+	shot := self
+			shotFrom: weapon
+			facts: #()
+			at: 30.999.
+	build receiveConfirmedEvent: shot.
+	self assert: (self shotDamage: shot in: build) closeTo: 125.
+	shot := self
+			shotFrom: weapon
+			facts: #()
+			at: 31.
+	build receiveConfirmedEvent: shot.
+	self assert: (self shotDamage: shot in: build) closeTo: 100
 ]
 
 { #category : 'tests' }

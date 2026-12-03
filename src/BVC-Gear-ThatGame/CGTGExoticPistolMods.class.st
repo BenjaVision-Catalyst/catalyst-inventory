@@ -87,6 +87,66 @@ CGTGExoticPistolMods >> libertyFactoryUnderbarrel [
 ]
 
 { #category : 'definitions' }
+CGTGExoticPistolMods >> mosquitoFactoryMagazine [
+	<modDefinition>
+	^ (self factoryAttachmentOfType: #fixedMagazineType)
+		label: 'Mosquito Factory Magazine';
+		addFixed: #reloadSpeed magnitude: 0.15;
+		addGameplayRule: #attachmentReloadSpeedRule;
+		yourself
+]
+
+{ #category : 'definitions' }
+CGTGExoticPistolMods >> mosquitoFactoryMuzzle [
+	<modDefinition>
+	^ (self factoryAttachmentOfType: #fixedMuzzleType)
+		label: 'Mosquito Factory Muzzle';
+		addFixed: #accuracy magnitude: 0.15;
+		addGameplayRule: #attachmentAccuracyRule;
+		yourself
+]
+
+{ #category : 'definitions' }
+CGTGExoticPistolMods >> regulusFactoryMagazine [
+	<modDefinition>
+	^ (self factoryAttachmentOfType: #fixedMagazineType)
+		label: 'Regulus Factory Magazine';
+		addFixed: #reloadSpeed magnitude: 0.1;
+		addGameplayRule: #attachmentReloadSpeedRule;
+		yourself
+]
+
+{ #category : 'definitions' }
+CGTGExoticPistolMods >> regulusFactoryMuzzle [
+	<modDefinition>
+	^ (self factoryAttachmentOfType: #fixedMuzzleType)
+		label: 'Regulus Factory Muzzle';
+		addFixed: #accuracy magnitude: 0.2;
+		addGameplayRule: #attachmentAccuracyRule;
+		yourself
+]
+
+{ #category : 'definitions' }
+CGTGExoticPistolMods >> tempestFactoryMagazine [
+	<modDefinition>
+	^ (self factoryAttachmentOfType: #fixedMagazineType)
+		label: 'Tempest Factory Magazine';
+		addFixed: #stability magnitude: 0.5;
+		addGameplayRule: #attachmentStabilityRule;
+		yourself
+]
+
+{ #category : 'definitions' }
+CGTGExoticPistolMods >> tempestFactoryMuzzle [
+	<modDefinition>
+	^ (self factoryAttachmentOfType: #fixedMuzzleType)
+		label: 'Tempest Factory Muzzle';
+		addFixed: #criticalHitChance magnitude: 0.15;
+		addGameplayRule: #attachmentCriticalHitChanceRule;
+		yourself
+]
+
+{ #category : 'definitions' }
 CGTGExoticPistolMods >> whiplashFactoryMagazine [
 	<modDefinition>
 	^ (self factoryAttachmentOfType: #fixedMagazineType)

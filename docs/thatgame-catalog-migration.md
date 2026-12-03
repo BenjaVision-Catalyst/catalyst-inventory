@@ -1796,8 +1796,11 @@ their fixed talents, and the documented factory fittings.
 | Liberty | C174, E173, F173 and J173 | C282 | Liberty or Death | 5% Headshot Damage, 15% Weapon Handling, 5% Critical Hit Chance, 15% Rate of Fire |
 | Whiplash | C175, E175 and F175 | C306 | Faster than Reloading | 10% Critical Hit Damage, 10% Critical Hit Chance, 50% Swap Speed |
 | Busy Little Bee | C177, E177, F177 and J177 | C298 | Busy Little Bee | 25% Optimal Range, 10% Reload Speed, 10% Stability, 5% Critical Hit Chance |
+| Regulus | C180, E179, F179 and J179 | C313 | Regicide | 10% Reload Speed, 20% Accuracy |
+| Tempest | C181, E181, F181 and J181 | C279 | Restrained | 50% Stability, 15% Critical Hit Chance |
+| Mosquito | C183, E183, F183 and J183 | C293 | Mosquito Song | 15% Reload Speed, 15% Accuracy |
 
-All three are Auxiliary pistols with 100% innate Headshot Damage.
+All six are Auxiliary pistols with 100% innate Headshot Damage.
 
 Liberty gains 2% Weapon Damage per enemy hit, up to 30 stacks.
 The consuming headshot keeps the damage its shot recorded and
@@ -1836,3 +1839,37 @@ highest explicitly applicable value. The workbook leaves
 this cross-talent composition open. A qualifying Shroud shot
 can amplify that component as specified by High Priority
 Target while Busy Little Bee amplifies the ordinary shot.
+
+Regulus requests a 5-metre blast on its own confirmed headshot
+defeat. The blast uses four times the supplied Weapon Damage.
+The catalog includes the exact range boundary and excludes the
+defeated enemy. It issues the blast even when no enemies qualify.
+Bleed applies only to the enemies the host confirms were hit
+within the issued recipient list. The host handles final
+damage settlement and the duration and strength of Bleed,
+which the source leaves open.
+
+Tempest declares its fully automatic fire mode on the weapon
+definition. A confirmed break of the wearer's equipped Shield
+starts or refreshes a 20-second window. Shots recorded during
+that window receive a 1.25× Weapon Damage amplifier, including
+shots recorded at the break time. A swap leaves the timer
+running. The workbook leaves timing across swaps, trigger
+scheduling and composition with other multipliers open.
+
+One Mosquito encounter coordinates the participating players.
+Each confirmed hostile hit adds a stack to its target, and
+each stack expires five seconds after that hit. The fifth hit
+clears pending stacks on every target and requests forced
+targeting of the player who landed it. The forced targeting
+and 1.25× Damage Taken amplifier last five seconds. The
+amplifier applies to armor and armor plating following the
+editor's note. A new activation replaces the existing
+amplifier on the same enemy. The source leaves timing across
+individual stacks and repeat activation open. The host
+applies the requested AI targeting and reports the damage layer.
+
+All six Exotic Pistol detail rows now have definitions, their
+fixed talents and the documented factory fittings. This completes
+the 43 Exotic weapon definitions. The PTS stat gap recorded for
+Underboss remains visible in catalog coverage.

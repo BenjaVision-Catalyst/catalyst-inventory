@@ -61,6 +61,70 @@ CGTGExoticPistols >> liberty [
 ]
 
 { #category : 'definitions' }
+CGTGExoticPistols >> mosquito [
+	<itemDefinition>
+	^ (self exoticWeaponOfType: #pistol)
+		label: 'Mosquito';
+		comment: 'An Exotic pistol that builds shared stacks to redirect an enemy’s attention and expose its armor.';
+		addFixed: #weaponDamage magnitude: 102584.5;
+		addFixed: #rateOfFire magnitude: 350;
+		addFixed: #magazineCapacity magnitude: 15;
+		addFixed: #reloadTime magnitude: 1.65;
+		addFixed: #optimalRange magnitude: 16;
+		addTalent: #mosquitoSong;
+		addFactorySocket: 'Fixed Magazine'
+			interface: #fixedMagazine
+			mod: #mosquitoFactoryMagazine;
+		addFactorySocket: 'Fixed Muzzle'
+			interface: #fixedMuzzle
+			mod: #mosquitoFactoryMuzzle;
+		yourself
+]
+
+{ #category : 'definitions' }
+CGTGExoticPistols >> regulus [
+	<itemDefinition>
+	^ (self exoticWeaponOfType: #pistol)
+		label: 'Regulus';
+		comment: 'An Exotic pistol whose headshot defeats trigger a nearby explosion and Bleed.';
+		addFixed: #weaponDamage magnitude: 282072;
+		addFixed: #rateOfFire magnitude: 160;
+		addFixed: #magazineCapacity magnitude: 6;
+		addFixed: #reloadTime magnitude: 2.31;
+		addFixed: #optimalRange magnitude: 16;
+		addTalent: #regicide;
+		addFactorySocket: 'Fixed Magazine'
+			interface: #fixedMagazine
+			mod: #regulusFactoryMagazine;
+		addFactorySocket: 'Fixed Muzzle'
+			interface: #fixedMuzzle
+			mod: #regulusFactoryMuzzle;
+		yourself
+]
+
+{ #category : 'definitions' }
+CGTGExoticPistols >> tempest [
+	<itemDefinition>
+	^ (self exoticWeaponOfType: #pistol)
+		label: 'Tempest';
+		comment: 'An automatic Exotic pistol that amplifies damage after the wearer’s Shield breaks.';
+		addFixed: #weaponDamage magnitude: 62714;
+		addFixed: #rateOfFire magnitude: 700;
+		addFixed: #magazineCapacity magnitude: 30;
+		addFixed: #reloadTime magnitude: 2.376;
+		addFixed: #optimalRange magnitude: 12;
+		itemClass: CGTGTempest;
+		addTalent: #restrained;
+		addFactorySocket: 'Fixed Magazine'
+			interface: #fixedMagazine
+			mod: #tempestFactoryMagazine;
+		addFactorySocket: 'Fixed Muzzle'
+			interface: #fixedMuzzle
+			mod: #tempestFactoryMuzzle;
+		yourself
+]
+
+{ #category : 'definitions' }
 CGTGExoticPistols >> whiplash [
 	<itemDefinition>
 	^ (self exoticWeaponOfType: #pistol)

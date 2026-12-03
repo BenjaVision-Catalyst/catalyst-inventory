@@ -26,6 +26,11 @@ CGWeapon >> damage: anAmount afterFalloff: aMultiplier [
 ]
 
 { #category : 'gameplay' }
+CGWeapon >> fireMode [
+	^ nil
+]
+
+{ #category : 'gameplay' }
 CGWeapon >> hasDamageFalloff [
 	^ true
 ]

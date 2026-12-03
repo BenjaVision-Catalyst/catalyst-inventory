@@ -241,7 +241,7 @@ CGGearSet >> applyConfirmedGadgetDeployment: anEvent [
 				ifNil: [ gadgetDeploymentTimes := IdentityDictionary new ].
 			gadgetDeploymentTimes at: gadget ifAbsentPut: [ anEvent time ].
 			deployedGadgets add: gadget ].
-	anEvent kind == #gadgetDeploymentEnded
+	(#(gadgetDeploymentEnded gadgetBroken) includes: anEvent kind)
 		ifTrue: [ deployedGadgets ifNotNil: [ deployedGadgets remove: gadget ifAbsent: [  ] ].
 			gadgetDeploymentTimes
 				ifNotNil: [ gadgetDeploymentTimes removeKey: gadget ifAbsent: [  ] ] ]
