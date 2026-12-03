@@ -728,3 +728,25 @@ Submachine Gun family pools, covering 76 base weapons. Perfect Stabilize
 is available for explicit assignment. Each comment describes the
 appropriate cap and timing. GT tests cover both variants, exact reset
 boundaries, resumed fire, shot replay and carried weapon attribution.
+
+## Steady Handed
+
+Weapon Talents D14 gives Steady Handed 1% Accuracy and 1% Stability
+per hit. Weapons Named + Exotics E24 corroborates that per-hit bonus
+and gives Perfectly Steady Handed's 75-hit threshold on Tabula Rasa.
+Standard refills the magazine on the 100th hit. Each variant has a
+comment with its own threshold.
+
+The confirmed threshold hit consumes the accumulated stacks and emits
+a refill request for that carried weapon. The host owns the magazine
+and reserve ammunition and confirms the refill with the issued effect
+as its cause. The workbook leaves reserve use and triggering-hit
+ordering unspecified. The prior stacks are available until the host
+confirms the threshold hit. That confirmation clears them and issues
+the refill effect. Reloads and elapsed time preserve the stacks,
+following the legacy rule.
+
+Standard Steady Handed joins the shared pools for all seven families.
+The 21 curated weapons retain their narrower pools. Perfectly Steady
+Handed is available for explicit assignment. Tests cover both thresholds,
+effect causality, replay and isolation by carried weapon and encounter.

@@ -42,7 +42,8 @@ ThatGameCatalog class >> definitionSources [
 		CGTGStreamlineTalents new.
 		CGTGMeasuredTalents new.
 		CGTGStrainedTalents new.
-		CGTGStabilizeTalents new}
+		CGTGStabilizeTalents new.
+		CGTGSteadyHandedTalents new}
 ]
 
 { #category : 'catalog publishing' }

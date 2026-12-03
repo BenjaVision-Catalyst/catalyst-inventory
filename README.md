@@ -254,6 +254,9 @@ For Strained, send confirmed `#weaponFiringStarted` and
 Send the stop whenever the firing interval ends.
 Stabilize counts each confirmed `CGWeaponShotEvent`. The same confirmed
 firing stop starts its reset timer.
+Steady Handed counts confirmed `CGWeaponHitEvent`s. At the threshold it
+issues `#refillMagazine` for the carried weapon. The host applies the
+refill and confirms `#magazineRefilled` through the issued effect.
 
 `validationErrors` lists catalog issues, and `validate` raises with the
 complete list. ThatGame revalidates at publication before sealing the
