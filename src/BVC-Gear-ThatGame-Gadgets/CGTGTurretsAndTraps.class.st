@@ -168,6 +168,11 @@ CGTGTurretsAndTraps >> turretAssault [
 					base: 26545
 					tiers: (self relativeTiers: #(0.2 0.4 0.6 0.8 1 1.2 1.75)).
 				self
+					track: 'Rate of Fire'
+					unit: #roundsPerMinute
+					base: 600
+					tiers: self unchangedTiers.
+				self
 					track: 'PvP Damage'
 					unit: nil
 					base: 6636
@@ -282,8 +287,8 @@ CGTGTurretsAndTraps >> turretSniper [
 					tiers: self unchangedTiers.
 				self
 					track: 'Rate of Fire'
-					unit: nil
-					base: nil
+					unit: #roundsPerMinute
+					base: 60 / 2.75
 					tiers: {#unchanged.
 							#unchanged.
 							#unchanged.

@@ -2197,8 +2197,11 @@ Duration uses a 3-second base, matching the Jammer Pulse baseline. The
 existing adjustments carry that duration through Overcharge. Incinerator
 Turret uses a 30-degree full cone as a launch tuning value. Its existing
 scaling gives 39 degrees at tier 6 and 90 degrees at Overcharge.
-Sniper Turret Rate of Fire remains open pending base DPS tuning against
-Assault Turret.
+Assault Turret fires at 600 rounds per minute at all tiers. Sniper Turret
+fires once every 2.75 seconds through tier 6 and doubles its rate at
+Overcharge. At base PvE damage per hit of 26,545 and 729,985 respectively,
+the two produce 265,450 and approximately 265,449 damage per second while
+firing and landing every shot. The parity target uses base PvE damage.
 
 Hives use Refill Speed for the time to the first available charge. Chem
 Launchers use Ammo Cooldown. A confirmed cooldown event supplies the current

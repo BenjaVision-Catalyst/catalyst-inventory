@@ -31,7 +31,7 @@ CGTGGadgetVariantsTest >> testCatalogPublishesEveryGadgetVariantAndItsOwnedTrack
 	gadgets := release catalog items select: #isGadget.
 	self assert: gadgets size equals: 43.
 	self assert: (gadgets collect: #type) asSet size equals: 12.
-	self assert: (gadgets sum: [ :item | item statTracks size ]) equals: 271.
+	self assert: (gadgets sum: [ :item | item statTracks size ]) equals: 272.
 	gadgets
 		do: [ :gadget | 
 			self assert: gadget cooldownDuration > 0.
@@ -65,14 +65,16 @@ CGTGGadgetVariantsTest >> testConfirmedCooldownUsesTierAndHasteAfterTheInitialEq
 ]
 
 { #category : 'tests' }
-CGTGGadgetVariantsTest >> testGadgetTracksDistinguishMissingValuesFromUnchangedTiersAndHaste [
+CGTGGadgetVariantsTest >> testGadgetTracksApplyBaseValuesTierAdjustmentsAndHaste [
 	| catalog smart sniper incinerator trap cooldown |
 	catalog := ThatGameCatalog buildCatalog.
 	smart := catalog named: 'Precision Smart Cover' among: catalog items.
 	self assert: ((smart statTrackNamed: 'Radius') magnitudeAtTier: 3) closeTo: 7.8.
 	self assert: ((smart statTrackNamed: 'Cooldown') magnitudeAtTier: 3) equals: 45.
 	sniper := catalog named: 'Sniper Turret' among: catalog items.
-	self assert: ((sniper statTrackNamed: 'Rate of Fire') magnitudeAtTier: 3) isNil.
+	self
+		assert: ((sniper statTrackNamed: 'Rate of Fire') magnitudeAtTier: 3)
+		closeTo: 60 / 2.75.
 	incinerator := catalog named: 'Incinerator Turret' among: catalog items.
 	self
 		assert: ((incinerator statTrackNamed: 'PvP Burn Damage') magnitudeAtTier: 0)
@@ -120,6 +122,29 @@ CGTGGadgetVariantsTest >> testSpecializedGadgetsCarryTheAuthoritativeSpecializat
 			build selectSpecialization: required confirmedAt: 0.
 			build equippedItems: {gadget} confirmedAt: 0.
 			self assert: build equippedItems first identicalTo: gadget ]
+]
+
+{ #category : 'tests' }
+CGTGGadgetVariantsTest >> testTurretBaseRatesMatchPveDamagePerSecond [
+	| catalog assault sniper assaultRate sniperRate assaultDps sniperDps |
+	catalog := ThatGameCatalog buildCatalog.
+	assault := catalog named: 'Assault Turret' among: catalog items.
+	sniper := catalog named: 'Sniper Turret' among: catalog items.
+	assaultRate := assault statTrackNamed: 'Rate of Fire'.
+	sniperRate := sniper statTrackNamed: 'Rate of Fire'.
+	self assert: assaultRate unit equals: #roundsPerMinute.
+	self assert: sniperRate unit equals: #roundsPerMinute.
+	self assert: assaultRate baseMagnitude equals: 600.
+	self assert: 60 / sniperRate baseMagnitude closeTo: 2.75.
+	assaultDps := (assault statTrackNamed: 'Damage') baseMagnitude
+			* assaultRate baseMagnitude / 60.
+	sniperDps := (sniper statTrackNamed: 'Damage') baseMagnitude
+			* sniperRate baseMagnitude / 60.
+	self assert: (assaultDps - sniperDps) abs < 1.
+	self assert: (assaultRate magnitudeAtTier: #overcharge) equals: 600.
+	self
+		assert: (sniperRate magnitudeAtTier: #overcharge)
+		closeTo: sniperRate baseMagnitude * 2
 ]
 
 { #category : 'tests' }

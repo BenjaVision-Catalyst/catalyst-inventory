@@ -9,7 +9,7 @@ deferred until the legacy workbook cleanup.
 | --- | --- |
 | Weapons | All 316 statistics rows and all 141 named or exotic detail rows resolve to catalog definitions. The catalog has 323 weapons, including six signature weapons and the detail-only Archivist. The 174 base weapon generation fixture still matches its verified baseline. |
 | Wearables | 37 brand sets and 28 classified sets contribute 325 standard pieces. All 85 in-scope named and exotic wearables are present, for 410 wearable definitions. The 12 holster rows were excluded. |
-| Gadgets | 43 variants across 12 families, 271 stat tracks, 17 damage applicability profiles with 23 canonical attribute links, 43 Expertise rules, nine Overcharge effects, and 12 specialization gadget mods. |
+| Gadgets | 43 variants across 12 families, 272 stat tracks, 17 damage applicability profiles with 23 canonical attribute links, 43 Expertise rules, nine Overcharge effects, and 12 specialization gadget mods. |
 | Mods and sockets | 256 modification definitions cover weapon attachments, factory fittings, wearable mods and gadget mods. Socket tests cover direct compatibility, hard value limits and specialization changes. |
 | Talents and calculations | 359 talents have their individual descriptions. Scoped calculation groups, independent amplifiers, caps, and mixed set bonuses are covered by the Gear tests. |
 | Specializations | Six specializations account for all 100 perk rows. There are 42 direct equipment rewards and 58 executable perks. The weapon, gadget and mod rewards, six grenade profiles, and armor kit effects use canonical catalog objects. |
@@ -26,7 +26,7 @@ deferred until the legacy workbook cleanup.
 
 ## Assumptions and remaining source gaps
 
-- Six gadget tracks retain their base values through 42 formerly blank tier adjustments. The 72 written adjustments now resolve to numeric values. Banshee Pulse exposes Charge Speed independently of Cooldown. Seven previously missing bases now have approved launch values. Sniper Turret Rate of Fire remains unknown at tiers 1–6 and Overcharge pending base DPS tuning.
+- Six gadget tracks retain their base values through 42 formerly blank tier adjustments. The 72 written adjustments now resolve to numeric values. Banshee Pulse exposes Charge Speed independently of Cooldown. All gadget stat tracks now resolve to numeric values through Overcharge. Assault and Sniper Turret fire rates match base PvE DPS within one damage point per second.
 - The six signature weapon rows give names and specialization ownership. Their base damage, reload time and ammunition capacities are host inputs. The ledger records the adopted values for other incomplete behaviors, including the 5% tuning value for My Home is My Castle.
 - Loot selects equally among eligible entries once a reward has been requested. The host applies reported drop chances and encounter eligibility separately. Ten weapon or wearable rows and the Ember Engine set have blank acquisition cells.
 - The Watch bonus table describes account progression. Its values are retained in the migration ledger for future host integration. Level-dependent tier roll scaling and the Prototype conversion recipe remain in the progression scope previously deferred. The ledger retains the source Prototype caps and the ambiguous cells.
