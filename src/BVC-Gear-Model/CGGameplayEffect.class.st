@@ -25,7 +25,7 @@ CGGameplayEffect class >> addResolvedShotDamage: anAmount to: aWeapon attribute:
 		with: (CGStatContribution
 				flatAfterAmplifiers: anAmount
 				to: anAttribute
-				scope: CGStatScope equippedItem)
+				scope: CGStatScope unrestricted)
 ]
 
 { #category : 'instance creation' }
@@ -179,6 +179,11 @@ CGGameplayEffect >> initializeKind: aKind target: aTarget value: aValue confirma
 	value := aValue.
 	confirmationKind := aConfirmationKind.
 	^ self
+]
+
+{ #category : 'testing' }
+CGGameplayEffect >> isHeadhunterDamage [
+	^ false
 ]
 
 { #category : 'confirmation' }

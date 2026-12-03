@@ -126,7 +126,7 @@ CGTGInPlainSightRule >> shotEffectsOn: anEvent origin: aWeapon [
 	bonus := (anEvent factAt: #headhunterBonus) ifNil: [ 0 ].
 	bonus > 0
 		ifTrue: [ effects
-				add: (CGGameplayEffect
+				add: (CGHeadhunterDamageEffect
 						addResolvedShotDamage: bonus
 						to: aWeapon
 						attribute: weaponDamage) ].

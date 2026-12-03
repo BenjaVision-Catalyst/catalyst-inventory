@@ -170,11 +170,17 @@ CGGearSet >> activeTimedStatEffects: someEffects for: aRecipient at: time [
 
 { #category : 'private - stats' }
 CGGearSet >> addShotStatEffects: someEffects for: anAttribute context: aContext to: contributions [
-	someEffects
+	| candidates headhunter |
+	candidates := someEffects
+			select: [ :effect | 
+				(#(modifyShotDamage replaceShotStat) includes: effect kind)
+					and: [ effect target == aContext sourceItem
+							and: [ effect value attribute == anAttribute ] ] ].
+	headhunter := (candidates select: #isHeadhunterDamage)
+			ifNotEmpty: [ :bonuses | bonuses detectMax: [ :effect | effect value magnitude ] ].
+	candidates
 		do: [ :effect | 
-			((#(modifyShotDamage replaceShotStat) includes: effect kind)
-				and: [ effect target == aContext sourceItem
-						and: [ effect value attribute == anAttribute ] ])
+			(effect isHeadhunterDamage not or: [ effect == headhunter ])
 				ifTrue: [ effect kind == #replaceShotStat
 						ifTrue: [ contributions
 								removeAll: (contributions

@@ -1788,3 +1788,51 @@ equipment-change handling and multiple Decoys open.
 
 All five Exotic Marksman Rifle detail rows have definitions,
 their fixed talents, and the documented factory fittings.
+
+## Exotic Pistols
+
+| Definition | Weapons Named + Exotics | Weapons | Talent | Locked effects |
+| --- | --- | --- | --- | --- |
+| Liberty | C174, E173, F173 and J173 | C282 | Liberty or Death | 5% Headshot Damage, 15% Weapon Handling, 5% Critical Hit Chance, 15% Rate of Fire |
+| Whiplash | C175, E175 and F175 | C306 | Faster than Reloading | 10% Critical Hit Damage, 10% Critical Hit Chance, 50% Swap Speed |
+| Busy Little Bee | C177, E177, F177 and J177 | C298 | Busy Little Bee | 25% Optimal Range, 10% Reload Speed, 10% Stability, 5% Critical Hit Chance |
+
+All three are Auxiliary pistols with 100% innate Headshot Damage.
+
+Liberty gains 2% Weapon Damage per enemy hit, up to 30 stacks.
+The consuming headshot keeps the damage its shot recorded and
+spends the stacks it already had. It requests repair to the
+equipped Shield at 3% of maximum Shield Health per stack. An
+equipped Shield is eligible while stowed. With no Shield
+equipped the headshot still consumes the stacks. The workbook
+leaves the health basis and consuming-headshot order open.
+When there are multiple Shields, the host supplies the
+affected carried Shield and applies the repair limits.
+
+Whiplash primes five seconds after a confirmed swap away.
+An elapsed-time observation issues the holstered reload once.
+Drawing at or after the boundary issues any still-owed reload
+and requests reloads for the weapons in the Primary and
+Secondary slots. A plain list of equipped items has no slot
+assignments. The rule uses the actual slot assignments to
+identify those two weapons. A primed draw gives the listed
+20% Rate of Fire and 50% Weapon Damage bonuses until the
+magazine empties, an ordinary reload completes, or another
+swap occurs. Confirmation of the holstered reload keeps
+the primed bonus active. The host settles ammo reserves.
+
+Busy Little Bee counts confirmed hits on distinct hostile
+targets, including any hostile proxies supplied by the host.
+It caps at ten and transfers the pending stacks to the
+weapon drawn on the next swap away. The weapon gets a
+`1 + 0.2 × stacks` shot amplifier for ten seconds. Another
+weapon swap or exact expiry clears the amplifier. Pending
+stacks otherwise persist.
+
+Busy Little Bee excludes Headhunter from its own amplifier.
+When multiple rules describe the same resolved Headhunter
+component, the gear runtime applies it once using the
+highest explicitly applicable value. The workbook leaves
+this cross-talent composition open. A qualifying Shroud shot
+can amplify that component as specified by High Priority
+Target while Busy Little Bee amplifies the ordinary shot.

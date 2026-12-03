@@ -168,7 +168,7 @@ CGWeaponHitEvent >> validateFact: aName value: aValue [
 		ifTrue: [ (aValue notNil and: [ aValue item isGadget and: [ aValue type isDecoy ] ])
 				ifFalse: [ self error: 'Expected a carried Decoy' ].
 			^ self ].
-	aName == #deployedShield
+	(#(shield deployedShield) includes: aName)
 		ifTrue: [ (aValue notNil and: [ aValue item isGadget and: [ aValue type isShield ] ])
 				ifFalse: [ self error: 'Expected a carried Shield' ].
 			^ self ].

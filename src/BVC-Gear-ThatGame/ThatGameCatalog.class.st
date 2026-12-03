@@ -49,6 +49,9 @@ ThatGameCatalog class >> definitionSources [
 		CGTGExoticMarksmanRifleTalents new.
 		CGTGPistols new.
 		CGTGNamedPistols new.
+		CGTGExoticPistols new.
+		CGTGExoticPistolMods new.
+		CGTGExoticPistolTalents new.
 		CGTGWeaponModTypes new.
 		CGTGWeaponModStats new.
 		CGTGOpticsMods new.

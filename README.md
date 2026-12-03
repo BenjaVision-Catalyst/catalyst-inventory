@@ -504,6 +504,22 @@ confirmed headshot defeat. As with other gadget actions,
 report the deployment end and the cooldown start. Confirm
 the issued reset with its original effect as cause.
 
+For Liberty, apply `#repairShieldHealthFraction` against the
+affected Shield's maximum health. Include the carried
+`#shield` on the confirmed headshot when more than one
+Shield is equipped.
+
+For Whiplash, report confirmed weapon swaps and time ticks.
+Apply `#reloadHolsteredWeapon` and `#reloadWeapon` to the
+item references named by each effect. Confirm the reload
+with the issued effect as its cause and report
+`#weaponMagazineEnded` when the magazine empties.
+
+For Busy Little Bee, report confirmed hostile hits and the
+weapon swap. Use the shot stat query on the drawn weapon.
+Supply the separate resolved `#headhunterBonus` when
+applicable so its composition is recorded with the shot.
+
 `validationErrors` lists catalog issues, and `validate` raises with the
 complete list. ThatGame revalidates at publication before sealing the
 definitions and switching the server's active release. Record migration

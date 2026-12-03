@@ -44,7 +44,7 @@ CGTGHighPriorityTargetRule >> effectsFor: anEvent in: aBuild origin: aWeapon [
 								scope: CGStatScope equippedItem)) ].
 	bonus > 0
 		ifTrue: [ effects
-				add: (CGGameplayEffect
+				add: (CGHeadhunterDamageEffect
 						addResolvedShotDamage: bonus * factor
 						to: aWeapon
 						attribute: weaponDamage) ].
