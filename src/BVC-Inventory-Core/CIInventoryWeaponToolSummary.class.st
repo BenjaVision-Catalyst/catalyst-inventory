@@ -7,11 +7,7 @@ Class {
 		'isProficient',
 		'comparisonStats',
 		'maximumAttributes',
-		'talentIdentifiers',
-		'weaponDefinitionRevision',
-		'weaponGeneration',
-		'exoticGenerationPolicy',
-		'namedWeaponGenerationPolicy'
+		'talentIdentifiers'
 	],
 	#category : 'BVC-Inventory-Core',
 	#package : 'BVC-Inventory-Core'
@@ -103,24 +99,6 @@ CIInventoryWeaponToolSummary >> equippedSlotKnownDescription [
 		yourself
 ]
 
-{ #category : 'accessing' }
-CIInventoryWeaponToolSummary >> exoticGenerationPolicy [
-	^ exoticGenerationPolicy
-]
-
-{ #category : 'descriptions' }
-CIInventoryWeaponToolSummary >> exoticGenerationPolicyDescription [
-	<magritteDescription>
-	self exoticGenerationPolicy ifNil: [ ^ nil ].
-	^ MAToOneRelationDescription new
-		accessor: #exoticGenerationPolicy;
-		label: 'Exotic generation policy';
-		classes: {CIExoticWeaponGenerationPolicy};
-		priority: 106;
-		beReadOnly;
-		yourself
-]
-
 { #category : 'initialization' }
 CIInventoryWeaponToolSummary >> initializeMetadata: metadata [
 	super initializeMetadata: metadata.
@@ -197,57 +175,6 @@ CIInventoryWeaponToolSummary >> maximumAttributesDescription [
 ]
 
 { #category : 'accessing' }
-CIInventoryWeaponToolSummary >> namedWeaponGenerationPolicy [
-	^ namedWeaponGenerationPolicy
-]
-
-{ #category : 'descriptions' }
-CIInventoryWeaponToolSummary >> namedWeaponGenerationPolicyDescription [
-	<magritteDescription>
-	namedWeaponGenerationPolicy ifNil: [ ^ nil ].
-	^ MAToOneRelationDescription new
-		accessor: #namedWeaponGenerationPolicy;
-		label: 'Generation policy';
-		classes: {CIWeaponGenerationPolicy};
-		priority: 107;
-		beReadOnly;
-		yourself
-]
-
-{ #category : 'initialization' }
-CIInventoryWeaponToolSummary >> pinExoticGenerationPolicy: policy [
-	exoticGenerationPolicy := policy
-]
-
-{ #category : 'initialization' }
-CIInventoryWeaponToolSummary >> pinNamedWeaponGeneration: generation policy: policy [
-	(weaponGeneration isNil
-		and: [ namedWeaponGenerationPolicy isNil
-				and: [ generation isKindOf: CIWeaponGeneration ] ])
-		ifFalse: [ self error: 'Cannot pin the named weapon generation result' ].
-	namedWeaponGenerationPolicy := policy.
-	weaponGeneration := generation
-]
-
-{ #category : 'initialization' }
-CIInventoryWeaponToolSummary >> pinWeaponDefinitionRevision: definition [
-	(weaponDefinitionRevision isNil
-		and: [ definition isDraft not
-				and: [ definition definitionIdentifier = self definitionIdentifier ] ])
-		ifFalse: [ self error: 'Cannot change the pinned weapon revision' ].
-	weaponDefinitionRevision := definition
-]
-
-{ #category : 'initialization' }
-CIInventoryWeaponToolSummary >> pinWeaponGeneration: generation [
-	(weaponGeneration isNil
-		and: [ weaponDefinitionRevision notNil
-				and: [ generation isKindOf: CIWeaponGeneration ] ])
-		ifFalse: [ self error: 'Cannot pin the weapon generation result' ].
-	weaponGeneration := generation
-]
-
-{ #category : 'accessing' }
 CIInventoryWeaponToolSummary >> requiredPlayerLevel [
 	^ requiredPlayerLevel
 ]
@@ -266,30 +193,6 @@ CIInventoryWeaponToolSummary >> requiredPlayerLevelDescription [
 ]
 
 { #category : 'accessing' }
-CIInventoryWeaponToolSummary >> rolledWeaponTalent [
-	weaponGeneration ifNotNil: [ ^ weaponGeneration talent ].
-	exoticGenerationPolicy ifNotNil: [ ^ exoticGenerationPolicy fixedTalent ].
-	^ weaponDefinitionRevision
-		ifNotNil: [ :definition | definition talentAt: self talentIdentifier ]
-]
-
-{ #category : 'descriptions' }
-CIInventoryWeaponToolSummary >> rolledWeaponTalentDescription [
-	<magritteDescription>
-	^ (MAToOneRelationDescription new
-		accessor: #rolledWeaponTalent;
-		label: 'Rolled weapon talent';
-		classes: {CIItemTalent};
-		reference: (MAStringDescription new
-				accessor: #displayName;
-				yourself) asContainer;
-		beReadOnly;
-		yourself)
-		priority: 104;
-		yourself
-]
-
-{ #category : 'accessing' }
 CIInventoryWeaponToolSummary >> talentIdentifiers [
 	^ talentIdentifiers collect: #copy
 ]
@@ -299,43 +202,5 @@ CIInventoryWeaponToolSummary >> talentIdentifiersDescription [
 	<magritteDescription>
 	^ (self attributeField: #talentIdentifiers label: 'Talents')
 		priority: 102;
-		yourself
-]
-
-{ #category : 'accessing' }
-CIInventoryWeaponToolSummary >> weaponDefinitionRevision [
-	^ weaponDefinitionRevision
-]
-
-{ #category : 'descriptions' }
-CIInventoryWeaponToolSummary >> weaponDefinitionRevisionDescription [
-	<magritteDescription>
-	^ (MAToOneRelationDescription new
-		accessor: #weaponDefinitionRevision;
-		label: 'Pinned weapon revision';
-		classes: {CIWeaponDefinitionRevision};
-		reference: (MAStringDescription new
-				accessor: #displayName;
-				yourself) asContainer;
-		beReadOnly;
-		yourself)
-		priority: 103;
-		yourself
-]
-
-{ #category : 'accessing' }
-CIInventoryWeaponToolSummary >> weaponGeneration [
-	^ weaponGeneration
-]
-
-{ #category : 'descriptions' }
-CIInventoryWeaponToolSummary >> weaponGenerationDescription [
-	<magritteDescription>
-	^ MAToOneRelationDescription new
-		accessor: #weaponGeneration;
-		label: 'Generation result';
-		classes: {CIWeaponGeneration};
-		priority: 105;
-		beReadOnly;
 		yourself
 ]

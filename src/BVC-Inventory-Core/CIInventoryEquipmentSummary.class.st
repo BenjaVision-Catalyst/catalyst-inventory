@@ -164,6 +164,11 @@ CIInventoryEquipmentSummary >> inventoryTypeCountDescription [
 		yourself
 ]
 
+{ #category : 'testing' }
+CIInventoryEquipmentSummary >> isEquippedEquipment [
+	^ equippedSlotIdentifier notNil
+]
+
 { #category : 'accessing' }
 CIInventoryEquipmentSummary >> modSlots [
 	^ modSlots copy

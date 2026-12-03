@@ -195,6 +195,95 @@ CGInventoryEncounterTest >> testInventoryForwardsConfirmedActionsAndTheirCauses 
 ]
 
 { #category : 'tests' }
+CGInventoryEncounterTest >> testInventoryServiceKeepsCarriedGearAndSavedLoadoutsWithoutALegacyCatalog [
+	| service weapon carried definition row padding slot server encounter graph |
+	weapon := CGWeapon new
+			type: CGWeaponType new;
+			yourself.
+	carried := weapon newInstance.
+	definition := CIInventoryItemDefinition
+			id: 'equipped-weapon'
+			name: 'Carried weapon'
+			icon: nil.
+	row := (CIInventoryEquipmentSummary
+			item: 'equipped-weapon'
+			fromDefinition: definition
+			metadata: (Dictionary new
+					at: #presentationKind put: 'weapon';
+					at: #inventoryTypeCount put: 1;
+					at: #equippedSlotIdentifier put: 'RangedWeapon';
+					yourself)) withCarriedObject: carried.
+	padding := (1 to: 32)
+			collect: [ :index | 
+				CIInventoryItemSummary
+					item: index asString
+					definition: 'other'
+					name: 'Other' ].
+	slot := CGEquipmentSlot primary.
+	server := self serverFor: {weapon}.
+	service := CIInventoryService new.
+	[ service start.
+	service replaceReadRows: (padding copyWith: row) forOwner: 'alice'.
+	encounter := service
+			beginGearEncounterForVerifiedUser: 'alice'
+			catalogServer: server
+			slots: {slot}
+			loadout: (self assignments: {slot -> carried})
+			confirmedAt: 0.
+	self assert: (encounter equippedItemAt: slot) identicalTo: carried.
+	graph := service profileGraphForVerifiedUser: 'alice'.
+	self
+		assert: ((graph at: 'objects')
+				anySatisfy: [ :entry | (entry at: 'id') = 'alice:inventory:gear:toolsWeapons:equipped-weapon' ]).
+	self deny: (service createSavedSetFor: 'alice' outfit: false) isNil.
+	self
+		assertEmpty: (service
+				rowsForVerifiedUser: 'bob'
+				offset: 0
+				limit: 32) ] ensure: [ service stop ]
+]
+
+{ #category : 'tests' }
+CGInventoryEncounterTest >> testInventorySnapshotKeepsGenericRowsAndStorageAllowance [
+	| file row updated store restored |
+	file := FileLocator temp
+			/ ('catalyst-inventory-' , UUID new asString , '.ston').
+	row := CIInventoryItemSummary
+			item: 'carried'
+			definition: 'item'
+			name: 'Carried item'.
+	updated := CIInventoryItemSummary
+			item: 'added'
+			definition: 'item'
+			name: 'Added item'.
+	[ file
+		writeStreamDo: [ :stream | 
+			STON
+				put: {1.
+						Dictionary new
+							at: 'alice' put: {row};
+							yourself.
+						nil}
+				onStream: stream ].
+	store := CIInventorySnapshotStore at: file.
+	self
+		assert: ((store allRowsForOwner: 'alice') collect: #itemIdentifier) asArray
+		equals: #('carried').
+	store
+		replaceRows: {row.
+				updated}
+		forOwner: 'alice'.
+	store modStorageAllowance: 9 forOwner: 'alice'.
+	restored := CIInventorySnapshotStore at: file.
+	self
+		assert: ((restored allRowsForOwner: 'alice') collect: #itemIdentifier) asArray
+		equals: #('carried' 'added').
+	self assert: (restored modStorageAllowanceForOwner: 'alice') equals: 9.
+	self assertEmpty: (restored allRowsForOwner: 'bob') ]
+		ensure: [ file ensureDelete ]
+]
+
+{ #category : 'tests' }
 CGInventoryEncounterTest >> testPartySignatureAmmoPointsGoToTheVerifiedRecipient [
 	| catalog specialization sourceBuild recipientBuild slot signature weapon store source recipient actor defeat award receipt effects |
 	catalog := ThatGameCatalog buildCatalog.

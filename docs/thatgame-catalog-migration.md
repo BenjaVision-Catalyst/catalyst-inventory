@@ -1,5 +1,9 @@
 # ThatGame catalog migration ledger
 
+References to workbook implementation classes in this ledger refer to the
+[archived Inventory revision](https://github.com/BenjaVision-Catalyst/catalyst-inventory/tree/fcb094c484b1da9b69de2171af49dfb9c84ee29e). The current catalog is authored
+in the Gear packages and builds with `ThatGameCatalog buildCatalog`.
+
 Record the source, the authored definition or builder method, decisions about
 missing or conflicting evidence, and the corresponding GT check for each
 migration batch. Keep this evidence here when retiring the workbook code.

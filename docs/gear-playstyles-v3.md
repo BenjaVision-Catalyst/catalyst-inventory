@@ -1,5 +1,8 @@
 # Standalone gear and playstyle comparisons
 
+> Historical checkpoint for the retired workbook implementation. The recorded
+> commands refer to the [archived Inventory revision](https://github.com/BenjaVision-Catalyst/catalyst-inventory/tree/fcb094c484b1da9b69de2171af49dfb9c84ee29e).
+
 `CIGearPlaystyleCatalogue` defines 24 standalone pieces and four pieces
 for each of five specialist sets. Standalone pieces are the majority of the
 44-piece catalogue. They have individual stats and no set membership. Names,

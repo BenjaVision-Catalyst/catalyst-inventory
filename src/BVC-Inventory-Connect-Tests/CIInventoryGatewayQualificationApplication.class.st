@@ -74,8 +74,7 @@ CIInventoryGatewayQualificationApplication class >> proofNames: proofs users: us
 
 { #category : 'qualification' }
 CIInventoryGatewayQualificationApplication class >> qualifyIn: directory [
-	| runtime config services gateway settings host worker users inventory alice bob deadline listenerPort equipmentPhase launchMode |
-	launchMode := (directory / 'launch-inventory-qualification') exists.
+	| runtime config services gateway settings host worker users inventory alice bob deadline listenerPort equipmentPhase |
 	runtime := CRRuntime new.
 	settings := Dictionary new
 			at: 'role' put: 'server';
@@ -94,7 +93,7 @@ CIInventoryGatewayQualificationApplication class >> qualifyIn: directory [
 			nativeOptionsJson: (STONJSON toString: settings);
 			libraryPath: (directory / 'native-library-path') contents trimBoth;
 			principal: 'qualification-peer';
-			allowedOperations: #(101 102 103 104 105 106 107 108 109);
+			allowedOperations: #(101 102 103 104 105 106 107 108);
 			applicationClass: self;
 			bindings: {CRServiceBindingConfiguration new
 						identifier: #users;
@@ -114,7 +113,6 @@ CIInventoryGatewayQualificationApplication class >> qualifyIn: directory [
 			CIInventoryConfiguration new
 				identifier: #inventory;
 				label: 'Inventory';
-				inventorySnapshotPath: (launchMode ifTrue: [ (directory / 'inventory.ston') fullName ]);
 				authoritative: true;
 				yourself.
 			gateway}.
@@ -146,9 +144,7 @@ CIInventoryGatewayQualificationApplication class >> qualifyIn: directory [
 	alice := CUUser new
 			name: UUID new asString;
 			yourself.
-	launchMode
-		ifTrue: [ self retainLaunchFixtureIdentityOf: alice in: directory ]
-		ifFalse: [ alice ensureIdentity ].
+	alice ensureIdentity.
 	bob := CUUser new
 			name: UUID new asString;
 			ensureIdentity;
@@ -170,21 +166,7 @@ CIInventoryGatewayQualificationApplication class >> qualifyIn: directory [
 	CUUsers allUsers
 		add: alice;
 		add: bob.
-	launchMode
-		ifTrue: [ (inventory
-				rowsForVerifiedUser: alice userIdentifier
-				offset: 0
-				limit: 1)
-				ifEmpty: [ inventory replaceReadRows: self starterItems forOwner: alice userIdentifier ].
-			inventory provisionLaunchInventoryForVerifiedUser: alice userIdentifier ]
-		ifFalse: [ inventory
-				replaceReadRows: ((directory / 'gadget-qualification') exists
-						ifTrue: [ self starterItems first: 5 ]
-						ifFalse: [ self starterItems ])
-				forOwner: alice userIdentifier ].
-	(directory / 'gadget-qualification') exists
-		ifTrue: [ inventory provisionStarterGadgetsForVerifiedUser: alice userIdentifier.
-			inventory provisionStarterGadgetsForVerifiedUser: alice userIdentifier ].
+	inventory replaceReadRows: self starterItems forOwner: alice userIdentifier.
 	inventory
 		replaceReadRows: {CIInventoryGearSummary
 					item: 'bob-item'
@@ -222,17 +204,10 @@ CIInventoryGatewayQualificationApplication class >> qualifyIn: directory [
 				yourself)
 		to: (directory / 'isolation-ready.json') fullName.
 	equipmentPhase := 0.
-	deadline := CRPlatform current currentMillis
-			+ ((directory / 'gadget-qualification') exists
-					ifTrue: [ 150000 ]
-					ifFalse: [ 60000 ]).
+	deadline := CRPlatform current currentMillis + 60000.
 	[ (directory / 'isolation-stop') exists
 		or: [ CRPlatform current currentMillis >= deadline ] ]
-		whileFalse: [ ((directory / 'gadget-qualification-swap') exists
-				and: [ (directory / 'gadget-qualification-swap-ready') exists not ])
-				ifTrue: [ self swapStarterGadgetsFor: alice userIdentifier in: inventory.
-					(directory / 'gadget-qualification-swap-ready') ensureCreateFile ].
-			(equipmentPhase = 0 and: [ (directory / 'fixture-equipment-seed') exists ])
+		whileFalse: [ (equipmentPhase = 0 and: [ (directory / 'fixture-equipment-seed') exists ])
 				ifTrue: [ inventory
 						replaceReadRows: (self equipFixtureRowsAfterChange: false)
 						forOwner: alice userIdentifier.
@@ -264,17 +239,6 @@ CIInventoryGatewayQualificationApplication class >> qualifyIn: directory [
 			self clearFixture.
 			CUUsers allUsers remove: alice ifAbsent: [  ].
 			CUUsers allUsers remove: bob ifAbsent: [  ] ]
-]
-
-{ #category : 'qualification' }
-CIInventoryGatewayQualificationApplication class >> retainLaunchFixtureIdentityOf: alice in: directory [
-	| ownerFile |
-	ownerFile := directory / 'launch-inventory-owner'.
-	ownerFile exists
-		ifTrue: [ alice userIdentifier: ownerFile contents trimBoth ]
-		ifFalse: [ alice ensureIdentity.
-			ownerFile
-				writeStreamDo: [ :stream | stream nextPutAll: alice userIdentifier ] ]
 ]
 
 { #category : 'qualification' }
@@ -322,46 +286,6 @@ CIInventoryGatewayQualificationApplication class >> starterItems [
 ]
 
 { #category : 'qualification' }
-CIInventoryGatewayQualificationApplication class >> swapStarterGadgetsFor: identity in: inventory [
-	| rows gear |
-	rows := (inventory
-			rowsForVerifiedUser: identity
-			offset: 0
-			limit: 32)
-			collect: [ :row | 
-				| copy |
-				copy := row copy.
-				row itemIdentifier = 'starter-scout-drone'
-					ifTrue: [ copy equippedSlotIdentifier: 'GadgetRight' ].
-				row itemIdentifier = 'starter-scanner-pulse'
-					ifTrue: [ copy equippedSlotIdentifier: 'GadgetLeft' ].
-				row itemIdentifier = 'responseChest'
-					ifTrue: [ copy equippedSlotIdentifier: nil ].
-				copy ].
-	gear := CIInventoryGearSummary
-			item: 'qualification-utility-core'
-			fromDefinition: (CIInventoryItemDefinition
-					id: 'qualification-utility-vest'
-					name: 'Utility Vest'
-					icon: nil)
-			metadata: (Dictionary new
-					at: #presentationKind put: 'gear';
-					at: #inventoryTypeCount put: 1;
-					at: #gearSlotIdentifier put: 'Chest';
-					at: #primaryAttribute
-						put: (CIInventoryGearAttributeSummary
-								identifier: 'utilityTier'
-								label: 'Utility Tier'
-								type: 'utility'
-								value: 1
-								format: 'signedNumber'
-								hasMaximum: true);
-					yourself).
-	inventory replaceReadRows: (rows copyWith: gear) forOwner: identity.
-	inventory provisionStarterGadgetsForVerifiedUser: identity
-]
-
-{ #category : 'qualification' }
 CIInventoryGatewayQualificationApplication >> authenticationOperation [
 	^ 101
 ]
@@ -369,8 +293,6 @@ CIInventoryGatewayQualificationApplication >> authenticationOperation [
 { #category : 'qualification' }
 CIInventoryGatewayQualificationApplication >> execute: request asVerifiedUser: identity using: producer [
 	| rows fields description reply bytes |
-	request operation = 109
-		ifTrue: [ ^ self specializationReplyFor: request body owner: identity ].
 	request operation = 108
 		ifTrue: [ ^ self renameReplyFor: request body owner: identity ].
 	(#(105 106 107) includes: request operation)
@@ -452,16 +374,6 @@ CIInventoryGatewayQualificationApplication >> renameReplyFor: body owner: identi
 			renameSavedSet: identifier utf8Decoded
 			to: name
 			forVerifiedUser: identity.
-	bytes ifNil: [ ^ self replyWith: #[] status: 422 ].
-	^ self replyWith: bytes status: 0
-]
-
-{ #category : 'qualification' }
-CIInventoryGatewayQualificationApplication >> specializationReplyFor: body owner: identity [
-	| bytes |
-	body isEmpty ifFalse: [ ^ self replyWith: #[] status: 403 ].
-	bytes := CIInventoryProfileGraph
-			encodeReply: (InventoryService specializationProfileForVerifiedUser: identity).
 	bytes ifNil: [ ^ self replyWith: #[] status: 422 ].
 	^ self replyWith: bytes status: 0
 ]

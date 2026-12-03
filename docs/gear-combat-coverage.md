@@ -1,5 +1,8 @@
 # GT gear combat coverage
 
+> Historical checkpoint for the retired workbook implementation. The recorded
+> commands refer to the [archived Inventory revision](https://github.com/BenjaVision-Catalyst/catalyst-inventory/tree/fcb094c484b1da9b69de2171af49dfb9c84ee29e).
+
 The sweep covers 85 non-holster workbook pieces. The runner executes shared GT checks by mechanic and reports coverage per item. Passes apply to the documented outcomes each check exercises. Unreal gameplay parity and undocumented behavior are outside these results.
 
 ## Passed mechanic check (71)

@@ -7,3 +7,8 @@ Class {
 	#category : 'BVC-Inventory-Core',
 	#package : 'BVC-Inventory-Core'
 }
+
+{ #category : 'testing' }
+CIInventoryModItemSummary >> isModItem [
+	^ true
+]

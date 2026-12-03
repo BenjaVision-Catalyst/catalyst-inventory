@@ -1,22 +1,21 @@
 # Catalyst Inventory
 
-`BVC-Inventory-Core` owns portable inventory item definitions. A gear
-definition is an item that can occupy a character equipment slot. Ordinary
-items need only identity and display metadata. The core also owns the gear
-modifier and outfit rules.
+`BVC-Inventory-Core` owns portable Inventory rows, item summaries, and
+owner-scoped storage for what players currently carry. Catalyst Gear owns
+equipment definitions, generation, and gameplay. Inventory passes carried
+objects into a Gear encounter through `CIInventoryEncounter`.
 
 The GT DevKit loads the `Development` group of the `CatalystInventory`
-Metacello baseline from `src`. It includes Inventory Runtime and its type
-catalog, Catalyst Gear Runtime and its Inventory integration, the Gear
-simulator, and their development tests.
+Metacello baseline from `src`. It includes Inventory Runtime, Catalyst
+Gear Runtime and its Inventory integration, the ThatGame catalog, the Gear
+simulator, and the development tests.
 
 For a core-only installation, load the `Core` group in GT or
 `rowan/specs/CatalystInventoryCore.ston` in Rowan. Verify the installation by
 resolving `CIInventoryComponent`.
 
-The opt-in GT groups `GearSimulation` and `GearSimulationTests` load the
-simulator and its fixture respectively. See the [gear milestone](docs/gear-v1.md)
-for the rules, reproduction commands, rankings and all 24 results.
+The GT groups `CatalystGearSimulation` and `CatalystGearTests` load the
+current simulator and Gear tests. [ThatGame catalog coverage](docs/thatgame-catalog-coverage.md)
 
 The [Unreal companion plugin](https://github.com/BenjaVision-Catalyst/catalyst-inventory-ue-plugin)
 owns the future ACF integration.
@@ -30,14 +29,10 @@ in-memory store for the lifetime of that service.
 
 For GT inventory persistence, set `CIInventoryConfiguration>>inventorySnapshotPath:`
 to a file on storage available to the authoritative Inventory service after a
-restart. The service commits owned inventory rows and their rolled talent IDs
-to that file on each change. Use one authoritative service per snapshot path.
-
-To exercise the launch inventory with the authenticated qualification gateway,
-create a `launch-inventory-qualification` marker in its fixture directory.
-The gateway provisions all launch items for Alice along with the existing
-fixture inventory. Reuse that directory to restart with the same Alice
-identity and inventory snapshot.
+restart. The service commits inventory rows and storage allowances on each
+change. Use one authoritative service per snapshot path. Generic version 1
+and 2 snapshots remain readable. Files containing retired workbook objects
+require an explicit migration before use with the current runtime.
 
 Equip uses operation 105 with the saved-set UUID as a UTF-8 payload. The
 service resolves the set within the authenticated player's Gear Sets and
@@ -64,21 +59,9 @@ one line, and rejects case-insensitive duplicates within the selected Gear
 Sets or Outfits list. The profile reply keeps the set's ID, position, and
 saved slots.
 
-Operation 109 reads the authenticated player's specialization profile in the
-qualification gateway. It accepts an empty request and returns
-`inventory.specialization/1` with the selected specialization and its perks.
-Reward entries include their catalog definition ID and, once owned, the
-player's inventory item ID. The reply uses the same size limit and optional
-ZLIB framing as the inventory profile.
-
-The [workbook behavior audit](docs/workbook-behavior-audit.md) tracks GT catalog
-coverage and unresolved source rules.
-
-The [family milestone](docs/gear-family-v2.md) adds cumulative two-, three-,
-and four-piece thresholds and a proposed launch roster of manufacturers.
-
-The [playstyle comparison](docs/gear-playstyles-v3.md) evaluates standalone,
-mixed and dedicated-set outfits for five roles.
+The migration ledger retains the workbook evidence and launch decisions.
+The workbook implementation and its qualification modes are available in
+the archived source revision. [Migration ledger](docs/thatgame-catalog-migration.md) · [Archived source](https://github.com/BenjaVision-Catalyst/catalyst-inventory/tree/fcb094c484b1da9b69de2171af49dfb9c84ee29e)
 
 ## Catalyst Gear gadget cooldowns
 

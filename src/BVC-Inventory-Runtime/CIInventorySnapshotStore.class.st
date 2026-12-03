@@ -27,19 +27,18 @@ CIInventorySnapshotStore >> openSnapshotAt: aPath [
 	validVersion := snapshot isArray
 			and: [ (snapshot size = 3 and: [ snapshot first = 1 ])
 					or: [ snapshot size = 4 and: [ snapshot first = 2 ] ] ].
-	(validVersion and: [ snapshot second isKindOf: Dictionary ])
+	(validVersion and: [ snapshot second isDictionary ])
 		ifFalse: [ self error: 'Invalid inventory snapshot' ].
+	(snapshot size = 4
+		and: [ snapshot fourth notNil and: [ snapshot fourth isEmpty not ] ])
+		ifTrue: [ self
+				error: 'The inventory snapshot contains selection data that requires migration' ].
 	snapshot second
 		keysAndValuesDo: [ :owner :rows | super replaceRows: rows forOwner: owner ].
 	snapshot third
 		ifNotNil: [ :allowances | 
 			allowances
 				keysAndValuesDo: [ :owner :allowance | super modStorageAllowance: allowance forOwner: owner ] ].
-	snapshot size = 4
-		ifTrue: [ snapshot fourth
-				ifNotNil: [ :selections | 
-					selections
-						keysAndValuesDo: [ :owner :selection | super specialization: selection forOwner: owner ] ] ].
 	^ self
 ]
 
@@ -50,24 +49,16 @@ CIInventorySnapshotStore >> replaceRows: aCollection forOwner: identity [
 
 { #category : 'private' }
 CIInventorySnapshotStore >> saveAfter: mutation [
-	| previousRows previousAllowances previousSpecializations result |
+	| previousRows previousAllowances result |
 	previousRows := rowsByOwner.
 	previousAllowances := modStorageAllowancesByOwner.
-	previousSpecializations := specializationsByOwner.
 	rowsByOwner := previousRows copy.
 	modStorageAllowancesByOwner := previousAllowances ifNotNil: #copy.
-	specializationsByOwner := previousSpecializations ifNotNil: #copy.
 	[ result := mutation value.
 	self writeSnapshot ]
 		ifCurtailed: [ rowsByOwner := previousRows.
-			modStorageAllowancesByOwner := previousAllowances.
-			specializationsByOwner := previousSpecializations ].
+			modStorageAllowancesByOwner := previousAllowances ].
 	^ result
-]
-
-{ #category : 'writing' }
-CIInventorySnapshotStore >> specialization: selection forOwner: identity [
-	^ self saveAfter: [ super specialization: selection forOwner: identity ]
 ]
 
 { #category : 'private' }
@@ -82,7 +73,7 @@ CIInventorySnapshotStore >> writeSnapshot [
 				put: {2.
 						rowsByOwner.
 						modStorageAllowancesByOwner.
-						specializationsByOwner}
+						nil}
 				onStream: stream ].
 	File
 		rename: (File encodePathString: temporary pathString)

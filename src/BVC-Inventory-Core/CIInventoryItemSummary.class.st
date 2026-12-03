@@ -91,6 +91,16 @@ CIInventoryItemSummary >> initializeTierFrom: aDefinition [
 	^ self
 ]
 
+{ #category : 'testing' }
+CIInventoryItemSummary >> isEquippedEquipment [
+	^ false
+]
+
+{ #category : 'testing' }
+CIInventoryItemSummary >> isModItem [
+	^ false
+]
+
 { #category : 'accessing' }
 CIInventoryItemSummary >> itemIdentifier [
 	^ itemIdentifier copy

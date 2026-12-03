@@ -1,5 +1,8 @@
 # Workbook behavior audit
 
+> Historical checkpoint for the retired workbook implementation. The recorded
+> commands refer to the [archived Inventory revision](https://github.com/BenjaVision-Catalyst/catalyst-inventory/tree/fcb094c484b1da9b69de2171af49dfb9c84ee29e).
+
 The Division 2 workbook is the balance source for the GT catalog. The
 Specializations and Skill List tabs provide behavior text and numeric tracks.
 Use outside evidence to clarify a missing or ambiguous rule, and record the

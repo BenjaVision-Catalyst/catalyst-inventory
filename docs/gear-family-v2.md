@@ -1,5 +1,8 @@
 # Gear family milestone
 
+> Historical checkpoint for the retired workbook implementation. The recorded
+> commands refer to the [archived Inventory revision](https://github.com/BenjaVision-Catalyst/catalyst-inventory/tree/fcb094c484b1da9b69de2171af49dfb9c84ee29e).
+
 Gear definitions in `BVC-Inventory-Core` can reference a family. A family
 has a manufacturer and explicitly authored tiers. Ordinary inventory items
 continue to use the base item definition. The simulator counts equipped

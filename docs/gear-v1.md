@@ -1,5 +1,8 @@
 # Gear simulation milestone 1
 
+> Historical checkpoint for the retired workbook implementation. The recorded
+> commands refer to the [archived Inventory revision](https://github.com/BenjaVision-Catalyst/catalyst-inventory/tree/fcb094c484b1da9b69de2171af49dfb9c84ee29e).
+
 `BVC-Inventory-Core` defines general inventory items and adds gear-specific
 slots, modifiers and outfit constraints through `CIGearDefinition` and
 `CIGearOutfit`. `BVC-Inventory-GearSimulation` evaluates catalogues and
