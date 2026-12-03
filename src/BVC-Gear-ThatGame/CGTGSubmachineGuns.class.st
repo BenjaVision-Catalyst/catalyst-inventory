@@ -189,7 +189,7 @@ CGTGSubmachineGuns >> mp5St [
 		addFixed: #reloadTime magnitude: 1.79;
 		addFixed: #optimalRange magnitude: 21;
 		addSocket: 'Underbarrel' interface: #longUnderbarrelRail;
-		addTalentPool: #optimistOnlyTalents;
+		addTalentPool: #optimistAndFastHandsTalents;
 		yourself
 ]
 
@@ -327,7 +327,7 @@ CGTGSubmachineGuns >> pp19 [
 		addFixed: #magazineCapacity magnitude: 53;
 		addFixed: #reloadTime magnitude: 1.46;
 		addFixed: #optimalRange magnitude: 21;
-		addTalentPool: #optimistOnlyTalents;
+		addTalentPool: #optimistAndFastHandsTalents;
 		yourself
 ]
 
@@ -478,6 +478,6 @@ CGTGSubmachineGuns >> vectorSbr9mm [
 		addFixed: #magazineCapacity magnitude: 33;
 		addFixed: #reloadTime magnitude: 2.38;
 		addFixed: #optimalRange magnitude: 15;
-		addTalentPool: #optimistOnlyTalents;
+		addTalentPool: #optimistAndFastHandsTalents;
 		yourself
 ]

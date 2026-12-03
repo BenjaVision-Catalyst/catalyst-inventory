@@ -114,7 +114,7 @@ CGTGLightMachineGuns >> classicRpk74 [
 		addFixed: #magazineCapacity magnitude: 40;
 		addFixed: #reloadTime magnitude: 4;
 		addFixed: #optimalRange magnitude: 30;
-		addTalentPool: #optimistOnlyTalents;
+		addTalentPool: #optimistAndFastHandsTalents;
 		yourself
 ]
 
@@ -297,7 +297,7 @@ CGTGLightMachineGuns >> m249B [
 		addFixed: #reloadTime magnitude: 4.54;
 		addFixed: #optimalRange magnitude: 35;
 		addSocket: 'Underbarrel' interface: #longUnderbarrelRail;
-		addTalentPool: #optimistOnlyTalents;
+		addTalentPool: #optimistAndFastHandsTalents;
 		yourself
 ]
 
@@ -313,7 +313,7 @@ CGTGLightMachineGuns >> mg5 [
 		addFixed: #magazineCapacity magnitude: 50;
 		addFixed: #reloadTime magnitude: 2.96;
 		addFixed: #optimalRange magnitude: 35;
-		addTalentPool: #optimistOnlyTalents;
+		addTalentPool: #optimistAndFastHandsTalents;
 		yourself
 ]
 

@@ -265,6 +265,9 @@ The host applies that multiplier to the base magazine capacity and
 confirms `#baseMagazineCapacityMultiplierApplied` through the effect.
 Frenzy uses `CGWeaponReloadEvent class>>confirmedFrom:magazineCapacity:roundsBeforeReload:at:`.
 Supply the weapon's effective magazine capacity at the reload.
+Fast Hands counts confirmed critical hits. For Soft Spot, send a
+confirmed `#weaponWeakpointDestroyed` event with the carried weapon
+as its source and the destroyed weakpoint as its target.
 
 `validationErrors` lists catalog issues, and `validate` raises with the
 complete list. ThatGame revalidates at publication before sealing the

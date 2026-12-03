@@ -250,6 +250,24 @@ CGTGTimedWeaponTalents >> perfectOutsiderRule [
 ]
 
 { #category : 'talents' }
+CGTGTimedWeaponTalents >> perfectSoftSpot [
+	<talentDefinition>
+	^ CGTalentSpec new
+		label: 'Perfect Soft Spot';
+		comment: 'Destroying a weakpoint grants 24% Weapon Damage for 15 seconds.';
+		scope: 'Equipped weapon';
+		addGameplayRule: #perfectSoftSpotRule;
+		relatedTo: #softSpot;
+		yourself
+]
+
+{ #category : 'gameplay rules' }
+CGTGTimedWeaponTalents >> perfectSoftSpotRule [
+	<gameplayRuleSpec>
+	^ self softSpotRuleWithBonus: 0.24
+]
+
+{ #category : 'talents' }
 CGTGTimedWeaponTalents >> perfectlyCloseAndPersonal [
 	<talentDefinition>
 	^ CGTalentSpec new
@@ -306,5 +324,39 @@ CGTGTimedWeaponTalents >> perfectlyNakedRule [
 				triggerEvent: #weaponHit;
 				conditions: {CGEventCondition fact: #targetArmored equals: false};
 				durationSeconds: 8;
+				yourself ]
+]
+
+{ #category : 'talents' }
+CGTGTimedWeaponTalents >> softSpot [
+	<talentDefinition>
+	^ CGTalentSpec new
+		label: 'Soft Spot';
+		comment: 'Destroying a weakpoint grants 19% Weapon Damage for 15 seconds.';
+		scope: 'Equipped weapon';
+		addGameplayRule: #softSpotRule;
+		yourself
+]
+
+{ #category : 'gameplay rules' }
+CGTGTimedWeaponTalents >> softSpotRule [
+	<gameplayRuleSpec>
+	^ self softSpotRuleWithBonus: 0.19
+]
+
+{ #category : 'gameplay rules' }
+CGTGTimedWeaponTalents >> softSpotRuleWithBonus: aBonus [
+	^ CGGameplayRuleSpec
+		references: #(weaponDamage weaponDamageGroup)
+		build: [ :damage :group | 
+			(CGTGTimedWeaponTalentRule
+				contributions: {CGStatContribution
+							groupBonus: aBonus
+							to: damage
+							group: group
+							scope: CGStatScope equippedItem})
+				triggerEvent: #weaponWeakpointDestroyed;
+				conditions: #();
+				durationSeconds: 15;
 				yourself ]
 ]

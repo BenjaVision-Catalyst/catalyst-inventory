@@ -812,3 +812,33 @@ Standard Frenzy joins the shared Light Machine Gun pool, covering 19
 base weapons. Perfect Frenzy is available for explicit assignment.
 Tests cover both step sizes, partial reloads, capacity validation,
 carried weapon and encounter scope, and reactivation at expiry.
+
+## Fast Hands and Soft Spot
+
+| Talent | Evidence and implemented behavior |
+| --- | --- |
+| Fast Hands and Perfect Fast Hands | Weapon Talents D8 gives 3% or 5% Reload Speed per critical hit, up to 40 stacks. The existing Gear stat adds the bonus to the supplied Reload Speed fraction. |
+| Soft Spot and Perfect Soft Spot | Weapon Talents D26 and Weapons Named + Exotics E74 and E86 give 19% or 24% Weapon Damage for 15 seconds after destroying a weakpoint. Achilles and Instigator use the Perfect variant in the workbook. |
+
+Fast Hands retains the legacy encounter's stack count through reloads
+and has no timed expiry. The workbook gives no reset or expenditure
+rule. Soft Spot retains its original expiry when another weakpoint
+is destroyed during the active window, matching the legacy rule.
+Its contribution uses ordinary Weapon Damage. Both talents are scoped
+to the carried weapon and encounter.
+
+Standard Fast Hands joins the shared Assault Rifle, Light Machine Gun
+and Submachine Gun pools and the narrower pools for nine curated weapons,
+covering 85 base weapons. The curated Assault Rifles also retain
+In Sync. Standard Soft Spot joins all seven shared family pools,
+covering 153 base weapons. Each Perfect talent is a separate definition
+for explicit assignment with its own comment.
+
+At this checkpoint, 35 of the 49 distinct talents in the retained
+base-weapon pool profiles have migrated. The remaining pool members are
+Back and Forth, Boomerang, Brazen, Breadbasket, Determined, Finisher,
+First Blood, Future Perfect, Perpetuation, Precision Strike,
+Preservation, Salvage, Sledgehammer and Vindictive. This comparison
+covers base-weapon pool eligibility. Named and exotic weapons,
+specialization equipment, gear sets and gadgets have their own migration
+coverage.

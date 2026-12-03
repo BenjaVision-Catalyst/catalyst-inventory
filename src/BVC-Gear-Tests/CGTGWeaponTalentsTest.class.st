@@ -144,17 +144,17 @@ CGTGWeaponTalentsTest >> testGenerationUsesSharedPoolsAndOverrides [
 		identicalTo: p90 talentSlots first talentPool.
 	self
 		assert: (self weaponNamed: 'D50') talentSlots first talentPool
-		identicalTo: (self weaponNamed: 'AK-M') talentSlots first talentPool.
+		identicalTo: (self weaponNamed: 'ACS-12') talentSlots first talentPool.
 	self
 		assert: ((self weaponNamed: 'D50') talentSlots first talentPool members collect: #label)
 				asArray
 		equals: #('Optimist' 'In Sync').
 	self
 		assert: (acr talentSlots first talentPool members collect: #label) asArray
-		equals: #('Optimist' 'In Sync' 'Killer' 'Strained' 'Close & Personal' 'Sadist' 'Eyeless' 'Ignited' 'Steady Handed' 'Spike' 'Reformation' 'Flatline' 'Thunder Strike' 'Pressure Point' 'Streamline' 'Immobilize' 'Head Scratcher' 'Near Sighted' 'On Empty' 'Overflowing' 'Measured' 'Stabilize').
+		equals: #('Optimist' 'Fast Hands' 'In Sync' 'Killer' 'Strained' 'Close & Personal' 'Sadist' 'Eyeless' 'Ignited' 'Steady Handed' 'Spike' 'Reformation' 'Flatline' 'Thunder Strike' 'Pressure Point' 'Streamline' 'Immobilize' 'Soft Spot' 'Head Scratcher' 'Near Sighted' 'On Empty' 'Overflowing' 'Measured' 'Stabilize').
 	self
 		assert: (m249 talentSlots first talentPool members collect: #label) asArray
-		equals: #('Optimist').
+		equals: #('Optimist' 'Fast Hands').
 	optimist := catalog named: 'Optimist' among: catalog talents.
 	perfect := catalog named: 'Perfect Optimist' among: catalog talents.
 	self assert: optimist relatedTalents first identicalTo: perfect.

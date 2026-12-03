@@ -52,7 +52,7 @@ CGTGAssaultRifles >> akM [
 		addFixed: #magazineCapacity magnitude: 30;
 		addFixed: #reloadTime magnitude: 2.3;
 		addFixed: #optimalRange magnitude: 27;
-		addTalentPool: #optimistAndInSyncTalents;
+		addTalentPool: #curatedAssaultRifleTalents;
 		yourself
 ]
 
@@ -267,7 +267,7 @@ CGTGAssaultRifles >> famas2010 [
 		addFixed: #magazineCapacity magnitude: 30;
 		addFixed: #reloadTime magnitude: 2.49;
 		addFixed: #optimalRange magnitude: 26;
-		addTalentPool: #optimistAndInSyncTalents;
+		addTalentPool: #curatedAssaultRifleTalents;
 		yourself
 ]
 
@@ -503,7 +503,7 @@ CGTGAssaultRifles >> tacticalMk16 [
 		addFixed: #reloadTime magnitude: 2.02;
 		addFixed: #optimalRange magnitude: 31;
 		addSocket: 'Underbarrel' interface: #longUnderbarrelRail;
-		addTalentPool: #optimistAndInSyncTalents;
+		addTalentPool: #curatedAssaultRifleTalents;
 		yourself
 ]
 
