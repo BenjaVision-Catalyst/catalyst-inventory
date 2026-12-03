@@ -106,6 +106,32 @@ CGTGGearStats >> bleedDurationStat [
 		caps: #()
 ]
 
+{ #category : 'catalog building' }
+CGTGGearStats >> burnBonusGroup [
+	<calculationGroupDefinition>
+	^ CGCalculationGroup new
+		label: 'Burn Bonuses';
+		yourself
+]
+
+{ #category : 'catalog building' }
+CGTGGearStats >> burnDamageStat [
+	<statRuleDefinition>
+	^ CGStatRuleSpec
+		attribute: #burnDamage
+		groups: #(burnBonusGroup)
+		caps: #()
+]
+
+{ #category : 'catalog building' }
+CGTGGearStats >> burnDurationStat [
+	<statRuleDefinition>
+	^ CGStatRuleSpec
+		attribute: #burnDuration
+		groups: #(burnBonusGroup)
+		caps: #()
+]
+
 { #category : 'stat calculations' }
 CGTGGearStats >> damageToArmourStat [
 	<statRuleDefinition>
@@ -236,6 +262,15 @@ CGTGGearStats >> gadgetHealthStat [
 	^ CGStatRuleSpec
 		attribute: #gadgetHealth
 		groups: #(gadgetDurabilityGroup)
+		caps: #()
+]
+
+{ #category : 'catalog building' }
+CGTGGearStats >> gadgetRangeStat [
+	<statRuleDefinition>
+	^ CGStatRuleSpec
+		attribute: #gadgetRange
+		groups: #()
 		caps: #()
 ]
 

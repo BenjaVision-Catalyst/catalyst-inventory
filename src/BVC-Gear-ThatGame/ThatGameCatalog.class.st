@@ -60,6 +60,8 @@ ThatGameCatalog class >> definitionSources [
 		CGTGMeasuredAssembly new.
 		CGTGNegotiatorsDilemma new.
 		CGTGOngoingDirective new.
+		CGTGOrtizExuro new.
+		CGTGOrtizReficere new.
 		CGTGNamedKneepadTalents new.
 		CGTGNamedWearableStats new.
 		CGTGGearStats new.

@@ -3346,3 +3346,55 @@ wearer's Bleed Damage and Duration calculations. It adds 100%
 damage and 50% duration in PvE, and 50% damage and 20% duration in PvP.
 The workbook's LZ and DZ availability remains a loot migration input.
 [Ubisoft PvP balance tables, p. 10](https://canopy.ubisoft.com/AssetLink/6y3a4x17720a766i5au6t0ersea7lq66.pdf#page=10)
+
+
+### Ortiz: Exuro
+
+`Gearsets!B37:I37` and `Gearsets!A38` define the five supported
+pieces with a Utility core and one basic minor. The mask, vest
+and backpack have gear mod sockets. Two pieces add 20% Burn
+Duration and 15% Gadget Health, and three add 40% Burn Damage.
+The burn bonuses feed shared stat definitions used by the other
+burn mechanics.
+
+The four-piece prototype applies only to the Incinerator Turret
+definition. A confirmed deployment configures a 360-degree sweep
+and protects the wearer from its fire. A confirmed disable of
+an active prototype requests an explosion and preserves the disable
+as its cause. The workbook supplies neither explosion damage nor
+radius, so the effect identifies the turret for the host to resolve
+and confirm. Removing the set restores the stock configuration.
+
+Chain Combustion spreads the confirmed prototype Burn once, within
+ten metres in PvE or two metres in PvP. A confirmed secondary Burn
+from that effect qualifies for Heatstroke. Heatstroke adds 25%
+prototype range and amplifies Weapon Damage against a target still
+burning from the prototype by 40% in PvE or 25% in PvP. The rule
+prefers the confirmed Burn duration and uses the turret's existing
+base Burn duration when no duration was reported. The workbook's
+LZ and DZ availability remains a loot migration input.
+[Ubisoft PvP balance tables, p. 10](https://canopy.ubisoft.com/AssetLink/6y3a4x17720a766i5au6t0ersea7lq66.pdf#page=10)
+
+### Ortiz: Reficere
+
+`Gearsets!B39:J39` and `Gearsets!A40` define the five supported
+pieces with a Utility core and one basic minor. The mask, vest
+and backpack have gear mod sockets. Two pieces add 8% Gadget
+Efficiency and three add 60% to the existing Gadget Repair
+calculation.
+
+The four-piece prototype modifies range, duration, and repair for
+the equipped Restorer Hive, Reinforcer Chem Launcher, Mender Seeker,
+Fixer Drone and Healing Trap. These are the catalog variants that
+provide normal healing to actors. The Mender Seeker keeps its
+Survivalist requirement. PvE range and duration retain 25% of their
+usual value or 75% with Improved Dampeners. PvP retains 40% or
+60% with the backpack. Separate healing multipliers are 2 or 2.5
+with Overcharged Nanites in PvE, and 1.8 or 2.2 with the chest in PvP.
+
+A confirmed positive ally heal by one of those gadgets grants 30%
+Hazard Protection for ten seconds in PvE or 20% for 18 seconds
+in PvP. Each healed ally has a separate cooldown equal to the
+effect duration. The workbook's LZ and DZ availability remains
+a loot migration input.
+[Ubisoft PvP balance tables, p. 11](https://canopy.ubisoft.com/AssetLink/6y3a4x17720a766i5au6t0ersea7lq66.pdf#page=11)

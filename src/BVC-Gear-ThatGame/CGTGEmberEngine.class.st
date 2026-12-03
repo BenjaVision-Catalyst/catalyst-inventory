@@ -6,24 +6,6 @@ Class {
 }
 
 { #category : 'catalog building' }
-CGTGEmberEngine >> burnDamage [
-	<attributeDefinition>
-	^ CGAttribute new
-		label: 'Burn Damage';
-		unit: #points;
-		yourself
-]
-
-{ #category : 'catalog building' }
-CGTGEmberEngine >> burnDamageStat [
-	<statRuleDefinition>
-	^ CGStatRuleSpec
-		attribute: #burnDamage
-		groups: #()
-		caps: #()
-]
-
-{ #category : 'catalog building' }
 CGTGEmberEngine >> emberEngine [
 	<itemSetDefinition>
 	^ (self

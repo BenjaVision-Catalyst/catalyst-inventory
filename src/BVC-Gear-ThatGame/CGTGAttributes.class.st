@@ -70,6 +70,24 @@ CGTGAttributes >> bleedDuration [
 		yourself
 ]
 
+{ #category : 'catalog building' }
+CGTGAttributes >> burnDamage [
+	<attributeDefinition>
+	^ CGAttribute new
+		label: 'Burn Damage';
+		unit: #points;
+		yourself
+]
+
+{ #category : 'catalog building' }
+CGTGAttributes >> burnDuration [
+	<attributeDefinition>
+	^ CGAttribute new
+		label: 'Burn Duration';
+		unit: #seconds;
+		yourself
+]
+
 { #category : 'attributes' }
 CGTGAttributes >> burnResistance [
 	<attributeDefinition>
@@ -139,6 +157,15 @@ CGTGAttributes >> gadgetHaste [
 	^ CGAttribute new
 		label: 'Gadget Haste';
 		unit: #fraction;
+		yourself
+]
+
+{ #category : 'catalog building' }
+CGTGAttributes >> gadgetRange [
+	<attributeDefinition>
+	^ CGAttribute new
+		label: 'Gadget Range';
+		unit: #metres;
 		yourself
 ]
 
