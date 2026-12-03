@@ -66,6 +66,7 @@ ThatGameCatalog class >> definitionSources [
 		CGTGRigger new.
 		CGTGStrikersBattlegear new.
 		CGTGSystemCorruption new.
+		CGTGTippingScales new.
 		CGTGNamedKneepadTalents new.
 		CGTGNamedWearableStats new.
 		CGTGGearStats new.

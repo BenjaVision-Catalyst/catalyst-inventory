@@ -3495,3 +3495,26 @@ grants 2% in PvE, up to 20%. Each complete four-point step grants
 armor, which can come from other sources. Dark Zone and Seasonal
 Cache availability remain loot migration inputs.
 [Ubisoft TUY8S3.1 PvP balance tables, p. 6](https://canopy.ubisoft.com/AssetLink/1t5e63ru15mk53x7w64c351lcm7661kh.pdf#page=6)
+
+
+### Tipping Scales
+
+`Gearsets!B51:I51` and `Gearsets!A52` define the five supported
+pieces. Each has a Weapon Damage core and one basic minor. Two
+pieces add 30% Magazine Capacity and three add 30% Weapon
+Damage for LMGs.
+
+Each confirmed shot from any equipped weapon gives one Throttle
+Control stack. This includes misses. The PvE workbook cap is 50
+or 75 with Sustainability. Each stack adds 0.5% Weapon Handling
+and 5% Critical Hit Damage, or 8% with Snowball. PvP uses caps of
+40 and 60, 0.6% Handling per stack, and 2% or 3% Critical Hit Damage.
+The PvE workbook values take precedence for the PvE profile.
+
+A full second after the last confirmed shot, stacks begin falling
+by six per second in PvE or four in PvP. Confirmed suppression
+pauses decay until no relevant enemy remains suppressed. PvP
+pauses only for a confirmed non-player enemy. Suppression can end
+through observation, defeat, or combat end. The workbook's LZ
+and DZ availability remains a loot migration input.
+[Ubisoft PvP balance tables, p. 12](https://canopy.ubisoft.com/AssetLink/6y3a4x17720a766i5au6t0ersea7lq66.pdf#page=12)
