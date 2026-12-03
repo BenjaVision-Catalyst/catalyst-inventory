@@ -175,11 +175,30 @@ CGGearSet >> applyConfirmedServerTime: aTime [
 
 { #category : 'stats' }
 CGGearSet >> calculateStat: aRule base: aBase context: aContext [
+	^ self
+		calculateStat: aRule
+		base: aBase
+		context: aContext
+		applyingShotEffects: #()
+]
+
+{ #category : 'private - stats' }
+CGGearSet >> calculateStat: aRule base: aBase context: aContext applyingShotEffects: someEffects [
 	| contributions value |
 	(aRule isKindOf: CGStatRule) ifFalse: [ self error: 'A stat rule is required' ].
 	(aContext isKindOf: CGStatContext)
 		ifFalse: [ self error: 'A stat context is required' ].
 	contributions := self statContributionsFor: aRule attribute context: aContext.
+	someEffects
+		do: [ :effect | 
+			(effect kind == #modifyShotDamage and: [ effect target == aContext sourceItem ])
+				ifTrue: [ self
+						addStatContributions: {effect value}
+						for: aRule attribute
+						context: aContext
+						origin: effect origin
+						source: effect rule
+						to: contributions ] ].
 	value := aRule valueFrom: aBase contributions: contributions.
 	^ CGStatResult
 		rule: aRule
@@ -187,6 +206,21 @@ CGGearSet >> calculateStat: aRule base: aBase context: aContext [
 		base: aBase
 		value: value
 		contributions: contributions
+]
+
+{ #category : 'stats' }
+CGGearSet >> calculateStat: aRule base: aBase context: aContext forShot: aShot [
+	(aShot kind == #weaponShot and: [ aShot source == aContext sourceItem ])
+		ifFalse: [ self error: 'The stat and confirmed shot must refer to the same weapon' ].
+	self recordedGameplayOutcomes
+		reverseDo: [ :outcome | 
+			outcome event == aShot
+				ifTrue: [ ^ self
+						calculateStat: aRule
+						base: aBase
+						context: aContext
+						applyingShotEffects: outcome effects ] ].
+	self error: 'The shot must have been confirmed in this encounter'
 ]
 
 { #category : 'accessing' }

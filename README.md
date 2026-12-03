@@ -287,6 +287,11 @@ the hit's damage. Include `#targetIsEnemy` and, for a scoped shot,
 adjustment and pass it as the cause of the resulting `CGWeaponHitEvent`.
 First Blood also uses `#weaponStartedOutOfCombat` and confirmed reloads
 with both the magazine capacity and the final round count.
+For Boomerang, confirm the round return through the issued effect.
+For Brazen, supply `#pelletsOnTarget` for one enemy and `#combatMode`
+in each confirmed shot's facts. When resolving damage, call
+`CGGearSet>>calculateStat:base:context:forShot:` with the confirmed shot
+to include its recorded one-shot modifiers.
 
 `validationErrors` lists catalog issues, and `validate` raises with the
 complete list. ThatGame revalidates at publication before sealing the

@@ -94,6 +94,14 @@ CGWeaponShotEvent >> validateShotFact: aName value: aValue [
 			aValue <= 0
 				ifTrue: [ self error: 'A scoped shot needs positive magnification' ].
 			^ self ].
+	aName == #combatMode
+		ifTrue: [ (#(pve pvp) includes: aValue)
+				ifFalse: [ self error: 'Expected PvE or PvP for a confirmed shot' ].
+			^ self ].
+	aName == #pelletsOnTarget
+		ifTrue: [ (aValue isInteger and: [ aValue >= 0 ])
+				ifFalse: [ self error: 'A pellet count must be a nonnegative integer' ].
+			^ self ].
 	(aName == #targetIsEnemy and: [ #(true false) includes: aValue ])
 		ifFalse: [ self error: 'Invalid confirmed shot fact' ]
 ]

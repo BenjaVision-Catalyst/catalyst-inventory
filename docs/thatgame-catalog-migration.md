@@ -942,3 +942,31 @@ base weapons. First Blood joins the Marksman Rifle pool for 17.
 Both Perfect variants have their own comments and remain available
 for explicit assignment. Base-weapon pool coverage now stands at 43
 of the 49 distinct retained talents.
+
+## Boomerang and Brazen
+
+| Talent | Evidence and implemented behavior |
+| --- | --- |
+| Boomerang and Perfect Boomerang | Weapon Talents D30 and Weapons Named + Exotics E65 give a 50% or 75% chance to return one round on a critical hit. A successful return gives 40% or 50% increased damage on the next shot. The Virginian uses the Perfect profile. |
+| Brazen and Perfect Brazen | Weapon Talents D69:E69 and Weapons Named + Exotics E61 and E63 give thresholds of six or four pellets on one enemy, with a maximum of eight counted. The next shot gains 3.5% per pellet in PvE and 2% in PvP, or 1% and 3% for Perfect. |
+
+Boomerang uses the server's confirmed hit sample and the same round
+return effect as Lucky Shot. The workbook makes the damage bonus
+conditional on the round returning, so Gear arms it when the host
+confirms the issued return. The original encounter treated the returned
+round request as success. The new modifier adds within ordinary Weapon
+Damage. The host owns magazine capacity and reserve accounting.
+
+Brazen uses the number of pellets the host reports on one enemy, with
+no aggregation across targets. The next confirmed shot spends the
+previous pellet count and can qualify to arm another bonus. The shot's
+combat mode supplies the per-pellet rate. Both talents spend their
+pending bonus at firing on the same weapon, including on a miss, and
+record the shot modifier on the confirmed outcome. The shot-specific
+stat API composes that modifier with the supplied context and the
+build's current stat contributions.
+
+Boomerang joins the Rifle pool for 20 base weapons and Brazen joins the
+Shotgun pool for 19. Perfect variants have their own comments and remain
+available for explicit assignment. Base-weapon pool coverage now stands
+at 45 of the 49 distinct retained talents.

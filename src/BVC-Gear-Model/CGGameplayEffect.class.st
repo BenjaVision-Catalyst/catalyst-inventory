@@ -36,12 +36,29 @@ CGGameplayEffect class >> kind: aKind target: aTarget value: aValue confirms: aC
 ]
 
 { #category : 'instance creation' }
+CGGameplayEffect class >> modifyShotDamageOf: aWeapon with: aContribution [
+	^ self
+		kind: #modifyShotDamage
+		target: aWeapon
+		value: aContribution
+]
+
+{ #category : 'instance creation' }
 CGGameplayEffect class >> refillMagazineOf: aWeapon [
 	^ self
 		kind: #refillMagazine
 		target: aWeapon
 		value: nil
 		confirms: #magazineRefilled
+]
+
+{ #category : 'instance creation' }
+CGGameplayEffect class >> restoreMagazineRoundOf: aWeapon [
+	^ self
+		kind: #restoreMagazineRounds
+		target: aWeapon
+		value: 1
+		confirms: #magazineRoundsRestored
 ]
 
 { #category : 'initialization' }

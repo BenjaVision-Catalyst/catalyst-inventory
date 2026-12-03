@@ -13,9 +13,5 @@ CGTGLuckyShotRule >> effectsFor: anEvent in: aBuild origin: anOrigin [
 	(anEvent kind = #weaponShot
 		and: [ anEvent source == anOrigin and: [ anEvent missedFromCover ] ])
 		ifFalse: [ ^ #() ].
-	^ {CGGameplayEffect
-			kind: #restoreMagazineRounds
-			target: anOrigin
-			value: 1
-			confirms: #magazineRoundsRestored}
+	^ {CGGameplayEffect restoreMagazineRoundOf: anOrigin}
 ]

@@ -51,7 +51,8 @@ ThatGameCatalog class >> definitionSources [
 		CGTGConditionalHitTalents new.
 		CGTGWeaponDefeatTalents new.
 		CGTGWeaponSwapTalents new.
-		CGTGHeadshotResolutionTalents new}
+		CGTGHeadshotResolutionTalents new.
+		CGTGShotDamageTalents new}
 ]
 
 { #category : 'catalog publishing' }
