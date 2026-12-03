@@ -50,7 +50,8 @@ ThatGameCatalog class >> definitionSources [
 		CGTGFastHandsTalents new.
 		CGTGConditionalHitTalents new.
 		CGTGWeaponDefeatTalents new.
-		CGTGWeaponSwapTalents new}
+		CGTGWeaponSwapTalents new.
+		CGTGHeadshotResolutionTalents new}
 ]
 
 { #category : 'catalog publishing' }

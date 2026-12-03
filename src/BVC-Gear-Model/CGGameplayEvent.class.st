@@ -111,6 +111,11 @@ CGGameplayEvent >> missedFromCover [
 	^ false
 ]
 
+{ #category : 'weapon events' }
+CGGameplayEvent >> shotHitEnemy [
+	^ false
+]
+
 { #category : 'accessing' }
 CGGameplayEvent >> source [
 	^ source

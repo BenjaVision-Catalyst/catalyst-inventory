@@ -13,12 +13,28 @@ Class {
 
 { #category : 'instance creation' }
 CGWeaponHitEvent class >> confirmedFrom: aWeapon target: aTarget at: aTime facts: someFacts [
+	^ self
+		confirmedFrom: aWeapon
+		target: aTarget
+		at: aTime
+		facts: someFacts
+		cause: nil
+]
+
+{ #category : 'instance creation' }
+CGWeaponHitEvent class >> confirmedFrom: aWeapon target: aTarget at: aTime facts: someFacts cause: anEffect [
 	aTarget ifNil: [ self error: 'A confirmed hit needs a target' ].
+	anEffect
+		ifNotNil: [ anEffect event
+				ifNotNil: [ :trigger | 
+					(trigger kind == #weaponShot and: [ trigger target ~~ aTarget ])
+						ifTrue: [ self error: 'The confirmed hit needs the triggering shot target' ] ] ].
 	^ (self
 		confirmed: #weaponHit
 		source: aWeapon
 		target: aTarget
-		at: aTime) initializeFacts: someFacts
+		at: aTime
+		cause: anEffect) initializeFacts: someFacts
 ]
 
 { #category : 'facts' }

@@ -64,7 +64,7 @@ CGTGWeaponTalentPools >> marksmanRifleTalents [
 	^ CGPoolSpec new
 		poolClass: CGTalentPool;
 		label: 'Marksman Rifle Talents';
-		members: #(ranger preservation inSync breadbasket killer strained closeAndPersonal sadist eyeless ignited steadyHanded spike reformation flatline thunderStrike pressurePoint streamline immobilize softSpot headScratcher luckyShot behindYou precisionStrike backAndForth naked);
+		members: #(ranger preservation inSync breadbasket killer strained closeAndPersonal sadist eyeless ignited steadyHanded spike reformation flatline thunderStrike pressurePoint streamline immobilize softSpot headScratcher luckyShot determined behindYou precisionStrike backAndForth naked firstBlood);
 		yourself
 ]
 
@@ -94,7 +94,7 @@ CGTGWeaponTalentPools >> pistolTalents [
 	^ CGPoolSpec new
 		poolClass: CGTalentPool;
 		label: 'Pistol Talents';
-		members: #(optimist preservation inSync breadbasket killer strained closeAndPersonal sadist eyeless ignited steadyHanded spike reformation flatline thunderStrike pressurePoint streamline immobilize softSpot headScratcher luckyShot salvage finisher);
+		members: #(optimist preservation inSync breadbasket killer strained closeAndPersonal sadist eyeless ignited steadyHanded spike reformation flatline thunderStrike pressurePoint streamline immobilize softSpot headScratcher luckyShot determined salvage finisher);
 		yourself
 ]
 
@@ -104,7 +104,7 @@ CGTGWeaponTalentPools >> rifleTalents [
 	^ CGPoolSpec new
 		poolClass: CGTalentPool;
 		label: 'Rifle Talents';
-		members: #(optimist ranger preservation inSync breadbasket killer strained closeAndPersonal sadist eyeless ignited steadyHanded spike reformation flatline thunderStrike pressurePoint streamline immobilize softSpot headScratcher rifleman luckyShot behindYou precisionStrike backAndForth);
+		members: #(optimist ranger preservation inSync breadbasket killer strained closeAndPersonal sadist eyeless ignited steadyHanded spike reformation flatline thunderStrike pressurePoint streamline immobilize softSpot headScratcher rifleman luckyShot determined behindYou precisionStrike backAndForth);
 		yourself
 ]
 

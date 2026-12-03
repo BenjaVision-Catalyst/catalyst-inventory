@@ -914,3 +914,31 @@ and Forth joins the six other shared weapon families, covering 132.
 The Perfect variants have their own comments and remain available for
 explicit assignment. The retained base-weapon pools now have 41 of
 their 49 distinct talents migrated.
+
+## Determined and First Blood
+
+| Talent | Evidence and implemented behavior |
+| --- | --- |
+| Determined and Perfectly Determined | Weapon Talents D32, D48 and D75 give a guaranteed headshot on the next shot that hits an enemy after a headshot defeat. Weapons Named + Exotics E84 and E89 give Perfect a guaranteed critical headshot and block a defeat it produced from rearming the rule. |
+| First Blood and Perfect First Blood | Weapon Talents D46 and Weapons Named + Exotics E81 apply headshot damage to an enemy hit on the first shot or first two shots, respectively, from out of combat or after fully reloading from empty. The shot must be scoped at 8x or higher. |
+
+The host first confirms the shot and its contact, then applies the
+issued adjustment when resolving damage. It records the resulting hit
+with the adjustment as its cause. Determined uses `#forceHeadshot` or
+`#forceCriticalHeadshot`. A miss or a non-enemy hit preserves its
+charge. Standard follows the legacy rule and can rearm from a defeat
+it produces. The Perfect rule uses the issued cause to prevent that.
+
+First Blood uses `#useHeadshotDamage` for damage evaluation and preserves
+the actual hit region in the final event. Every fired shot spends a place
+in the sequence, including a miss or an unscoped shot. A complete
+reload requires the supplied final round count to equal capacity.
+If a weapon carries both talents, the host can use a Determined effect
+as the cause of the resulting headshot because it also receives
+headshot damage.
+
+Determined joins the Rifle, Marksman Rifle and Pistol pools for 58
+base weapons. First Blood joins the Marksman Rifle pool for 17.
+Both Perfect variants have their own comments and remain available
+for explicit assignment. Base-weapon pool coverage now stands at 43
+of the 49 distinct retained talents.

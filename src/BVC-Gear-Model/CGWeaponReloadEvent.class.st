@@ -6,7 +6,8 @@ Class {
 	#superclass : 'CGGameplayEvent',
 	#instVars : [
 		'roundsBeforeReload',
-		'magazineCapacity'
+		'magazineCapacity',
+		'roundsAfterReload'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
@@ -23,6 +24,20 @@ CGWeaponReloadEvent class >> confirmedFrom: aWeapon magazineCapacity: capacity r
 ]
 
 { #category : 'instance creation' }
+CGWeaponReloadEvent class >> confirmedFrom: aWeapon magazineCapacity: capacity roundsBeforeReload: before roundsAfterReload: after at: aTime [
+	(capacity notNil and: [ after notNil ])
+		ifFalse: [ self error: 'A completed reload needs capacity and a final round count' ].
+	^ (self
+		confirmed: #weaponReloaded
+		source: aWeapon
+		target: nil
+		at: aTime)
+		initializeRoundsBeforeReload: before
+		magazineCapacity: capacity
+		roundsAfterReload: after
+]
+
+{ #category : 'instance creation' }
 CGWeaponReloadEvent class >> confirmedFrom: aWeapon roundsBeforeReload: rounds at: aTime [
 	^ (self
 		confirmed: #weaponReloaded
@@ -34,6 +49,7 @@ CGWeaponReloadEvent class >> confirmedFrom: aWeapon roundsBeforeReload: rounds a
 { #category : 'facts' }
 CGWeaponReloadEvent >> factAt: aName [
 	aName == #magazineCapacity ifTrue: [ ^ magazineCapacity ].
+	aName == #roundsAfterReload ifTrue: [ ^ roundsAfterReload ].
 	^ aName == #roundsBeforeReload ifTrue: [ roundsBeforeReload ]
 ]
 
@@ -44,15 +60,28 @@ CGWeaponReloadEvent >> initializeRoundsBeforeReload: rounds [
 
 { #category : 'initialization' }
 CGWeaponReloadEvent >> initializeRoundsBeforeReload: rounds magazineCapacity: capacity [
+	^ self
+		initializeRoundsBeforeReload: rounds
+		magazineCapacity: capacity
+		roundsAfterReload: nil
+]
+
+{ #category : 'initialization' }
+CGWeaponReloadEvent >> initializeRoundsBeforeReload: before magazineCapacity: capacity roundsAfterReload: after [
 	roundsBeforeReload
 		ifNotNil: [ self error: 'A confirmed reload already has its facts' ].
-	(rounds isInteger and: [ rounds >= 0 ])
+	(before isInteger and: [ before >= 0 ])
 		ifFalse: [ self error: 'A confirmed reload needs a nonnegative round count' ].
 	(capacity isNil
-		or: [ capacity isInteger and: [ capacity > 0 and: [ rounds <= capacity ] ] ])
+		or: [ capacity isInteger and: [ capacity > 0 and: [ before <= capacity ] ] ])
 		ifFalse: [ self
 				error: 'A confirmed reload needs a positive magazine capacity that covers its round count' ].
-	roundsBeforeReload := rounds.
+	(after isNil
+		or: [ capacity notNil
+				and: [ after isInteger and: [ after between: 0 and: capacity ] ] ])
+		ifFalse: [ self error: 'The final round count must be within magazine capacity' ].
+	roundsBeforeReload := before.
 	magazineCapacity := capacity.
+	roundsAfterReload := after.
 	^ self
 ]

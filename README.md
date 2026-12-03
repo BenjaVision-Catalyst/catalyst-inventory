@@ -281,6 +281,12 @@ check issues the shared `#refillMagazine` effect.
 Send a `CGWeaponSwapEvent` for a confirmed swap between equipped weapons.
 When both weapons have Back and Forth, use
 `confirmedFrom:to:applyingTalentFrom:at:` to select the source.
+For Determined and First Blood, send the confirmed shot before resolving
+the hit's damage. Include `#targetIsEnemy` and, for a scoped shot,
+`#scopeMagnification` in the shot facts. Apply the issued headshot
+adjustment and pass it as the cause of the resulting `CGWeaponHitEvent`.
+First Blood also uses `#weaponStartedOutOfCombat` and confirmed reloads
+with both the magazine capacity and the final round count.
 
 `validationErrors` lists catalog issues, and `validate` raises with the
 complete list. ThatGame revalidates at publication before sealing the
