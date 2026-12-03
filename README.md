@@ -252,6 +252,8 @@ the effective magazine capacity and rounds remaining before the shot.
 For Strained, send confirmed `#weaponFiringStarted` and
 `#weaponFiringStopped` events with the carried weapon as the source.
 Send the stop whenever the firing interval ends.
+Stabilize counts each confirmed `CGWeaponShotEvent`. The same confirmed
+firing stop starts its reset timer.
 
 `validationErrors` lists catalog issues, and `validate` raises with the
 complete list. ThatGame revalidates at publication before sealing the

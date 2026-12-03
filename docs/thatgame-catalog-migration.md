@@ -706,3 +706,25 @@ covering 153 base weapons. The 21 curated weapons retain their
 narrower pools. Perfectly Strained is available for explicit
 assignment. GT tests check exact boundaries, each cap, repeat starts,
 stopping and restarting, and isolation by carried weapon and encounter.
+
+## Stabilize
+
+Weapon Talents D41 gives Stabilize 1% Accuracy and 1% Stability per
+shot, up to 60% each, with a four-second reset after firing stops.
+Weapons Named + Exotics E11 and E41 give Perfect Stabilize the same
+per-shot bonuses, a 75% cap and a six-second reset. Born Great and
+Grown Great use the Perfect profile in the workbook.
+
+Every confirmed shot from the carried weapon counts. A confirmed stop
+with stacks starts a reset deadline. The workbook leaves resumption
+behavior unspecified. Following the legacy rule, resumed fire can add
+stacks before that deadline, and the first stop still determines the
+reset time. At the exact deadline the old stacks expire. A shot at
+that time starts again at one stack. Both bonuses add to their
+respective stat values.
+
+Standard Stabilize joins the Assault Rifle, Light Machine Gun and
+Submachine Gun family pools, covering 76 base weapons. Perfect Stabilize
+is available for explicit assignment. Each comment describes the
+appropriate cap and timing. GT tests cover both variants, exact reset
+boundaries, resumed fire, shot replay and carried weapon attribution.
