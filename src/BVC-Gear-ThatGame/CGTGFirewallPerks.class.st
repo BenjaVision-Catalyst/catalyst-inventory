@@ -9,10 +9,18 @@ Class {
 { #category : 'catalog definitions' }
 CGTGFirewallPerks >> firewallBullRushPerk [
 	<specializationPerkDefinition>
-	^ self
+	^ (self
 		perkNamed: 'Bull Rush'
 		category: #passive
-		comment: '+30% Bonus Armor during cover to cover moves'
+		comment: '+30% Bonus Armor during cover to cover moves')
+		addGameplayRule: #firewallBullRushPerkRule;
+		yourself
+]
+
+{ #category : 'catalog definitions' }
+CGTGFirewallPerks >> firewallBullRushPerkRule [
+	<gameplayRuleSpec>
+	^ self coverArmor: 0.30 in: #coverToCover
 ]
 
 { #category : 'catalog definitions' }

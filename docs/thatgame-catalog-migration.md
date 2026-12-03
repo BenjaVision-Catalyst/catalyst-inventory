@@ -3879,3 +3879,33 @@ host's standard Burn duration because the workbook supplies no duration.
 
 Clean GT verification finds 49 perks with executable rules and passes 547
 Development tests.
+
+## Specialization situational armor, gadget protection and damage
+
+| Perk | Confirmed condition and calculation | Workbook |
+| --- | --- | --- |
+| My Home is My Castle | In cover grants 5% situational bonus armor | `Specializations!G7:H7` |
+| Bull Rush | Cover-to-cover movement grants 30% situational bonus armor | `Specializations!K46:L46` |
+| Technomancy | Aiming an equipped gadget grants 15% situational bonus armor | `Specializations!G25:H25` |
+| Dismantling | Weapon, gadget, grenade and melee damage against a drone, skill proxy or robotic target is amplified by 12% | `Specializations!G29:H29` |
+| Faraday Field | Confirmed party members within five metres of an active, undisrupted gadget receive shock and disrupt immunity | `Specializations!G24:H24` |
+| Crunch Time | In cover, adds 10% Gadget Haste when calculating a new cooldown | `Specializations!K7:L7` |
+
+The workbook gives no amount for My Home is My Castle. The catalog uses
+5% as an authored tuning assumption. The other two situational armor perks
+use their stated magnitudes. Dismantling is treated as an independent
+target-kind amplifier because its source supplies no additive calculation
+group.
+
+Gadget aim is tied to the current equipment period. Faraday Field uses the
+latest confirmed party distance and disruption observation for each
+deployed gadget. Ended deployments and deselected perks cease to
+contribute. Crunch Time adds to the host's external haste before converting
+the confirmed tier's duration. It applies at cooldown start, with the
+existing equipped cooldown and any earlier confirmed cooldown keeping
+their original durations.
+
+The incoming Outgoing Healing stat rule exposes Triage Specialist's
+previously authored 15% contribution to the standard calculator. Clean GT
+verification finds 54 perks with executable rules and passes 552
+Development tests.

@@ -45,10 +45,26 @@ CGTGTechnicianPerks >> technicianArtificerPerk [
 { #category : 'catalog definitions' }
 CGTGTechnicianPerks >> technicianDismantlingPerk [
 	<specializationPerkDefinition>
-	^ self
+	^ (self
 		perkNamed: 'Dismantling'
 		category: #passive
-		comment: '+12% damage to drones, skill proxies, and robotics'
+		comment: '+12% damage to drones, skill proxies, and robotics')
+		addGameplayRule: #technicianDismantlingPerkRule;
+		yourself
+]
+
+{ #category : 'catalog definitions' }
+CGTGTechnicianPerks >> technicianDismantlingPerkRule [
+	<gameplayRuleSpec>
+	^ CGGameplayRuleSpec
+		references: #(weaponDamage gadgetDamage grenadeDamage meleeDamage)
+		build: [ :weapon :gadget :grenade :melee | 
+			CGTGDismantlingRule new
+				damageAttributes: {weapon.
+						gadget.
+						grenade.
+						melee};
+				yourself ]
 ]
 
 { #category : 'catalog definitions' }
@@ -103,10 +119,18 @@ CGTGTechnicianPerks >> technicianEnhancedDiagnosticsPerkRule [
 { #category : 'catalog definitions' }
 CGTGTechnicianPerks >> technicianFaradayFieldPerk [
 	<specializationPerkDefinition>
-	^ self
+	^ (self
 		perkNamed: 'Faraday Field'
 		category: #talent
-		comment: 'Party members within 5m of your deployed and un-disrupted skills are immune to shock and disruption.'
+		comment: 'Party members within 5m of your deployed and un-disrupted skills are immune to shock and disruption.')
+		addGameplayRule: #technicianFaradayFieldPerkRule;
+		yourself
+]
+
+{ #category : 'catalog definitions' }
+CGTGTechnicianPerks >> technicianFaradayFieldPerkRule [
+	<gameplayRuleDefinition>
+	^ CGTGFaradayFieldRule new
 ]
 
 { #category : 'catalog definitions' }
@@ -225,10 +249,23 @@ CGTGTechnicianPerks >> technicianP017LauncherPerk [
 { #category : 'catalog definitions' }
 CGTGTechnicianPerks >> technicianTechnomancyPerk [
 	<specializationPerkDefinition>
-	^ self
+	^ (self
 		perkNamed: 'Technomancy'
 		category: #talent
-		comment: 'Gain 15% bonus armor while aiming a skill.'
+		comment: 'Gain 15% bonus armor while aiming a skill.')
+		addGameplayRule: #technicianTechnomancyPerkRule;
+		yourself
+]
+
+{ #category : 'catalog definitions' }
+CGTGTechnicianPerks >> technicianTechnomancyPerkRule [
+	<gameplayRuleSpec>
+	^ CGGameplayRuleSpec
+		references: #(situationalBonusArmor)
+		build: [ :attribute | 
+			CGTGTechnomancyRule new
+				bonusArmor: attribute;
+				yourself ]
 ]
 
 { #category : 'catalog definitions' }

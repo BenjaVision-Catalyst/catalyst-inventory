@@ -381,6 +381,24 @@ CGTGSharedDefinitions >> shortUnderbarrelRail [
 		yourself
 ]
 
+{ #category : 'catalog definitions' }
+CGTGSharedDefinitions >> situationalBonusArmor [
+	<attributeDefinition>
+	^ CGAttribute new
+		label: 'Situational Bonus Armor';
+		unit: #fraction;
+		yourself
+]
+
+{ #category : 'catalog definitions' }
+CGTGSharedDefinitions >> situationalBonusArmorStat [
+	<statRuleDefinition>
+	^ CGStatRuleSpec
+		attribute: #situationalBonusArmor
+		groups: #()
+		caps: #()
+]
+
 { #category : 'item types' }
 CGTGSharedDefinitions >> smartCover [
 	<itemTypeDefinition>

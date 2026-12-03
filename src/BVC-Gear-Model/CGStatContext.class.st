@@ -13,7 +13,8 @@ Class {
 		'targetStatusSet',
 		'wearerArmor',
 		'wearerBonusArmorFraction',
-		'damageTarget'
+		'damageTarget',
+		'targetKind'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
@@ -159,6 +160,16 @@ CGStatContext >> targetHasStatus: aStatus [
 	^ self targetStatusSet
 		ifNil: [ false ]
 		ifNotNil: [ :statuses | statuses includes: aStatus ]
+]
+
+{ #category : 'accessing' }
+CGStatContext >> targetKind [
+	^ targetKind
+]
+
+{ #category : 'accessing' }
+CGStatContext >> targetKind: aKind [
+	targetKind := aKind
 ]
 
 { #category : 'private - target facts' }

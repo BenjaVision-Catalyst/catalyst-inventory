@@ -192,6 +192,16 @@ CGGearSet >> activeSpecializationPerks [
 	^ activeSpecializationSelection ifNil: [ #() ] ifNotNil: #perks
 ]
 
+{ #category : 'gameplay' }
+CGGearSet >> activeSpecializationRulesDo: aBlock [
+	self activeSpecializationPerks
+		do: [ :perk | 
+			self
+				gameplayRulesOf: perk
+				origin: perk
+				do: aBlock ]
+]
+
 { #category : 'accessing' }
 CGGearSet >> activeSpecializationSelection [
 	^ activeSpecializationSelection
@@ -855,13 +865,15 @@ CGGearSet >> gadgetCooldownRemainingFor: anItem at: aTime [
 
 { #category : 'private - gadgets' }
 CGGearSet >> gadgetCooldownStartingOn: anEvent [
-	| tier timer duration |
+	| tier haste timer duration |
 	tier := anEvent factAt: #gadgetTier.
-	timer := tier
-			ifNil: [ self newGadgetCooldownFor: anEvent source ]
-			ifNotNil: [ duration := anEvent source item
-						cooldownDurationAtTier: tier
-						additionalHaste: (anEvent factAt: #gadgetHaste).
+	haste := ((anEvent factAt: #gadgetHaste) ifNil: [ 0 ])
+			+ self specializationGadgetHaste.
+	timer := (tier isNil and: [ haste = 0 ])
+			ifTrue: [ self newGadgetCooldownFor: anEvent source ]
+			ifFalse: [ duration := anEvent source item
+						cooldownDurationAtTier: (tier ifNil: [ 0 ])
+						additionalHaste: haste.
 				CGGadgetCooldown duration: duration ].
 	^ timer startedBy: anEvent
 ]
@@ -898,6 +910,20 @@ CGGearSet >> gadgetStat: aTrack atTier: aTier for: anItem [
 		atTier: aTier
 		withFittings: activeFittings
 		expertiseLevel: (self expertiseLevelFor: anItem)
+]
+
+{ #category : 'gadget stats' }
+CGGearSet >> gadgetStatusImmunitiesFor: anActor [
+	| immunities |
+	immunities := Set new.
+	self
+		activeSpecializationRulesDo: [ :rule :origin | 
+			immunities
+				addAll: (rule
+						statusImmunitiesFor: anActor
+						in: self
+						origin: origin) ].
+	^ immunities asSortedCollection asArray
 ]
 
 { #category : 'gameplay' }
@@ -1380,6 +1406,15 @@ CGGearSet >> signatureWeapon [
 	^ self equippedItems
 		detect: [ :instance | instance item == definition ]
 		ifNone: [ nil ]
+]
+
+{ #category : 'gadget stats' }
+CGGearSet >> specializationGadgetHaste [
+	| haste |
+	haste := 0.
+	self
+		activeSpecializationRulesDo: [ :rule :origin | haste := haste + (rule gadgetHasteIn: self) ].
+	^ haste
 ]
 
 { #category : 'stats' }

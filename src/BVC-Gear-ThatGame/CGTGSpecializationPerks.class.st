@@ -7,6 +7,18 @@ Class {
 }
 
 { #category : 'catalog building' }
+CGTGSpecializationPerks >> coverArmor: aFraction in: aCoverState [
+	^ CGGameplayRuleSpec
+		references: #(situationalBonusArmor)
+		build: [ :armor | 
+			CGTGCoverArmorRule new
+				bonusArmor: armor
+					state: aCoverState
+					fraction: aFraction;
+				yourself ]
+]
+
+{ #category : 'catalog building' }
 CGTGSpecializationPerks >> flatBonus: anAmount to: anAttributeName scope: aScope [
 	^ CGGameplayRuleSpec
 		references: {anAttributeName}

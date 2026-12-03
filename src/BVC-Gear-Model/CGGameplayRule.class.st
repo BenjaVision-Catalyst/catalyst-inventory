@@ -37,6 +37,11 @@ CGGameplayRule >> encounterStateOwnerIn: aBuild origin: anOrigin [
 	^ anOrigin
 ]
 
+{ #category : 'calculating' }
+CGGameplayRule >> gadgetHasteIn: aBuild [
+	^ 0
+]
+
 { #category : 'gadget stats' }
 CGGameplayRule >> gadgetStatBonusFor: aTrack base: aMagnitude fitting: aFitting [
 	^ 0
@@ -92,6 +97,11 @@ CGGameplayRule >> receivesEventsWhileUnequipped [
 
 { #category : 'evaluation' }
 CGGameplayRule >> statContributionsFor: aContext in: aBuild origin: anOrigin [
+	^ #()
+]
+
+{ #category : 'calculating' }
+CGGameplayRule >> statusImmunitiesFor: anActor in: aBuild origin: anOrigin [
 	^ #()
 ]
 

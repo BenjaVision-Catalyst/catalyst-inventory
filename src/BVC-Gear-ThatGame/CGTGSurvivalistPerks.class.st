@@ -15,6 +15,15 @@ CGTGSurvivalistPerks >> outgoingHealing [
 		yourself
 ]
 
+{ #category : 'catalog definitions' }
+CGTGSurvivalistPerks >> outgoingHealingStat [
+	<statRuleDefinition>
+	^ CGStatRuleSpec
+		attribute: #outgoingHealing
+		groups: #()
+		caps: #()
+]
+
 { #category : 'catalog building' }
 CGTGSurvivalistPerks >> specialization [
 	^ #survivalist
@@ -45,10 +54,12 @@ CGTGSurvivalistPerks >> survivalistCrunchTimePerk [
 { #category : 'catalog definitions' }
 CGTGSurvivalistPerks >> survivalistCrunchTimePerkRule [
 	<gameplayRuleSpec>
-	^ self
-		flatBonus: 0.10
-		to: #gadgetHaste
-		scope: CGCoverStatScope unrestricted
+	^ CGGameplayRuleSpec
+		references: #(gadgetHaste)
+		build: [ :attribute | 
+			CGTGCrunchTimeRule new
+				gadgetHaste: attribute;
+				yourself ]
 ]
 
 { #category : 'catalog definitions' }

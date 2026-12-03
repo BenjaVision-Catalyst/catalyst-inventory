@@ -139,10 +139,18 @@ CGTGSharpshooterPerks >> sharpshooterGroupSignatureAmmoSupplyPerkRule [
 { #category : 'catalog definitions' }
 CGTGSharpshooterPerks >> sharpshooterMyHomeIsMyCastlePerk [
 	<specializationPerkDefinition>
-	^ self
+	^ (self
 		perkNamed: 'My Home is My Castle'
 		category: #talent
-		comment: 'Extra [Bonus] armor gained while in cover.'
+		comment: 'Grants 5% bonus armor while in cover.')
+		addGameplayRule: #sharpshooterMyHomeIsMyCastlePerkRule;
+		yourself
+]
+
+{ #category : 'catalog definitions' }
+CGTGSharpshooterPerks >> sharpshooterMyHomeIsMyCastlePerkRule [
+	<gameplayRuleSpec>
+	^ self coverArmor: 0.05 in: #inCover
 ]
 
 { #category : 'catalog definitions' }
