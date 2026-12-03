@@ -3292,3 +3292,29 @@ interception is issued. Coverage stops contributing when the field
 ends or the set drops below four pieces. The workbook's LZ and DZ
 availability remains a loot migration input.
 [Ubisoft PvP balance tables, p. 10](https://canopy.ubisoft.com/AssetLink/6y3a4x17720a766i5au6t0ersea7lq66.pdf#page=10)
+
+
+### Negotiator's Dilemma
+
+`Gearsets!B33:I33` and `Gearsets!A34` define the five supported
+pieces with the Weapon Damage core and one basic minor. The mask,
+vest and backpack have gear mod sockets. Two pieces add 15%
+Critical Hit Chance and three add 20% Critical Hit Damage.
+
+Crowd Control uses the workbook's 20-second marks, 60% damage
+sharing and 10% Critical Hit Damage per marked death up to ten
+stacks for PvE. Target Rich Environment raises the PvE mark cap
+from three to five and Critical Measures raises sharing to 112%.
+The PvP profile uses ten-second marks, a cap of three or four with
+the chest, 35% damage sharing or 70% with the backpack, and 2%
+Critical Hit Damage per marked death up to fifteen stacks.
+[Ubisoft PvP balance tables, p. 10](https://canopy.ubisoft.com/AssetLink/6y3a4x17720a766i5au6t0ersea7lq66.pdf#page=10)
+
+A confirmed critical hit on a living enemy can place a mark. A
+hit on an existing mark shares a fraction of actual confirmed
+damage with the other active marks. The legacy mark timer stays
+fixed from placement. PvP measures the 12-metre range from the
+enemy struck. Shared damage is a separate causal effect. Its
+confirmed defeat can award one stack for an active mark. It does
+not trigger further transfers. Combat end clears marks and stacks.
+The workbook's LZ and DZ availability remains a loot migration input.

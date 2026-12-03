@@ -58,6 +58,7 @@ ThatGameCatalog class >> definitionSources [
 		CGTGHotshot new.
 		CGTGHuntersFury new.
 		CGTGMeasuredAssembly new.
+		CGTGNegotiatorsDilemma new.
 		CGTGNamedKneepadTalents new.
 		CGTGNamedWearableStats new.
 		CGTGGearStats new.

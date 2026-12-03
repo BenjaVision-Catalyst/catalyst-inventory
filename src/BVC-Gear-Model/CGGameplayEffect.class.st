@@ -30,6 +30,18 @@ CGGameplayEffect class >> addResolvedShotDamage: anAmount to: aWeapon attribute:
 ]
 
 { #category : 'instance creation' }
+CGGameplayEffect class >> applyDamage: aMagnitude to: anEnemy [
+	CGAttributeValue validateMagnitude: aMagnitude.
+	(anEnemy notNil and: [ aMagnitude > 0 ])
+		ifFalse: [ self error: 'Expected an enemy and positive damage' ].
+	^ self
+		kind: #applyDamage
+		target: anEnemy
+		value: aMagnitude
+		confirms: #damageApplied
+]
+
+{ #category : 'instance creation' }
 CGGameplayEffect class >> applyStatus: aStatus to: aTarget forSeconds: aDuration [
 	^ (self
 		kind: #applyStatus
