@@ -10,7 +10,8 @@ Class {
 		'statTracks',
 		'cooldownTrack',
 		'expertise',
-		'overchargeRule'
+		'overchargeRule',
+		'damageAttributes'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
@@ -23,7 +24,7 @@ CGGadget class >> itemTypeClass [
 
 { #category : 'publishing' }
 CGGadget >> catalogDependencies [
-	^ super catalogDependencies , self statTracks
+	^ super catalogDependencies , self statTracks , self damageAttributes
 		, (expertise ifNil: [ #() ] ifNotNil: [ {expertise} ])
 ]
 
@@ -68,6 +69,17 @@ CGGadget >> cooldownDurationDescription [
 ]
 
 { #category : 'accessing' }
+CGGadget >> damageAttributes [
+	^ damageAttributes ifNil: [ #() ] ifNotNil: #copy
+]
+
+{ #category : 'accessing' }
+CGGadget >> damageAttributes: someAttributes [
+	self requireCatalogDraft.
+	damageAttributes := someAttributes asArray copy
+]
+
+{ #category : 'accessing' }
 CGGadget >> expertise [
 	^ expertise
 ]
@@ -82,6 +94,11 @@ CGGadget >> expertise: anExpertiseRule [
 CGGadget >> gameplayRules [
 	^ super gameplayRules
 		, (overchargeRule ifNil: [ #() ] ifNotNil: [ {overchargeRule} ])
+]
+
+{ #category : 'testing' }
+CGGadget >> hasDamageAttributeProfile [
+	^ damageAttributes notNil
 ]
 
 { #category : 'testing' }
@@ -165,6 +182,11 @@ CGGadget >> statTracksDescription [
 		priority: 75;
 		beReadOnly;
 		yourself
+]
+
+{ #category : 'testing' }
+CGGadget >> supportsDamageAttribute: anAttribute [
+	^ self damageAttributes identityIncludes: anAttribute
 ]
 
 { #category : 'accessing' }

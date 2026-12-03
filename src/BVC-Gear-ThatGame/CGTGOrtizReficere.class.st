@@ -57,7 +57,7 @@ CGTGOrtizReficere >> ortizReficere [
 	^ (self
 		classifiedNamed: 'Ortiz: Reficere'
 		configureCore: [ :piece | self addUtilityCoreTo: piece ])
-		bonusAt: 2 with: {CGSetStatSpec flat: 0.08 to: #gadgetEfficiency};
+		bonusAt: 2 with: (self gadgetEfficiency: 0.08);
 		bonusAt: 3
 			with: {CGSetStatSpec
 						groupBonus: 0.60

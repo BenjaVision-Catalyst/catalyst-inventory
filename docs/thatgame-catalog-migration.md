@@ -3956,3 +3956,24 @@ rate. The same rate is available when the host uses these stat paths.
 Clean GT verification checks every weapon and wearable definition and
 all 43 gadgets. The Development baseline passes 558 tests, and the
 174 base weapon generation fixture remains byte-identical.
+
+## Gadget damage applicability and Efficiency
+
+Migrated the 17 gadget rows and 23 marked applicability entries from
+`Skill Info!M37:U53`. Gadget definitions directly reference the applicable
+Explosive Damage, Damage to Armour and Damage to Targets Out of Cover
+attributes. Assault Turret, Sniper Turret and Striker Drone retain
+documented empty rows. The remaining variants have no row in that
+matrix. The game host can query the documented applicability while
+deriving damage from the actual confirmed hit.
+
+Core Strength, Ember Engine and Ortiz: Reficere now apply the same
+Efficiency composition as the brand bonuses. Each 1% contributes 1%
+to Gadget Damage, Gadget Haste, Gadget Duration, Gadget Health, Gadget
+Repair and Status Effects. This follows `Attribute Info!E49,G49`. The
+workbook's double Haste figure describes its display. The calculator
+uses the single underlying contribution. Reficere's separate healing
+and duration rules still apply in their existing calculation groups.
+
+Clean GT verification preserves all 270 gadget stat tracks, checks the
+17 damage profiles and passes 560 Development tests.

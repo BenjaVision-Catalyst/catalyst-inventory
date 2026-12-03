@@ -54,6 +54,7 @@ CGTGMobileGadgets >> droneBombardier [
 					tiers: self unchangedTiers})
 		comment: 'Deploys an airborne gadget with a variant-specific role.';
 		expertiseBonus: 0.01 on: 'Explosion Damage';
+		damageAttributes: #(explosiveDamage damageToArmour);
 		yourself
 ]
 
@@ -174,6 +175,7 @@ CGTGMobileGadgets >> droneStriker [
 					tiers: self unchangedTiers})
 		comment: 'Deploys an airborne gadget with a variant-specific role.';
 		expertiseBonus: 0.01 on: 'Damage';
+		damageAttributes: #();
 		yourself
 ]
 
@@ -300,6 +302,7 @@ CGTGMobileGadgets >> fireflyBurster [
 					tiers: (self relativeTiers: #(0.15 0.3 0.45 0.6 0.75 0.9 1.375))})
 		comment: 'Sends a compact device toward marked targets.';
 		expertiseBonus: 0.01 on: 'Damage';
+		damageAttributes: #(explosiveDamage damageToArmour);
 		yourself
 ]
 
@@ -343,6 +346,7 @@ CGTGMobileGadgets >> fireflyDemolisher [
 					tiers: self unchangedTiers})
 		comment: 'Sends a compact device toward marked targets.';
 		expertiseBonus: 0.01 on: 'Damage';
+		damageAttributes: #(damageToArmour damageToTargetsOutOfCover);
 		yourself
 ]
 
@@ -396,6 +400,7 @@ CGTGMobileGadgets >> seekerAirburst [
 					tiers: self unchangedTiers})
 		comment: 'Deploys a mobile device that searches for eligible targets.';
 		expertiseBonus: 0.01 on: 'Damage';
+		damageAttributes: #(damageToArmour);
 		yourself
 ]
 
@@ -439,6 +444,7 @@ CGTGMobileGadgets >> seekerCluster [
 					tiers: self unchangedTiers})
 		comment: 'Deploys a mobile device that searches for eligible targets.';
 		expertiseBonus: 0.01 on: 'Damage';
+		damageAttributes: #(explosiveDamage damageToArmour);
 		yourself
 ]
 
@@ -492,6 +498,7 @@ CGTGMobileGadgets >> seekerExplosive [
 					tiers: self unchangedTiers})
 		comment: 'Deploys a mobile device that searches for eligible targets.';
 		expertiseBonus: 0.01 on: 'Damage';
+		damageAttributes: #(explosiveDamage damageToArmour);
 		yourself
 ]
 

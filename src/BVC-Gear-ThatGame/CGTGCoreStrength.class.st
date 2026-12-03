@@ -54,8 +54,7 @@ CGTGCoreStrength >> coreStrength [
 					CGSetStatSpec
 						groupBonus: 0.05
 						to: #armour
-						group: #totalArmourGroup.
-					CGSetStatSpec flat: 0.05 to: #gadgetEfficiency};
+						group: #totalArmourGroup} , (self gadgetEfficiency: 0.05);
 		bonusAt: 4 talents: #(coreExercise);
 		upgrade: #innerCore
 			forType: #chest

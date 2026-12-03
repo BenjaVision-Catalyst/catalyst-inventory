@@ -137,7 +137,9 @@ CGCatalogBuilder >> buildItem: aSpec belongingTo: aSet [
 			aSpec allowedTiers ifNotNil: [ :tiers | item allowedTiers: tiers ].
 			aSpec requiredSpecialization
 				ifNotNil: [ :name | item requiredSpecialization: (self resolve: name) ].
-			aSpec configureDefinition: item.
+			aSpec
+				configureDefinition: item
+				resolvingWith: [ :names | self resolveAll: names ].
 			type isSignatureWeaponType ifTrue: [ self linkSignatureWeapon: item ] ]
 ]
 

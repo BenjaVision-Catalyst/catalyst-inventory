@@ -92,7 +92,7 @@ CGTGOrtizReficereTest >> testHealingVariantsUseReficereModifiersAndNonHealingHiv
 						for: gadget
 						mode: #pve
 						in: build
-						catalog: catalog) closeTo: 5).
+						catalog: catalog) closeTo: 5.4).
 			self
 				assert: ((self
 						stat: 'Gadget Repair'
@@ -100,7 +100,7 @@ CGTGOrtizReficereTest >> testHealingVariantsUseReficereModifiersAndNonHealingHiv
 						for: gadget
 						mode: #pve
 						in: build
-						catalog: catalog) closeTo: 400).
+						catalog: catalog) closeTo: 420).
 			self
 				assert: ((self
 						stat: 'Gadget Repair'
@@ -108,7 +108,7 @@ CGTGOrtizReficereTest >> testHealingVariantsUseReficereModifiersAndNonHealingHiv
 						for: gadget
 						mode: #pvp
 						in: build
-						catalog: catalog) closeTo: 352) ].
+						catalog: catalog) closeTo: 369.6) ].
 	self
 		assert: ((self
 				stat: 'Gadget Duration'
@@ -116,7 +116,7 @@ CGTGOrtizReficereTest >> testHealingVariantsUseReficereModifiersAndNonHealingHiv
 				for: stinger
 				mode: #pve
 				in: build
-				catalog: catalog) closeTo: 20).
+				catalog: catalog) closeTo: 21.6).
 	self
 		assert: ((self
 				stat: 'Gadget Repair'
@@ -124,7 +124,7 @@ CGTGOrtizReficereTest >> testHealingVariantsUseReficereModifiersAndNonHealingHiv
 				for: stinger
 				mode: #pve
 				in: build
-				catalog: catalog) closeTo: 160).
+				catalog: catalog) closeTo: 168).
 	self
 		assert: ((self
 				stat: 'Gadget Efficiency'
@@ -259,7 +259,7 @@ CGTGOrtizReficereTest >> testPvpUsesDampenersAndItsOwnProtectionDuration [
 				for: hive
 				mode: #pvp
 				in: build
-				catalog: catalog) closeTo: 288).
+				catalog: catalog) closeTo: 302.4).
 	protection := (build
 			receiveConfirmedEvent: (self
 					healFrom: hive

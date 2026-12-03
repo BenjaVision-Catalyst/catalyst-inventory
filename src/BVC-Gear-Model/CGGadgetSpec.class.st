@@ -3,7 +3,8 @@ Class {
 	#superclass : 'CGItemSpec',
 	#instVars : [
 		'expertiseConfiguration',
-		'overchargeRule'
+		'overchargeRule',
+		'damageAttributes'
 	],
 	#category : 'BVC-Gear-Model-Catalog',
 	#package : 'BVC-Gear-Model',
@@ -16,6 +17,18 @@ CGGadgetSpec >> configureDefinition: aGadget [
 	expertiseConfiguration
 		ifNotNil: [ aGadget expertise: (expertiseConfiguration value: aGadget) ].
 	overchargeRule ifNotNil: [ aGadget overchargeRule: overchargeRule ]
+]
+
+{ #category : 'building' }
+CGGadgetSpec >> configureDefinition: aGadget resolvingWith: aResolver [
+	super configureDefinition: aGadget resolvingWith: aResolver.
+	damageAttributes
+		ifNotNil: [ aGadget damageAttributes: (aResolver value: damageAttributes) ]
+]
+
+{ #category : 'authoring' }
+CGGadgetSpec >> damageAttributes: someNames [
+	damageAttributes := someNames asArray copy
 ]
 
 { #category : 'authoring' }

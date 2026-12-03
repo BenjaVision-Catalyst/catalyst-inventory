@@ -135,6 +135,7 @@ CGTGTurretsAndTraps >> trapShrapnel [
 					tiers: self unchangedTiers})
 		comment: 'Deploys a field of devices that react when actors enter it.';
 		expertiseBonus: 0.01 on: 'Damage';
+		damageAttributes: #(explosiveDamage damageToArmour);
 		yourself
 ]
 
@@ -209,6 +210,7 @@ CGTGTurretsAndTraps >> turretArtillery [
 				attribute: #gadgetDamageBonus
 				maximum: 0.10);
 		expertiseBonus: 0.01 on: 'Damage';
+		damageAttributes: #(explosiveDamage damageToArmour);
 		yourself
 ]
 
@@ -247,6 +249,7 @@ CGTGTurretsAndTraps >> turretAssault [
 					tiers: self unchangedTiers})
 		comment: 'Deploys a turret with a variant-specific firing behavior.';
 		expertiseBonus: 0.01 on: 'Damage';
+		damageAttributes: #();
 		yourself
 ]
 
@@ -310,6 +313,7 @@ CGTGTurretsAndTraps >> turretIncinerator [
 					tiers: (self relativeTiers: #(0.05 0.1 0.15 0.2 0.25 0.3 2))})
 		comment: 'Deploys a turret with a variant-specific firing behavior.';
 		expertiseBonus: 0.01 on: 'Damage';
+		damageAttributes: #(damageToArmour);
 		yourself
 ]
 
@@ -364,5 +368,6 @@ CGTGTurretsAndTraps >> turretSniper [
 							#(relative 1)}})
 		comment: 'Deploys a turret with a variant-specific firing behavior.';
 		expertiseBonus: 0.01 on: 'Damage';
+		damageAttributes: #();
 		yourself
 ]

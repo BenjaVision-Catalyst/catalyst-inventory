@@ -11,7 +11,7 @@ CGTGEmberEngine >> emberEngine [
 	^ (self
 		classifiedNamed: 'Ember Engine'
 		configureCore: [ :piece | self addUtilityCoreTo: piece ])
-		bonusAt: 2 with: {CGSetStatSpec flat: 0.08 to: #gadgetEfficiency};
+		bonusAt: 2 with: (self gadgetEfficiency: 0.08);
 		bonusAt: 3 with: {CGSetStatSpec flat: 0.30 to: #statusEffects};
 		bonusAt: 4 talents: #(spontaneousCombustion);
 		upgrade: #flashpoint

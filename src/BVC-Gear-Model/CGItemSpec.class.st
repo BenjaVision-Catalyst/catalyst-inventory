@@ -55,6 +55,11 @@ CGItemSpec >> allowedTiers: someTiers [
 	allowedTiers := someTiers asArray copy
 ]
 
+{ #category : 'building' }
+CGItemSpec >> configureDefinition: anItem resolvingWith: aResolver [
+	self configureDefinition: anItem
+]
+
 { #category : 'accessing' }
 CGItemSpec >> gameplayRules [
 	^ gameplayRules copy

@@ -79,7 +79,7 @@ CGTGEmberEngineTest >> testEmberUsesFixedUtilityAndClassifiedThresholds [
 				collect: [ :stat | 
 					{stat attribute label.
 						stat magnitude} ]) asArray
-		equals: #(#('Gadget Efficiency' 0.08) #('Status Effects' 0.30))
+		equals: #(#('Gadget Efficiency' 0.08) #('Gadget Damage' 0.08) #('Gadget Repair' 0.08) #('Gadget Duration' 0.08) #('Gadget Health' 0.08) #('Gadget Haste' 0.08) #('Status Effects' 0.08) #('Status Effects' 0.30))
 ]
 
 { #category : 'tests' }
