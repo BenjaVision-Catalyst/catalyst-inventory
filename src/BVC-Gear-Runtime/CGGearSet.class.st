@@ -291,7 +291,7 @@ CGGearSet >> applyConfirmedGadgetDeployment: anEvent [
 				ifNil: [ gadgetDeploymentTimes := IdentityDictionary new ].
 			gadgetDeploymentTimes at: gadget ifAbsentPut: [ anEvent time ].
 			deployedGadgets add: gadget ].
-	(#(gadgetDeploymentEnded gadgetBroken) includes: anEvent kind)
+	(#(gadgetDeploymentEnded gadgetBroken gadgetDetonated) includes: anEvent kind)
 		ifTrue: [ deployedGadgets ifNotNil: [ deployedGadgets remove: gadget ifAbsent: [  ] ].
 			gadgetDeploymentTimes
 				ifNotNil: [ gadgetDeploymentTimes removeKey: gadget ifAbsent: [  ] ] ]
@@ -733,6 +733,11 @@ CGGearSet >> gadgetCooldownAfterReset: anEvent [
 { #category : 'private - gadgets' }
 CGGearSet >> gadgetCooldownForEvent: anEvent [
 	| remaining |
+	anEvent kind == #gadgetDetonated
+		ifTrue: [ ((self includesEquippedGadget: anEvent source)
+				and: [ self isGadgetDeployed: anEvent source ])
+				ifFalse: [ self error: 'Detonation needs an equipped and deployed gadget' ].
+			^ nil ].
 	anEvent kind == #gadgetCooldownReduced
 		ifTrue: [ ^ self gadgetCooldownAfterReduction: anEvent ].
 	anEvent kind == #gadgetCooldownReset

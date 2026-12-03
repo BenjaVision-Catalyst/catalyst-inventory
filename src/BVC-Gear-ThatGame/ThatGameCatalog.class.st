@@ -38,6 +38,8 @@ ThatGameCatalog class >> definitionSources [
 		CGTGExoticMasks new.
 		CGTGExoticMaskTalents new.
 		CGTGNamedGloves new.
+		CGTGExoticGloves new.
+		CGTGExoticGloveTalents new.
 		CGTGNamedKneepads new.
 		CGTGNamedKneepadTalents new.
 		CGTGNamedWearableStats new.

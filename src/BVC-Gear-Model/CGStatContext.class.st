@@ -57,6 +57,11 @@ CGStatContext >> effectiveCombatMode [
 ]
 
 { #category : 'accessing' }
+CGStatContext >> gadgetTier [
+	^ nil
+]
+
+{ #category : 'accessing' }
 CGStatContext >> grenadeTargetCount [
 	^ 0
 ]

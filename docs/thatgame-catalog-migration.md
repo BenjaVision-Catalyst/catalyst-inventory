@@ -2705,3 +2705,65 @@ Five or more count at the top published step. The armor calculation
 uses the rate through Armour Regeneration Rate, and the gear rule
 reports rate changes for the host.
 [Ubisoft TUY8S3.2 PvP balance tables, p. 7](https://canopy.ubisoft.com/AssetLink/7nldd32j3808dc3253uf1lt2l685om77.pdf#page=7)
+
+## Exotic gloves
+
+| Item | Fixed talent | Workbook cells |
+| --- | --- | --- |
+| Bloody Knuckles | Over the Top | `Gear Named + Exotics!F99:K99` |
+| BTSU Datagloves | Transference Overclock | `Gear Named + Exotics!F101:K101` |
+| Exodus Gloves | Smoke Screen | `Gear Named + Exotics!F103:K103` |
+| Overdogs | Weakest Link | `Gear Named + Exotics!F105:K105` |
+| Rugged Gauntlets | Iron Grip | `Gear Named + Exotics!F107:K107` |
+
+Bloody Knuckles, Exodus Gloves, Overdogs and Rugged Gauntlets have a
+1.5–15% Weapon Damage Bonus core, 1.2–6% Critical Hit Chance and 6–12%
+Critical Hit Damage. BTSU Datagloves fix the Utility core at one and
+roll 6–12% Gadget Haste and 7.8–20% Gadget Repair Bonus. All five are
+Exotic gloves with one fixed talent. None has a gear mod socket or set
+membership.
+
+Over the Top uses the workbook's Total Weapon Damage calculation group.
+It starts on a damaging grenade event or melee hit with an equipped
+weapon. A grenade effect that hits an enemy can clear the cooldown
+without dealing damage. The hit that clears it ends the cooldown. The
+next qualifying hit starts Seeing Red. PvE uses 25% Total Weapon Damage
+and 100% melee damage for 20 seconds, then a 60-second cooldown. PvP
+uses 20% and 60% for ten seconds, then a 40-second cooldown.
+[Ubisoft TUY8S3.1 PvP balance tables, p. 7](https://canopy.ubisoft.com/AssetLink/1t5e63ru15mk53x7w64c351lcm7661kh.pdf#page=7)
+
+Transference Overclock applies the workbook's 15% Hive haste per
+effective Gadget Tier in both modes. The game host supplies the
+effective tier for the specific carried Hive. Detonation ends its
+confirmed deployment and issues reset requests for the wearer's
+cooling gadgets using their current cooldown tokens. If detonation
+also starts the Hive's own cooldown, the host records that cooldown
+before submitting the detonation. At tier six the host forwards each
+allied offer to its recipient's GearSet as a confirmed event. That
+GearSet applies the 120-second lockout across senders and issues reset
+requests using the recipient's cooldown tokens. A PvP ally who has
+no active cooldown to refresh receives no benefit and starts no
+lockout. PvP sharing requires a premade party. Overcharge lasts 15
+seconds in PvE and is inactive in PvP.
+[Ubisoft PvP balance tables, p. 21](https://canopy.ubisoft.com/AssetLink/6y3a4x17720a766i5au6t0ersea7lq66.pdf#page=21)
+
+Smoke Screen uses the wearer's own confirmed armor break. The
+host deploys the smoke at that actor. PvE gives three seconds of
+concealment and a 40-second cooldown. PvP hides the nameplate and
+adds 100% Pulse Resistance for five seconds with a 35-second cooldown.
+The cooldown runs from the armor break.
+[Ubisoft TUY8S3.1 PvP balance tables, p. 8](https://canopy.ubisoft.com/AssetLink/1t5e63ru15mk53x7w64c351lcm7661kh.pdf#page=8)
+
+Weakest Link compares the target to the other hostile actors in the
+last confirmed combat roster. The workbook puts tier three at the
+bottom of the hierarchy. Ties at the lowest represented eligible tier
+all qualify. PvE amplifies weapon damage by 30%. PvP uses 18% and
+excludes player agents from the roster comparison. NPC rogues still
+count as tier one enemies. The game host sends a new roster after
+the enemy group changes or the gloves are re-equipped.
+[Ubisoft PvP balance tables, p. 21](https://canopy.ubisoft.com/AssetLink/6y3a4x17720a766i5au6t0ersea7lq66.pdf#page=21)
+
+Iron Grip multiplies the weapon's recoil penalty by one half while
+hip-firing or blind-firing from cover in PvE. In PvP it grants 20%
+Weapon Handling.
+[Ubisoft TUY8S3.2 PvP balance tables, p. 3](https://canopy.ubisoft.com/AssetLink/7nldd32j3808dc3253uf1lt2l685om77.pdf#page=3)

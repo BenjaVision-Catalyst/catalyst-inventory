@@ -16,7 +16,8 @@ Class {
 		'gadgetTier',
 		'target',
 		'armorPlateHit',
-		'targetInCover'
+		'targetInCover',
+		'firingStyle'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
@@ -44,6 +45,18 @@ CGWeaponStatContext >> distanceMetres: aDistance [
 	CGAttributeValue validateMagnitude: aDistance.
 	aDistance < 0 ifTrue: [ self error: 'Target distance must be nonnegative' ].
 	distanceMetres := aDistance
+]
+
+{ #category : 'accessing' }
+CGWeaponStatContext >> firingStyle [
+	^ firingStyle ifNil: [ #aimed ]
+]
+
+{ #category : 'accessing' }
+CGWeaponStatContext >> firingStyle: aStyle [
+	(#(aimed hipFire blindFire) includes: aStyle)
+		ifFalse: [ self error: 'Expected aimed, hip-fire or blind-fire' ].
+	firingStyle := aStyle
 ]
 
 { #category : 'accessing' }
