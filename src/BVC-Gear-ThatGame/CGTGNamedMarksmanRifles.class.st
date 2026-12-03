@@ -1,0 +1,216 @@
+"
+Authors the named ThatGame Marksman Rifles.
+"
+Class {
+	#name : 'CGTGNamedMarksmanRifles',
+	#superclass : 'CGTGNamedWeapons',
+	#category : 'BVC-Gear-ThatGame',
+	#package : 'BVC-Gear-ThatGame'
+}
+
+{ #category : 'weapons' }
+CGTGNamedMarksmanRifles >> adrestia [
+	<itemDefinition>
+	^ (self namedWeaponOfType: #marksmanRifle)
+		label: 'Adrestia';
+		comment: 'A marksman rifle with a five-round magazine.';
+		addFixed: #weaponDamage magnitude: 409357;
+		addFixed: #rateOfFire magnitude: 60;
+		addFixed: #magazineCapacity magnitude: 5;
+		addFixed: #reloadTime magnitude: 3.15;
+		addFixed: #optimalRange magnitude: 50;
+		withoutTalents;
+		yourself
+]
+
+{ #category : 'weapons' }
+CGTGNamedMarksmanRifles >> brutus [
+	<itemDefinition>
+	^ (self namedWeaponOfType: #marksmanRifle)
+		label: 'Brutus';
+		comment: 'An M700 variant tuned for targets focused elsewhere.';
+		addFixed: #weaponDamage magnitude: 412516;
+		addFixed: #rateOfFire magnitude: 55;
+		addFixed: #magazineCapacity magnitude: 7;
+		addFixed: #reloadTime magnitude: 3.98;
+		addFixed: #optimalRange magnitude: 50;
+		addSocket: 'Underbarrel' interface: #longUnderbarrelRail;
+		addTalent: #perfectlyBehindYou;
+		yourself
+]
+
+{ #category : 'weapons' }
+CGTGNamedMarksmanRifles >> commando [
+	<itemDefinition>
+	^ (self namedWeaponOfType: #marksmanRifle)
+		label: 'Commando';
+		comment: 'An SVD variant that rewards hits against unarmoured targets.';
+		addFixed: #weaponDamage magnitude: 156662.5;
+		addFixed: #rateOfFire magnitude: 260;
+		addFixed: #magazineCapacity magnitude: 10;
+		addFixed: #reloadTime magnitude: 2.85;
+		addFixed: #optimalRange magnitude: 50;
+		addTalent: #perfectlyNaked;
+		yourself
+]
+
+{ #category : 'weapons' }
+CGTGNamedMarksmanRifles >> designatedHitter [
+	<itemDefinition>
+	^ (self namedWeaponOfType: #marksmanRifle)
+		label: 'Designated Hitter';
+		comment: 'An SR-1 variant that improves gadget repair after a headshot.';
+		addFixed: #weaponDamage magnitude: 409357;
+		addFixed: #rateOfFire magnitude: 60;
+		addFixed: #magazineCapacity magnitude: 5;
+		addFixed: #reloadTime magnitude: 3.15;
+		addFixed: #optimalRange magnitude: 50;
+		addTalent: #perfectReformation;
+		yourself
+]
+
+{ #category : 'weapons' }
+CGTGNamedMarksmanRifles >> ekimsLongStick [
+	<itemDefinition>
+	^ (self namedWeaponOfType: #marksmanRifle)
+		label: 'Ekim''s Long Stick';
+		comment: 'A Model 700 variant tuned for distant targets.';
+		addFixed: #weaponDamage magnitude: 441569.5;
+		addFixed: #rateOfFire magnitude: 55;
+		addFixed: #magazineCapacity magnitude: 7;
+		addFixed: #reloadTime magnitude: 7.05;
+		addFixed: #optimalRange magnitude: 50;
+		addTalent: #perfectRanger;
+		yourself
+]
+
+{ #category : 'weapons' }
+CGTGNamedMarksmanRifles >> handbasket [
+	<itemDefinition>
+	^ (self namedWeaponOfType: #marksmanRifle)
+		label: 'Handbasket';
+		comment: 'An SVD variant that trades rate of fire for higher base damage.';
+		addFixed: #weaponDamage magnitude: 386988.5;
+		addFixed: #rateOfFire magnitude: 60;
+		addFixed: #magazineCapacity magnitude: 10;
+		addFixed: #reloadTime magnitude: 3.15;
+		addFixed: #optimalRange magnitude: 50;
+		withoutTalents;
+		yourself
+]
+
+{ #category : 'weapons' }
+CGTGNamedMarksmanRifles >> instigator [
+	<itemDefinition>
+	^ (self namedWeaponOfType: #marksmanRifle)
+		label: 'Instigator';
+		comment: 'An M44 variant that rewards destroying weakpoints.';
+		addFixed: #weaponDamage magnitude: 417692;
+		addFixed: #rateOfFire magnitude: 55;
+		addFixed: #magazineCapacity magnitude: 5;
+		addFixed: #reloadTime magnitude: 4.29;
+		addFixed: #optimalRange magnitude: 50;
+		addTalent: #perfectSoftSpot;
+		yourself
+]
+
+{ #category : 'weapons' }
+CGTGNamedMarksmanRifles >> ohCarol [
+	<itemDefinition>
+	^ (self namedWeaponOfType: #marksmanRifle)
+		label: 'Oh Carol';
+		comment: 'An M44 variant with a fixed headshot damage bonus and a festive effect at night.';
+		addFixed: #weaponDamage magnitude: 433563.5;
+		addFixed: #rateOfFire magnitude: 55;
+		addFixed: #magazineCapacity magnitude: 5;
+		addFixed: #reloadTime magnitude: 4.77;
+		addFixed: #optimalRange magnitude: 50;
+		replaceMajorSlotFor: #headshotDamage withPreset: 1.37;
+		withoutTalents;
+		addGameplayRule: #ohCarolTwinklingLights;
+		yourself
+]
+
+{ #category : 'gameplay rules' }
+CGTGNamedMarksmanRifles >> ohCarolTwinklingLights [
+	<gameplayRuleDefinition>
+	^ CGTGOhCarolRule new
+]
+
+{ #category : 'weapons' }
+CGTGNamedMarksmanRifles >> pinprick [
+	<itemDefinition>
+	^ (self namedWeaponOfType: #marksmanRifle)
+		label: 'Pinprick';
+		comment: 'An SRS variant that rewards opening shots fired through a high-magnification scope.';
+		addFixed: #weaponDamage magnitude: 409357;
+		addFixed: #rateOfFire magnitude: 60;
+		addFixed: #magazineCapacity magnitude: 7;
+		addFixed: #reloadTime magnitude: 4.29;
+		addFixed: #optimalRange magnitude: 60;
+		addSocket: 'Optic' interface: #highMagnificationOpticMount;
+		addTalent: #perfectFirstBlood;
+		yourself
+]
+
+{ #category : 'weapons' }
+CGTGNamedMarksmanRifles >> relic [
+	<itemDefinition>
+	^ (self namedWeaponOfType: #marksmanRifle)
+		label: 'Relic';
+		comment: 'A G28 variant that rewards headshot defeats.';
+		addFixed: #weaponDamage magnitude: 206425;
+		addFixed: #rateOfFire magnitude: 180;
+		addFixed: #magazineCapacity magnitude: 20;
+		addFixed: #reloadTime magnitude: 3.6;
+		addFixed: #optimalRange magnitude: 50;
+		addTalent: #perfectlyDetermined;
+		yourself
+]
+
+{ #category : 'weapons' }
+CGTGNamedMarksmanRifles >> scalpel [
+	<itemDefinition>
+	^ (self namedWeaponOfType: #marksmanRifle)
+		label: 'Scalpel';
+		comment: 'A .308 rifle that builds Gadget Tier with weapon defeats.';
+		addFixed: #weaponDamage magnitude: 403809.5;
+		addFixed: #rateOfFire magnitude: 90;
+		addFixed: #magazineCapacity magnitude: 7;
+		addFixed: #reloadTime magnitude: 3.04;
+		addFixed: #optimalRange magnitude: 50;
+		addTalent: #scalpelFuturePerfection;
+		yourself
+]
+
+{ #category : 'weapons' }
+CGTGNamedMarksmanRifles >> theDarkness [
+	<itemDefinition>
+	^ (self namedWeaponOfType: #marksmanRifle)
+		label: 'The Darkness';
+		comment: 'A Mk20 variant tuned for engagements with blinded targets.';
+		addFixed: #weaponDamage magnitude: 145850;
+		addFixed: #rateOfFire magnitude: 275;
+		addFixed: #magazineCapacity magnitude: 20;
+		addFixed: #reloadTime magnitude: 4.99;
+		addFixed: #optimalRange magnitude: 55;
+		addSocket: 'Underbarrel' interface: #longUnderbarrelRail;
+		addTalent: #perfectEyeless;
+		yourself
+]
+
+{ #category : 'weapons' }
+CGTGNamedMarksmanRifles >> theWhiteDeath [
+	<itemDefinition>
+	^ (self namedWeaponOfType: #marksmanRifle)
+		label: 'The White Death';
+		comment: 'An M44 variant with a fixed headshot damage bonus.';
+		addFixed: #weaponDamage magnitude: 433563.5;
+		addFixed: #rateOfFire magnitude: 55;
+		addFixed: #magazineCapacity magnitude: 5;
+		addFixed: #reloadTime magnitude: 4.29;
+		addFixed: #optimalRange magnitude: 50;
+		replaceMajorSlotFor: #headshotDamage withPreset: 1.37;
+		addTalentPool: #curatedMarksmanRifleTalents;
+		yourself
+]

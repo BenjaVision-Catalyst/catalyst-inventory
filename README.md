@@ -325,6 +325,10 @@ For Cooler, confirm `#weaponAllyHit` with Cooler as the source and the
 ally as the target. Pass the resulting grant to the ally's Hazard
 Protection calculation. The grant answers `stacksAt:` on the confirmed
 timeline.
+For a confirmed scoped shot, supply the actual `#scopeMagnification`.
+Pinprick's compatible optics expose their magnification on the fitting.
+Oh Carol emits `#playWeaponCue` with `#ohCarolTwinklingLights` when a
+confirmed shot includes `#atNight -> true`.
 
 `validationErrors` lists catalog issues, and `validate` raises with the
 complete list. ThatGame revalidates at publication before sealing the

@@ -1251,3 +1251,46 @@ without resetting that timer. One stack decays per tick. Gear tracks
 stacks per carried Cooler and recipient, and the recipient receives
 one 50% Hazard Protection bonus while any qualifying window is active.
 The workbook describes the water stream as presentation.
+
+## Named Marksman Rifles
+
+`CGTGNamedMarksmanRifles` authors all 12 named Marksman Rifle detail rows
+and Adrestia, which has a statistics row only. The definitions use
+High-End and share the Marksman Rifle attribute layout.
+
+| Definition | Weapons Named + Exotics | Weapons | Fixed talent or stat |
+| --- | --- | --- | --- |
+| The White Death | C76 | C269 | Preset 137% Headshot Damage and curated marksman talent pool |
+| Oh Carol | C77 | C268 | Preset 137% Headshot Damage and nighttime firing cue |
+| Ekim's Long Stick | C78 | C250 | Perfect Ranger |
+| The Darkness | C79 | C240 | Perfect Eyeless |
+| Designated Hitter | C80 | C273 | Perfect Reformation |
+| Pinprick | C81 | C260 | Perfect First Blood |
+| Commando | C82 | C254 | Perfectly Naked |
+| Handbasket | C83 | C255 | 386,988.5 base damage and 60 RPM |
+| Relic | C84 | C242 | Perfectly Determined |
+| Scalpel | C85 | C275 | Future Perfection (Scalpel), three stacks |
+| Instigator | C86 | C267 | Perfect Soft Spot |
+| Brutus | C87 | C249 | Perfectly Behind You, 25% |
+| Adrestia |  | C272 | Statistics-only definition with an empty talent layout |
+
+The White Death and Oh Carol replace the ordinary Headshot Damage
+major slot with a preset. The White Death draws from its retained
+Ranger, Preservation and In Sync pool. Oh Carol keeps the retained
+empty talent layout. Its E77 nighttime note becomes a presentation cue
+on a shot confirmed at night. The host supplies the nighttime fact
+and the visual asset.
+
+The Darkness and Brutus combine the named row's underbarrel notation
+with corroborated chassis compatibility. Relic and Scalpel retain
+unresolved underbarrel markers. Pinprick's talent specifies a scope
+of at least 8× in E81, but Weapons N260 does not identify its optic rail.
+The catalog infers a high-magnification optic mount and admits the
+two explicitly rated scopes, CQBSS 8× and VX1 12× from Weapon Mods
+B5:F6. Their existing stat modifiers remain intact. The new
+magnification value travels with the fitting, and the server confirms
+actual scoped magnification when the weapon fires.
+
+Handbasket uses its listed statistics, which already account for
+the damage increase and rate-of-fire reduction from its SVD profile.
+Adrestia has no retained talent or independently identified mount.

@@ -31,6 +31,16 @@ CGTGWeaponModTypes >> anyRailOptic [
 ]
 
 { #category : 'modification types' }
+CGTGWeaponModTypes >> highMagnificationOpticMod [
+	<itemTypeDefinition>
+	^ CGItemTypeSpec new
+		typeClass: CGModificationType;
+		label: 'High-Magnification Optic Modification';
+		addSocketInterface: #highMagnificationOpticMount;
+		yourself
+]
+
+{ #category : 'modification types' }
 CGTGWeaponModTypes >> integratedMagazineMod [
 	<itemTypeDefinition>
 	^ CGItemTypeSpec new

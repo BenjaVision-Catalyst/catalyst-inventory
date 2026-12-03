@@ -34,8 +34,9 @@ CGTGOpticsMods >> c79Scope34x [
 CGTGOpticsMods >> cqbssScope8x [
 	<modDefinition>
 	^ self weaponMod
-		type: #unresolvedWeaponMod;
+		type: #highMagnificationOpticMod;
 		label: 'CQBSS Scope (8x)';
+		addFixed: #scopeMagnification magnitude: 8;
 		addFixed: #headshotDamage magnitude: 0.3;
 		addGameplayRule: #attachmentHeadshotDamageRule;
 		yourself
@@ -184,8 +185,9 @@ CGTGOpticsMods >> t2MicroRedDotSight [
 CGTGOpticsMods >> vx1Scope12x [
 	<modDefinition>
 	^ self weaponMod
-		type: #unresolvedWeaponMod;
+		type: #highMagnificationOpticMod;
 		label: 'VX1 Scope  (12x)';
+		addFixed: #scopeMagnification magnitude: 12;
 		addFixed: #headshotDamage magnitude: 0.35;
 		addGameplayRule: #attachmentHeadshotDamageRule;
 		addFixed: #reloadSpeed magnitude: -0.1;

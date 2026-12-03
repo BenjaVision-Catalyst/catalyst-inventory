@@ -102,6 +102,7 @@ CGWeaponShotEvent >> validateShotFact: aName value: aValue [
 		ifTrue: [ (aValue isInteger and: [ aValue >= 0 ])
 				ifFalse: [ self error: 'A pellet count must be a nonnegative integer' ].
 			^ self ].
-	(aName == #targetIsEnemy and: [ #(true false) includes: aValue ])
+	((#(targetIsEnemy atNight) includes: aName)
+		and: [ #(true false) includes: aValue ])
 		ifFalse: [ self error: 'Invalid confirmed shot fact' ]
 ]

@@ -242,6 +242,15 @@ CGTGAttributes >> reloadTime [
 ]
 
 { #category : 'attributes' }
+CGTGAttributes >> scopeMagnification [
+	<attributeDefinition>
+	^ CGAttribute new
+		label: 'Scope Magnification';
+		unit: #multiplier;
+		yourself
+]
+
+{ #category : 'attributes' }
 CGTGAttributes >> stability [
 	<attributeDefinition>
 	^ CGAttribute new

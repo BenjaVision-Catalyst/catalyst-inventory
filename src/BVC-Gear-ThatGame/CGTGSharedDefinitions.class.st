@@ -165,6 +165,14 @@ CGTGSharedDefinitions >> hazardProtectionStat [
 					maximum: 1}
 ]
 
+{ #category : 'socket interfaces' }
+CGTGSharedDefinitions >> highMagnificationOpticMount [
+	<socketInterfaceDefinition>
+	^ CGSocketInterface new
+		label: 'High-Magnification Optic Mount';
+		yourself
+]
+
 { #category : 'item types' }
 CGTGSharedDefinitions >> hive [
 	<itemTypeDefinition>
