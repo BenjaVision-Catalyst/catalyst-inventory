@@ -1075,3 +1075,46 @@ provides the pre-hit pools. Missing pools give the unmodified damage.
 The comparison and focused tests cover the named roster, its fixed
 stats and talent assignments, shared attribute slots, confirmed and
 inferred mounts, and the two derived-stat corrections.
+
+## Named Light Machine Guns
+
+`CGTGNamedLightMachineGuns` authors all 15 named Light Machine Guns as
+High-End definitions with the shared Light Machine Gun roll slots.
+
+| Definition | Weapons Named + Exotics | Weapons | Fixed talent or presentation |
+| --- | --- | --- | --- |
+| Dare | C23 | C71 | Perfect Flatline |
+| Tabula Rasa | C24 | C69 | Perfectly Steady Handed |
+| Black Friday | C25 | C77 | Perfectly Unhinged |
+| Good Times | C26 | C87 | Perfect Fast Hands |
+| The Headline-grabber | C27 | C86 | Perfectly Strained |
+| The Stinger | C28 | C78 | Swift |
+| Gear Shift | C29 | C79 | Perfectly Measured |
+| Sleipner | C30 | C93 | Perfect Frenzy |
+| Big Show | C31 | C92 | Perfect Thunder Strike |
+| Bellringer | C32 | C91 | Festive firing cue |
+| Carnage | C33 | C96 | Perfect Sadist |
+| New Reliable | C34 | C103 | Perfectly Optimized |
+| Cricket | C35 | C72 | Perfect Precision Strike |
+| Rusty | C36 | C102 | Perfect Pressure Point |
+| Quiet Roar | C37 | C64 | Perfect Overwhelm |
+
+Dare and Cricket use the HK GR9's locked optic for 5% Critical Hit
+Chance. Quiet Roar uses the Stoner's locked muzzle for 30% Stability.
+Weapons P63:P64 and P70:P72 establish these carry-forward fittings. Five
+named variants combine a long-rail marker with a matching base chassis
+that already has corroborated compatibility. Carnage's marker remains
+unresolved because the IWI NEGEV has no corroborated replaceable
+interface. The QDC limitation remains in the source evidence.
+
+Swift uses the retained cover-to-cover trigger and grants 20% Weapon
+Damage for 20 seconds. A second move within the window preserves the
+original expiry. Big Show's short E31 description names the 35% shock
+amplifier. The retained importer also applies shock on the next hit
+after three defeats, using Weapon Talents D21. It shares the full
+Perfect Thunder Strike rule.
+
+Bellringer keeps the 66% innate Headshot Damage recorded in Weapons
+O91 and the source's empty talent pool. Its item rule records a
+presentation cue on each confirmed Bellringer shot. Playback depends on
+the host's audio mapping.

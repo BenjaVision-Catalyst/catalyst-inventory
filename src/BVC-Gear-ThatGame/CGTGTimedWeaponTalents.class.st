@@ -360,3 +360,32 @@ CGTGTimedWeaponTalents >> softSpotRuleWithBonus: aBonus [
 				durationSeconds: 15;
 				yourself ]
 ]
+
+{ #category : 'talents' }
+CGTGTimedWeaponTalents >> swift [
+	<talentDefinition>
+	^ CGTalentSpec new
+		label: 'Swift';
+		comment: 'Completing a cover-to-cover move with this weapon grants 20% Weapon Damage for 20 seconds.';
+		scope: 'Equipped weapon';
+		addGameplayRule: #swiftRule;
+		yourself
+]
+
+{ #category : 'gameplay rules' }
+CGTGTimedWeaponTalents >> swiftRule [
+	<gameplayRuleSpec>
+	^ CGGameplayRuleSpec
+		references: #(weaponDamage weaponDamageGroup)
+		build: [ :weaponDamage :group | 
+			(CGTGTimedWeaponTalentRule
+				contributions: {CGStatContribution
+							groupBonus: 0.20
+							to: weaponDamage
+							group: group
+							scope: CGStatScope equippedItem})
+				triggerEvent: #coverToCoverCompleted;
+				conditions: #();
+				durationSeconds: 20;
+				yourself ]
+]

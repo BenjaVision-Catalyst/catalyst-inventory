@@ -312,6 +312,10 @@ time for both critical-hit stats.
 For Blossom Harvest, supply the target's combined current and maximum
 armour and health immediately before resolving damage through
 `CGWeaponStatContext>>targetArmourAndHealthRemaining:maximum:`.
+Confirm completed cover-to-cover moves with `#coverToCoverCompleted`
+and use the active weapon as the event source for Swift. Bellringer
+returns a `#playWeaponCue` effect with `#bellringerHolidayMusic` when
+it fires. The host maps the cue to its audio asset.
 
 `validationErrors` lists catalog issues, and `validate` raises with the
 complete list. ThatGame revalidates at publication before sealing the
