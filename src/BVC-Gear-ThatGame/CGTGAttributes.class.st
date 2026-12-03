@@ -98,6 +98,15 @@ CGTGAttributes >> gadgetHaste [
 ]
 
 { #category : 'attributes' }
+CGTGAttributes >> gadgetRepair [
+	<attributeDefinition>
+	^ CGAttribute new
+		label: 'Gadget Repair';
+		unit: #points;
+		yourself
+]
+
+{ #category : 'attributes' }
 CGTGAttributes >> headshotDamage [
 	<attributeDefinition>
 	^ CGAttribute new

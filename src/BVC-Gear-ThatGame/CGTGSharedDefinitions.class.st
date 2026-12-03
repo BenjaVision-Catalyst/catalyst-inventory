@@ -86,6 +86,32 @@ CGTGSharedDefinitions >> firewall [
 		yourself
 ]
 
+{ #category : 'stat calculation' }
+CGTGSharedDefinitions >> gadgetBonusGroup [
+	<calculationGroupDefinition>
+	^ CGCalculationGroup new
+		label: 'Gadget Bonus';
+		yourself
+]
+
+{ #category : 'stat calculation' }
+CGTGSharedDefinitions >> gadgetDamageStat [
+	<statRuleDefinition>
+	^ CGStatRuleSpec
+		attribute: #gadgetDamage
+		groups: #(gadgetBonusGroup)
+		caps: #()
+]
+
+{ #category : 'stat calculation' }
+CGTGSharedDefinitions >> gadgetRepairStat [
+	<statRuleDefinition>
+	^ CGStatRuleSpec
+		attribute: #gadgetRepair
+		groups: #(gadgetBonusGroup)
+		caps: #()
+]
+
 { #category : 'item types' }
 CGTGSharedDefinitions >> gloves [
 	<itemTypeDefinition>

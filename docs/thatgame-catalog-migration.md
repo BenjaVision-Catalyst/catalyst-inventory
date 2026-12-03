@@ -566,3 +566,25 @@ Pool membership was compared against the migrated subset for all 174
 base weapons. GT tests check the thresholds and damage for all variants,
 application on the next hit, separate state per carried copy and
 encounter, and the cause of the host's confirmation.
+
+## Headshot talents that affect gadgets
+
+| Talent | Evidence and implemented behavior |
+| --- | --- |
+| Spike and Perfect Spike | Weapon Talents D15 gives 20% Gadget Damage for 15 seconds. Weapons Named + Exotics E70 (Surge) gives 25% for the same duration. Another confirmed headshot refreshes the timer, following the legacy encounter rule. |
+| Reformation and Perfect Reformation | Weapon Talents D17 and Weapons Named + Exotics E80 (Designated Hitter) give 60% and 80% Gadget Repair for 15 seconds. An additional headshot while active retains the original expiry, following the legacy encounter rule. |
+
+Only confirmed headshots from the carried weapon with the talent start
+its timer. The timer is per carried weapon and encounter. At the exact
+expiry, the bonus ends and a qualifying hit can start another window.
+The scope covers the wearer's equipped gadgets. Gadget Damage and Gadget
+Repair each use an additive Gadget Bonus group on the supplied base
+value. The workbook gives the percentages but leaves their composition
+with other effects unspecified.
+
+Spike and Reformation join the seven shared base-weapon family pools.
+The 21 curated base weapons keep their narrower pools. The Perfect
+variants are separate definitions for explicit assignment. GT tests
+check the two timer policies, source attribution, equipped gadget
+scope, both Perfect magnitudes and the eligible pools for all 174 base
+weapons.

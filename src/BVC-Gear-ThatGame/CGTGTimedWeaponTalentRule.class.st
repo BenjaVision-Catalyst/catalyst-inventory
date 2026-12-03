@@ -1,5 +1,5 @@
 "
-Applies weapon-local contributions during a confirmed activation window.
+Tracks a confirmed activation window for the carried weapon that triggers the talent.
 "
 Class {
 	#name : 'CGTGTimedWeaponTalentRule',
@@ -7,11 +7,17 @@ Class {
 	#instVars : [
 		'triggerKind',
 		'conditions',
-		'durationSeconds'
+		'durationSeconds',
+		'refreshesOnTrigger'
 	],
 	#category : 'BVC-Gear-ThatGame',
 	#package : 'BVC-Gear-ThatGame'
 }
+
+{ #category : 'testing' }
+CGTGTimedWeaponTalentRule >> acceptsStatContext: aContext in: aBuild origin: aWeapon [
+	^ aContext sourceItem == aWeapon
+]
 
 { #category : 'configuring' }
 CGTGTimedWeaponTalentRule >> conditions: someConditions [
@@ -37,15 +43,27 @@ CGTGTimedWeaponTalentRule >> matchesTrigger: anEvent origin: anOrigin [
 { #category : 'encounter state' }
 CGTGTimedWeaponTalentRule >> nextStateAfter: anEvent state: previousState origin: anOrigin [
 	(self matchesTrigger: anEvent origin: anOrigin) ifFalse: [ ^ previousState ].
-	(previousState notNil and: [ anEvent time < previousState ])
+	(refreshesOnTrigger ~~ true
+		and: [ previousState notNil and: [ anEvent time < previousState ] ])
 		ifTrue: [ ^ previousState ].
 	^ anEvent time + durationSeconds
+]
+
+{ #category : 'configuring' }
+CGTGTimedWeaponTalentRule >> refreshesOnTrigger: aBoolean [
+	self requireCatalogDraft.
+	(aBoolean == true or: [ aBoolean == false ])
+		ifFalse: [ self error: 'Expected a Boolean refresh setting' ].
+	refreshesOnTrigger := aBoolean
 ]
 
 { #category : 'stats' }
 CGTGTimedWeaponTalentRule >> statContributionsFor: aContext in: aBuild origin: anOrigin [
 	| expiry |
-	aContext sourceItem == anOrigin ifFalse: [ ^ #() ].
+	(self
+		acceptsStatContext: aContext
+		in: aBuild
+		origin: anOrigin) ifFalse: [ ^ #() ].
 	expiry := aBuild ruleStateFor: self origin: anOrigin.
 	(expiry notNil and: [ aBuild confirmedServerTime < expiry ]) ifFalse: [ ^ #() ].
 	^ self contributions

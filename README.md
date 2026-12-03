@@ -230,6 +230,9 @@ previous suppression fact on `CGWeaponSuppressionEvent`.
 Status talents use `CGWeaponStatContext>>targetStatuses:` for damage
 calculations and the defeat fact on `CGWeaponHitEvent` to arm a status.
 The next confirmed hit issues an `applyStatus` effect for the host.
+Spike and Reformation use the headshot fact on `CGWeaponHitEvent` to
+start a window. Query Gadget Damage or Gadget Repair with the carried
+gadget as the `CGStatContext` source item.
 
 `validationErrors` lists catalog issues, and `validate` raises with the
 complete list. ThatGame revalidates at publication before sealing the
