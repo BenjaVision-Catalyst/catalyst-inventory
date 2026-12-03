@@ -9,7 +9,9 @@ Class {
 		'type',
 		'sockets',
 		'gameplayRules',
-		'requiredSpecialization'
+		'requiredSpecialization',
+		'allowedTiers',
+		'explicitTalentSlots'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
@@ -38,6 +40,16 @@ CGItemSpec >> addSocket: aLabel interface: anInterfaceName [
 				fixedMod: nil)
 ]
 
+{ #category : 'tiers' }
+CGItemSpec >> allowedTiers [
+	^ allowedTiers ifNotNil: #copy
+]
+
+{ #category : 'tiers' }
+CGItemSpec >> allowedTiers: someTiers [
+	allowedTiers := someTiers asArray copy
+]
+
 { #category : 'accessing' }
 CGItemSpec >> gameplayRules [
 	^ gameplayRules copy
@@ -58,6 +70,11 @@ CGItemSpec >> itemClass [
 { #category : 'accessing' }
 CGItemSpec >> itemClass: aValue [
 	itemClass := aValue
+]
+
+{ #category : 'talents' }
+CGItemSpec >> overridesTypeTalentSlots [
+	^ explicitTalentSlots == true or: [ talentSlots notEmpty ]
 ]
 
 { #category : 'accessing' }
@@ -83,4 +100,10 @@ CGItemSpec >> type [
 { #category : 'accessing' }
 CGItemSpec >> type: aValue [
 	type := aValue
+]
+
+{ #category : 'talents' }
+CGItemSpec >> withoutTalents [
+	talentSlots removeAll.
+	explicitTalentSlots := true
 ]

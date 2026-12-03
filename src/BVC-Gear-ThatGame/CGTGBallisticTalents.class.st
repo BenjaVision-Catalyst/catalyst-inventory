@@ -32,6 +32,29 @@ CGTGBallisticTalents >> behindYouRule [
 ]
 
 { #category : 'talents' }
+CGTGBallisticTalents >> blossomHarvest [
+	<talentDefinition>
+	^ CGTalentSpec new
+		label: 'Blossom Harvest';
+		comment: 'Amplifies Weapon Damage by 3.3% for each full 10% of the target’s combined armour and health remaining.';
+		scope: 'Equipped weapon';
+		addGameplayRule: #blossomHarvestRule;
+		yourself
+]
+
+{ #category : 'gameplay rules' }
+CGTGBallisticTalents >> blossomHarvestRule [
+	<gameplayRuleSpec>
+	^ CGGameplayRuleSpec
+		references: #(weaponDamage)
+		build: [ :damage | 
+			CGTGBlossomHarvestRule new
+				attribute: damage;
+				magnitude: 0.033;
+				yourself ]
+]
+
+{ #category : 'talents' }
 CGTGBallisticTalents >> luckyShot [
 	<talentDefinition>
 	^ CGTalentSpec new
@@ -132,6 +155,24 @@ CGTGBallisticTalents >> perfectOptimistRule [
 ]
 
 { #category : 'talents' }
+CGTGBallisticTalents >> perfectPressurePoint [
+	<talentDefinition>
+	^ CGTalentSpec new
+		label: 'Perfect Pressure Point';
+		comment: 'Amplifies Weapon Damage by 20% against enemies affected by a status effect.';
+		scope: 'Equipped weapon';
+		addGameplayRule: #perfectPressurePointRule;
+		relatedTo: #pressurePoint;
+		yourself
+]
+
+{ #category : 'gameplay rules' }
+CGTGBallisticTalents >> perfectPressurePointRule [
+	<gameplayRuleSpec>
+	^ self pressurePointRuleWithBonus: 0.20
+]
+
+{ #category : 'talents' }
 CGTGBallisticTalents >> perfectRanger [
 	<talentDefinition>
 	^ CGTalentSpec new
@@ -194,12 +235,17 @@ CGTGBallisticTalents >> pressurePoint [
 { #category : 'gameplay rules' }
 CGTGBallisticTalents >> pressurePointRule [
 	<gameplayRuleSpec>
+	^ self pressurePointRuleWithBonus: 0.15
+]
+
+{ #category : 'gameplay rules' }
+CGTGBallisticTalents >> pressurePointRuleWithBonus: aBonus [
 	^ CGGameplayRuleSpec
 		references: #(weaponDamage)
 		build: [ :damage | 
 			CGTGPressurePointRule new
 				attribute: damage;
-				magnitude: 0.15;
+				magnitude: aBonus;
 				yourself ]
 ]
 

@@ -1020,3 +1020,58 @@ query applies it once.
 The standard talents each join 152 base weapons across all seven
 families. The named variants are available for explicit assignment.
 Base-weapon talent pool coverage is 49 of 49 distinct retained talents.
+
+## Named Assault Rifles
+
+`CGTGNamedAssaultRifles` authors all 21 named Assault Rifle detail rows.
+Each is a High-End definition with the shared Assault Rifle attribute
+slots and canonical fixed talent where specified. First Sight and
+Lexington explicitly declare no talent, following the retained empty
+pools. Their named upgrades are fixed stats. Acquisition references below
+identify source rows for the loot migration.
+
+| Definition | Weapons Named + Exotics | Weapons | Fixed talent or stat |
+| --- | --- | --- | --- |
+| Caretaker | C2 | C33 | Perfect Killer |
+| The Archivist | C3 | C3, ACR-E chassis | Perfect Ranger |
+| First Sight | C4 | C8 | 85% innate headshot damage, 2.8-second reload |
+| Manic | C5 | C9 | Perfectly Overflowing |
+| The Drill | C6 | C14 | Perfect Precision Strike |
+| Invisible Hand | C7 | C11, with C10 base RPM | Perfect Allegro |
+| Shield Splinterer | C8 | C17 | Perfect Optimist |
+| Goalie | C9 | C23 | Perfect Pressure Point |
+| Huntsman | C10 | C27 | Perfect Frenzy |
+| Born Great | C11 | C34 | Perfect Stabilize |
+| Burn Out | C12 | C28 | Perfect On Empty |
+| Savage Wolverine | C13 | C36 | Perfectly Close & Personal |
+| Pyromaniac | C14 | C39 | Perfectly Ignited |
+| Glory Daze | C15 | C50, with C49 base optimal range | Perfectly Near Sighted |
+| Mechanical Animal | C16 | C57 | Future Perfection, four stacks |
+| Test Subject | C17 | C53 | Perfectly In Sync |
+| First Bloom | C18 | C54 | Blossom Harvest |
+| Lud | C19 | C46 | Perfect Streamline |
+| Kingbreaker | C20 | C59 | Perfect Flatline |
+| Lexington | C21 | C40 | 48,699.5 base Weapon Damage, already including the 1,782 increase |
+| The Railsplitter | C22 | C61 | Perfectly Accurate |
+
+The Archivist lacks a separate statistics row. Its detail row explicitly
+names the ACR-E, so the catalog uses that chassis's fixed stats and
+underbarrel interface. Nine other named items combine the named row's
+long-rail notation with confirmed compatibility for the matching base
+chassis. Kingbreaker uses the separately corroborated long-rail evidence
+in the workbook behavior audit. All 11 use the shared interface.
+
+Invisible Hand's reported 782 RPM includes Perfect Allegro's 15%
+increase. The catalog starts from 680 RPM. Glory Daze's reported 17 m
+rounds the 16.9 m produced by Perfectly Near Sighted on the underlying
+26 m. First Sight uses the retained 2.8-second value even though the
+named description also mentions a 50% Reload Speed penalty. There is no
+separate penalty on top of the recorded reload time.
+
+Perfect Pressure Point uses the standard talent's status trigger and
+the documented 20% amplifier. Blossom Harvest applies 3.3% per full
+10% of combined armour and health remaining as one amplifier. The host
+provides the pre-hit pools. Missing pools give the unmodified damage.
+The comparison and focused tests cover the named roster, its fixed
+stats and talent assignments, shared attribute slots, confirmed and
+inferred mounts, and the two derived-stat corrections.

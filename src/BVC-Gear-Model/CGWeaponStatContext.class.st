@@ -11,7 +11,8 @@ Class {
 		'targetingWearer',
 		'statusAffected',
 		'targetStatuses',
-		'headshot'
+		'headshot',
+		'targetArmourAndHealthFraction'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
@@ -71,6 +72,21 @@ CGWeaponStatContext >> statusAffected: answer [
 	(#(nil true false) includes: answer)
 		ifFalse: [ self error: 'A target fact must be true, false or unknown' ].
 	statusAffected := answer
+]
+
+{ #category : 'target facts' }
+CGWeaponStatContext >> targetArmourAndHealthFraction [
+	^ targetArmourAndHealthFraction
+]
+
+{ #category : 'target facts' }
+CGWeaponStatContext >> targetArmourAndHealthRemaining: remaining maximum: total [
+	CGAttributeValue validateMagnitude: remaining.
+	CGAttributeValue validateMagnitude: total.
+	(total > 0 and: [ remaining between: 0 and: total ])
+		ifFalse: [ self
+				error: 'Expected remaining armour and health within the positive target maximum' ].
+	targetArmourAndHealthFraction := remaining / total
 ]
 
 { #category : 'testing' }

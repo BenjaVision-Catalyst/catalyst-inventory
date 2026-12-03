@@ -309,6 +309,9 @@ the triggering defeat. For Vindictive, report `#targetStatusAffected`,
 `#allyDistances`. Pass the resulting grants to the recipient build's
 `calculateStat:base:context:applyingTimedEffects:` at its confirmed server
 time for both critical-hit stats.
+For Blossom Harvest, supply the target's combined current and maximum
+armour and health immediately before resolving damage through
+`CGWeaponStatContext>>targetArmourAndHealthRemaining:maximum:`.
 
 `validationErrors` lists catalog issues, and `validate` raises with the
 complete list. ThatGame revalidates at publication before sealing the

@@ -18,6 +18,7 @@ ThatGameCatalog class >> definitionSources [
 	^ {CGTGAttributes new.
 		CGTGSharedDefinitions new.
 		CGTGAssaultRifles new.
+		CGTGNamedAssaultRifles new.
 		CGTGLightMachineGuns new.
 		CGTGSubmachineGuns new.
 		CGTGShotguns new.

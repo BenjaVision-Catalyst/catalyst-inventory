@@ -88,8 +88,10 @@ CGCatalogBuilder >> buildItem: aSpec [
 				gameplayRules: (typeRules at: type) , (self resolveAll: aSpec gameplayRules).
 			aSpec sockets
 				ifNotEmpty: [ :socketSpecs | item sockets: (socketSpecs collect: [ :spec | self buildSocket: spec ]) ].
-			aSpec talentSlots
-				ifNotEmpty: [ :slots | item talentSlots: (slots collect: [ :slot | self buildTalentSlot: slot ]) ].
+			aSpec overridesTypeTalentSlots
+				ifTrue: [ item
+						talentSlots: (aSpec talentSlots collect: [ :slot | self buildTalentSlot: slot ]) ].
+			aSpec allowedTiers ifNotNil: [ :tiers | item allowedTiers: tiers ].
 			aSpec requiredSpecialization
 				ifNotNil: [ :name | item requiredSpecialization: (self resolve: name) ].
 			aSpec configureDefinition: item ]
