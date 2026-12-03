@@ -27,6 +27,15 @@ CGEquipmentSpec >> addMajor: anAttributeName maximum: aMaximum [
 ]
 
 { #category : 'attributes' }
+CGEquipmentSpec >> addMajor: anAttributeName minimum: aMinimum maximum: aMaximum [
+	majorSlots
+		add: (CGAttributeSlotSpec
+				attribute: anAttributeName
+				minimum: aMinimum
+				maximum: aMaximum)
+]
+
+{ #category : 'attributes' }
 CGEquipmentSpec >> addMinor: anAttributeName maximum: aMaximum [
 	minorSlots
 		add: (CGAttributeSlotSpec attribute: anAttributeName maximum: aMaximum)

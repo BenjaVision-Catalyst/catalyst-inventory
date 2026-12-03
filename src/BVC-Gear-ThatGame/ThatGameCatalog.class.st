@@ -17,6 +17,11 @@ ThatGameCatalog class >> buildCatalog [
 ThatGameCatalog class >> definitionSources [
 	^ {CGTGAttributes new.
 		CGTGSharedDefinitions new.
+		CGTGGearStats new.
+		CGTGBrandGear new.
+		CGTGArmourBrands new.
+		CGTGGadgetBrands new.
+		CGTGWeaponBrands new.
 		CGTGAssaultRifles new.
 		CGTGNamedAssaultRifles new.
 		CGTGExoticAssaultRifles new.

@@ -6,7 +6,8 @@ Class {
 	#superclass : 'CFObject',
 	#instVars : [
 		'attribute',
-		'maximum'
+		'maximum',
+		'minimum'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
@@ -15,6 +16,14 @@ Class {
 { #category : 'instance creation' }
 CGAttributeRollRule class >> attribute: anAttribute maximum: aMaximum [
 	^ self new initializeAttribute: anAttribute maximum: aMaximum
+]
+
+{ #category : 'instance creation' }
+CGAttributeRollRule class >> attribute: anAttribute minimum: aMinimum maximum: aMaximum [
+	^ self new
+		initializeAttribute: anAttribute
+		minimum: aMinimum
+		maximum: aMaximum
 ]
 
 { #category : 'accessing' }
@@ -37,9 +46,12 @@ CGAttributeRollRule >> attributeDescription [
 { #category : 'rolling' }
 CGAttributeRollRule >> boundsFor: aRequest [
 	| lower upper |
-	lower := (aRequest ifNotNil: #minimum) ifNil: [ 0 min: maximum ].
+	lower := (aRequest ifNotNil: #minimum)
+			ifNil: [ minimum ifNil: [ 0 min: maximum ] ].
 	upper := (aRequest ifNotNil: #maximum) ifNil: [ maximum ].
-	(upper > maximum or: [ lower > upper ]) ifTrue: [ ^ nil ].
+	(upper > maximum
+		or: [ lower > upper or: [ minimum notNil and: [ lower < minimum ] ] ])
+		ifTrue: [ ^ nil ].
 	^ {lower.
 		upper}
 ]
@@ -51,10 +63,23 @@ CGAttributeRollRule >> catalogDependencies [
 
 { #category : 'initialization' }
 CGAttributeRollRule >> initializeAttribute: anAttribute maximum: aMaximum [
+	^ self
+		initializeAttribute: anAttribute
+		minimum: nil
+		maximum: aMaximum
+]
+
+{ #category : 'initialization' }
+CGAttributeRollRule >> initializeAttribute: anAttribute minimum: aMinimum maximum: aMaximum [
 	(anAttribute isKindOf: CGAttribute)
 		ifFalse: [ self error: 'Expected a Gear attribute' ].
 	CGAttributeValue validateMagnitude: aMaximum.
+	aMinimum
+		ifNotNil: [ CGAttributeValue validateMagnitude: aMinimum.
+			aMinimum > aMaximum
+				ifTrue: [ self error: 'The slot minimum exceeds its maximum' ] ].
 	attribute := anAttribute.
+	minimum := aMinimum.
 	maximum := aMaximum.
 	^ self
 ]
@@ -71,6 +96,22 @@ CGAttributeRollRule >> maximumDescription [
 		accessor: #maximum;
 		label: 'Hard maximum';
 		priority: 20;
+		beReadOnly;
+		yourself
+]
+
+{ #category : 'accessing' }
+CGAttributeRollRule >> minimum [
+	^ minimum
+]
+
+{ #category : 'descriptions' }
+CGAttributeRollRule >> minimumDescription [
+	<magritteDescription>
+	^ MANumberDescription new
+		accessor: #minimum;
+		label: 'Hard minimum';
+		priority: 15;
 		beReadOnly;
 		yourself
 ]

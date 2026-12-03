@@ -1873,3 +1873,35 @@ All six Exotic Pistol detail rows now have definitions, their
 fixed talents and the documented factory fittings. This completes
 the 43 Exotic weapon definitions. The PTS stat gap recorded for
 Underboss remains visible in catalog coverage.
+
+## Brand sets and regular gear
+
+| Catalog coverage | Workbook evidence and interpretation |
+| --- | --- |
+| 37 brands, 111 thresholds and 222 mode values | `Brandsets!C2:M38`. Uses the effective PvE and PvP values in the retained `CIWorkbookFamilyData class>>brandRows`, including the corrections reconciled in the [workbook behavior audit](workbook-behavior-audit.md). |
+| 185 regular pieces | The five slots generated per brand by `CIThatGameLaunchCatalog class>>gearSlots` and `CIWorkbookFamilyData class>>registerRegularPiecesFor:classified:coreSlots:evidence:in:`. The workbook catalog calls the Chest piece “Vest.” Mask, Vest and Backpack each have a replaceable Gear Mod socket. |
+| Core and minor attributes | `Brandsets!D2:D38`, `Attribute Info` and the retained `CIWorkbookAttributeData`. Armour rolls from 16,594 to 170,000 and Weapon Damage Bonus rolls from 1.5% to 15%. Utility contributes one Gadget Tier. Both minor slots share the twelve standard gear choices and their workbook maxima. |
+
+Set effects use the item type of the weapon supplying the stat query for
+class-specific Weapon Damage. Those contributions share the additive Weapon
+Damage group with the gear core. Total Armour multiplies the sum of base
+armour and flat gear armour in its own group. Magazine Size has its own
+group. Rate of Fire and Optimal Range share their existing additive groups
+with other proportional weapon bonuses. Increased Threat scales base Threat.
+These group assignments are migration choices where the workbook describes
+the percentage without specifying its interaction with other bonuses.
+
+A stat query without a combat mode uses PvE for mode-dependent brand
+bonuses. Explicit PvP queries use the recorded PvP values. Gadget
+Efficiency contributes to damage, haste, duration, health, repair and status
+effects in addition to reporting its own value. Percentage Armour
+Regeneration and flat Armour Regeneration are separate inputs. The caller
+supplies base values for proportional stats and consumes regeneration,
+resistance and threat totals when settling gameplay.
+
+The authored core range applies across progression tiers until level and
+tier curves are defined. Each minor slot currently selects independently
+from the shared pool, following the retained slot declarations. The workbook
+catalog has no regular Holster definitions in this batch. Chest and
+Backpack talent pools, compatible gear mods, named and Exotic pieces,
+and Classified sets remain open.

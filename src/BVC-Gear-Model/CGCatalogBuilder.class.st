@@ -10,7 +10,8 @@ Class {
 		'bindings',
 		'typeRules',
 		'talentLinks',
-		'sourceMethod'
+		'sourceMethod',
+		'setPieces'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
@@ -28,6 +29,7 @@ CGCatalogBuilder >> build: aCatalogClass from: someSources [
 	bindings := Dictionary new.
 	typeRules := IdentityDictionary new.
 	talentLinks := OrderedCollection new.
+	setPieces := OrderedCollection new.
 	#(attributeDefinition calculationGroupDefinition socketInterfaceDefinition specializationDefinition)
 		do: [ :pragma | 
 			self
@@ -48,6 +50,8 @@ CGCatalogBuilder >> build: aCatalogClass from: someSources [
 	self read: #poolDefinition buildWith: [ :spec | self buildPool: spec ].
 	self read: #itemTypeDefinition buildWith: [ :spec | self buildItemType: spec ].
 	self read: #modDefinition buildWith: [ :spec | self buildItem: spec ].
+	self read: #itemSetDefinition buildWith: [ :spec | self buildItemSet: spec ].
+	self buildSetPieces.
 	self read: #itemDefinition buildWith: [ :spec | self buildItem: spec ].
 	self read: #itemPoolDefinition buildWith: [ :spec | self buildPool: spec ].
 	^ catalog validate
@@ -70,13 +74,25 @@ CGCatalogBuilder >> buildAttributeSlot: aSpec excluding: someAttributes [
 			collect: [ :entry | (self resolve: entry key) -> entry value ])
 			reject: [ :entry | someAttributes includes: entry key ].
 	^ aSpec pool
-		ifNil: [ CGAttributeSlot attribute: maximums first key maximum: maximums first value ]
+		ifNil: [ CGAttributeSlot
+				attribute: maximums first key
+				minimum: aSpec minimum
+				maximum: maximums first value ]
 		ifNotNil: [ :name | CGAttributeSlot pool: (self resolve: name) maximums: maximums ]
 ]
 
 { #category : 'building' }
 CGCatalogBuilder >> buildItem: aSpec [
-	| type |
+	^ self buildItem: aSpec belongingTo: nil
+]
+
+{ #category : 'building' }
+CGCatalogBuilder >> buildItem: aSpec belongingTo: aSet [
+	| type membership |
+	(aSet notNil and: [ aSpec setMembership notNil ])
+		ifTrue: [ self error: 'A set piece already declares its membership' ].
+	membership := aSet
+			ifNil: [ aSpec setMembership ifNotNil: [ :name | self resolve: name ] ].
 	type := self resolve: aSpec type.
 	^ self
 		define: aSpec itemClass
@@ -84,6 +100,7 @@ CGCatalogBuilder >> buildItem: aSpec [
 		configure: [ :item | 
 			item
 				type: type;
+				setMembership: membership;
 				attributeLayout: (self itemLayoutFor: aSpec inheriting: type attributeLayout);
 				gameplayRules: (typeRules at: type) , (self resolveAll: aSpec gameplayRules).
 			aSpec sockets
@@ -95,6 +112,24 @@ CGCatalogBuilder >> buildItem: aSpec [
 			aSpec requiredSpecialization
 				ifNotNil: [ :name | item requiredSpecialization: (self resolve: name) ].
 			aSpec configureDefinition: item ]
+]
+
+{ #category : 'building' }
+CGCatalogBuilder >> buildItemSet: aSpec [
+	| set |
+	set := self
+			define: aSpec setClass
+			from: aSpec
+			configure: [ :definition | 
+				definition
+					pieceBonuses: (aSpec thresholds collect: [ :threshold | self buildSetBonus: threshold ]) ].
+	aSpec pieces
+		do: [ :piece | 
+			setPieces
+				add: {piece.
+						set.
+						sourceMethod} ].
+	^ set
 ]
 
 { #category : 'building' }
@@ -120,6 +155,44 @@ CGCatalogBuilder >> buildPool: aSpec [
 		define: aSpec poolClass
 		from: aSpec
 		configure: [ :pool | aSpec members do: [ :name | pool add: (self resolve: name) ] ]
+]
+
+{ #category : 'building' }
+CGCatalogBuilder >> buildSetBonus: aSpec [
+	| contributions |
+	contributions := aSpec pve
+			collect: [ :stat | self buildSetStat: stat combatMode: (aSpec pvp ifNotNil: [ #pve ]) ].
+	aSpec pvp
+		ifNotNil: [ :pvpStats | 
+			contributions := contributions
+					, (pvpStats collect: [ :stat | self buildSetStat: stat combatMode: #pvp ]) ].
+	^ (CGSetBonus
+		pieces: aSpec pieceCount
+		attributes: #()
+		talents: #())
+		statContributions: contributions;
+		yourself
+]
+
+{ #category : 'building' }
+CGCatalogBuilder >> buildSetPieces [
+	setPieces
+		do: [ :entry | 
+			[ self buildItem: entry first belongingTo: entry second ]
+				on: Error
+				do: [ :error | self error: entry third , ' (' , entry first label , '): ' , error messageText ] ]
+]
+
+{ #category : 'building' }
+CGCatalogBuilder >> buildSetStat: aStat combatMode: aMode [
+	^ CGStatContribution
+		attribute: (self resolve: aStat attribute)
+		operation: aStat operation
+		group: (aStat group ifNotNil: [ :name | self resolve: name ])
+		magnitude: aStat magnitude
+		scope: (CGStatScope
+				sourceType: (aStat sourceType ifNotNil: [ :name | self resolve: name ])
+				combatMode: aMode)
 ]
 
 { #category : 'building' }

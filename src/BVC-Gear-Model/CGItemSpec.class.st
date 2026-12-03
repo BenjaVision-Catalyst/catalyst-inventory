@@ -14,7 +14,8 @@ Class {
 		'explicitTalentSlots',
 		'majorPresets',
 		'minorPreset',
-		'usesOwnAttributeSlots'
+		'usesOwnAttributeSlots',
+		'setMembership'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
@@ -109,6 +110,16 @@ CGItemSpec >> requiredSpecialization [
 { #category : 'accessing' }
 CGItemSpec >> requiredSpecialization: aName [
 	requiredSpecialization := aName
+]
+
+{ #category : 'accessing' }
+CGItemSpec >> setMembership [
+	^ setMembership
+]
+
+{ #category : 'accessing' }
+CGItemSpec >> setMembership: aSetName [
+	setMembership := aSetName
 ]
 
 { #category : 'accessing' }

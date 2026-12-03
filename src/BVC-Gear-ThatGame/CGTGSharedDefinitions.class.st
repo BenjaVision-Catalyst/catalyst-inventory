@@ -289,7 +289,7 @@ CGTGSharedDefinitions >> magazineCapacityStat [
 	<statRuleDefinition>
 	^ CGStatRuleSpec
 		attribute: #magazineCapacity
-		groups: #(weaponTalentGroup)
+		groups: #(magazineSizeGroup weaponTalentGroup)
 		caps: #()
 ]
 
@@ -425,7 +425,7 @@ CGTGSharedDefinitions >> threatStat [
 	<statRuleDefinition>
 	^ CGStatRuleSpec
 		attribute: #threat
-		groups: #()
+		groups: #(threatGroup)
 		caps: #()
 ]
 

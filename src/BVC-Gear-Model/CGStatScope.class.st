@@ -7,7 +7,8 @@ Class {
 	#instVars : [
 		'sourceType',
 		'recipient',
-		'localToOrigin'
+		'localToOrigin',
+		'combatMode'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
@@ -38,6 +39,13 @@ CGStatScope class >> sourceType: anItemType [
 ]
 
 { #category : 'instance creation' }
+CGStatScope class >> sourceType: anItemType combatMode: aMode [
+	^ (self sourceType: anItemType)
+		combatMode: aMode;
+		yourself
+]
+
+{ #category : 'instance creation' }
 CGStatScope class >> sourceType: anItemType recipient: aRecipient localToOrigin: aBoolean [
 	^ self new
 		initializeSourceType: anItemType
@@ -58,11 +66,25 @@ CGStatScope >> catalogDependencies [
 	^ {sourceType}
 ]
 
+{ #category : 'accessing' }
+CGStatScope >> combatMode [
+	^ combatMode
+]
+
+{ #category : 'private' }
+CGStatScope >> combatMode: aMode [
+	(aMode isNil or: [ #(pve pvp) includes: aMode ])
+		ifFalse: [ self error: 'Expected PvE or PvP for a gear stat scope' ].
+	combatMode := aMode
+]
+
 { #category : 'testing' }
 CGStatScope >> includes: aContext sourceItem: anItem [
 	(self localToOrigin and: [ anItem isNil or: [ aContext sourceItem ~~ anItem ] ])
 		ifTrue: [ ^ false ].
 	(sourceType notNil and: [ aContext sourceType ~~ sourceType ])
+		ifTrue: [ ^ false ].
+	(combatMode notNil and: [ (aContext combatMode ifNil: [ #pve ]) ~~ combatMode ])
 		ifTrue: [ ^ false ].
 	^ recipient isNil or: [ aContext recipient == recipient ]
 ]

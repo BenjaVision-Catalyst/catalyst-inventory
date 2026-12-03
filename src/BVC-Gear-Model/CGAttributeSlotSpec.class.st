@@ -7,7 +7,8 @@ Class {
 	#instVars : [
 		'pool',
 		'maximums',
-		'excludeMajor'
+		'excludeMajor',
+		'minimum'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
@@ -19,6 +20,13 @@ CGAttributeSlotSpec class >> attribute: anAttributeName maximum: aMaximum [
 		pool: nil
 		maximums: {anAttributeName -> aMaximum}
 		excludingMajor: false
+]
+
+{ #category : 'instance creation' }
+CGAttributeSlotSpec class >> attribute: anAttributeName minimum: aMinimum maximum: aMaximum [
+	^ (self attribute: anAttributeName maximum: aMaximum)
+		minimum: aMinimum;
+		yourself
 ]
 
 { #category : 'instance creation' }
@@ -45,6 +53,16 @@ CGAttributeSlotSpec >> initializePool: aPoolName maximums: attributeMaximums exc
 { #category : 'accessing' }
 CGAttributeSlotSpec >> maximums [
 	^ maximums copy
+]
+
+{ #category : 'accessing' }
+CGAttributeSlotSpec >> minimum [
+	^ minimum
+]
+
+{ #category : 'private' }
+CGAttributeSlotSpec >> minimum: aMagnitude [
+	minimum := aMagnitude
 ]
 
 { #category : 'accessing' }
