@@ -157,7 +157,7 @@ CGTGSharedDefinitions >> gadgetDamageStat [
 	<statRuleDefinition>
 	^ CGStatRuleSpec
 		attribute: #gadgetDamage
-		groups: #(gadgetBonusGroup)
+		groups: #(gadgetBonusGroup totalGadgetDamageGroup)
 		caps: #()
 ]
 

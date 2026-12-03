@@ -2069,3 +2069,51 @@ The clean catalog check compares each named vest to its retained workbook
 row. `CGTGWeaponAndArmorTalentsTest` verifies both modes, strict thresholds,
 cooldown and expiry boundaries, shot amplifier composition and follow-on
 confirmation.
+
+## Team support chest talents
+
+| Talents | Workbook evidence | Named vest |
+| --- | --- | --- |
+| Empathic Resolve and Perfect Empathic Resolve | `Gear Talents!D10:K10`, `Gear Named + Exotics!D48:G48` and L48 | Benefactor, Edelweiss GPz |
+| Overwatch and Perfect Overwatch | `Gear Talents!D11:K11`, `Gear Named + Exotics!D36:G36` | Ferocious Calm, Fenris Group AB |
+| Protected Reload and Perfect Protected Reload | `Gear Talents!D16:K16`, `Gear Named + Exotics!D44:G44` and the retained PvP reconciliation | Sleight, Urban Lookout |
+
+The Standard talents join the shared pool used by all 37 regular brand vests.
+The three named vests retain their fixed Perfect talent, brand, High-End tier,
+documented core, two basic minor rolls and gear-mod socket. Benefactor has a
+fixed Utility core.
+
+Empathic Resolve uses linear progression between the documented low and high
+bonuses at Gadget Tier zero and six. The workbook leaves the intermediate
+values open. Benefactor uses the item-specific 10-second PvE duration, and
+Standard uses 20 seconds. Both last seven seconds in PvP. The host routes
+confirmed repairs to the repairer's build and publishes the issued effect to
+the repaired recipient. Each recipient has an independent duration. A later
+repair from the same source replaces the previous grant.
+
+Overwatch warms up only during continuous cover and preserves an active
+grant while moving directly between cover positions. Confirmed cover
+observations identify the wearer, mode and current allies. Confirmed game
+events, including encounter ticks, advance the warm-up and publish grants
+or withdrawals. Recipients entering or leaving the roster receive the
+corresponding grant or withdrawal.
+
+Protected Reload uses the wearer's maximum armor and counts the equipped
+pieces whose major roll is an Armor core. Ally progression is linear
+between the documented endpoints. This gives three percentage points per
+core in Standard PvE, five in Perfect PvE, and two in both PvP profiles. A
+confirmed reload observation identifies the actor and their relationship to
+the wearer. Starting or ending one person's reload updates their grant.
+Gear removal withdraws sustained grants on the next confirmed event routed
+to the source build.
+
+Empathic Resolve and Overwatch use separate Total Weapon Damage and Total
+Gadget Damage calculation groups. The recipient build consumes the supplied
+stat effects in the same order in which the server issued them. A withdrawal
+or expiry of a replacement leaves that source inactive even if an older
+effect still appears in the recorded history.
+
+The clean catalog check compares all three named vests with the retained
+workbook rows. `CGTGTeamSupportTalentsTest` verifies both mode profiles,
+replacement expiry, separate recipients, cover moves and grant withdrawal
+after a reload or worn talent ends.

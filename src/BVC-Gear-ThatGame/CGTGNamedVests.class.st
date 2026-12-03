@@ -9,6 +9,18 @@ Class {
 }
 
 { #category : 'named vests' }
+CGTGNamedVests >> benefactor [
+	<itemDefinition>
+	| piece |
+	piece := self
+			vestNamed: 'Benefactor'
+			brand: #edelweiss
+			talent: #perfectEmpathicResolve.
+	self addUtilityCoreTo: piece.
+	^ piece
+]
+
+{ #category : 'named vests' }
 CGTGNamedVests >> bober [
 	<itemDefinition>
 	| piece |
@@ -93,6 +105,18 @@ CGTGNamedVests >> equalizer [
 ]
 
 { #category : 'named vests' }
+CGTGNamedVests >> ferociousCalm [
+	<itemDefinition>
+	| piece |
+	piece := self
+			vestNamed: 'Ferocious Calm'
+			brand: #fenrisGroup
+			talent: #perfectOverwatch.
+	self addWeaponDamageCoreTo: piece.
+	^ piece
+]
+
+{ #category : 'named vests' }
 CGTGNamedVests >> hunterKiller [
 	<itemDefinition>
 	| piece |
@@ -136,6 +160,18 @@ CGTGNamedVests >> robin [
 			vestNamed: 'Robin'
 			brand: #royalWorks
 			talent: #perfectGunslinger.
+	self addWeaponDamageCoreTo: piece.
+	^ piece
+]
+
+{ #category : 'named vests' }
+CGTGNamedVests >> sleight [
+	<itemDefinition>
+	| piece |
+	piece := self
+			vestNamed: 'Sleight'
+			brand: #urbanLookout
+			talent: #perfectProtectedReload.
 	self addWeaponDamageCoreTo: piece.
 	^ piece
 ]

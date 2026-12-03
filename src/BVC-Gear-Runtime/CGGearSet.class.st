@@ -142,30 +142,34 @@ CGGearSet >> activeSpecializationDescription [
 
 { #category : 'private - stats' }
 CGGearSet >> activeTimedStatEffects: someEffects for: aRecipient at: time [
-	| active latest seen |
-	someEffects isEmpty ifTrue: [ ^ #() ].
-	active := OrderedCollection new.
-	latest := IdentityDictionary new.
+	| unique latest seen |
+	(someEffects isEmpty or: [ time isNil ]) ifTrue: [ ^ #() ].
 	seen := IdentitySet new.
-	someEffects
+	unique := someEffects
+			reject: [ :effect | 
+				(seen includes: effect)
+					ifTrue: [ true ]
+					ifFalse: [ seen add: effect.
+						false ] ].
+	latest := IdentityDictionary new.
+	unique
 		do: [ :effect | 
-			(seen includes: effect)
-				ifFalse: [ | bonuses |
-					seen add: effect.
-					bonuses := effect timedStatContributionsFor: aRecipient at: time.
-					bonuses
-						ifNotEmpty: [ active add: effect -> bonuses.
-							effect timedStatReplacementKey
-								ifNotNil: [ :key | 
-									| previous |
-									previous := latest at: key ifAbsent: [ nil ].
-									(previous isNil or: [ effect event time >= previous event time ])
-										ifTrue: [ latest at: key put: effect ] ] ] ] ].
-	^ active
-		select: [ :entry | 
-			entry key timedStatReplacementKey
-				ifNil: [ true ]
-				ifNotNil: [ :key | (latest at: key) == entry key ] ]
+			effect timedStatReplacementKey
+				ifNotNil: [ :key | 
+					(effect event notNil
+						and: [ effect target == aRecipient and: [ effect event time <= time ] ])
+						ifTrue: [ | previous |
+							previous := latest at: key ifAbsent: [ nil ].
+							(previous isNil or: [ effect event time >= previous event time ])
+								ifTrue: [ latest at: key put: effect ] ] ] ].
+	^ unique
+		flatCollect: [ :effect | 
+			| key bonuses |
+			key := effect timedStatReplacementKey.
+			(key isNil or: [ (latest at: key ifAbsent: [ nil ]) == effect ])
+				ifTrue: [ bonuses := effect timedStatContributionsFor: aRecipient at: time.
+					bonuses ifEmpty: [ #() ] ifNotEmpty: [ {effect -> bonuses} ] ]
+				ifFalse: [ #() ] ]
 ]
 
 { #category : 'private - stats' }
