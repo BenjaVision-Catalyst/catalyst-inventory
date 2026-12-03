@@ -18,6 +18,14 @@ ThatGameCatalog class >> definitionSources [
 	^ {CGTGAttributes new.
 		CGTGSharedDefinitions new.
 		CGTGSignatureWeapons new.
+		CGTGSpecializationGrenades new.
+		CGTGSharpshooterPerks new.
+		CGTGSurvivalistPerks new.
+		CGTGTechnicianPerks new.
+		CGTGGunnerPerks new.
+		CGTGDemolitionistPerks new.
+		CGTGFirewallPerks new.
+		CGTGUniversalPerks new.
 		CGTGSupportGadgets new.
 		CGTGLauncherGadgets new.
 		CGTGTurretsAndTraps new.

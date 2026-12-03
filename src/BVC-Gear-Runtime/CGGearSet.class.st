@@ -22,7 +22,8 @@ Class {
 		'equipmentPeriods',
 		'coverObservation',
 		'proximityObservation',
-		'confirmedCombatMode'
+		'confirmedCombatMode',
+		'activeSpecializationSelection'
 	],
 	#category : 'BVC-Gear-Runtime',
 	#package : 'BVC-Gear-Runtime'
@@ -143,15 +144,18 @@ CGGearSet >> activeRuleGrants [
 
 { #category : 'gameplay' }
 CGGearSet >> activeRuleGrantsInCombatMode: aMode [
-	| grants |
+	| grants collectGrant |
 	grants := OrderedCollection new.
-	self equippedItems
-		do: [ :item | 
+	collectGrant := [ :rule :origin | 
+		(rule grantIn: self origin: origin)
+			ifNotNil: [ :grant | (grant permitsCombatMode: aMode) ifTrue: [ grants add: grant ] ] ].
+	self equippedItems do: [ :item | self gameplayRulesOf: item do: collectGrant ].
+	self activeSpecializationPerks
+		do: [ :perk | 
 			self
-				gameplayRulesOf: item
-				do: [ :rule :origin | 
-					(rule grantIn: self origin: origin)
-						ifNotNil: [ :grant | (grant permitsCombatMode: aMode) ifTrue: [ grants add: grant ] ] ] ].
+				gameplayRulesOf: perk
+				origin: perk
+				do: collectGrant ].
 	^ grants
 ]
 
@@ -174,6 +178,11 @@ CGGearSet >> activeSpecializationDescription [
 		classes: {CGSpecialization};
 		beReadOnly;
 		yourself
+]
+
+{ #category : 'accessing' }
+CGGearSet >> activeSpecializationPerks [
+	^ activeSpecializationSelection ifNil: [ #() ] ifNotNil: #perks
 ]
 
 { #category : 'private - stats' }
@@ -316,6 +325,27 @@ CGGearSet >> applyConfirmedServerTime: aTime [
 	self gadgetCooldowns values do: [ :timer | timer startAt: aTime ].
 	self equipmentPeriods values do: [ :period | period startAt: aTime ].
 	confirmedServerTime := aTime
+]
+
+{ #category : 'equipment' }
+CGGearSet >> applySpecializationSelection: aSelection confirmedAt: aTime [
+	| retained previousGrants aSpecialization |
+	aSpecialization := aSelection ifNotNil: #specialization.
+	(catalogRelease notNil
+		and: [ aSpecialization notNil
+				and: [ (catalogRelease catalog specializations identityIncludes: aSpecialization) not ] ])
+		ifTrue: [ self error: 'The specialization is outside the pinned catalog release' ].
+	retained := self configuredItems
+			reject: [ :item | item item mustUnequipWithSpecialization: aSpecialization ].
+	previousGrants := self activeRuleGrants.
+	self updateEquipment: retained confirmedAt: aTime.
+	self retainConfiguredItems: retained.
+	activeSpecialization := aSpecialization.
+	activeSpecializationSelection := aSelection.
+	activeHandheldSlots := self activeHandheldSlots
+			select: [ :slot | (self equippedItemAt: slot) notNil ].
+	self discardEndedRuleGrants: previousGrants.
+	^ activeSpecialization
 ]
 
 { #category : 'gameplay' }
@@ -908,6 +938,12 @@ CGGearSet >> gameplayRulesFor: activations combatMode: aMode withGrantDo: aBlock
 			value: origin
 			value: nil ].
 	equipped do: [ :item | self gameplayRulesOf: item do: directRule ].
+	self activeSpecializationPerks
+		do: [ :perk | 
+			self
+				gameplayRulesOf: perk
+				origin: perk
+				do: directRule ].
 	(self activeRuleGrantsInCombatMode: aMode)
 		do: [ :grant | 
 			grant
@@ -1283,19 +1319,21 @@ CGGearSet >> ruleStateFor: aRule origin: anOrigin [
 
 { #category : 'specialization' }
 CGGearSet >> selectSpecialization: aSpecialization confirmedAt: aTime [
-	| retained previousGrants |
+	^ self
+		selectSpecialization: aSpecialization
+		perks: #()
+		confirmedAt: aTime
+]
+
+{ #category : 'equipment' }
+CGGearSet >> selectSpecialization: aSpecialization perks: chosenPerks confirmedAt: aTime [
+	| selection |
 	aSpecialization
-		ifNotNil: [ CGSpecialization validateReference: aSpecialization ].
-	retained := self configuredItems
-			reject: [ :item | item item mustUnequipWithSpecialization: aSpecialization ].
-	previousGrants := self activeRuleGrants.
-	self updateEquipment: retained confirmedAt: aTime.
-	self retainConfiguredItems: retained.
-	activeSpecialization := aSpecialization.
-	activeHandheldSlots := self activeHandheldSlots
-			select: [ :slot | (self equippedItemAt: slot) notNil ].
-	self discardEndedRuleGrants: previousGrants.
-	^ activeSpecialization
+		ifNil: [ chosenPerks
+				ifNotEmpty: [ self error: 'Choose a specialization for these perks' ] ].
+	selection := aSpecialization
+			ifNotNil: [ CGSpecializationSelection specialization: aSpecialization perks: chosenPerks ].
+	^ self applySpecializationSelection: selection confirmedAt: aTime
 ]
 
 { #category : 'sets' }

@@ -3717,3 +3717,48 @@ confirms that the equipped fitting remains active through a server time tick.
 
 Clean GT verification preserves all 43 gadget profiles and their 270 tracks,
 verifies the nine effects and passes 526 Development tests.
+
+## Specialization perk selection and rewards
+
+The catalog contains 100 perk definitions in six trees plus the nine shared
+perks. Each perk holds its comment and references its prerequisites,
+conflicts, and reward by object identity. An encounter resolves the
+selection against its pinned catalog release before changing equipment or
+perks. Selections are evaluated in catalog order. An invalid selection
+keeps the previously active build.
+
+| Tree | Tree perks | Workbook rows |
+| --- | ---: | --- |
+| Sharpshooter | 15 | `Specializations!G4:H18` |
+| Survivalist | 15 | `Specializations!K4:L18` |
+| Technician | 16 | `Specializations!G23:H38` |
+| Gunner | 15 | `Specializations!K23:L37` |
+| Demolitionist | 15 | `Specializations!G43:H57` |
+| Firewall | 15 | `Specializations!K43:L57` |
+| Universal | 9 | `Specializations!C4:D12` |
+
+Each tree links to seven direct equipment rewards. Those cover the gadget,
+two gadget mods, weapon mod, sidearm, signature weapon and grenade.
+Six grenade definitions preserve the documented delivery, target kind and
+status profile. The workbook omits damage and blast geometry values, which
+remain host inputs. The Riot Foam duration uses the legacy audit's
+three-second Ubisoft patch note. This batch records the grenade profiles.
+Their impact behavior is covered by the next specialization batch.
+
+The 22 implemented stat perks include the seven weapon-class bonuses,
+Vital Protection and Signature Weapon Damage. The 40% signature bonus is
+an independent PvE multiplier, following the legacy evaluation of the
+workbook's C5:D5 row. Crunch Time uses the stat context's cover state.
+The seven weapon-class nodes retain the workbook's restrictions through
+their respective weapon type references. Selection enforces the listed
+prerequisites and Technician's mutually exclusive nodes. The workbook and
+legacy selection rules supply no broader point budget.
+
+Corrected the source misspellings in Emergency Cleanse, Explosive Bolt
+Acquisition and Group Signature Ammo Supply. Reward titles omit generic
+parenthetical annotations where the object type already conveys them.
+The remaining triggered perk and armor kit mechanics are separate from this
+roster and selection verification.
+
+Clean GT verification finds 1,038 item definitions, 100 perks, 42 rewards
+and no catalog validation errors. The Development baseline passes 531 tests.

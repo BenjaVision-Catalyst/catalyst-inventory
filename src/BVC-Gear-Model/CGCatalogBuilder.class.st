@@ -12,7 +12,8 @@ Class {
 		'talentLinks',
 		'sourceMethod',
 		'setPieces',
-		'gameplayRuleLinks'
+		'gameplayRuleLinks',
+		'perkLinks'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
@@ -32,6 +33,7 @@ CGCatalogBuilder >> build: aCatalogClass from: someSources [
 	talentLinks := OrderedCollection new.
 	gameplayRuleLinks := OrderedCollection new.
 	setPieces := OrderedCollection new.
+	perkLinks := OrderedCollection new.
 	#(attributeDefinition calculationGroupDefinition socketInterfaceDefinition specializationDefinition)
 		do: [ :pragma | 
 			self
@@ -55,6 +57,10 @@ CGCatalogBuilder >> build: aCatalogClass from: someSources [
 	self read: #itemSetDefinition buildWith: [ :spec | self buildItemSet: spec ].
 	self buildSetPieces.
 	self read: #itemDefinition buildWith: [ :spec | self buildItem: spec ].
+	self
+		read: #specializationPerkDefinition
+		buildWith: [ :spec | self buildSpecializationPerk: spec ].
+	self linkSpecializationPerks.
 	self read: #itemPoolDefinition buildWith: [ :spec | self buildPool: spec ].
 	self linkGameplayRules.
 	^ catalog validate
@@ -243,6 +249,25 @@ CGCatalogBuilder >> buildSocket: aSpec [
 ]
 
 { #category : 'building' }
+CGCatalogBuilder >> buildSpecializationPerk: aSpec [
+	| perk owners |
+	perk := CGSpecializationPerk new
+			label: aSpec label;
+			comment: aSpec comment;
+			category: aSpec category;
+			yourself.
+	owners := aSpec specialization
+			ifNil: [ catalog specializations ]
+			ifNotNil: [ :name | {self resolve: name} ].
+	owners do: [ :specialization | specialization addPerk: perk ].
+	perkLinks
+		add: {perk.
+				aSpec.
+				sourceMethod}.
+	^ perk
+]
+
+{ #category : 'building' }
 CGCatalogBuilder >> buildStatRule: aSpec [
 	^ catalog
 		defineStatRuleFor: (self resolve: aSpec attribute)
@@ -351,6 +376,22 @@ CGCatalogBuilder >> linkSignatureWeapon: anItem [
 	specialization signatureWeapon
 		ifNotNil: [ self error: 'The specialization already has a signature weapon' ].
 	specialization signatureWeapon: anItem
+]
+
+{ #category : 'building' }
+CGCatalogBuilder >> linkSpecializationPerks [
+	perkLinks
+		do: [ :link | 
+			| perk spec |
+			perk := link first.
+			spec := link second.
+			[ perk
+				linkPrerequisites: (self resolveAll: spec prerequisites)
+				excluding: (self resolveAll: spec exclusiveWith)
+				reward: (spec reward ifNotNil: [ :name | self resolve: name ])
+				rules: (self resolveAll: spec gameplayRules) ]
+				on: Error
+				do: [ :error | self error: link third , ': ' , error messageText ] ]
 ]
 
 { #category : 'talents' }
