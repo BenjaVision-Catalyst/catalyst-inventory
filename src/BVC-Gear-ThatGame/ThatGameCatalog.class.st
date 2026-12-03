@@ -51,6 +51,7 @@ ThatGameCatalog class >> definitionSources [
 		CGTGCoreStrength new.
 		CGTGEclipseProtocol new.
 		CGTGEmberEngine new.
+		CGTGFoundryBulwark new.
 		CGTGNamedKneepadTalents new.
 		CGTGNamedWearableStats new.
 		CGTGGearStats new.

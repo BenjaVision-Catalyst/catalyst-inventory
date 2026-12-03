@@ -3086,3 +3086,34 @@ which prevents it from triggering the same rule again. Pulse
 itself cannot trigger Spontaneous Combustion in PvP. An EMP or
 Confuse applied alongside it remains eligible.
 [Ubisoft TUY8S3.1 PvP balance tables, p. 6](https://canopy.ubisoft.com/AssetLink/1t5e63ru15mk53x7w64c351lcm7661kh.pdf#page=6)
+
+### Foundry Bulwark
+
+`Gearsets!B19:I19` defines the Armour core, threshold bonuses and
+Makeshift Repairs. The five supported pieces have one
+16,594–170,000 Armour core and one basic minor. The mask, vest
+and backpack have gear mod sockets.
+
+| Effect | PvE | PvP |
+| --- | --- | --- |
+| Two pieces | 10% Total Armour | 14% Total Armour |
+| Three pieces | 1% Armour Regeneration Rate and 50% Shield Health | 0.5% Armour Regeneration Rate and 40% Shield Health |
+| Makeshift Repairs | 25% of confirmed damage over ten seconds | 30% of confirmed damage over 12 seconds |
+| Process Refinery chest | Five-second repair window | Eight-second repair window |
+| Improved Materials backpack | 35% of confirmed damage | 40% of confirmed damage |
+
+The workbook reverses the upgrade labels between the chest and
+backpack. The catalogue uses the slots and labels in the published
+table and preserves the workbook's PvE effect for each slot. Shield
+Health applies through Gadget Health scoped to the Shield type.
+[Ubisoft PvP balance tables, p. 8](https://canopy.ubisoft.com/AssetLink/6y3a4x17720a766i5au6t0ersea7lq66.pdf#page=8),
+[Ubisoft TUY8S3.2 PvP balance tables, p. 1](https://canopy.ubisoft.com/AssetLink/7nldd32j3808dc3253uf1lt2l685om77.pdf#page=1)
+
+Confirmed wearer damage schedules an armour repair and also a
+repair for the confirmed active shield. When the caller omits a
+shield, the rule selects it if exactly one shield is deployed.
+Confirmed damage to an equipped shield schedules one repair for
+that shield and one for its wearer. Each damage event issues its
+own repair schedule. The game host applies those amounts over the
+specified duration and confirms each schedule against the effect
+that caused it.

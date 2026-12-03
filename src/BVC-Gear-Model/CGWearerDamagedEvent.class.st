@@ -6,7 +6,8 @@ Class {
 	#superclass : 'CGGameplayEvent',
 	#instVars : [
 		'damage',
-		'combatMode'
+		'combatMode',
+		'activeShield'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
@@ -36,9 +37,15 @@ CGWearerDamagedEvent class >> confirmedFor: aWearer amount: anAmount from: anAtt
 
 { #category : 'facts' }
 CGWearerDamagedEvent >> factAt: aName [
+	aName == #activeShield ifTrue: [ ^ activeShield ].
 	aName == #damage ifTrue: [ ^ damage ].
 	aName == #combatMode ifTrue: [ ^ combatMode ].
 	^ super factAt: aName
+]
+
+{ #category : 'initialization' }
+CGWearerDamagedEvent >> initializeActiveShield: aShield [
+	activeShield := aShield
 ]
 
 { #category : 'initialization' }
@@ -51,4 +58,11 @@ CGWearerDamagedEvent >> initializeCombatMode: aMode [
 CGWearerDamagedEvent >> initializeDamage: anAmount [
 	damage := anAmount.
 	^ self
+]
+
+{ #category : 'instance creation' }
+CGWearerDamagedEvent >> withActiveShield: aShield [
+	(aShield notNil and: [ aShield item isGadget and: [ aShield type isShield ] ])
+		ifFalse: [ self error: 'Expected the wearer’s active Shield' ].
+	^ self copy initializeActiveShield: aShield
 ]
