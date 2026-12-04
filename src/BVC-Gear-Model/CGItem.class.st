@@ -68,7 +68,8 @@ CGItem >> allowsTier: aTier [
 
 { #category : 'accessing' }
 CGItem >> attributeLayout [
-	^ attributeLayout ifNil: [ self type ifNotNil: #attributeLayout ]
+	^ attributeLayout
+		ifNil: [ self type ifNotNil: [ :presentValue | presentValue attributeLayout ] ]
 ]
 
 { #category : 'accessing' }
@@ -157,7 +158,10 @@ CGItem >> expertiseDefinitionDescription [
 
 { #category : 'progression' }
 CGItem >> expertiseFractionAtLevel: aLevel [
-	^ aLevel * (self type ifNil: [ 0 ] ifNotNil: #expertiseFractionPerLevel)
+	^ aLevel
+		* (self type
+				ifNil: [ 0 ]
+				ifNotNil: [ :presentValue | presentValue expertiseFractionPerLevel ])
 ]
 
 { #category : 'accessing' }
@@ -224,7 +228,9 @@ CGItem >> isWeapon [
 CGItem >> maximumExpertiseLevel [
 	maximumExpertiseLevel ifNotNil: [ ^ maximumExpertiseLevel ].
 	expertiseDefinition ifNotNil: [ ^ expertiseDefinition maximumExpertiseLevel ].
-	^ self type ifNil: [ 0 ] ifNotNil: #maximumExpertiseLevel
+	^ self type
+		ifNil: [ 0 ]
+		ifNotNil: [ :presentValue | presentValue maximumExpertiseLevel ]
 ]
 
 { #category : 'accessing' }
@@ -384,7 +390,7 @@ CGItem >> shareExpertiseWith: anItem [
 { #category : 'accessing' }
 CGItem >> sockets [
 	^ sockets
-		ifNil: [ (self type ifNotNil: #sockets) ifNil: [ #() ] ]
+		ifNil: [ (self type ifNotNil: [ :presentValue | presentValue sockets ]) ifNil: [ #() ] ]
 		ifNotNil: [ sockets copy ]
 ]
 
@@ -408,7 +414,8 @@ CGItem >> socketsDescription [
 { #category : 'accessing' }
 CGItem >> talentSlots [
 	^ talentSlots
-		ifNil: [ (self type ifNotNil: #talentSlots) ifNil: [ #() ] ]
+		ifNil: [ (self type ifNotNil: [ :presentValue | presentValue talentSlots ])
+				ifNil: [ #() ] ]
 		ifNotNil: [ talentSlots copy ]
 ]
 

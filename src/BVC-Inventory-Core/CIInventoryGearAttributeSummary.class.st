@@ -15,13 +15,13 @@ Class {
 }
 
 { #category : 'instance creation' }
-CIInventoryGearAttributeSummary class >> identifier: identifier label: label type: category value: amount format: format hasMaximum: maximum [
+CIInventoryGearAttributeSummary class >> identifier: identifier label: label type: category value: amount format: aFormat hasMaximum: maximum [
 	^ self new
 		initializeIdentifier: identifier
 		label: label
 		type: category
 		value: amount
-		format: format
+		format: aFormat
 		hasMaximum: maximum
 ]
 
@@ -81,7 +81,7 @@ CIInventoryGearAttributeSummary >> displayNameDescription [
 
 { #category : 'accessing' }
 CIInventoryGearAttributeSummary >> generationSlotIdentifier [
-	^ generationSlotIdentifier ifNotNil: #copy
+	^ generationSlotIdentifier ifNotNil: [ :presentValue | presentValue copy ]
 ]
 
 { #category : 'initialization' }
@@ -109,7 +109,10 @@ CIInventoryGearAttributeSummary >> initializeIdentifier: identifier label: label
 		ifFalse: [ self error: 'Invalid gear attribute text' ].
 	(#('offensive' 'defensive' 'utility') includes: category)
 		ifFalse: [ self error: 'Invalid gear attribute type' ].
-	(amount isNumber and: [ amount asFloat isFinite ])
+	(amount isNumber
+		and: [ | floatValue |
+			floatValue := amount asFloat.
+			floatValue isNaN not and: [ floatValue isInfinite not ] ])
 		ifFalse: [ self error: 'Invalid gear attribute value' ].
 	(#('number' 'signedNumber' 'signedPercent') includes: format)
 		ifFalse: [ self error: 'Invalid gear attribute format' ].

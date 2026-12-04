@@ -445,7 +445,7 @@ CGCatalogBuilder >> majorSlotsFrom: aLayout replacing: presets [
 			matches size = 1
 				ifFalse: [ self error: 'Expected a single inherited major slot for ' , attribute label ].
 			slots
-				at: (slots identityIndexOf: matches first)
+				at: (slots findFirst: [ :slot | slot == matches first ])
 				put: (CGAttributeSlot
 						preset: (CGAttributeValue attribute: attribute magnitude: magnitude)) ].
 	^ slots
@@ -474,7 +474,9 @@ CGCatalogBuilder >> read: aPragma buildWith: aBlock [
 						ifTrue: [ self error: 'Duplicate definition name #' , selector asString ].
 					bindings at: selector put: (aBlock value: (source perform: selector)) ]
 						on: Error
-						do: [ :error | self error: sourceMethod , ': ' , error messageText ] ] ]
+						do: [ :error | 
+							self
+								error: sourceMethod , ': ' , (error messageText ifNil: [ error description ]) ] ] ]
 ]
 
 { #category : 'talents' }

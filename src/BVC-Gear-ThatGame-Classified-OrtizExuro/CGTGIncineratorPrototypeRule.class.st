@@ -15,7 +15,7 @@ Class {
 { #category : 'gameplay' }
 CGTGIncineratorPrototypeRule >> burnSecondsFor: anEvent [
 	^ (anEvent factAt: #statusDuration)
-		ifNil: [ (anEvent cause ifNotNil: #durationSeconds)
+		ifNil: [ (anEvent cause ifNotNil: [ :presentValue | presentValue durationSeconds ])
 				ifNil: [ (incinerator statTrackNamed: 'Burn Duration') baseMagnitude ] ]
 ]
 
@@ -38,7 +38,7 @@ CGTGIncineratorPrototypeRule >> effectsFor: anEvent in: aBuild origin: anActivat
 	| previous active effects |
 	previous := (aBuild ruleStateFor: self origin: anActivation)
 			ifNil: [ #() ]
-			ifNotNil: #turrets.
+			ifNotNil: [ :presentValue | presentValue turrets ].
 	active := anActivation pieceCount < 4
 			ifTrue: [ #() ]
 			ifFalse: [ self turretsIn: aBuild after: anEvent ].

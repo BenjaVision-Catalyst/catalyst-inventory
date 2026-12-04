@@ -77,7 +77,7 @@ CGSpecialization >> permitsDefinition: anItem [
 { #category : 'copying' }
 CGSpecialization >> postCopy [
 	super postCopy.
-	perks := perks ifNotNil: #copy
+	perks := perks ifNotNil: [ :presentValue | presentValue copy ]
 ]
 
 { #category : 'catalog authoring' }

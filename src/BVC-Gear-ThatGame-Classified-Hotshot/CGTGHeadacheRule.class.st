@@ -146,7 +146,7 @@ CGTGHeadacheRule >> nextStateAfter: anEvent state: previous in: aBuild origin: a
 				mode: mode ].
 	(self isConfirmedHeadshot: anEvent) ifFalse: [ ^ state ].
 	number := self headshotNumberAfter: state.
-	misses := state ifNil: [ 0 ] ifNotNil: #misses.
+	misses := state ifNil: [ 0 ] ifNotNil: [ :presentValue | presentValue misses ].
 	prepared := number = 1
 			or: [ self earnsAllRewardsOn: anEvent headshotNumber: number ].
 	^ CGTGHeadacheState

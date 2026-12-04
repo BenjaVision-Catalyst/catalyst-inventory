@@ -27,7 +27,8 @@ CGTGSymptomAggravatorRule >> effectsFor: anEvent in: aBuild origin: anActivation
 CGTGSymptomAggravatorRule >> statContributionsFor: aContext in: aBuild origin: anActivation [
 	| affected |
 	affected := (aContext targetStatusSet ifNil: [ #() ]) isNotEmpty
-			or: [ (aContext weaponContext ifNotNil: #statusAffected) == true ].
+			or: [ (aContext weaponContext
+					ifNotNil: [ :presentValue | presentValue statusAffected ]) == true ].
 	affected ifFalse: [ ^ #() ].
 	^ {CGStatContribution
 			amplifier: (aContext effectiveCombatMode == #pvp

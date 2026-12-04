@@ -25,7 +25,7 @@ CGFittedMod class >> host: anItem socket: aSocket modification: aModification [
 CGFittedMod >> attributeValues [
 	^ self modInstance
 		ifNil: [ self modDefinition fixedFittingValues ]
-		ifNotNil: #attributeValues
+		ifNotNil: [ :presentValue | presentValue attributeValues ]
 ]
 
 { #category : 'accessing' }
@@ -73,7 +73,9 @@ CGFittedMod >> isLocked [
 
 { #category : 'accessing' }
 CGFittedMod >> modDefinition [
-	^ self modInstance ifNil: [ modification ] ifNotNil: #item
+	^ self modInstance
+		ifNil: [ modification ]
+		ifNotNil: [ :presentValue | presentValue item ]
 ]
 
 { #category : 'accessing' }

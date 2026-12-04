@@ -84,7 +84,7 @@ CGTalentSlot >> selectUsing: aRandom requested: aTalent [
 				ifFalse: [ self error: 'The requested talent is unavailable in this slot' ].
 			^ aTalent ].
 	^ fixedTalent
-		ifNil: [ talentPool drawUsing: [ :size | aRandom nextInteger: size ] ]
+		ifNil: [ talentPool drawUsing: [ :size | CGPool randomIndexFor: size using: aRandom ] ]
 ]
 
 { #category : 'accessing' }

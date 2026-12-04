@@ -170,6 +170,6 @@ CGTGSymphonyRule >> weaponFractionFor: aType in: aState [
 { #category : 'gameplay' }
 CGTGSymphonyRule >> wearerFor: anEvent in: aBuild [
 	^ (anEvent factAt: #wearerArmor)
-		ifNotNil: #wearer
+		ifNotNil: [ :presentValue | presentValue wearer ]
 		ifNil: [ (anEvent factAt: #attacker) ifNil: [ aBuild ] ]
 ]

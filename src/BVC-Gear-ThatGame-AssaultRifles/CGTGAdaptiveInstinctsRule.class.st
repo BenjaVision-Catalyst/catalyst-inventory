@@ -25,7 +25,8 @@ CGTGAdaptiveInstinctsRule >> nextStateAfter: anEvent state: previous origin: aWe
 		and: [ anEvent target notNil and: [ (anEvent factAt: #hitZone) == zone ] ])
 		ifFalse: [ ^ previous ].
 	active ifTrue: [ ^ previous ].
-	count := 1 + (previous ifNil: [ 0 ] ifNotNil: #hitCount).
+	count := 1
+			+ (previous ifNil: [ 0 ] ifNotNil: [ :presentValue | presentValue hitCount ]).
 	count >= threshold
 		ifTrue: [ ^ CGTGAdaptiveInstinctsState activeUntil: anEvent time + 45 ].
 	^ CGTGAdaptiveInstinctsState hits: count

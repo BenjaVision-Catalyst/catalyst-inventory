@@ -33,7 +33,7 @@ CGSocketSpec class >> label: aLabel interface: anInterfaceName fixedMod: aModNam
 
 { #category : 'accessing' }
 CGSocketSpec >> allowedMods [
-	^ allowedMods ifNotNil: #copy
+	^ allowedMods ifNotNil: [ :presentValue | presentValue copy ]
 ]
 
 { #category : 'accessing' }

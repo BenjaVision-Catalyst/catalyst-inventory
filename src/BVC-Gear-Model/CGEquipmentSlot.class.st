@@ -79,7 +79,7 @@ CGEquipmentSlot >> acceptsItem: anItem [
 
 { #category : 'accessing' }
 CGEquipmentSlot >> allowedTypes [
-	^ allowedTypes ifNotNil: #copy
+	^ allowedTypes ifNotNil: [ :presentValue | presentValue copy ]
 ]
 
 { #category : 'descriptions' }

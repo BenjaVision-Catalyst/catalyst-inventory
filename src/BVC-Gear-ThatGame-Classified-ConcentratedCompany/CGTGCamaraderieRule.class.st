@@ -41,8 +41,12 @@ CGTGCamaraderieRule >> effectsFor: anEvent in: aBuild origin: anActivation [
 			state: previous
 			in: aBuild
 			origin: anActivation.
-	oldMarks := previous ifNil: [ #() ] ifNotNil: #marks.
-	newMarks := state ifNil: [ #() ] ifNotNil: #marks.
+	oldMarks := previous
+			ifNil: [ #() ]
+			ifNotNil: [ :presentValue | presentValue marks ].
+	newMarks := state
+			ifNil: [ #() ]
+			ifNotNil: [ :presentValue | presentValue marks ].
 	effects := OrderedCollection new.
 	oldMarks
 		do: [ :mark | 
@@ -62,8 +66,12 @@ CGTGCamaraderieRule >> effectsFor: anEvent in: aBuild origin: anActivation [
 								value: nil)
 								initializeDurationSeconds: mark value - anEvent time;
 								yourself) ] ].
-	oldStacks := previous ifNil: [ 0 ] ifNotNil: #stacks.
-	newStacks := state ifNil: [ 0 ] ifNotNil: #stacks.
+	oldStacks := previous
+			ifNil: [ 0 ]
+			ifNotNil: [ :presentValue | presentValue stacks ].
+	newStacks := state
+			ifNil: [ 0 ]
+			ifNotNil: [ :presentValue | presentValue stacks ].
 	oldStacks = newStacks
 		ifFalse: [ effects
 				add: (CGGameplayEffect

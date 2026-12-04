@@ -116,8 +116,12 @@ CGTGOverclockRule >> receivesEventsWhileUnequipped [
 { #category : 'gameplay' }
 CGTGOverclockRule >> reloadChangesFrom: previous to: next replacing: anItem [
 	| before after removed added |
-	before := previous ifNil: [ #() ] ifNotNil: #recipients.
-	after := next ifNil: [ #() ] ifNotNil: #recipients.
+	before := previous
+			ifNil: [ #() ]
+			ifNotNil: [ :presentValue | presentValue recipients ].
+	after := next
+			ifNil: [ #() ]
+			ifNotNil: [ :presentValue | presentValue recipients ].
 	removed := before reject: [ :actor | after identityIncludes: actor ].
 	added := after reject: [ :actor | before identityIncludes: actor ].
 	^ (removed

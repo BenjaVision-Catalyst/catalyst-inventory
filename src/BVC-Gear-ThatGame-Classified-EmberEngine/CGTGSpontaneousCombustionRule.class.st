@@ -19,7 +19,7 @@ CGTGSpontaneousCombustionRule >> burnDamage: anAttribute [
 CGTGSpontaneousCombustionRule >> burnDebuffOn: anEvent mode: aMode origin: anActivation [
 	| duration multiplier expires contribution |
 	duration := (anEvent factAt: #statusDuration)
-			ifNil: [ anEvent cause ifNotNil: #durationSeconds ].
+			ifNil: [ anEvent cause ifNotNil: [ :presentValue | presentValue durationSeconds ] ].
 	duration ifNil: [ ^ nil ].
 	(anActivation activeTalents identityIncludes: whiteHot)
 		ifTrue: [ duration := duration * (aMode == #pvp ifTrue: [ 1.10 ] ifFalse: [ 1.50 ]) ].

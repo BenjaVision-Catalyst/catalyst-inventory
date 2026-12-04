@@ -48,8 +48,12 @@ CGTGBondRule >> effectsFor: anEvent in: aBuild origin: aVest [
 			in: aBuild
 			origin: aVest.
 	next == previous ifTrue: [ ^ #() ].
-	before := previous ifNil: [ #() ] ifNotNil: #recipients.
-	after := next ifNil: [ #() ] ifNotNil: #recipients.
+	before := previous
+			ifNil: [ #() ]
+			ifNotNil: [ :presentValue | presentValue recipients ].
+	after := next
+			ifNil: [ #() ]
+			ifNotNil: [ :presentValue | presentValue recipients ].
 	removed := before reject: [ :actor | after identityIncludes: actor ].
 	(next notNil
 		and: [ previous notNil

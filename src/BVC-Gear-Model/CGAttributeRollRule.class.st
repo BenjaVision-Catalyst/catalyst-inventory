@@ -46,9 +46,10 @@ CGAttributeRollRule >> attributeDescription [
 { #category : 'rolling' }
 CGAttributeRollRule >> boundsFor: aRequest [
 	| lower upper |
-	lower := (aRequest ifNotNil: #minimum)
+	lower := (aRequest ifNotNil: [ :presentValue | presentValue minimum ])
 			ifNil: [ minimum ifNil: [ 0 min: maximum ] ].
-	upper := (aRequest ifNotNil: #maximum) ifNil: [ maximum ].
+	upper := (aRequest ifNotNil: [ :presentValue | presentValue maximum ])
+			ifNil: [ maximum ].
 	(upper > maximum
 		or: [ lower > upper or: [ minimum notNil and: [ lower < minimum ] ] ])
 		ifTrue: [ ^ nil ].

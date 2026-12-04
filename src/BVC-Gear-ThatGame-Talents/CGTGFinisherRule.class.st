@@ -26,7 +26,7 @@ CGTGFinisherRule >> killWindowSeconds: aWindow durationSeconds: aDuration [
 { #category : 'encounter state' }
 CGTGFinisherRule >> nextStateAfter: anEvent state: previousState in: aBuild origin: aWeapon [
 	| swap expiry |
-	expiry := previousState ifNotNil: #expiresAt.
+	expiry := previousState ifNotNil: [ :presentValue | presentValue expiresAt ].
 	(anEvent isWeaponDefeatFrom: aWeapon)
 		ifTrue: [ ^ CGTGFinisherState defeatedAt: anEvent time expiresAt: expiry ].
 	swap := anEvent weaponSwap ifNil: [ ^ previousState ].

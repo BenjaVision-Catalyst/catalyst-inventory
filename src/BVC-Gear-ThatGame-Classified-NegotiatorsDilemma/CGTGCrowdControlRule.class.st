@@ -44,8 +44,10 @@ CGTGCrowdControlRule >> effectsFor: anEvent in: aBuild origin: anActivation [
 			in: aBuild
 			origin: anActivation.
 	effects := OrderedCollection new.
-	priorStacks := previous ifNil: [ 0 ] ifNotNil: #stacks.
-	stacks := after ifNil: [ 0 ] ifNotNil: #stacks.
+	priorStacks := previous
+			ifNil: [ 0 ]
+			ifNotNil: [ :presentValue | presentValue stacks ].
+	stacks := after ifNil: [ 0 ] ifNotNil: [ :presentValue | presentValue stacks ].
 	priorStacks = stacks
 		ifFalse: [ effects
 				add: (CGGameplayEffect

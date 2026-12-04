@@ -22,8 +22,12 @@ CGTGOverwatchRule >> effectsFor: anEvent in: aBuild origin: aVest [
 			in: aBuild
 			origin: aVest.
 	before == after ifTrue: [ ^ #() ].
-	oldRecipients := before ifNil: [ #() ] ifNotNil: #activeRecipients.
-	newRecipients := after ifNil: [ #() ] ifNotNil: #activeRecipients.
+	oldRecipients := before
+			ifNil: [ #() ]
+			ifNotNil: [ :presentValue | presentValue activeRecipients ].
+	newRecipients := after
+			ifNil: [ #() ]
+			ifNotNil: [ :presentValue | presentValue activeRecipients ].
 	removed := oldRecipients
 			reject: [ :actor | newRecipients identityIncludes: actor ].
 	added := (before notNil

@@ -173,7 +173,7 @@ CGAttributeSlot >> rollFor: aRequest using: aRandom [
 	selected := candidates
 			at: (candidates size = 1
 					ifTrue: [ 1 ]
-					ifFalse: [ aRandom nextInteger: candidates size ]).
+					ifFalse: [ CGPool randomIndexFor: candidates size using: aRandom ]).
 	^ CGAttributeRoll
 		slot: self
 		value: (selected rollIn: (selected boundsFor: aRequest) using: aRandom)

@@ -32,12 +32,12 @@ CGSpecializationPerk >> category: aCategory [
 
 { #category : 'accessing' }
 CGSpecializationPerk >> exclusiveWith [
-	^ exclusiveWith ifNil: [ #() ] ifNotNil: #copy
+	^ exclusiveWith ifNil: [ #() ] ifNotNil: [ :presentValue | presentValue copy ]
 ]
 
 { #category : 'accessing' }
 CGSpecializationPerk >> gameplayRules [
-	^ gameplayRules ifNil: [ #() ] ifNotNil: #copy
+	^ gameplayRules ifNil: [ #() ] ifNotNil: [ :presentValue | presentValue copy ]
 ]
 
 { #category : 'catalog' }
@@ -51,7 +51,7 @@ CGSpecializationPerk >> linkPrerequisites: requiredPerks excluding: conflictingP
 
 { #category : 'accessing' }
 CGSpecializationPerk >> prerequisites [
-	^ prerequisites ifNil: [ #() ] ifNotNil: #copy
+	^ prerequisites ifNil: [ #() ] ifNotNil: [ :presentValue | presentValue copy ]
 ]
 
 { #category : 'catalog' }

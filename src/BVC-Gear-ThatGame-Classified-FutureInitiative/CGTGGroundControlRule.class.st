@@ -17,8 +17,12 @@ Class {
 CGTGGroundControlRule >> auraEffectsFrom: before to: after [
 	| previousRecipients recipients removed added |
 	before = after ifTrue: [ ^ #() ].
-	previousRecipients := before ifNil: [ #() ] ifNotNil: #first.
-	recipients := after ifNil: [ #() ] ifNotNil: #first.
+	previousRecipients := before
+			ifNil: [ #() ]
+			ifNotNil: [ :presentValue | presentValue first ].
+	recipients := after
+			ifNil: [ #() ]
+			ifNotNil: [ :presentValue | presentValue first ].
 	removed := previousRecipients
 			reject: [ :actor | recipients identityIncludes: actor ].
 	added := (before notNil

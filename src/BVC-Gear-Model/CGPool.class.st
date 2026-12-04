@@ -11,6 +11,17 @@ Class {
 	#package : 'BVC-Gear-Model'
 }
 
+{ #category : 'drawing' }
+CGPool class >> randomIndexFor: aSize using: aRandom [
+	| sample |
+	aSize > 0
+		ifFalse: [ self error: 'The selection must contain at least one member' ].
+	sample := aRandom next.
+	(sample >= 0 and: [ sample < 1 ])
+		ifFalse: [ self error: 'The selection sample must be at least zero and less than one' ].
+	^ (sample * aSize) truncated + 1
+]
+
 { #category : 'membership' }
 CGPool >> add: aMember [
 	self requireCatalogDraft.

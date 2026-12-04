@@ -300,13 +300,16 @@ CGCatalog >> postCopy [
 	items := items copy.
 	itemTypes := itemTypes copy.
 	pools := pools copy.
-	attributes := attributes ifNotNil: #copy.
-	talents := talents ifNotNil: #copy.
-	itemSets := itemSets ifNotNil: #copy.
-	specializations := specializations ifNotNil: #copy.
-	socketInterfaces := socketInterfaces ifNotNil: #copy.
-	calculationGroups := calculationGroups ifNotNil: #copy.
-	statRules := statRules ifNotNil: #copy
+	attributes := attributes ifNotNil: [ :presentValue | presentValue copy ].
+	talents := talents ifNotNil: [ :presentValue | presentValue copy ].
+	itemSets := itemSets ifNotNil: [ :presentValue | presentValue copy ].
+	specializations := specializations
+			ifNotNil: [ :presentValue | presentValue copy ].
+	socketInterfaces := socketInterfaces
+			ifNotNil: [ :presentValue | presentValue copy ].
+	calculationGroups := calculationGroups
+			ifNotNil: [ :presentValue | presentValue copy ].
+	statRules := statRules ifNotNil: [ :presentValue | presentValue copy ]
 ]
 
 { #category : 'registration' }

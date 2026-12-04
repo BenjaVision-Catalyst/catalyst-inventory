@@ -26,8 +26,8 @@ CGTGOstracizeRule >> effectsFor: anEvent in: aBuild origin: kneepads [
 			in: aBuild
 			origin: kneepads.
 	next == previous ifTrue: [ ^ #() ].
-	oldMark := previous ifNotNil: #markedEnemy.
-	newMark := next ifNotNil: #markedEnemy.
+	oldMark := previous ifNotNil: [ :presentValue | presentValue markedEnemy ].
+	newMark := next ifNotNil: [ :presentValue | presentValue markedEnemy ].
 	(oldMark == newMark
 		and: [ oldMark isNil or: [ previous expiresAt = next expiresAt ] ])
 		ifTrue: [ ^ #() ].
@@ -56,7 +56,9 @@ CGTGOstracizeRule >> nextStateAfter: anEvent state: previous in: aBuild origin: 
 	mode := aBuild combatModeForEvent: anEvent.
 	current := (previous notNil and: [ previous period == period ])
 			ifTrue: [ previous ].
-	enemies := current ifNil: [ #() ] ifNotNil: #enemies.
+	enemies := current
+			ifNil: [ #() ]
+			ifNotNil: [ :presentValue | presentValue enemies ].
 	anEvent kind == #combatRosterObserved
 		ifTrue: [ enemies := (anEvent factAt: #combatEnemies) collect: #actor ].
 	defeated := anEvent defeatedEnemy.

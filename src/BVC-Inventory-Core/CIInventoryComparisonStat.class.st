@@ -41,7 +41,10 @@ CIInventoryComparisonStat >> initializeIdentifier: identifier label: label value
 		label}
 		allSatisfy: [ :text | text isString and: [ text size between: 1 and: 128 ] ])
 		ifFalse: [ self error: 'Invalid comparison stat text' ].
-	(aNumber isNumber and: [ aNumber asFloat isFinite ])
+	(aNumber isNumber
+		and: [ | floatValue |
+			floatValue := aNumber asFloat.
+			floatValue isNaN not and: [ floatValue isInfinite not ] ])
 		ifFalse: [ self error: 'Invalid comparison stat value' ].
 	statIdentifier := identifier copy.
 	displayName := label copy.

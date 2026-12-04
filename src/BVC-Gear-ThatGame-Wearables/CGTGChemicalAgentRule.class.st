@@ -40,7 +40,8 @@ CGTGChemicalAgentRule >> effectsFor: anEvent in: aBuild origin: aMask [
 	wearer := after exposure target.
 	mode := aBuild combatModeForEvent: anEvent.
 	effects := OrderedCollection new.
-	after stacks = (before ifNil: [ 0 ] ifNotNil: #stacks)
+	after stacks
+		= (before ifNil: [ 0 ] ifNotNil: [ :presentValue | presentValue stacks ])
 		ifFalse: [ effects
 				add: (CGGameplayEffect
 						kind: #catalysisStacks

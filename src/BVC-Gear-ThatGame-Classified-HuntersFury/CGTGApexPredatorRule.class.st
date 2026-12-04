@@ -34,7 +34,7 @@ CGTGApexPredatorRule >> effectsFor: anEvent in: aBuild origin: anActivation [
 			in: aBuild
 			origin: anActivation.
 	updated == previous ifTrue: [ ^ #() ].
-	count := updated ifNil: [ 0 ] ifNotNil: #count.
+	count := updated ifNil: [ 0 ] ifNotNil: [ :presentValue | presentValue count ].
 	effects := OrderedCollection
 			with: (CGGameplayEffect
 					kind: #apexPredatorStacks

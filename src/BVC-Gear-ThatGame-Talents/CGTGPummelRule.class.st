@@ -28,7 +28,7 @@ CGTGPummelRule >> effectsFor: anEvent in: aBuild origin: aWeapon [
 	(anEvent source == aWeapon and: [ self isDefeat: anEvent ]) ifFalse: [ ^ #() ].
 	streak := (aBuild ruleStateFor: self origin: aWeapon)
 			ifNil: [ 0 ]
-			ifNotNil: #streak.
+			ifNotNil: [ :presentValue | presentValue streak ].
 	streak + 1 = defeatThreshold ifFalse: [ ^ #() ].
 	^ {CGGameplayEffect refillMagazineOf: aWeapon}
 ]
@@ -43,8 +43,11 @@ CGTGPummelRule >> isDefeat: anEvent [
 CGTGPummelRule >> nextStateAfter: anEvent state: previousState in: aBuild origin: aWeapon [
 	| streak expiry |
 	(self isDefeat: anEvent) ifFalse: [ ^ previousState ].
-	streak := previousState ifNil: [ 0 ] ifNotNil: #streak.
-	expiry := previousState ifNotNil: #damageBonusUntil.
+	streak := previousState
+			ifNil: [ 0 ]
+			ifNotNil: [ :presentValue | presentValue streak ].
+	expiry := previousState
+			ifNotNil: [ :presentValue | presentValue damageBonusUntil ].
 	anEvent source == aWeapon
 		ifFalse: [ (streak isZero
 				or: [ (aBuild equippedItems identityIncludes: anEvent source) not ])

@@ -176,6 +176,6 @@ CGTGAggressiveReconRule >> wearerFor: anEvent in: aBuild [
 	(#(grenadeStockChanged coverChanged proximityChanged) includes: anEvent kind)
 		ifTrue: [ ^ anEvent source ].
 	^ aBuild proximityObservation
-		ifNotNil: #source
-		ifNil: [ aBuild coverObservation ifNotNil: #source ]
+		ifNotNil: [ :presentValue | presentValue source ]
+		ifNil: [ aBuild coverObservation ifNotNil: [ :presentValue | presentValue source ] ]
 ]

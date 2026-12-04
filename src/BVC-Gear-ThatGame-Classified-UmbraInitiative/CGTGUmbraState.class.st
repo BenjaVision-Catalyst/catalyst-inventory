@@ -58,7 +58,7 @@ CGTGUmbraState >> initializeMode: aMode at: aTime observing: aCoverEvent [
 	advancedAt := aTime.
 	armourStacks := 0.
 	weaponStacks := 0.
-	wearer := aCoverEvent ifNotNil: #source.
+	wearer := aCoverEvent ifNotNil: [ :presentValue | presentValue source ].
 	coverState := aCoverEvent ifNotNil: [ aCoverEvent factAt: #coverState ].
 	inCombat := aCoverEvent notNil and: [ (aCoverEvent factAt: #inCombat) == true ].
 	sprinting := false.

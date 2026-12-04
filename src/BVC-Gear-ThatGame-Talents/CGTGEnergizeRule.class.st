@@ -61,7 +61,8 @@ CGTGEnergizeRule >> nextStateAfter: anEvent state: previous in: aBuild origin: a
 { #category : 'stat calculation' }
 CGTGEnergizeRule >> statContributionsFor: aContext in: aBuild origin: anItem [
 	| bonus |
-	bonus := (aBuild ruleStateFor: self origin: anItem) ifNotNil: #value.
+	bonus := (aBuild ruleStateFor: self origin: anItem)
+			ifNotNil: [ :presentValue | presentValue value ].
 	(bonus notNil
 		and: [ bonus key == (aBuild equipmentPeriodFor: anItem)
 				and: [ aBuild confirmedServerTime < bonus value ] ]) ifFalse: [ ^ #() ].

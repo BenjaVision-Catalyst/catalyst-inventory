@@ -65,7 +65,9 @@ CGTGDeadMansHandRule >> effectsFor: anEvent in: aBuild origin: anActivation [
 							scope: CGStatScope unrestricted)} ].
 	(state notNil and: [ state pendingReveal notNil ]) ifTrue: [ ^ #() ].
 	flipped := self cardsFlippedOn: anEvent in: aBuild.
-	flipped + (state ifNil: [ 0 ] ifNotNil: #cardCount) < 5 ifTrue: [ ^ #() ].
+	flipped
+		+ (state ifNil: [ 0 ] ifNotNil: [ :presentValue | presentValue cardCount ])
+		< 5 ifTrue: [ ^ #() ].
 	^ {(CGTGRevealCardHandEffect
 			kind: #revealDeadMansHand
 			target: anActivation itemSet
@@ -88,9 +90,13 @@ CGTGDeadMansHandRule >> nextStateAfter: anEvent state: previous in: aBuild origi
 	mode := aBuild combatModeForEvent: anEvent.
 	state := (previous notNil and: [ previous combatMode == mode ])
 			ifTrue: [ previous ].
-	cards := state ifNil: [ 0 ] ifNotNil: #cardCount.
-	pending := state ifNotNil: #pendingReveal.
-	shots := state ifNil: [ 0 ] ifNotNil: #amplifiedShots.
+	cards := state
+			ifNil: [ 0 ]
+			ifNotNil: [ :presentValue | presentValue cardCount ].
+	pending := state ifNotNil: [ :presentValue | presentValue pendingReveal ].
+	shots := state
+			ifNil: [ 0 ]
+			ifNotNil: [ :presentValue | presentValue amplifiedShots ].
 	(self confirmsReveal: anEvent pending: pending)
 		ifTrue: [ ^ CGTGDeadMansHandState
 				cards: 0

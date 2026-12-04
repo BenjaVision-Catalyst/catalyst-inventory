@@ -44,7 +44,9 @@ CGGadget >> cooldownDuration [
 CGGadget >> cooldownDuration: aDuration [
 	self requireCatalogDraft.
 	(aDuration isNumber
-		and: [ (aDuration isFloat not or: [ aDuration isFinite ]) and: [ aDuration > 0 ] ])
+		and: [ (aDuration isFloat not
+				or: [ aDuration isNaN not and: [ aDuration isInfinite not ] ])
+				and: [ aDuration > 0 ] ])
 		ifFalse: [ self error: 'A gadget cooldown must be a finite, positive duration in seconds' ].
 	cooldownDuration := aDuration
 ]
@@ -70,7 +72,9 @@ CGGadget >> cooldownDurationDescription [
 
 { #category : 'accessing' }
 CGGadget >> damageAttributes [
-	^ damageAttributes ifNil: [ #() ] ifNotNil: #copy
+	^ damageAttributes
+		ifNil: [ #() ]
+		ifNotNil: [ :presentValue | presentValue copy ]
 ]
 
 { #category : 'accessing' }
@@ -169,7 +173,7 @@ CGGadget >> statTrackNamed: aLabel [
 
 { #category : 'accessing' }
 CGGadget >> statTracks [
-	^ statTracks ifNil: [ #() ] ifNotNil: #copy
+	^ statTracks ifNil: [ #() ] ifNotNil: [ :presentValue | presentValue copy ]
 ]
 
 { #category : 'descriptions' }

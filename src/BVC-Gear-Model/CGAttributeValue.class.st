@@ -20,7 +20,8 @@ CGAttributeValue class >> attribute: anAttribute magnitude: aMagnitude [
 { #category : 'validation' }
 CGAttributeValue class >> validateMagnitude: aMagnitude [
 	(aMagnitude isNumber
-		and: [ aMagnitude isFloat not or: [ aMagnitude isFinite ] ])
+		and: [ aMagnitude isFloat not
+				or: [ aMagnitude isNaN not and: [ aMagnitude isInfinite not ] ] ])
 		ifFalse: [ self error: 'An attribute magnitude must be a finite number' ]
 ]
 

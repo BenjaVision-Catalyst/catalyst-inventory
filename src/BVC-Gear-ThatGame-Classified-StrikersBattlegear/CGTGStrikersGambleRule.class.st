@@ -26,8 +26,10 @@ CGTGStrikersGambleRule >> effectsFor: anEvent in: aBuild origin: anActivation [
 			state: previous
 			in: aBuild
 			origin: anActivation.
-	previousCount := previous ifNil: [ 0 ] ifNotNil: #count.
-	count := after ifNil: [ 0 ] ifNotNil: #count.
+	previousCount := previous
+			ifNil: [ 0 ]
+			ifNotNil: [ :presentValue | presentValue count ].
+	count := after ifNil: [ 0 ] ifNotNil: [ :presentValue | presentValue count ].
 	^ previousCount = count
 		ifTrue: [ #() ]
 		ifFalse: [ {CGGameplayEffect

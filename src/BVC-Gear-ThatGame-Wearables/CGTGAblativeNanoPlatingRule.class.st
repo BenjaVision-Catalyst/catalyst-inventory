@@ -24,15 +24,15 @@ CGTGAblativeNanoPlatingRule >> cooldownsIn: aBuild for: aVest [
 
 { #category : 'gameplay' }
 CGTGAblativeNanoPlatingRule >> effectsFor: anEvent in: aBuild origin: aVest [
-	| armor pvp |
+	| armor isPvP |
 	(self canGrantOn: anEvent cooldowns: (self cooldownsIn: aBuild for: aVest))
 		ifFalse: [ ^ #() ].
 	armor := (anEvent factAt: #wearerArmor) ifNil: [ ^ #() ].
-	pvp := (aBuild combatModeForEvent: anEvent) == #pvp.
+	isPvP := (aBuild combatModeForEvent: anEvent) == #pvp.
 	^ {self
 			grantTo: anEvent target
-			points: armor maximum * (pvp ifTrue: [ 0.30 ] ifFalse: [ 0.80 ])
-			forSeconds: (pvp ifTrue: [ 5 ] ifFalse: [ 10 ])}
+			points: armor maximum * (isPvP ifTrue: [ 0.30 ] ifFalse: [ 0.80 ])
+			forSeconds: (isPvP ifTrue: [ 5 ] ifFalse: [ 10 ])}
 ]
 
 { #category : 'private' }

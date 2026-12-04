@@ -17,7 +17,7 @@ CGTGCreepingDeathRule >> effectsFor: anEvent in: aBuild origin: anItem [
 	| status duration |
 	status := (anEvent factAt: #status) ifNil: [ ^ #() ].
 	duration := (anEvent factAt: #statusDuration)
-			ifNil: [ anEvent cause ifNotNil: #durationSeconds ].
+			ifNil: [ anEvent cause ifNotNil: [ :presentValue | presentValue durationSeconds ] ].
 	^ (self
 		eligibleEnemiesOn: anEvent
 		readyAt: (aBuild ruleStateFor: self origin: anItem))

@@ -45,7 +45,7 @@ CGGrenade >> statusDuration [
 
 { #category : 'accessing' }
 CGGrenade >> statuses [
-	^ statuses ifNil: [ #() ] ifNotNil: #copy
+	^ statuses ifNil: [ #() ] ifNotNil: [ :presentValue | presentValue copy ]
 ]
 
 { #category : 'configuration' }

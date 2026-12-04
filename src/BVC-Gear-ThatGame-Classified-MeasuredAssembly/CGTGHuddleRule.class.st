@@ -44,22 +44,30 @@ CGTGHuddleRule >> effectsFor: anEvent in: aBuild origin: anActivation [
 			origin: anActivation.
 	updated == previous ifTrue: [ ^ #() ].
 	effects := OrderedCollection new.
-	oldCount := previous ifNil: [ 0 ] ifNotNil: #allyCount.
-	newCount := updated ifNil: [ 0 ] ifNotNil: #allyCount.
+	oldCount := previous
+			ifNil: [ 0 ]
+			ifNotNil: [ :presentValue | presentValue allyCount ].
+	newCount := updated
+			ifNil: [ 0 ]
+			ifNotNil: [ :presentValue | presentValue allyCount ].
 	oldCount = newCount
 		ifFalse: [ effects
 				add: (CGGameplayEffect
 						kind: #huddleCoverageChanged
-						target: (updated ifNil: [ previous wearer ] ifNotNil: #wearer)
+						target: (updated
+								ifNil: [ previous wearer ]
+								ifNotNil: [ :presentValue | presentValue wearer ])
 						value: newCount) ].
 	updated ifNil: [ ^ effects ].
-	updated overchargeReadyAt ~= (previous ifNotNil: #overchargeReadyAt)
+	updated overchargeReadyAt
+		~= (previous ifNotNil: [ :presentValue | presentValue overchargeReadyAt ])
 		ifTrue: [ effects
 				add: ((CGGameplayEffect
 						kind: #overchargeGadgets
 						target: updated wearer
 						value: 15) initializeDurationSeconds: 15) ].
-	updated interceptionReadyAt ~= (previous ifNotNil: #interceptionReadyAt)
+	updated interceptionReadyAt
+		~= (previous ifNotNil: [ :presentValue | presentValue interceptionReadyAt ])
 		ifTrue: [ effects
 				add: (CGGameplayEffect
 						kind: #destroyGadgetThreat

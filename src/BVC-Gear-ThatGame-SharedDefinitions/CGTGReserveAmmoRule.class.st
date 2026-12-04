@@ -88,7 +88,7 @@ CGTGReserveAmmoRule >> transitionFor: anEvent previous: previous in: aBuild [
 				observation} ].
 	nextAt := prior
 			ifNil: [ self initialAccrualAt: observation selectionConfirmedAt: selection confirmedAt ]
-			ifNotNil: #second.
+			ifNotNil: [ :presentValue | presentValue second ].
 	ticks := anEvent time < nextAt
 			ifTrue: [ 0 ]
 			ifFalse: [ (anEvent time - nextAt) // self intervalSeconds + 1 ].

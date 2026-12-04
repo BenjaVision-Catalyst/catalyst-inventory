@@ -61,7 +61,8 @@ CGTGPackInstinctsRule >> effectsFor: anEvent in: aBuild origin: aMask [
 		ifFalse: [ ^ #() ].
 	distance := (anEvent factAt: #distanceMetres) ifNil: [ ^ #() ].
 	wearer := (anEvent factAt: #attacker)
-			ifNil: [ (anEvent factAt: #wearerArmor) ifNotNil: #wearer ].
+			ifNil: [ (anEvent factAt: #wearerArmor)
+					ifNotNil: [ :presentValue | presentValue wearer ] ].
 	wearer ifNil: [ ^ #() ].
 	band := self bandAt: distance.
 	mode := aBuild combatModeForEvent: anEvent.

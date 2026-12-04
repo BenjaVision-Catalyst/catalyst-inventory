@@ -48,7 +48,8 @@ CGGameplayEvent class >> validateGadgetTier: tier [
 
 { #category : 'validation' }
 CGGameplayEvent class >> validateTime: aTime [
-	(aTime isNumber and: [ aTime isFloat not or: [ aTime isFinite ] ])
+	(aTime isNumber
+		and: [ aTime isFloat not or: [ aTime isNaN not and: [ aTime isInfinite not ] ] ])
 		ifFalse: [ self error: 'A confirmed gameplay event needs a finite time' ]
 ]
 
@@ -87,7 +88,7 @@ CGGameplayEvent >> defeatCountIn: aBuild [
 { #category : 'gameplay' }
 CGGameplayEvent >> defeatCreditActor [
 	^ (self factAt: #attacker)
-		ifNil: [ (self factAt: #wearerArmor) ifNotNil: #wearer ]
+		ifNil: [ (self factAt: #wearerArmor) ifNotNil: [ :presentValue | presentValue wearer ] ]
 ]
 
 { #category : 'gameplay' }

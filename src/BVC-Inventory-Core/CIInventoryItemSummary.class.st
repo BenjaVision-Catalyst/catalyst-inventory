@@ -116,12 +116,13 @@ CIInventoryItemSummary >> itemIdentifierDescription [
 
 { #category : 'accessing' }
 CIInventoryItemSummary >> lootPoolIdentifier [
-	^ lootPoolIdentifier ifNotNil: #copy
+	^ lootPoolIdentifier ifNotNil: [ :presentValue | presentValue copy ]
 ]
 
 { #category : 'initialization' }
 CIInventoryItemSummary >> lootPoolIdentifier: identifier [
-	lootPoolIdentifier := identifier ifNotNil: #copy
+	lootPoolIdentifier := identifier
+			ifNotNil: [ :presentValue | presentValue copy ]
 ]
 
 { #category : 'testing' }

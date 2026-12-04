@@ -48,7 +48,7 @@ CGItemSpec >> addSocket: aLabel interface: anInterfaceName [
 
 { #category : 'tiers' }
 CGItemSpec >> allowedTiers [
-	^ allowedTiers ifNotNil: #copy
+	^ allowedTiers ifNotNil: [ :presentValue | presentValue copy ]
 ]
 
 { #category : 'tiers' }
@@ -109,12 +109,14 @@ CGItemSpec >> lootSources [
 
 { #category : 'attributes' }
 CGItemSpec >> majorPresets [
-	^ majorPresets ifNil: [ Dictionary new ] ifNotNil: #copy
+	^ majorPresets
+		ifNil: [ Dictionary new ]
+		ifNotNil: [ :presentValue | presentValue copy ]
 ]
 
 { #category : 'attributes' }
 CGItemSpec >> minorPreset [
-	^ minorPreset ifNotNil: #copy
+	^ minorPreset ifNotNil: [ :presentValue | presentValue copy ]
 ]
 
 { #category : 'talents' }

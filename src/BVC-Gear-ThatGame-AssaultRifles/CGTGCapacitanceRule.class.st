@@ -66,7 +66,8 @@ CGTGCapacitanceRule >> statContributionsFor: aContext in: aBuild origin: aWeapon
 { #category : 'stats' }
 CGTGCapacitanceRule >> weaponContributionsFor: aContext [
 	| tier |
-	tier := (aContext weaponContext ifNotNil: #gadgetTier) ifNil: [ ^ #() ].
+	tier := (aContext weaponContext
+			ifNotNil: [ :presentValue | presentValue gadgetTier ]) ifNil: [ ^ #() ].
 	tier = 0 ifTrue: [ ^ #() ].
 	^ {CGStatContribution
 			groupBonus: tier * 0.075

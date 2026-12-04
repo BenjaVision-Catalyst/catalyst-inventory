@@ -61,7 +61,8 @@ CGTGUnnerveRule >> nextStateAfter: anEvent state: previous origin: aWeapon [
 CGTGUnnerveRule >> statContributionsFor: aContext in: aBuild origin: aWeapon [
 	| target marks mark count |
 	aContext sourceItem == aWeapon ifFalse: [ ^ #() ].
-	target := (aContext weaponContext ifNotNil: #target) ifNil: [ ^ #() ].
+	target := (aContext weaponContext
+			ifNotNil: [ :presentValue | presentValue target ]) ifNil: [ ^ #() ].
 	marks := (aBuild ruleStateFor: self origin: aWeapon) ifNil: [ ^ #() ].
 	mark := marks at: target ifAbsent: [ ^ #() ].
 	count := mark countAt: aBuild confirmedServerTime.

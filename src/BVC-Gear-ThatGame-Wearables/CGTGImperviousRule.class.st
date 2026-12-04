@@ -18,8 +18,12 @@ CGTGImperviousRule >> effectsFor: anEvent in: aBuild origin: kneepads [
 			in: aBuild
 			origin: kneepads.
 	next == previous ifTrue: [ ^ #() ].
-	before := previous ifNil: [ #() ] ifNotNil: #recipients.
-	after := next ifNil: [ #() ] ifNotNil: #recipients.
+	before := previous
+			ifNil: [ #() ]
+			ifNotNil: [ :presentValue | presentValue recipients ].
+	after := next
+			ifNil: [ #() ]
+			ifNotNil: [ :presentValue | presentValue recipients ].
 	(previous notNil
 		and: [ next notNil
 				and: [ previous combatMode == next combatMode and: [ previous period == next period ] ] ])

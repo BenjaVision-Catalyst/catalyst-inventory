@@ -83,7 +83,9 @@ CGTGProtectedReloadRule >> nextStateAfter: anEvent state: previousState in: aBui
 	previousBonus := previousState
 			ifNotNil: [ :state | state at: actor ifAbsent: [ nil ] ].
 	nextBonus = previousBonus ifTrue: [ ^ previousState ].
-	next := previousState ifNil: [ IdentityDictionary new ] ifNotNil: #copy.
+	next := previousState
+			ifNil: [ IdentityDictionary new ]
+			ifNotNil: [ :presentValue | presentValue copy ].
 	nextBonus
 		ifNil: [ next removeKey: actor ifAbsent: [  ] ]
 		ifNotNil: [ next at: actor put: nextBonus ].

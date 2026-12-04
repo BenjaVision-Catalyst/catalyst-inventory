@@ -51,7 +51,8 @@ CGTGFuturePerfectRule >> nextStateAfter: anEvent state: previousState origin: aW
 	active := previousState
 			ifNil: [ #() ]
 			ifNotNil: [ previousState activeStackExpiriesAt: anEvent time ].
-	readyAt := previousState ifNotNil: #overchargeReadyAt.
+	readyAt := previousState
+			ifNotNil: [ :presentValue | presentValue overchargeReadyAt ].
 	tier = 6
 		ifTrue: [ (readyAt notNil and: [ anEvent time < readyAt ]) ifTrue: [ ^ previousState ].
 			^ CGTGFuturePerfectState

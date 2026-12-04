@@ -11,7 +11,7 @@ Class {
 { #category : 'testing' }
 CGTGTagTeamRule >> coolingGadgetsOn: anEvent state: previousState in: aBuild [
 	| marked damage |
-	marked := previousState ifNotNil: #key.
+	marked := previousState ifNotNil: [ :presentValue | presentValue key ].
 	(marked notNil
 		and: [ anEvent target == marked
 				and: [ anEvent hitEnemy and: [ aBuild includesEquippedWeapon: anEvent source ] ] ])
@@ -25,7 +25,7 @@ CGTGTagTeamRule >> coolingGadgetsOn: anEvent state: previousState in: aBuild [
 CGTGTagTeamRule >> effectsFor: anEvent in: aBuild origin: aVest [
 	| state previousTarget marked cooling effects |
 	state := aBuild ruleStateFor: self origin: aVest.
-	previousTarget := state ifNotNil: #key.
+	previousTarget := state ifNotNil: [ :presentValue | presentValue key ].
 	marked := self
 			markOn: anEvent
 			state: state
@@ -69,7 +69,7 @@ CGTGTagTeamRule >> markOn: anEvent state: previousState in: aBuild [
 	(anEvent kind == #gadgetDamagedEnemy
 		and: [ anEvent target notNil and: [ aBuild includesEquippedGadget: anEvent source ] ])
 		ifFalse: [ ^ nil ].
-	readyAt := previousState ifNotNil: #value.
+	readyAt := previousState ifNotNil: [ :presentValue | presentValue value ].
 	(readyAt notNil and: [ anEvent time < readyAt ]) ifTrue: [ ^ nil ].
 	^ anEvent target
 ]

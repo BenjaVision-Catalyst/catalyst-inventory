@@ -152,7 +152,7 @@ CGStatContext >> sourceItemDescription [
 
 { #category : 'accessing' }
 CGStatContext >> sourceType [
-	^ sourceItem ifNotNil: #type
+	^ sourceItem ifNotNil: [ :presentValue | presentValue type ]
 ]
 
 { #category : 'target facts' }

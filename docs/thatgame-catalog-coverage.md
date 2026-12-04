@@ -1,9 +1,8 @@
 # ThatGame catalog migration coverage
 
-Coverage after retiring the workbook implementation. The catalog builds
-in GT, validates its references, and supplies the server-side Gear rules
-exercised below. GemStone loading and restart verification are separate
-checks.
+The ThatGame catalog builds in GT and on the GemStone 3.7.5 Seaside
+DevKit. The same source supplies the catalog and the Gear runtime used
+in both checks.
 
 | Area | Reconciled coverage |
 | --- | --- |
@@ -19,11 +18,13 @@ checks.
 
 ## Verification
 
-- The complete Gear and Inventory suites passed 576 tests in the live GT image after the retired classes were removed. The 35 focused checks passed again after the final inspector cleanup.
+- The complete Gear and Inventory suites passed 576 tests in GT after the portability changes.
 - The Metacello baseline resolves without the retired packages. The Rowan Core and ThatGame manifests reference existing source packages.
 - Independent model verification of fixed definitions, scoped bonuses, deterministic weapon generation, gadget values, specialization selections, and gated loot generation.
 - The catalog audit found zero validation errors. The Gear model, runtime and ThatGame authoring packages contain no references to the legacy workbook classes or worksheet coordinates.
 - The 316 weapon rows reconcile to 1,575 numeric fields for rate of fire, base magazine capacity, empty reload time, damage and optimal range. Six fields in the source incorporate a named talent. Calculating with the equipped talent reproduces those values, including source rounding. Underboss's five workbook fields are blank. Its launch profile uses the approved balance values recorded in the migration ledger.
+
+- A clean Seaside DevKit copy loaded all 52 Inventory, catalog and Gear Runtime packages through linked Topaz and Tonel. All 6,011 methods compiled. The smoke checks covered Inventory row lookup, nonfinite number rejection, catalog validation and the 1,038-item and 125-loot-pool census. They also covered Underboss generation and equipment, weapon stat calculation, a confirmed event and release pinning through a second publication.
 
 ## Assumptions and remaining source gaps
 
@@ -31,6 +32,6 @@ checks.
 - All six signature weapons carry fixed base combat and ammunition profiles. Each full grant supplies 3,000,000 base PvE damage to one target. Every 12 confirmed points earns one full grant, with excess carried forward. Tip of the Spear’s direct grants are independent. The ledger records other authored tuning, including the 5% value for My Home is My Castle.
 - Loot selects equally among eligible entries once a reward has been requested. The host applies reported drop chances and encounter eligibility separately. Standard loot excludes named gear. Mission Exotic Rewards provides provisional mission boss or completion drops, and Ember Engine follows the classified Light Zone and Dark Zone sources. Underboss joins Mission Exotic Rewards. Impetus drops through a separate Galveston High-End pool, preserving the BTSU Datagloves Exotic roll.
 - The Watch bonus table describes account progression. Its values are retained in the migration ledger for future host integration. Level-dependent tier roll scaling and the Prototype conversion recipe remain in the progression scope previously deferred. The ledger retains the source Prototype caps and the ambiguous cells.
-- GemStone loading and restart verification remain open.
+- Rowan loading and restart verification for an encounter using the full ThatGame catalog remain open.
 
 The migration ledger contains the workbook coordinates, balance decisions and source gaps. [Migration ledger](thatgame-catalog-migration.md)

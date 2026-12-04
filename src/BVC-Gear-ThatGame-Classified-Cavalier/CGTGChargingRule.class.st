@@ -118,7 +118,7 @@ CGTGChargingRule >> nextStateAfter: anEvent state: previous in: aBuild origin: a
 	state := (previous notNil and: [ previous combatMode == mode ])
 			ifTrue: [ previous copy ]
 			ifFalse: [ (CGTGCavalierCharge mode: mode at: anEvent time)
-					position: (previous ifNotNil: #position);
+					position: (previous ifNotNil: [ :presentValue | presentValue position ]);
 					yourself ].
 	state
 		advanceTo: anEvent time

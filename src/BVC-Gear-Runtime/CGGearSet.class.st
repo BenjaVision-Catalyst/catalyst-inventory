@@ -195,7 +195,9 @@ CGGearSet >> activeSpecializationDescription [
 
 { #category : 'accessing' }
 CGGearSet >> activeSpecializationPerks [
-	^ activeSpecializationSelection ifNil: [ #() ] ifNotNil: #perks
+	^ activeSpecializationSelection
+		ifNil: [ #() ]
+		ifNotNil: [ :presentValue | presentValue perks ]
 ]
 
 { #category : 'gameplay' }
@@ -358,7 +360,8 @@ CGGearSet >> applyConfirmedServerTime: aTime [
 { #category : 'equipment' }
 CGGearSet >> applySpecializationSelection: aSelection confirmedAt: aTime [
 	| retained previousGrants aSpecialization |
-	aSpecialization := aSelection ifNotNil: #specialization.
+	aSpecialization := aSelection
+			ifNotNil: [ :presentValue | presentValue specialization ].
 	(catalogRelease notNil
 		and: [ aSpecialization notNil
 				and: [ (catalogRelease catalog specializations identityIncludes: aSpecialization) not ] ])
@@ -849,7 +852,8 @@ CGGearSet >> fittedMagazineCapacityFor: aWeapon rule: aStatRule [
 CGGearSet >> gadgetCooldownAfterReduction: anEvent [
 	| cause timer seconds |
 	cause := anEvent cause.
-	seconds := cause ifNotNil: #cooldownReductionSeconds.
+	seconds := cause
+			ifNotNil: [ :presentValue | presentValue cooldownReductionSeconds ].
 	(cause notNil
 		and: [ cause kind == #reduceGadgetCooldown and: [ seconds notNil ] ])
 		ifFalse: [ self error: 'A confirmed cooldown reduction needs an issued reduction effect' ].
@@ -934,7 +938,7 @@ CGGearSet >> gadgetDamageTakenMultiplierFor: anItem atTier: aTier [
 		ifFalse: [ ^ 1 ].
 	^ (anItem item overchargeRuleAtTier: aTier)
 		ifNil: [ 1 ]
-		ifNotNil: #damageTakenMultiplier
+		ifNotNil: [ :presentValue | presentValue damageTakenMultiplier ]
 ]
 
 { #category : 'gadget stats' }
@@ -1153,7 +1157,7 @@ CGGearSet >> initializeCatalogRelease: aRelease [
 	| publishedCatalog |
 	catalogRelease
 		ifNotNil: [ self error: 'The encounter already has a pinned catalog release' ].
-	publishedCatalog := aRelease ifNotNil: #catalog.
+	publishedCatalog := aRelease ifNotNil: [ :presentValue | presentValue catalog ].
 	(publishedCatalog isNil or: [ publishedCatalog isCatalogSealed not ])
 		ifTrue: [ self error: 'An encounter needs a published catalog release' ].
 	catalogRelease := aRelease.

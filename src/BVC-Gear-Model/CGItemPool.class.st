@@ -44,7 +44,7 @@ CGItemPool >> drawFrom: possibleMembers atLevel: aLevel tier: aTier using: aRand
 					and: [ item canSatisfyGenerationRequests: someRequests ] ].
 	candidates isEmpty
 		ifTrue: [ self error: 'No item in this pool satisfies the tier and generation requests' ].
-	^ (candidates at: (aRandom nextInteger: candidates size))
+	^ (candidates at: (CGPool randomIndexFor: candidates size using: aRandom))
 		newInstanceAtLevel: aLevel
 		tier: aTier
 		using: aRandom
@@ -55,14 +55,14 @@ CGItemPool >> drawFrom: possibleMembers atLevel: aLevel tier: aTier using: aRand
 CGItemPool >> drawWith: aRandom requests: someRequests [
 	| candidates |
 	someRequests isEmpty
-		ifTrue: [ ^ (self memberUsing: [ :size | aRandom nextInteger: size ])
+		ifTrue: [ ^ (self memberUsing: [ :size | CGPool randomIndexFor: size using: aRandom ])
 				newInstanceUsing: aRandom
 				requests: someRequests ].
 	candidates := self membersForDraw
 			select: [ :item | item canSatisfyGenerationRequests: someRequests ].
 	candidates isEmpty
 		ifTrue: [ self error: 'No item in this pool satisfies the generation requests' ].
-	^ (candidates at: (aRandom nextInteger: candidates size))
+	^ (candidates at: (CGPool randomIndexFor: candidates size using: aRandom))
 		newInstanceUsing: aRandom
 		requests: someRequests
 ]

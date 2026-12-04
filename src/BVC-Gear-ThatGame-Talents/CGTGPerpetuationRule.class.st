@@ -44,7 +44,7 @@ CGTGPerpetuationRule >> isStatusApplication: anEvent [
 { #category : 'encounter state' }
 CGTGPerpetuationRule >> nextStateAfter: anEvent state: previousState origin: aWeapon [
 	| readyAt |
-	readyAt := previousState ifNotNil: #key.
+	readyAt := previousState ifNotNil: [ :presentValue | presentValue key ].
 	(self isStatusApplication: anEvent)
 		ifTrue: [ ^ readyAt ifNotNil: [ readyAt -> false ] ].
 	(anEvent kind == #weaponHit

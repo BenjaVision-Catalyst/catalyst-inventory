@@ -203,8 +203,10 @@ CGTGPatriotRule >> whiteRecipientsAfter: anEvent markedIn: aState build: aBuild 
 	attacker := anEvent factAt: #attacker.
 	((aBuild includesEquippedWeapon: anEvent source)
 		or: [ allies identityIncludes: attacker ]) ifFalse: [ ^ #() ].
-	wearer := observations ifNotNil: #source.
+	wearer := observations ifNotNil: [ :presentValue | presentValue source ].
 	wearer
-		ifNil: [ wearer := (anEvent factAt: #wearerArmor) ifNil: [ attacker ] ifNotNil: #wearer ].
+		ifNil: [ wearer := (anEvent factAt: #wearerArmor)
+					ifNil: [ attacker ]
+					ifNotNil: [ :presentValue | presentValue wearer ] ].
 	^ wearer ifNil: [ allies ] ifNotNil: [ {wearer} , allies ]
 ]

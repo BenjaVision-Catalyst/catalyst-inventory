@@ -39,8 +39,8 @@ CGTGExplosiveDeliveryRule >> effectsFor: anEvent in: aBuild origin: aVest [
 	^ pulses
 		sorted: [ :first :second | 
 			first scheduledAt = second scheduledAt
-				ifTrue: [ (gadgets identityIndexOf: first target)
-						<= (gadgets identityIndexOf: second target) ]
+				ifTrue: [ (gadgets findFirst: [ :gadget | gadget == first target ])
+						<= (gadgets findFirst: [ :gadget | gadget == second target ]) ]
 				ifFalse: [ first scheduledAt < second scheduledAt ] ]
 ]
 
