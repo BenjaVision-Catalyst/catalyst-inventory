@@ -48,6 +48,40 @@ CGEditorEquipGatewayFixture class >> modRow [
 ]
 
 { #category : 'qualification' }
+CGEditorEquipGatewayFixture class >> pagedRows [
+	| prototypes weapons resources |
+	prototypes := self weaponRows.
+	weapons := (1 to: 100)
+			collect: [ :index |
+				| template weapon id |
+				template := prototypes
+						at: (index <= 90 ifTrue: [ (index - 1) \\ 40 + 1 ] ifFalse: [ index - 50 ]).
+				weapon := template carriedObject item.
+				id := 'paged-weapon-' , (index + 1000) asString allButFirst.
+				(CIInventoryEquipmentSummary
+					item: id
+					fromDefinition: (CIInventoryItemDefinition
+							id: weapon identifier asString
+							name: weapon label
+							icon: nil)
+					metadata: (Dictionary new
+							at: #presentationKind put: 'weapon';
+							at: #inventoryTypeCount put: 1;
+							yourself))
+					withCarriedObject: (weapon newInstanceAtLevel: 1 tier: CGItemTier standard) ].
+	resources := (1 to: 150)
+			collect: [ :index |
+				CIInventoryResourceStackSummary
+					stack: 'paged-stack-' , (index + 1000) asString allButFirst
+					definition: 'Granite'
+					name: 'Granite'
+					count: index ].
+	^ {self starterItem.
+		self alternateChestItem.
+		self modRow} , weapons , resources
+]
+
+{ #category : 'qualification' }
 CGEditorEquipGatewayFixture class >> starterItem [
 	| catalog piece row |
 	catalog := ThatGameCatalog buildCatalog.

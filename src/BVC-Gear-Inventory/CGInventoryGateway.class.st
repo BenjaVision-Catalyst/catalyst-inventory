@@ -18,7 +18,7 @@ CGInventoryGateway class >> on: service [
 
 { #category : 'operations' }
 CGInventoryGateway class >> operations [
-	^ CIInventorySavedSetGateway operations , #(109 110 111)
+	^ CIInventorySavedSetGateway operations , #(109 110 111 112 113 114 115)
 ]
 
 { #category : 'private' }
@@ -51,6 +51,11 @@ CGInventoryGateway >> initializeOn: service [
 { #category : 'operations' }
 CGInventoryGateway >> replyToOperation: operation body: body forVerifiedUser: identity [
 	| fields item reply |
+	(#(112 113 114) includes: operation)
+		ifTrue: [ ^ (CIInventoryReadGateway on: inventory)
+				replyToOperation: operation
+				body: body
+				forVerifiedUser: identity ].
 	(CIInventorySavedSetGateway operations includes: operation)
 		ifTrue: [ ^ (CIInventorySavedSetGateway on: inventory)
 				replyToOperation: operation
@@ -62,7 +67,7 @@ CGInventoryGateway >> replyToOperation: operation body: body forVerifiedUser: id
 						400} ].
 			^ self
 				equipmentReplyFor: (inventory wearableLoadoutForVerifiedUser: identity) ].
-	(#(110 111) includes: operation)
+	(#(110 111 115) includes: operation)
 		ifFalse: [ ^ {#[].
 				404} ].
 	fields := self
@@ -84,6 +89,7 @@ CGInventoryGateway >> replyToOperation: operation body: body forVerifiedUser: id
 			ifFalse: [ inventory
 					equipItem: item
 					inSlot: fields second
-					forVerifiedUser: identity ].
+					forVerifiedUser: identity
+					openingOnly: operation = 115 ].
 	^ self equipmentReplyFor: reply
 ]

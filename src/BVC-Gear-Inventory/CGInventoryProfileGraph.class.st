@@ -157,6 +157,34 @@ CGInventoryProfileGraph class >> addItemPresentationSchemaTo: descriptions [
 ]
 
 { #category : 'projection' }
+CGInventoryProfileGraph class >> addResourceFallbackTo: graph for: identity [
+	| descriptions objects section |
+	descriptions := graph at: 'descriptions'.
+	section := descriptions
+			detect: [ :node | (node at: 'id') = 'resourcesSection' ].
+	section
+		at: 'children'
+		put: ((section at: 'children') copyWith: 'otherResources').
+	graph
+		at: 'descriptions'
+		put: (descriptions
+				copyWith: (self
+						relation: 'otherResources'
+						from: (MAToManyRelationDescription new
+								label: 'Other resources';
+								group: 'Other resources';
+								priority: 1000;
+								yourself)
+						to: 'resourceStack')).
+	objects := graph at: 'objects'.
+	section := objects
+			detect: [ :node | (node at: 'id') = (identity , ':inventory:resources') ].
+	(section at: 'values')
+		at: 'otherResources'
+		put: (self atom: 'array' value: #())
+]
+
+{ #category : 'projection' }
 CGInventoryProfileGraph class >> descriptionForField: field [
 	(#(isFavorite isJunk isProficient) includes: field)
 		ifTrue: [ ^ MABooleanDescription new
@@ -177,6 +205,27 @@ CGInventoryProfileGraph class >> encodeReply: graph [
 		encodeReply: graph
 		maximumGraphBytes: 2097152
 		maximumReplyBytes: 262144
+]
+
+{ #category : 'projection' }
+CGInventoryProfileGraph class >> enrichPage: objects descriptions: descriptions rows: rows kind: kind details: includeDetails [
+	kind = 'equipmentCard' ifFalse: [ ^ self ].
+	self addItemPresentationSchemaTo: descriptions.
+	(objects select: [ :record | (record at: 'description') = kind ])
+		with: rows
+		do: [ :record :row |
+			| fields |
+			fields := includeDetails
+					ifTrue: [ self
+							presentationValuesFor: row
+							id: 'gear:' , row itemIdentifier
+							descriptions: descriptions
+							objects: objects ]
+					ifFalse: [ self
+							summaryValuesFor: row
+							id: 'gear:' , row itemIdentifier
+							objects: objects ].
+			(record at: 'values') addAll: fields ]
 ]
 
 { #category : 'projection' }
@@ -328,6 +377,25 @@ CGInventoryProfileGraph class >> recordFieldsFor: kind [
 		ifTrue: [ fields
 				, #(equipmentSlotIdentifier gearSlotIdentifier requiredPlayerLevel isFavorite isJunk isProficient) ]
 		ifFalse: [ fields ]
+]
+
+{ #category : 'projection' }
+CGInventoryProfileGraph class >> summaryValuesFor: row id: itemId objects: objects [
+	| presentation fields |
+	presentation := CGInventoryItemPresentation on: row.
+	presentation isAvailable ifFalse: [ ^ Dictionary new ].
+	fields := presentation tileFields.
+	fields addAll: presentation identityFields.
+	fields := fields collect: [ :value | self atomFor: value ].
+	presentation modSlots
+		ifNotEmpty: [ :slots |
+			fields
+				at: 'modSlots'
+				put: (self
+						modSlotReferences: slots
+						for: itemId
+						objects: objects) ].
+	^ fields
 ]
 
 { #category : 'projection' }

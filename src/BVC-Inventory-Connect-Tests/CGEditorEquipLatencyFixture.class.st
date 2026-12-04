@@ -10,7 +10,7 @@ Class {
 
 { #category : 'qualification' }
 CGEditorEquipLatencyFixture >> execute: request asVerifiedUser: identity using: producer [
-	request operation = 111
+	(#(111 115) includes: request operation)
 		ifTrue: [ CRPlatform current sleepMilliseconds: 350.
 			(GearGateway equipFieldsFrom: request body count: 3)
 				= {identity.

@@ -193,6 +193,11 @@ CIInventoryProfileGraph class >> encodeReply: graph maximumGraphBytes: graphLimi
 ]
 
 { #category : 'projection' }
+CIInventoryProfileGraph class >> enrichPage: objects descriptions: descriptions rows: rows kind: kind details: includeDetails [
+	^ self
+]
+
+{ #category : 'projection' }
 CIInventoryProfileGraph class >> equipmentCardsFor: slots kind: kind owned: items [
 	^ slots
 		collect: [ :spec |
@@ -513,6 +518,61 @@ CIInventoryProfileGraph class >> object: id description: description values: val
 ]
 
 { #category : 'projection' }
+CIInventoryProfileGraph class >> pageFor: rows kind: kind keyedBy: key details: includeDetails next: cursor [
+	| descriptions objects page values known refs |
+	descriptions := OrderedCollection new.
+	objects := OrderedCollection new.
+	known := Set new.
+	self
+		addRecordSchema: kind
+		to: descriptions
+		known: known.
+	descriptions
+		add: (self
+				container: 'inventoryPage'
+				children: #('pageRows' 'nextCursor')
+				properties: Dictionary new).
+	descriptions
+		add: (self
+				relation: 'pageRows'
+				from: (MAToManyRelationDescription new label: 'Rows')
+				to: kind).
+	descriptions
+		add: (self field: 'nextCursor' from: (MAStringDescription new label: 'Continuation')).
+	refs := rows
+			collect: [ :row |
+				| id |
+				id := key value: row.
+				self
+					addRecord: id
+					kind: kind
+					values: (self valuesFor: row fields: (self recordFieldsFor: kind))
+					to: objects.
+				self atom: 'reference' value: id ].
+	self
+		enrichPage: objects
+		descriptions: descriptions
+		rows: rows
+		kind: kind
+		details: includeDetails.
+	values := Dictionary new
+			at: 'pageRows' put: (self atom: 'array' value: refs asArray);
+			yourself.
+	cursor ifNotNil: [ values at: 'nextCursor' put: (self atomFor: cursor) ].
+	page := self
+			object: 'inventoryPage'
+			description: 'inventoryPage'
+			values: values.
+	objects add: page.
+	^ Dictionary new
+		at: 'format' put: 'magritte.graph/3';
+		at: 'root' put: 'inventoryPage';
+		at: 'descriptions' put: descriptions asArray;
+		at: 'objects' put: objects asArray;
+		yourself
+]
+
+{ #category : 'projection' }
 CIInventoryProfileGraph class >> recordFieldsFor: aKind [
 	aKind = 'savedSet' ifTrue: [ ^ #(itemIdentifier displayName) ].
 	aKind = 'apparelSlot'
@@ -528,6 +588,13 @@ CIInventoryProfileGraph class >> relation: id from: description to: target [
 		at: 'reference' put: target;
 		at: 'classes' put: (Array with: 'MAAdaptiveModel');
 		yourself
+]
+
+{ #category : 'projection' }
+CIInventoryProfileGraph class >> resourceGroupFor: row [
+	^ (self resourceGroups
+		detect: [ :group | group third includes: row definitionIdentifier ]
+		ifNone: [ #('otherResources' 'Other resources' #()) ]) first
 ]
 
 { #category : 'projection' }

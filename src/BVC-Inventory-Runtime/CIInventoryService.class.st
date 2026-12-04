@@ -64,6 +64,28 @@ CIInventoryService >> encodeProfileReply: graph [
 	^ CIInventoryProfileGraph encodeReply: graph
 ]
 
+{ #category : 'projection' }
+CIInventoryService >> encodedPageOf: rows kind: kind after: cursor orderedBy: ordering identifiedBy: id graph: graphClass [
+	| remaining size reply page next |
+	remaining := (rows select: [ :row | (ordering value: row) > cursor ])
+			sorted: [ :left :right | (ordering value: left) < (ordering value: right) ].
+	size := remaining size min: 24.
+	[ page := remaining first: size.
+	next := (size < remaining size and: [ size > 0 ])
+			ifTrue: [ ordering value: page last ].
+	reply := graphClass
+			encodeReply: (graphClass
+					pageFor: page
+					kind: kind
+					keyedBy: id
+					details: false
+					next: next)
+			maximumGraphBytes: 131072
+			maximumReplyBytes: 65536.
+	reply notNil or: [ size <= 1 ] ] whileFalse: [ size := size // 2 max: 1 ].
+	^ reply
+]
+
 { #category : 'writing' }
 CIInventoryService >> equipSavedSet: setIdentifier forVerifiedUser: identity [
 	^ self
@@ -75,6 +97,11 @@ CIInventoryService >> equipSavedSet: setIdentifier forVerifiedUser: identity [
 				forOwner: identity
 				outfit: section = 'apparel'
 				sets: sets ]
+]
+
+{ #category : 'reading' }
+CIInventoryService >> itemDetailsFor: itemId forVerifiedUser: identity [
+	^ nil
 ]
 
 { #category : 'writing' }
@@ -111,6 +138,24 @@ CIInventoryService >> newSavedSetReplyFor: identity outfit: isOutfit [
 	^ reply
 ]
 
+{ #category : 'projection' }
+CIInventoryService >> openingGraphFor: identity rows: rows savedSets: sets [
+	^ self
+		profileGraphFor: identity
+		rows: (rows reject: [ :row | row isKindOf: CIInventoryResourceStackSummary ])
+		savedSets: sets
+]
+
+{ #category : 'reading' }
+CIInventoryService >> openingReplyForVerifiedUser: identity [
+	^ savedSetsLock
+		critical: [ self
+				encodeProfileReply: (self
+						openingGraphFor: identity
+						rows: (readStore allRowsForOwner: identity)
+						savedSets: (readStore savedSetsForOwner: identity)) ]
+]
+
 { #category : 'writing' }
 CIInventoryService >> overwriteSavedSet: setIdentifier forVerifiedUser: identity [
 	^ self
@@ -130,6 +175,32 @@ CIInventoryService >> overwriteSavedSet: setIdentifier forVerifiedUser: identity
 				in: section
 				of: sets
 				forOwner: identity ]
+]
+
+{ #category : 'reading' }
+CIInventoryService >> pageFor: scope after: cursor forVerifiedUser: identity [
+	| rows key order id |
+	scope = 'resources' ifFalse: [ ^ nil ].
+	rows := savedSetsLock
+			critical: [ (readStore allRowsForOwner: identity)
+					select: [ :row | row isKindOf: CIInventoryResourceStackSummary ] ].
+	order := CIInventoryProfileGraph resourceGroups collect: #first.
+	key := [ :row |
+		| index |
+		index := order indexOf: (CIInventoryProfileGraph resourceGroupFor: row).
+		(Character
+			value: 65 + (index = 0 ifTrue: [ order size + 1 ] ifFalse: [ index ]))
+			asString , ':' , row itemIdentifier ].
+	id := [ :row |
+		identity , ':inventory:resources:'
+			, (CIInventoryProfileGraph resourceGroupFor: row) , ':' , row itemIdentifier ].
+	^ self
+		encodedPageOf: rows
+		kind: 'resourceStack'
+		after: cursor
+		orderedBy: key
+		identifiedBy: id
+		graph: CIInventoryProfileGraph
 ]
 
 { #category : 'private' }
