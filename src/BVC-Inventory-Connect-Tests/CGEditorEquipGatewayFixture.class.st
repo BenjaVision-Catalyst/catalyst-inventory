@@ -5,7 +5,9 @@ Class {
 	#name : 'CGEditorEquipGatewayFixture',
 	#superclass : 'CUAuthenticatedQuicApplication',
 	#classVars : [
-		'GearGateway'
+		'GearGateway',
+		'InventoryService',
+		'Proofs'
 	],
 	#category : 'BVC-Inventory-Connect-Tests',
 	#package : 'BVC-Inventory-Connect-Tests'
@@ -82,7 +84,13 @@ CGEditorEquipGatewayFixture class >> testEquipOwnedPointman [
 
 { #category : 'qualification' }
 CGEditorEquipGatewayFixture class >> useInventory: inventory [
+	InventoryService := inventory.
 	GearGateway := inventory ifNotNil: [ CGInventoryGateway on: inventory ]
+]
+
+{ #category : 'qualification' }
+CGEditorEquipGatewayFixture class >> useProofs: twoStrings [
+	Proofs := twoStrings ifNotNil: [ twoStrings collect: #utf8Encoded ]
 ]
 
 { #category : 'authentication' }
@@ -92,8 +100,15 @@ CGEditorEquipGatewayFixture >> authenticationOperation [
 
 { #category : 'execution' }
 CGEditorEquipGatewayFixture >> execute: request asVerifiedUser: identity using: producer [
-	| reply |
+	| reply bytes |
 	GearGateway ifNil: [ ^ self replyWith: #[] status: 503 ].
+	request operation = 103
+		ifTrue: [ request body isEmpty ifFalse: [ ^ self replyWith: #[] status: 400 ].
+			bytes := CIInventoryProfileGraph
+					encodeReply: (InventoryService profileGraphForVerifiedUser: identity).
+			^ bytes
+				ifNil: [ self replyWith: #[] status: 422 ]
+				ifNotNil: [ self replyWith: bytes status: 0 ] ].
 	reply := GearGateway
 			replyToOperation: request operation
 			body: request body
@@ -103,11 +118,14 @@ CGEditorEquipGatewayFixture >> execute: request asVerifiedUser: identity using: 
 
 { #category : 'authentication' }
 CGEditorEquipGatewayFixture >> verifiedUserForProof: proof connection: connection [
-	proof = 'fixture-ada' utf8Encoded
+	| available |
+	available := Proofs
+			ifNil: [ #('fixture-ada' 'fixture-grace') collect: #utf8Encoded ].
+	proof = available first
 		ifTrue: [ ^ CUUser new
 				userIdentifier: 'editor-ada';
 				yourself ].
-	proof = 'fixture-grace' utf8Encoded
+	proof = available second
 		ifTrue: [ ^ CUUser new
 				userIdentifier: 'editor-grace';
 				yourself ].
