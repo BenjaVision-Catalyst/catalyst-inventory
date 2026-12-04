@@ -10,7 +10,12 @@ Class {
 
 { #category : 'qualification' }
 CGEditorEquipLatencyFixture >> execute: request asVerifiedUser: identity using: producer [
-	request operation = 111 ifTrue: [ CRPlatform current sleepMilliseconds: 350 ].
+	request operation = 111
+		ifTrue: [ CRPlatform current sleepMilliseconds: 350.
+			(GearGateway equipFieldsFrom: request body count: 3)
+				= {identity.
+						'LeftHandWeapon'.
+						'primary-owned-1'} ifTrue: [ ^ self replyWith: #[] status: 422 ] ].
 	^ super
 		execute: request
 		asVerifiedUser: identity
