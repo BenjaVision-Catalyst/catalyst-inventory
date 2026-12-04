@@ -320,6 +320,26 @@ CGGearSet >> addTimedStatEffects: someEffects for: anAttribute context: aContext
 				to: contributions ]
 ]
 
+{ #category : 'calculating stats' }
+CGGearSet >> addWearableArmorFor: anAttribute to: contributions [
+	self equippedItems
+		do: [ :instance |
+			| progression armor amount |
+			progression := instance wearableProgression.
+			(progression notNil and: [ progression matchesArmorAttribute: anAttribute ])
+				ifTrue: [ armor := instance armorAtExpertiseLevel: (self expertiseLevelFor: instance).
+					armor
+						ifNotNil: [  "The original major roll enters the regular flat rule when its attribute is from this catalog."amount := progression
+									armorAttribute == anAttribute
+									ifTrue: [ armor identityArmor ]
+									ifFalse: [ armor totalArmor ].
+							contributions
+								add: ((CGStatContribution
+										flat: amount
+										to: anAttribute
+										scope: CGStatScope unrestricted) issuedFrom: instance by: progression) ] ] ]
+]
+
 { #category : 'server time' }
 CGGearSet >> advanceConfirmedTimeTo: aTime [
 	self validateConfirmedServerTime: aTime.
@@ -1510,6 +1530,7 @@ CGGearSet >> statContributionsFor: anAttribute context: aContext [
 						origin: activation
 						source: bonus
 						to: applied ] ].
+	self addWearableArmorFor: anAttribute to: applied.
 	^ applied
 ]
 

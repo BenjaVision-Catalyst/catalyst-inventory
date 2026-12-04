@@ -121,8 +121,12 @@ Gameplay rules can read the build's `expertiseLevelFor:` and the instance's
 
 ## Catalyst Gear item levels and tiers
 
-Item levels run from 1 through 100. A generated instance keeps its level and
-refers directly to its tier object. The catalog lists the tiers in order.
+ThatGame wearable drops keep a normalized level from 0 through 1. The standard
+wearable pool rolls that level once using the loot source's progression profile.
+Levels 0.25, 0.50, and 0.80 mark the start of Specialized, Superior, and High-End.
+Named wearables use the same bands. Classified and Exotic wearables keep their
+authored tier and use the same level for armor. The catalog lists the tiers in
+order.
 
 | Tier | Name |
 | --- | --- |
@@ -140,9 +144,20 @@ use tier 5. For definitions without set membership, tiers 1–4 are available by
 default and Exotic, Prototype, and Artisan can be authored through
 `allowedTiers:`. The same method can narrow a set member's allowed tiers.
 
-Supply the item level and tier explicitly with `newInstanceAtLevel:tier:`
-or the level-and-tier draw methods on `CGItemPool`. Pool draws check the
-requested tier alongside the existing attribute and talent requests.
+Generate a wearable through the released catalog with
+`generateWearable:atNormalizedLevel:using:requests:` or use ThatGame's
+`drawProgressionWearableFrom:endgame:using:requests:` for ordinary loot.
+Curated reward pools use `drawWearableFromPool:atNormalizedLevel:fixedTier:using:requests:blueprints:`,
+which checks blueprint eligibility and the existing roll requests.
+The explicit integer-level and tier APIs remain available to existing
+callers and simulations.
+
+Each wearable type authors its maximum armor in the catalog. Armor starts
+at 10 percent and rises with increasing gains to the full slot maximum.
+`armorAtExpertiseLevel:` gives the item breakdown. Expertise scales the
+base. The blue core enters the loadout through its existing flat stat
+contribution. The Inventory identity line uses the base and Expertise
+sum. Full, opening, and paged Gear views carry the same values.
 
 ## Authoring the ThatGame catalog
 

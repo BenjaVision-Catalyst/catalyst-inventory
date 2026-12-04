@@ -47,12 +47,55 @@ CGCatalogRelease >> drawFromPool: aPool atLevel: aLevel tier: aTier using: aRand
 ]
 
 { #category : 'generating' }
+CGCatalogRelease >> drawWearableFromPool: aPool atNormalizedLevel: aLevel fixedTier: aFixedTier using: aRandom requests: someRequests blueprints: unlockedDefinitions [
+	| candidates definition |
+	((catalog includesPool: aPool) and: [ aPool isKindOf: CGLootPool ])
+		ifFalse: [ self error: 'Expected a loot pool in this release' ].
+	CGWearableProgression validateLevel: aLevel.
+	(aFixedTier isNil
+		or: [ aFixedTier == CGItemTier gearSet or: [ aFixedTier == CGItemTier exotic ] ])
+		ifFalse: [ self error: 'Choose Classified, Exotic, or a level-derived wearable tier' ].
+	candidates := (aPool membersAvailableWithBlueprints: unlockedDefinitions)
+			select: [ :item |
+				item isGear
+					and: [ item type wearableProgression notNil
+							and: [ | resolved |
+								resolved := item type wearableProgression tierFor: item at: aLevel.
+								(aFixedTier
+									ifNil: [ CGItemTier progressionTiers identityIncludes: resolved ]
+									ifNotNil: [ resolved == aFixedTier ])
+									and: [ (item allowsTier: resolved)
+											and: [ item canSatisfyGenerationRequests: someRequests ] ] ] ] ].
+	candidates isEmpty
+		ifTrue: [ self
+				error: 'No wearable in this pool satisfies the tier and generation requests' ].
+	definition := candidates
+			at: (CGPool randomIndexFor: candidates size using: aRandom).
+	^ self
+		generateWearable: definition
+		atNormalizedLevel: aLevel
+		using: aRandom
+		requests: someRequests
+]
+
+{ #category : 'generating' }
 CGCatalogRelease >> generateItem: anItem atLevel: aLevel tier: aTier using: aRandom requests: someRequests [
 	(catalog includesItem: anItem)
 		ifFalse: [ self error: 'The item definition is outside this release' ].
 	^ anItem
 		newInstanceAtLevel: aLevel
 		tier: aTier
+		using: aRandom
+		requests: someRequests
+]
+
+{ #category : 'generating' }
+CGCatalogRelease >> generateWearable: anItem atNormalizedLevel: aLevel using: aRandom requests: someRequests [
+	(catalog includesItem: anItem)
+		ifFalse: [ self error: 'The item definition is outside this release' ].
+	^ CGItemInstance
+		for: anItem
+		atNormalizedLevel: aLevel
 		using: aRandom
 		requests: someRequests
 ]

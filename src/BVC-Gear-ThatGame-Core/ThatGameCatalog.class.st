@@ -51,7 +51,10 @@ ThatGameCatalog class >> brandSetSources [
 
 { #category : 'catalog building' }
 ThatGameCatalog class >> buildCatalog [
-	^ CGCatalogBuilder build: self from: self definitionSources
+	| catalog |
+	catalog := CGCatalogBuilder build: self from: self definitionSources.
+	catalog configureWearableProgression.
+	^ catalog validate
 ]
 
 { #category : 'catalog building' }
@@ -91,6 +94,17 @@ ThatGameCatalog class >> definitionSources [
 	^ self sharedDefinitionSources , self brandSetSources
 		, self classifiedSetSources , self specializationSources
 		, self equipmentSources
+]
+
+{ #category : 'loot' }
+ThatGameCatalog class >> drawProgressionWearableFrom: aRelease endgame: isEndgame using: aRandom requests: someRequests [
+	^ aRelease
+		drawWearableFromPool: aRelease catalog progressionWearablePool
+		atNormalizedLevel: (self rollWearableLevelForEndgame: isEndgame using: aRandom)
+		fixedTier: nil
+		using: aRandom
+		requests: someRequests
+		blueprints: #()
 ]
 
 { #category : 'catalog building' }
@@ -151,6 +165,13 @@ ThatGameCatalog class >> equipmentSources [
 		CGTGExoticPistols new.
 		CGTGExoticPistolMods new.
 		CGTGExoticPistolTalents new}
+]
+
+{ #category : 'loot' }
+ThatGameCatalog class >> rollWearableLevelForEndgame: isEndgame using: aRandom [
+	isEndgame ifFalse: [ ^ 1 - (1 - aRandom next raisedTo: 4) ].
+	aRandom next < 0.05 ifTrue: [ ^ 1 ].
+	^ aRandom next raisedTo: 1 / 8
 ]
 
 { #category : 'catalog building' }
@@ -225,6 +246,35 @@ ThatGameCatalog class >> specializationSources [
 		CGTGSharpshooterEquipment new.
 		CGTGSurvivalistEquipment new.
 		CGTGTechnicianEquipment new}
+]
+
+{ #category : 'authoring' }
+ThatGameCatalog >> configureWearableProgression [
+	| armor pool |
+	armor := self named: 'Armour' among: self attributes.
+	#(#('Mask' 96688) #('Backpack' 157553) #('Chest' 190206) #('Gloves' 96688) #('Kneepads' 118879))
+		do: [ :slot |
+			(self named: slot first among: self itemTypes)
+				wearableProgression: (CGWearableProgression
+						maximumArmor: slot second
+						attribute: armor
+						minimumFraction: 0.10
+						curvature: 9
+						tierCutoffs: #(0.25 0.50 0.80)) ].
+	pool := CGLootPool new
+			label: 'Wearable Progression';
+			sourceKind: #progression;
+			yourself.
+	self items
+		do: [ :definition |
+			(definition isGear and: [ definition allowsTier: CGItemTier standard ])
+				ifTrue: [ pool add: definition ] ].
+	self registerPool: pool
+]
+
+{ #category : 'accessing' }
+ThatGameCatalog >> progressionWearablePool [
+	^ self named: 'Wearable Progression' among: self lootPools
 ]
 
 { #category : 'catalog publishing' }

@@ -261,7 +261,7 @@ CGTGNamedWearableGearTest >> testNamedWearablesRetainTheAuthoredMinorAndSocketCo
 			item := self itemNamed: row first in: catalog.
 			instance := item newInstanceUsing: (Random seed: 19) requests: #().
 			self assert: instance type label equals: row second.
-			self assert: item allowedTiers asArray equals: {CGItemTier highEnd}.
+			self assert: item allowedTiers asArray equals: CGItemTier progressionTiers.
 			self assert: instance minorAttributeRolls size equals: row third.
 			self assert: instance sockets size equals: row fourth.
 			item attributeLayout minorSlots

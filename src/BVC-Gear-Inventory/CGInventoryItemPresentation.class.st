@@ -73,17 +73,19 @@ CGInventoryItemPresentation >> formatValue: value bonus: isBonus [
 
 { #category : 'projection' }
 CGInventoryItemPresentation >> identityFields [
-	| result item armour |
+	| result item armor |
 	item := instance item.
 	result := Dictionary new
 			at: 'inspectorCategory' put: instance type label asString;
 			yourself.
 	item setMembership
 		ifNotNil: [ :set | result at: 'inspectorManufacturer' put: set label asString ].
-	armour := instance fixedAttributes
-			detect: [ :value | value attribute label asString = 'Armour' ]
-			ifNone: [ nil ].
-	armour ifNotNil: [ result at: 'inspectorArmour' put: armour magnitude ].
+	item isGear
+		ifTrue: [ armor := instance armorAtExpertiseLevel: (row expertiseLevel ifNil: [ 0 ]).
+			armor
+				ifNotNil: [ result at: 'gearLevel' put: instance normalizedItemLevel asFloat.
+					result at: 'inspectorArmour' put: armor identityArmor.
+					result at: 'itemArmor' put: armor totalArmor ] ].
 	(item isWeapon
 		and: [ instance fixedAttributes
 				anySatisfy: [ :value | value attribute unit = #rounds ] ])

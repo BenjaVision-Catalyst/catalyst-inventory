@@ -18,7 +18,6 @@ CGTGNamedWearableGear >> backpackNamed: aLabel brand: aBrand talent: aTalent [
 	^ (self pieceNamed: aLabel type: #backpack)
 		comment: 'A named brand backpack that always comes with its listed talent.';
 		setMembership: aBrand;
-		allowedTiers: {CGItemTier highEnd};
 		addTalent: aTalent;
 		yourself
 ]
@@ -27,7 +26,6 @@ CGTGNamedWearableGear >> backpackNamed: aLabel brand: aBrand talent: aTalent [
 CGTGNamedWearableGear >> named: aLabel type: aTypeName brand: aBrand [
 	^ (self gearNamed: aLabel type: aTypeName)
 		comment: 'A named piece of wearable equipment.';
-		allowedTiers: {CGItemTier highEnd};
 		setMembership: aBrand;
 		yourself
 ]
@@ -37,7 +35,6 @@ CGTGNamedWearableGear >> vestNamed: aLabel brand: aBrand talent: aTalent [
 	^ (self pieceNamed: aLabel type: #chest)
 		comment: 'A named brand vest that always comes with its listed talent.';
 		setMembership: aBrand;
-		allowedTiers: {CGItemTier highEnd};
 		addTalent: aTalent;
 		yourself
 ]

@@ -12,7 +12,9 @@ Class {
 		'fittings',
 		'fittedTo',
 		'itemLevel',
-		'tier'
+		'tier',
+		'normalizedItemLevel',
+		'importedWearableProgression'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
@@ -35,6 +37,25 @@ CGItemInstance class >> for: anItem atLevel: aLevel tier: aTier using: aRandom r
 ]
 
 { #category : 'instance creation' }
+CGItemInstance class >> for: anItem atNormalizedLevel: aLevel using: aRandom requests: someRequests [
+	| progression |
+	progression := anItem isGear
+			ifTrue: [ anItem type wearableProgression ]
+			ifFalse: [ nil ].
+	progression
+		ifNil: [ self error: 'The wearable definition needs a level curve' ].
+	CGWearableProgression validateLevel: aLevel.
+	(anItem allowsTier: (progression tierFor: anItem at: aLevel))
+		ifFalse: [ self error: 'The item definition does not allow the resolved tier' ].
+	^ (self
+		for: anItem
+		using: aRandom
+		requests: someRequests)
+		initializeNormalizedItemLevel: aLevel
+		progression: progression
+]
+
+{ #category : 'instance creation' }
 CGItemInstance class >> for: anItem using: aRandom requests: someRequests [
 	^ self new
 		initializeFor: anItem
@@ -48,10 +69,65 @@ CGItemInstance class >> validateItemLevel: aLevel [
 		ifFalse: [ self error: 'Item level must be an integer between 1 and 100' ]
 ]
 
+{ #category : 'migration' }
+CGItemInstance >> adoptWearableLevel: aLevel usingDefinition: aDefinition [
+	| progression realizedTier originalArmor |
+	normalizedItemLevel
+		ifNotNil: [ self error: 'The realized item level is already set' ].
+	(item isGear
+		and: [ aDefinition isGear
+				and: [ item label = aDefinition label
+						and: [ self type label = aDefinition type label ] ] ])
+		ifFalse: [ self error: 'The migration needs the matching wearable definition' ].
+	progression := aDefinition type wearableProgression.
+	realizedTier := progression tierFor: aDefinition at: aLevel.
+	(aDefinition allowsTier: realizedTier)
+		ifFalse: [ self error: 'The item definition does not allow the resolved tier' ].
+	originalArmor := self majorAttributeRolls
+			detect: [ :roll | progression matchesArmorAttribute: roll value attribute ]
+			ifNone: [ nil ].
+	importedWearableProgression := originalArmor
+			ifNil: [ progression ]
+			ifNotNil: [ progression withArmorAttribute: originalArmor value attribute ].
+	normalizedItemLevel := aLevel.
+	tier := realizedTier.
+	^ self
+]
+
+{ #category : 'calculating armor' }
+CGItemInstance >> armorAtExpertiseLevel: aGrade [
+	| base attribute core bonus |
+	base := self baseArmor.
+	base ifNil: [ ^ nil ].
+	(aGrade isInteger and: [ aGrade between: 0 and: item maximumExpertiseLevel ])
+		ifFalse: [ self error: 'The Expertise grade is outside the item definition limits' ].
+	attribute := self wearableProgression armorAttribute.
+	core := self majorAttributeRolls
+			inject: 0
+			into: [ :sum :roll |
+				roll value attribute == attribute
+					ifTrue: [ sum + roll value magnitude ]
+					ifFalse: [ sum ] ].
+	bonus := (item expertiseArmorBonusAtLevel: aGrade base: base) rounded.
+	^ CGWearableArmor
+		base: base
+		expertise: bonus
+		core: core
+]
+
 { #category : 'accessing' }
 CGItemInstance >> attributeValues [
 	^ self fixedAttributes , (self majorAttributeRolls collect: #value)
 		, (self minorAttributeRolls collect: #value)
+]
+
+{ #category : 'calculating armor' }
+CGItemInstance >> baseArmor [
+	| progression level |
+	progression := self wearableProgression.
+	level := self normalizedItemLevel.
+	(progression isNil or: [ level isNil ]) ifTrue: [ ^ nil ].
+	^ progression baseArmorAt: level
 ]
 
 { #category : 'private - fittings' }
@@ -185,6 +261,19 @@ CGItemInstance >> initializeItemLevel: aLevel tier: aTier [
 	^ self
 ]
 
+{ #category : 'initialization' }
+CGItemInstance >> initializeNormalizedItemLevel: aLevel progression: aProgression [
+	| realizedTier |
+	normalizedItemLevel
+		ifNotNil: [ self error: 'The realized item level is already set' ].
+	realizedTier := aProgression tierFor: item at: aLevel.
+	(item allowsTier: realizedTier)
+		ifFalse: [ self error: 'The item definition does not allow the resolved tier' ].
+	normalizedItemLevel := aLevel.
+	tier := realizedTier.
+	^ self
+]
+
 { #category : 'private - fittings' }
 CGItemInstance >> installedFittings [
 	^ fittings ifNil: [ fittings := self factoryFittings asOrderedCollection ]
@@ -260,6 +349,22 @@ CGItemInstance >> minorAttributeRollsDescription [
 		label: 'Minor attributes';
 		classes: {CGAttributeRoll};
 		priority: 40;
+		beReadOnly;
+		yourself
+]
+
+{ #category : 'accessing' }
+CGItemInstance >> normalizedItemLevel [
+	normalizedItemLevel ifNotNil: [ ^ normalizedItemLevel ].
+	^ itemLevel ifNotNil: [ (itemLevel - 1) / 99 ]
+]
+
+{ #category : 'accessing' }
+CGItemInstance >> normalizedItemLevelDescription [
+	<magritteDescription>
+	^ MANumberDescription new
+		accessor: #normalizedItemLevel;
+		label: 'Normalized item level';
 		beReadOnly;
 		yourself
 ]
@@ -380,4 +485,11 @@ CGItemInstance >> validateReplaceableFitting: aFitting [
 		ifNotNil: [ self error: 'This modification instance is already fitted' ].
 	(self isFittedAtOrUnder: modInstance)
 		ifTrue: [ self error: 'A modification cannot contain itself' ]
+]
+
+{ #category : 'accessing' }
+CGItemInstance >> wearableProgression [
+	importedWearableProgression ifNotNil: [ ^ importedWearableProgression ].
+	self item isGear ifFalse: [ ^ nil ].
+	^ self type wearableProgression
 ]

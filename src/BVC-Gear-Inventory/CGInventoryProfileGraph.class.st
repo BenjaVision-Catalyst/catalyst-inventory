@@ -129,10 +129,10 @@ CGInventoryProfileGraph class >> addItemPresentationSchemaTo: descriptions [
 	| equipment children |
 	equipment := descriptions detect: [ :node | (node at: 'id') = 'equipmentCard' ].
 	children := equipment at: 'children'.
-	#('inspectorCategory' 'inspectorManufacturer' 'inspectorArmour' 'inspectorConsumableIcon' 'itemSummary')
+	#('inspectorCategory' 'inspectorManufacturer' 'inspectorArmour' 'gearLevel' 'itemArmor' 'inspectorConsumableIcon' 'itemSummary')
 		do: [ :id |
 			| entry |
-			entry := id = 'inspectorArmour'
+			entry := (#('inspectorArmour' 'gearLevel' 'itemArmor') includes: id)
 					ifTrue: [ MANumberDescription new ]
 					ifFalse: [ MAStringDescription new ].
 			entry label: id.
@@ -153,7 +153,7 @@ CGInventoryProfileGraph class >> addItemPresentationSchemaTo: descriptions [
 	equipment
 		at: 'children'
 		put: children
-				, #('inspectorCategory' 'inspectorManufacturer' 'inspectorArmour' 'inspectorConsumableIcon' 'inspector')
+				, #('inspectorCategory' 'inspectorManufacturer' 'inspectorArmour' 'gearLevel' 'itemArmor' 'inspectorConsumableIcon' 'inspector')
 ]
 
 { #category : 'projection' }
