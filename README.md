@@ -594,3 +594,20 @@ The example's last `stepResults` value is 5 seconds of cooldown remaining.
 Use `sampleStat:base:context:` to capture the value and its applied contributions.
 `gameplayOutcomes` exposes confirmed events and issued effects. Script the
 host's eventual completion with `confirmEffect:` to preserve its cause.
+
+## Authenticated Gear loadout
+
+Run `CGInventoryService` as the Gear-backed Inventory Runtime service, with
+`inventorySnapshotPath` set for persistent equipment. The authenticated Gateway
+application delegates operations 109 and 110 to `CGInventoryGateway` with the
+verified Users subject. Operation 109 opens the wearable loadout with an empty
+request. Operation 110 takes `[subject, itemId]` as UTF-8 JSON. The subject
+must match the identity verified by Users, and the owned instance ID is limited
+to 256 UTF-8 bytes. Gear derives the destination from the owned item's wearable
+slot. Successful replies contain `[1, [[itemId, displayName, slot, equipped], …]]`
+as UTF-8 JSON. The configured Inventory store accepts the loadout before a
+successful equip reply is published.
+
+The editor qualification uses `CGEditorEquipGatewayFixture` from the
+`ConnectTests` group. The fixture seeds a Pointman instance from the actual Gear
+catalog and uses separate Users identities for isolation checks.

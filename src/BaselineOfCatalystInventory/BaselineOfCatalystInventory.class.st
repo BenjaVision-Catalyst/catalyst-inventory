@@ -32,7 +32,8 @@ BaselineOfCatalystInventory >> baseline: spec [
 					spec loads: #('connect') ].
 			spec
 				package: 'BVC-Inventory-Connect-Tests'
-				with: [ spec requires: #('BVC-Inventory-Runtime' 'CatalystUsers') ].
+				with: [ spec
+						requires: #('BVC-Gear-Inventory' 'BVC-Gear-ThatGame-Core' 'CatalystUsers') ].
 			spec group: 'Tests' with: #('BVC-Inventory-Tests').
 			spec group: 'ConnectTests' with: #('BVC-Inventory-Connect-Tests').
 			spec group: 'Runtime' with: #('BVC-Inventory-Runtime').
