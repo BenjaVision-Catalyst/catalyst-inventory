@@ -3,7 +3,6 @@ Class {
 	#superclass : 'CRWorkerService',
 	#instVars : [
 		'readStore',
-		'savedSetsByOwner',
 		'savedSetsLock'
 	],
 	#category : 'BVC-Inventory-Runtime',
@@ -23,13 +22,22 @@ CIInventoryService >> applySavedSet: savedSet forOwner: identity outfit: isOutfi
 			forOwner: identity
 			outfit: isOutfit.
 	reply := CIInventoryProfileGraph
-			encodeReply: (CIInventoryProfileGraph
-					forVerifiedUser: identity
+			encodeReply: (self
+					profileGraphFor: identity
 					rows: rows
-					savedSets: ownerSets
-					modStorageAllowance: (readStore modStorageAllowanceForOwner: identity)).
+					savedSets: ownerSets).
 	reply ifNotNil: [ readStore replaceRows: rows forOwner: identity ].
 	^ reply
+]
+
+{ #category : '*BVC-Gear-Inventory' }
+CIInventoryService >> beginGearEncounterForVerifiedUser: identity catalogServer: aCatalogServer slots: someSlots loadout: someAssignments confirmedAt: aTime [
+	^ CGInventoryEncounter
+		gearSet: (aCatalogServer beginEncounterWithSlots: someSlots)
+		inventory: readStore
+		forOwner: identity
+		at: aTime
+		loadout: someAssignments
 ]
 
 { #category : 'writing' }
@@ -43,7 +51,7 @@ CIInventoryService >> deleteSavedSet: setIdentifier forVerifiedUser: identity [
 	^ self
 		withSavedSet: setIdentifier
 		forVerifiedUser: identity
-		do: [ :entry :section :sets | 
+		do: [ :entry :section :sets |
 			self
 				replaceSavedSets: ((sets at: section) reject: [ :each | each == entry ])
 				in: section
@@ -56,7 +64,7 @@ CIInventoryService >> equipSavedSet: setIdentifier forVerifiedUser: identity [
 	^ self
 		withSavedSet: setIdentifier
 		forVerifiedUser: identity
-		do: [ :entry :section :sets | 
+		do: [ :entry :section :sets |
 			self
 				applySavedSet: entry
 				forOwner: identity
@@ -74,7 +82,7 @@ CIInventoryService >> modStorageAllowance: allowance forVerifiedUser: identity [
 CIInventoryService >> newSavedSetReplyFor: identity outfit: isOutfit [
 	| section ownerSets entries name prefix number entry reply |
 	section := isOutfit ifTrue: [ 'apparel' ] ifFalse: [ 'gear' ].
-	ownerSets := (savedSetsByOwner at: identity ifAbsent: [ Dictionary new ]) copy.
+	ownerSets := (readStore savedSetsForOwner: identity) copy.
 	entries := ownerSets at: section ifAbsent: [ #() ].
 	entries size >= 32 ifTrue: [ ^ nil ].
 	prefix := isOutfit ifTrue: [ 'Outfit ' ] ifFalse: [ 'Gear Set ' ].
@@ -90,12 +98,11 @@ CIInventoryService >> newSavedSetReplyFor: identity outfit: isOutfit [
 			yourself.
 	ownerSets at: section put: (entries copyWith: entry).
 	reply := CIInventoryProfileGraph
-			encodeReply: (CIInventoryProfileGraph
-					forVerifiedUser: identity
+			encodeReply: (self
+					profileGraphFor: identity
 					rows: (readStore allRowsForOwner: identity)
-					savedSets: ownerSets
-					modStorageAllowance: (readStore modStorageAllowanceForOwner: identity)).
-	reply ifNotNil: [ savedSetsByOwner at: identity copy put: ownerSets ].
+					savedSets: ownerSets).
+	reply ifNotNil: [ readStore replaceSavedSets: ownerSets forOwner: identity ].
 	^ reply
 ]
 
@@ -104,7 +111,7 @@ CIInventoryService >> overwriteSavedSet: setIdentifier forVerifiedUser: identity
 	^ self
 		withSavedSet: setIdentifier
 		forVerifiedUser: identity
-		do: [ :entry :section :sets | 
+		do: [ :entry :section :sets |
 			| entries |
 			entries := (sets at: section) copy.
 			entries
@@ -120,14 +127,22 @@ CIInventoryService >> overwriteSavedSet: setIdentifier forVerifiedUser: identity
 				forOwner: identity ]
 ]
 
+{ #category : 'private' }
+CIInventoryService >> profileGraphFor: identity rows: rows savedSets: sets [
+	^ CIInventoryProfileGraph
+		forVerifiedUser: identity
+		rows: rows
+		savedSets: sets
+		modStorageAllowance: (readStore modStorageAllowanceForOwner: identity)
+]
+
 { #category : 'accessing' }
 CIInventoryService >> profileGraphForVerifiedUser: identity [
 	^ savedSetsLock
-		critical: [ CIInventoryProfileGraph
-				forVerifiedUser: identity
+		critical: [ self
+				profileGraphFor: identity
 				rows: (readStore allRowsForOwner: identity)
-				savedSets: (savedSetsByOwner at: identity ifAbsent: [ Dictionary new ])
-				modStorageAllowance: (readStore modStorageAllowanceForOwner: identity) ]
+				savedSets: (readStore savedSetsForOwner: identity) ]
 ]
 
 { #category : 'writing' }
@@ -141,7 +156,7 @@ CIInventoryService >> renameSavedSet: setIdentifier to: proposedName forVerified
 	^ self
 		withSavedSet: setIdentifier
 		forVerifiedUser: identity
-		do: [ :entry :section :sets | 
+		do: [ :entry :section :sets |
 			| entries |
 			entries := sets at: section.
 			(entries
@@ -172,12 +187,11 @@ CIInventoryService >> replaceSavedSets: entries in: section of: sets forOwner: i
 			at: section put: entries;
 			yourself.
 	reply := CIInventoryProfileGraph
-			encodeReply: (CIInventoryProfileGraph
-					forVerifiedUser: identity
+			encodeReply: (self
+					profileGraphFor: identity
 					rows: (readStore allRowsForOwner: identity)
-					savedSets: updated
-					modStorageAllowance: (readStore modStorageAllowanceForOwner: identity)).
-	reply ifNotNil: [ savedSetsByOwner at: identity copy put: updated ].
+					savedSets: updated).
+	reply ifNotNil: [ readStore replaceSavedSets: updated forOwner: identity ].
 	^ reply
 ]
 
@@ -198,14 +212,12 @@ CIInventoryService >> start [
 	readStore := snapshotPath
 			ifNil: [ CIInventoryReadStore new ]
 			ifNotNil: [ CIInventorySnapshotStore at: snapshotPath ].
-	savedSetsByOwner := Dictionary new.
 	savedSetsLock := Semaphore forMutualExclusion.
 	super start
 ]
 
 { #category : 'lifecycle' }
 CIInventoryService >> stop [
-	savedSetsByOwner := nil.
 	savedSetsLock := nil.
 	readStore := nil.
 	super stop
@@ -215,9 +227,9 @@ CIInventoryService >> stop [
 CIInventoryService >> withSavedSet: setIdentifier forVerifiedUser: identity do: action [
 	^ savedSetsLock
 		critical: [ | sets |
-			sets := savedSetsByOwner at: identity ifAbsent: [ ^ nil ].
+			sets := readStore savedSetsForOwner: identity.
 			#('gear' 'apparel')
-				do: [ :section | 
+				do: [ :section |
 					| entry |
 					entry := (sets at: section ifAbsent: [ #() ])
 							detect: [ :each | (each at: 'itemIdentifier') = setIdentifier ]

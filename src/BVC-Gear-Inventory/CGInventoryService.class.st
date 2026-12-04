@@ -31,13 +31,17 @@ CGInventoryService >> equipWearableItem: identifier forVerifiedUser: identity [
 ]
 
 { #category : 'gear loadout' }
+CGInventoryService >> profileGraphFor: identity rows: rows savedSets: sets [
+	^ CGInventoryProfileGraph
+		forVerifiedUser: identity
+		rows: rows
+		savedSets: sets
+		modStorageAllowance: (readStore modStorageAllowanceForOwner: identity)
+]
+
+{ #category : 'gear loadout' }
 CGInventoryService >> profileGraphForVerifiedUser: identity [
-	^ savedSetsLock
-		critical: [ CGInventoryProfileGraph
-				forVerifiedUser: identity
-				rows: (readStore allRowsForOwner: identity)
-				savedSets: (savedSetsByOwner at: identity ifAbsent: [ Dictionary new ])
-				modStorageAllowance: (readStore modStorageAllowanceForOwner: identity) ]
+	^ super profileGraphForVerifiedUser: identity
 ]
 
 { #category : 'gear loadout' }

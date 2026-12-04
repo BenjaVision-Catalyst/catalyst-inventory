@@ -14,6 +14,26 @@ Class {
 }
 
 { #category : 'qualification' }
+CGEditorEquipGatewayFixture class >> alternateChestItem [
+	| catalog piece row |
+	catalog := ThatGameCatalog buildCatalog.
+	piece := catalog named: 'Lengmo Vest' among: catalog items.
+	row := CIInventoryGearSummary
+			item: 'lengmo-owned-2'
+			fromDefinition: (CIInventoryItemDefinition
+					id: piece identifier asString
+					name: piece label
+					icon: nil)
+			metadata: (Dictionary new
+					at: #presentationKind put: 'gear';
+					at: #inventoryTypeCount put: 1;
+					at: #gearSlotIdentifier put: 'Chest';
+					yourself).
+	row equippedSlotIdentifier: nil.
+	^ row withCarriedObject: piece newInstance
+]
+
+{ #category : 'qualification' }
 CGEditorEquipGatewayFixture class >> starterItem [
 	| catalog piece row |
 	catalog := ThatGameCatalog buildCatalog.
@@ -103,6 +123,88 @@ CGEditorEquipGatewayFixture class >> testPlayProfileOffersTheOwnedPointman [
 	self
 		assert: (((chest at: 'values') at: 'displayName') at: 'value') = 'Pointman'.
 	^ graph ] ensure: [ service stop ]
+]
+
+{ #category : 'qualification' }
+CGEditorEquipGatewayFixture class >> testSavedGearSetSurvivesRestart [
+	<gtExample>
+	<return: #String>
+	| path settings service gateway row alternate profile inventory gear id renamed stored |
+	path := FileLocator temp
+			/ ('inventory-gear-sets-' , UUID new asString , '.ston').
+	settings := CIInventoryConfiguration new
+			inventorySnapshotPath: path fullName;
+			yourself.
+	service := CGInventoryService new.
+	[ service applyConfiguration: settings.
+	row := self starterItem.
+	alternate := self alternateChestItem.
+	service
+		replaceReadRows: {row.
+				alternate}
+		forOwner: 'editor-ada'.
+	service equipWearableItem: row itemIdentifier forVerifiedUser: 'editor-ada'.
+	gateway := CGInventoryGateway on: service.
+	self
+		assert: (gateway
+				replyToOperation: 104
+				body: #[0]
+				forVerifiedUser: 'editor-ada') second = 0.
+	profile := service profileGraphForVerifiedUser: 'editor-ada'.
+	inventory := (profile at: 'objects')
+			detect: [ :object | (object at: 'id') = 'editor-ada:inventory:gear' ].
+	gear := (((inventory at: 'values') at: 'gearSavedSets') at: 'value') first
+			at: 'value'.
+	stored := (profile at: 'objects')
+			detect: [ :object | (object at: 'id') = gear ].
+	id := ((stored at: 'values') at: 'itemIdentifier') at: 'value'.
+	self
+		assert: (gateway
+				replyToOperation: 108
+				body: (id , 'Exploration') utf8Encoded
+				forVerifiedUser: 'editor-grace') second = 422.
+	self
+		assert: (gateway
+				replyToOperation: 108
+				body: (id , 'Exploration') utf8Encoded
+				forVerifiedUser: 'editor-ada') second = 0.
+	service
+		equipWearableItem: alternate itemIdentifier
+		forVerifiedUser: 'editor-ada'.
+	self
+		assert: (gateway
+				replyToOperation: 106
+				body: id utf8Encoded
+				forVerifiedUser: 'editor-ada') second = 0.
+	service equipWearableItem: row itemIdentifier forVerifiedUser: 'editor-ada'.
+	service stop.
+	service := CGInventoryService new.
+	service applyConfiguration: settings.
+	renamed := ((CIInventorySnapshotStore at: path fullName)
+			savedSetsForOwner: 'editor-ada') at: 'gear'.
+	self assert: (renamed first at: 'displayName') = 'Exploration'.
+	gateway := CGInventoryGateway on: service.
+	self
+		assert: (gateway
+				replyToOperation: 105
+				body: id utf8Encoded
+				forVerifiedUser: 'editor-ada') second = 0.
+	self
+		assert: (service
+				rowsForVerifiedUser: 'editor-ada'
+				offset: 0
+				limit: 2) second equippedSlotIdentifier = 'Chest'.
+	self
+		assert: (gateway
+				replyToOperation: 107
+				body: id utf8Encoded
+				forVerifiedUser: 'editor-ada') second = 0.
+	self
+		assert: (((CIInventorySnapshotStore at: path fullName) savedSetsForOwner: 'editor-ada')
+				at: 'gear') isEmpty.
+	^ id ]
+		ensure: [ service stop.
+			path ensureDelete ]
 ]
 
 { #category : 'qualification' }

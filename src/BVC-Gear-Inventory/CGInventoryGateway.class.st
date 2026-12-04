@@ -18,7 +18,7 @@ CGInventoryGateway class >> on: service [
 
 { #category : 'operations' }
 CGInventoryGateway class >> operations [
-	^ #(109 110)
+	^ CIInventorySavedSetGateway operations , #(109 110)
 ]
 
 { #category : 'initialization' }
@@ -30,6 +30,11 @@ CGInventoryGateway >> initializeOn: service [
 { #category : 'operations' }
 CGInventoryGateway >> replyToOperation: operation body: body forVerifiedUser: identity [
 	| request fields item reply |
+	(CIInventorySavedSetGateway operations includes: operation)
+		ifTrue: [ ^ (CIInventorySavedSetGateway on: inventory)
+				replyToOperation: operation
+				body: body
+				forVerifiedUser: identity ].
 	operation = 109
 		ifTrue: [ body isEmpty
 				ifFalse: [ ^ {#[].

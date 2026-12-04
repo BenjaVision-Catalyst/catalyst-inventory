@@ -3,7 +3,8 @@ Class {
 	#superclass : 'Object',
 	#instVars : [
 		'rowsByOwner',
-		'modStorageAllowancesByOwner'
+		'modStorageAllowancesByOwner',
+		'savedSetsByOwner'
 	],
 	#category : 'BVC-Inventory-Core',
 	#package : 'BVC-Inventory-Core'
@@ -122,6 +123,13 @@ CIInventoryReadStore >> replaceRows: aCollection forOwner: anOwnerIdentifier [
 	rowsByOwner at: anOwnerIdentifier copy put: rows
 ]
 
+{ #category : 'writing' }
+CIInventoryReadStore >> replaceSavedSets: sets forOwner: identity [
+	self validateOwner: identity.
+	savedSetsByOwner ifNil: [ savedSetsByOwner := Dictionary new ].
+	savedSetsByOwner at: identity copy put: sets copy
+]
+
 { #category : 'reading' }
 CIInventoryReadStore >> rowsAfterEquipping: savedSlots forOwner: identity outfit: isOutfit [
 	| rows byItem inSlot missing |
@@ -184,6 +192,14 @@ CIInventoryReadStore >> rowsForOwner: anOwnerIdentifier offset: anOffset limit: 
 	anOffset >= rows size ifTrue: [ ^ #() ].
 	end := anOffset + aLimit min: rows size.
 	^ rows copyFrom: anOffset + 1 to: end
+]
+
+{ #category : 'reading' }
+CIInventoryReadStore >> savedSetsForOwner: identity [
+	self validateOwner: identity.
+	^ (savedSetsByOwner ifNil: [ ^ Dictionary new ])
+		at: identity
+		ifAbsent: [ Dictionary new ]
 ]
 
 { #category : 'private' }
