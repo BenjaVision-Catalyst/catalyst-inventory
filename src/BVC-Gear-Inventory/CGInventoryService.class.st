@@ -31,6 +31,16 @@ CGInventoryService >> equipWearableItem: identifier forVerifiedUser: identity [
 ]
 
 { #category : 'gear loadout' }
+CGInventoryService >> profileGraphForVerifiedUser: identity [
+	^ savedSetsLock
+		critical: [ CGInventoryProfileGraph
+				forVerifiedUser: identity
+				rows: (readStore allRowsForOwner: identity)
+				savedSets: (savedSetsByOwner at: identity ifAbsent: [ Dictionary new ])
+				modStorageAllowance: (readStore modStorageAllowanceForOwner: identity) ]
+]
+
+{ #category : 'gear loadout' }
 CGInventoryService >> wearableLoadoutForVerifiedUser: identity [
 	^ savedSetsLock
 		critical: [ self wearableLoadoutReplyForRows: (readStore allRowsForOwner: identity) ]
@@ -57,10 +67,5 @@ CGInventoryService >> wearableLoadoutReplyForRows: rows [
 
 { #category : 'gear loadout' }
 CGInventoryService >> wearableSlotFor: row [
-	| slot |
-	(row isKindOf: CIInventoryGearSummary) ifFalse: [ ^ nil ].
-	slot := row gearSlotIdentifier.
-	((#('Mask' 'Backpack' 'Chest' 'Gloves' 'KneePads') includes: slot)
-		and: [ row permitsCapturedEquipmentSlot: slot ]) ifFalse: [ ^ nil ].
-	^ slot
+	^ CGInventoryProfileGraph wearableSlotFor: row
 ]

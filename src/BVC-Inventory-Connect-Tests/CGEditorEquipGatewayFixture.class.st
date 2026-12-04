@@ -83,6 +83,29 @@ CGEditorEquipGatewayFixture class >> testEquipOwnedPointman [
 ]
 
 { #category : 'qualification' }
+CGEditorEquipGatewayFixture class >> testPlayProfileOffersTheOwnedPointman [
+	<gtExample>
+	<return: #Dictionary>
+	| service graph chest refs |
+	service := CGInventoryService new.
+	[ service start.
+	service replaceReadRows: {self starterItem} forOwner: 'editor-ada'.
+	graph := service profileGraphForVerifiedUser: 'editor-ada'.
+	chest := (graph at: 'objects')
+			detect: [ :object | (object at: 'id') = 'editor-ada:inventory:gear:equippedGear:Chest' ].
+	refs := ((chest at: 'values') at: 'compatibleEquipment') at: 'value'.
+	self assert: refs size = 1.
+	self assert: ((refs first at: 'value') endsWith: ':owned:pointman-owned-1').
+	service equipWearableItem: 'pointman-owned-1' forVerifiedUser: 'editor-ada'.
+	graph := service profileGraphForVerifiedUser: 'editor-ada'.
+	chest := (graph at: 'objects')
+			detect: [ :object | (object at: 'id') = 'editor-ada:inventory:gear:equippedGear:pointman-owned-1' ].
+	self
+		assert: (((chest at: 'values') at: 'displayName') at: 'value') = 'Pointman'.
+	^ graph ] ensure: [ service stop ]
+]
+
+{ #category : 'qualification' }
 CGEditorEquipGatewayFixture class >> useInventory: inventory [
 	InventoryService := inventory.
 	GearGateway := inventory ifNotNil: [ CGInventoryGateway on: inventory ]
