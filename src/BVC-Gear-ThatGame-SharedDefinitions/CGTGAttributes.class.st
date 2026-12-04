@@ -22,7 +22,15 @@ CGTGAttributes class >> weaponMinorMaximums [
 		#optimalRangeBonus -> 0.24.
 		#magazineSizeBonus -> 0.125.
 		#rateOfFireBonus -> 0.05.
-		#swapSpeed -> 0.15}
+		#swapSpeed -> 0.15.
+		#armourRegeneration -> 4925.
+		#explosiveResistance -> 0.10.
+		#hazardProtection -> 0.10.
+		#health -> 18935.
+		#gadgetRepairBonus -> 0.20.
+		#gadgetDamageBonus -> 0.10.
+		#gadgetHaste -> 0.12.
+		#statusEffects -> 0.10}
 ]
 
 { #category : 'attributes' }

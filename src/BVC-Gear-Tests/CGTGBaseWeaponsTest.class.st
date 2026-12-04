@@ -70,6 +70,46 @@ CGTGBaseWeaponsTest >> testPreservesLockedFactoryBonuses [
 ]
 
 { #category : 'tests' }
+CGTGBaseWeaponsTest >> testRollsAllAttributeFamiliesOnStandardWeaponsAndSidearms [
+	| catalog release random |
+	catalog := ThatGameCatalog buildCatalog.
+	release := CGCatalogServer new publish: catalog.
+	random := Random seed: 42.
+	#(#('Assault Rifle' 'ACR') #('Pistol' 'D50'))
+		do: [ :family |
+			| definition type rolled eligible |
+			type := catalog named: family first among: catalog itemTypes.
+			definition := catalog named: family second among: (catalog itemsOfType: type).
+			eligible := definition attributeLayout minorSlots first eligibleRules
+					collect: #attribute.
+			rolled := Dictionary new.
+			512
+				timesRepeat: [ | instance attribute |
+					instance := release
+							generateItem: definition
+							atLevel: 40
+							tier: CGItemTier standard
+							using: random
+							requests: #().
+					attribute := instance minorAttributeRolls first value attribute.
+					rolled at: attribute ifAbsentPut: [ instance ] ].
+			self assert: rolled keys asSet equals: eligible asSet.
+			#('Hazard Protection' 'Gadget Haste')
+				do: [ :label |
+					| attribute instance build stat |
+					attribute := catalog named: label among: catalog attributes.
+					instance := rolled at: attribute.
+					build := CGGearSet equippedItems: {instance}.
+					stat := build
+							calculateStat: (catalog statRuleFor: attribute)
+							base: 0
+							context: (CGStatContext sourceItem: instance recipient: #player).
+					self
+						assert: stat value
+						equals: instance minorAttributeRolls first value magnitude ] ]
+]
+
+{ #category : 'tests' }
 CGTGBaseWeaponsTest >> testSharesSlotsAndEnforcesRollCaps [
 	| catalog smg type first second chance headshot major minor request overCap pistol |
 	catalog := ThatGameCatalog buildCatalog.

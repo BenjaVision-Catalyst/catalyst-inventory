@@ -618,10 +618,10 @@ The Gateway gives Inventory and Gear the subject verified by Users. The
 Inventory read gateway uses operation 112 for the opening view, 113 for a
 collection page and 114 for one owned item's inspector. Gear uses operation
 115 to equip with a compact loadout reply. Operation 103 remains the full
-profile read for existing clients. The opening view carries equipped items
-and saved sets. The read gateway retrieves compact resource rows from
-Inventory. Gear applies compatibility rules and supplies Gear rows and
-inspectors.
+profile read for existing clients. The opening view carries equipped items,
+their tile and inspector presentation, and saved sets. The read gateway
+retrieves compact resource rows from Inventory. Gear applies compatibility
+rules and supplies Gear rows and inspectors.
 
 Page requests carry a collection name and the previous continuation. The
 empty continuation starts the collection. Each reply includes the next
@@ -629,3 +629,10 @@ continuation when more rows are available. Pages use keyset order by stable
 item ID within their group and a bounded encoding budget. A page can shorten
 to fit that budget. Every request scopes the query and the item lookup to
 the verified user.
+
+### Standard weapon attribute rolls
+
+Weapons and sidearms choose their minor attribute at random from a shared
+pool of offensive, defensive and utility attributes. Each eligible attribute
+has an equal chance to be selected and keeps its authored roll bounds.
+Persisted items retain their rolled values.

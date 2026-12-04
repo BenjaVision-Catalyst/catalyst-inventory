@@ -151,6 +151,57 @@ CGEditorEquipGatewayFixture class >> testEquipOwnedPointman [
 ]
 
 { #category : 'qualification' }
+CGEditorEquipGatewayFixture class >> testOpeningLoadoutKeepsEquippedAttributePresentation [
+	<gtExample>
+	<return: #Dictionary>
+	| service weapon chest graph cards weaponCard chestCard |
+	service := CGInventoryService new.
+	[ service start.
+	weapon := self weaponRows first.
+	chest := self starterItem.
+	service
+		replaceReadRows: {weapon.
+				chest}
+		forOwner: 'editor-ada'.
+	self
+		assert: (service
+				equipItem: weapon itemIdentifier
+				inSlot: 'MeleeWeapon'
+				forVerifiedUser: 'editor-ada'
+				openingOnly: true) notNil.
+	self
+		assert: (service
+				equipItem: chest itemIdentifier
+				inSlot: 'Chest'
+				forVerifiedUser: 'editor-ada'
+				openingOnly: true) notNil.
+	graph := service
+			openingGraphFor: 'editor-ada'
+			rows: (service
+					rowsForVerifiedUser: 'editor-ada'
+					offset: 0
+					limit: 2)
+			savedSets: Dictionary new.
+	cards := (graph at: 'objects')
+			select: [ :record | (record at: 'description') = 'equipmentCard' ].
+	weaponCard := (cards
+			detect: [ :record |
+				(((record at: 'values') at: 'itemIdentifier') at: 'value')
+					= weapon itemIdentifier ]) at: 'values'.
+	chestCard := (cards
+			detect: [ :record |
+				(((record at: 'values') at: 'itemIdentifier') at: 'value')
+					= chest itemIdentifier ]) at: 'values'.
+	self assert: (weaponCard at: 'offensiveAttributes' ifAbsent: [ nil ]) notNil.
+	self assert: (chestCard at: 'defensiveAttributes' ifAbsent: [ nil ]) notNil.
+	self assert: (weaponCard at: 'inspector' ifAbsent: [ nil ]) notNil.
+	self
+		assert: (cards
+				noneSatisfy: [ :record | (record at: 'id') includesSubstring: ':ownedEquipment:' ]).
+	^ graph ] ensure: [ service stop ]
+]
+
+{ #category : 'qualification' }
 CGEditorEquipGatewayFixture class >> testOwnedWeaponsAppearInTheirCompatibleSlots [
 	<gtExample>
 	<return: #Array>

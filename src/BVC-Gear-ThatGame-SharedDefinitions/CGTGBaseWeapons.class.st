@@ -21,5 +21,13 @@ CGTGBaseWeapons >> baseWeaponType [
 			requiringUse: 10;
 		addItemRule: #weaponDamageBonusRule;
 		addItemRule: #weaponExpertiseRule;
+		addItemRule: #gearArmourRegenerationRule;
+		addItemRule: #gearExplosiveResistanceRule;
+		addItemRule: #gearHazardProtectionRule;
+		addItemRule: #gearHealthRule;
+		addItemRule: #gearGadgetRepairBonusRule;
+		addItemRule: #gearGadgetDamageBonusRule;
+		addItemRule: #gearGadgetHasteRule;
+		addItemRule: #gearStatusEffectsRule;
 		yourself
 ]

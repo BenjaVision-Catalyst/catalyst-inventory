@@ -332,7 +332,7 @@ CGInventoryProfileGraph class >> forVerifiedUser: identity summaryRows: visibleR
 					section = 'toolsWeapons'
 						ifTrue: [ card at: 'inventoryTypeCount' put: (self atomFor: candidates size) ] ] ].
 	self
-		addItemPresentationForRows: ownedRows
+		addItemPresentationForRows: visibleRows , ownedRows
 		descriptions: descriptions
 		objects: objects.
 	graph
