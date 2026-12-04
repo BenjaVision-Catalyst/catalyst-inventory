@@ -180,18 +180,26 @@ CIInventoryProfileGraph class >> descriptionForField: field [
 
 { #category : 'projection' }
 CIInventoryProfileGraph class >> encodeReply: graph [
+	^ self
+		encodeReply: graph
+		maximumGraphBytes: 65536
+		maximumReplyBytes: 4080
+]
+
+{ #category : 'projection' }
+CIInventoryProfileGraph class >> encodeReply: graph maximumGraphBytes: graphLimit maximumReplyBytes: replyLimit [
 	| bytes result stream size |
 	bytes := (STONJSON toString: graph) utf8Encoded.
 	size := bytes size.
-	size <= 4080 ifTrue: [ ^ bytes ].
-	size > 65536 ifTrue: [ ^ nil ].
+	size > graphLimit ifTrue: [ ^ nil ].
+	size <= (4080 min: replyLimit) ifTrue: [ ^ bytes ].
 	result := ByteArray new writeStream.
 	result nextPutAll: 'ZLIB' utf8Encoded.
 	0 to: 3 do: [ :i | result nextPut: ((size bitShift: i * -8) bitAnd: 255) ].
 	stream := ZLibWriteStream on: result.
 	stream nextPutAll: bytes.
 	stream close.
-	result position > 4080 ifTrue: [ ^ nil ].
+	result position > replyLimit ifTrue: [ ^ nil ].
 	^ result contents
 ]
 

@@ -18,7 +18,28 @@ CGInventoryGateway class >> on: service [
 
 { #category : 'operations' }
 CGInventoryGateway class >> operations [
-	^ CIInventorySavedSetGateway operations , #(109 110)
+	^ CIInventorySavedSetGateway operations , #(109 110 111)
+]
+
+{ #category : 'private' }
+CGInventoryGateway >> equipFieldsFrom: body count: count [
+	| request fields |
+	(body size between: 1 and: 32768) ifFalse: [ ^ nil ].
+	request := [ body utf8Decoded ] on: Error do: [ :error | ^ nil ].
+	request utf8Encoded = body ifFalse: [ ^ nil ].
+	fields := [ STONJSON fromString: request ] on: Error do: [ :error | ^ nil ].
+	^ (fields isArray
+		and: [ fields size = count and: [ fields allSatisfy: #isString ] ])
+		ifTrue: [ fields ]
+]
+
+{ #category : 'private' }
+CGInventoryGateway >> equipmentReplyFor: reply [
+	^ reply
+		ifNil: [ {#[].
+				422} ]
+		ifNotNil: [ {reply.
+				0} ]
 ]
 
 { #category : 'initialization' }
@@ -29,7 +50,7 @@ CGInventoryGateway >> initializeOn: service [
 
 { #category : 'operations' }
 CGInventoryGateway >> replyToOperation: operation body: body forVerifiedUser: identity [
-	| request fields item reply |
+	| fields item reply |
 	(CIInventorySavedSetGateway operations includes: operation)
 		ifTrue: [ ^ (CIInventorySavedSetGateway on: inventory)
 				replyToOperation: operation
@@ -39,46 +60,30 @@ CGInventoryGateway >> replyToOperation: operation body: body forVerifiedUser: id
 		ifTrue: [ body isEmpty
 				ifFalse: [ ^ {#[].
 						400} ].
-			reply := inventory wearableLoadoutForVerifiedUser: identity.
-			^ reply
-				ifNil: [ {#[].
-						422} ]
-				ifNotNil: [ {reply.
-						0} ] ].
-	operation = 110
+			^ self
+				equipmentReplyFor: (inventory wearableLoadoutForVerifiedUser: identity) ].
+	(#(110 111) includes: operation)
 		ifFalse: [ ^ {#[].
 				404} ].
-	(body size between: 1 and: 32768)
-		ifFalse: [ ^ {#[].
-				400} ].
-	request := [ body utf8Decoded ]
-			on: Error
-			do: [ :error |
-				^ {#[].
-					400} ].
-	request utf8Encoded = body
-		ifFalse: [ ^ {#[].
-				400} ].
-	fields := [ STONJSON fromString: request ]
-			on: Error
-			do: [ :error |
-				^ {#[].
-					400} ].
-	(fields isArray and: [ fields size = 2 and: [ fields allSatisfy: #isString ] ])
-		ifFalse: [ ^ {#[].
+	fields := self
+			equipFieldsFrom: body
+			count: (operation = 110 ifTrue: [ 2 ] ifFalse: [ 3 ]).
+	fields
+		ifNil: [ ^ {#[].
 				400} ].
 	fields first = identity
 		ifFalse: [ ^ {#[].
 				403} ].
-	item := fields second.
+	item := fields last.
 	((item utf8Encoded size between: 1 and: 256)
 		and: [ (item includes: Character null) not ])
 		ifFalse: [ ^ {#[].
 				400} ].
-	reply := inventory equipWearableItem: item forVerifiedUser: identity.
-	^ reply
-		ifNil: [ {#[].
-				422} ]
-		ifNotNil: [ {reply.
-				0} ]
+	reply := operation = 110
+			ifTrue: [ inventory equipWearableItem: item forVerifiedUser: identity ]
+			ifFalse: [ inventory
+					equipWeaponItem: item
+					inSlot: fields second
+					forVerifiedUser: identity ].
+	^ self equipmentReplyFor: reply
 ]

@@ -21,8 +21,8 @@ CIInventoryService >> applySavedSet: savedSet forOwner: identity outfit: isOutfi
 			rowsAfterEquipping: (savedSet at: 'slots')
 			forOwner: identity
 			outfit: isOutfit.
-	reply := CIInventoryProfileGraph
-			encodeReply: (self
+	reply := self
+			encodeProfileReply: (self
 					profileGraphFor: identity
 					rows: rows
 					savedSets: ownerSets).
@@ -57,6 +57,11 @@ CIInventoryService >> deleteSavedSet: setIdentifier forVerifiedUser: identity [
 				in: section
 				of: sets
 				forOwner: identity ]
+]
+
+{ #category : 'private' }
+CIInventoryService >> encodeProfileReply: graph [
+	^ CIInventoryProfileGraph encodeReply: graph
 ]
 
 { #category : 'writing' }
@@ -97,8 +102,8 @@ CIInventoryService >> newSavedSetReplyFor: identity outfit: isOutfit [
 				put: (readStore equippedSlotsForOwner: identity outfit: isOutfit);
 			yourself.
 	ownerSets at: section put: (entries copyWith: entry).
-	reply := CIInventoryProfileGraph
-			encodeReply: (self
+	reply := self
+			encodeProfileReply: (self
 					profileGraphFor: identity
 					rows: (readStore allRowsForOwner: identity)
 					savedSets: ownerSets).
@@ -186,8 +191,8 @@ CIInventoryService >> replaceSavedSets: entries in: section of: sets forOwner: i
 	updated := sets copy
 			at: section put: entries;
 			yourself.
-	reply := CIInventoryProfileGraph
-			encodeReply: (self
+	reply := self
+			encodeProfileReply: (self
 					profileGraphFor: identity
 					rows: (readStore allRowsForOwner: identity)
 					savedSets: updated).

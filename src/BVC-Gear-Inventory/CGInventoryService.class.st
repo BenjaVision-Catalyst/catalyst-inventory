@@ -9,6 +9,38 @@ Class {
 }
 
 { #category : 'gear loadout' }
+CGInventoryService >> encodeProfileReply: graph [
+	^ CGInventoryProfileGraph encodeReply: graph
+]
+
+{ #category : 'gear loadout' }
+CGInventoryService >> equipWeaponItem: identifier inSlot: slot forVerifiedUser: identity [
+	^ savedSetsLock
+		critical: [ | rows item changed reply |
+			rows := readStore allRowsForOwner: identity.
+			item := rows
+					detect: [ :row | row itemIdentifier = identifier ]
+					ifNone: [ ^ nil ].
+			((CGInventoryProfileGraph weaponSlotsFor: item) includes: slot)
+				ifFalse: [ ^ nil ].
+			changed := item equippedSlotIdentifier = slot
+					ifTrue: [ rows ]
+					ifFalse: [ readStore
+							rowsAfterEquipping: {{slot.
+										identifier}}
+							forOwner: identity
+							outfit: false ].
+			reply := self
+					encodeProfileReply: (self
+							profileGraphFor: identity
+							rows: changed
+							savedSets: (readStore savedSetsForOwner: identity)).
+			(reply notNil and: [ changed ~~ rows ])
+				ifTrue: [ readStore replaceRows: changed forOwner: identity ].
+			reply ]
+]
+
+{ #category : 'gear loadout' }
 CGInventoryService >> equipWearableItem: identifier forVerifiedUser: identity [
 	^ savedSetsLock
 		critical: [ | rows item slot changed reply |

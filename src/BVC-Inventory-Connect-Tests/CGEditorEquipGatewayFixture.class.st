@@ -103,6 +103,69 @@ CGEditorEquipGatewayFixture class >> testEquipOwnedPointman [
 ]
 
 { #category : 'qualification' }
+CGEditorEquipGatewayFixture class >> testOwnedWeaponsAppearInTheirCompatibleSlots [
+	<gtExample>
+	<return: #Array>
+	| service gateway rows profile gear cards commands |
+	service := CGInventoryService new.
+	[ service start.
+	rows := self weaponRows.
+	service replaceReadRows: rows forOwner: 'editor-ada'.
+	profile := service profileGraphForVerifiedUser: 'editor-ada'.
+	gear := (profile at: 'objects')
+			detect: [ :node | (node at: 'id') = 'editor-ada:inventory:gear' ].
+	cards := (((gear at: 'values') at: 'toolsWeapons') at: 'value')
+			collect: [ :ref | (profile at: 'objects') detect: [ :node | (node at: 'id') = (ref at: 'value') ] ].
+	self
+		assert: (cards
+				collect: [ :node | (((node at: 'values') at: 'compatibleEquipment') at: 'value') size ])
+				= #(40 40 10).
+	self assert: (CGInventoryProfileGraph encodeReply: profile) notNil.
+	gateway := CGInventoryGateway on: service.
+	commands := [ :subject :slot :item |
+		gateway
+			replyToOperation: 111
+			body: (STONJSON
+					toString: {subject.
+							slot.
+							item}) utf8Encoded
+			forVerifiedUser: 'editor-ada' ].
+	self
+		assert: (commands
+				value: 'editor-grace'
+				value: 'MeleeWeapon'
+				value: 'primary-owned-1') second = 403.
+	self
+		assert: (commands
+				value: 'editor-ada'
+				value: 'RangedWeapon'
+				value: 'primary-owned-1') second = 422.
+	self
+		assert: (commands
+				value: 'editor-ada'
+				value: 'MeleeWeapon'
+				value: 'sidearm-owned-1') second = 422.
+	self
+		assert: (commands
+				value: 'editor-ada'
+				value: 'MeleeWeapon'
+				value: 'primary-owned-1') second = 0.
+	self
+		assert: (commands
+				value: 'editor-ada'
+				value: 'RangedWeapon'
+				value: 'sidearm-owned-1') second = 0.
+	^ {(service
+			rowsForVerifiedUser: 'editor-ada'
+			offset: 0
+			limit: 1) first equippedSlotIdentifier.
+		(service
+			rowsForVerifiedUser: 'editor-ada'
+			offset: 40
+			limit: 1) first equippedSlotIdentifier} ] ensure: [ service stop ]
+]
+
+{ #category : 'qualification' }
 CGEditorEquipGatewayFixture class >> testPlayProfileOffersTheOwnedPointman [
 	<gtExample>
 	<return: #Dictionary>
@@ -218,6 +281,39 @@ CGEditorEquipGatewayFixture class >> useProofs: twoStrings [
 	Proofs := twoStrings ifNotNil: [ twoStrings collect: #utf8Encoded ]
 ]
 
+{ #category : 'qualification' }
+CGEditorEquipGatewayFixture class >> weaponRows [
+	| catalog tier weapons groups |
+	catalog := ThatGameCatalog buildCatalog.
+	tier := CGItemTier standard.
+	weapons := catalog items
+			select: [ :item | item isWeapon and: [ item allowsTier: tier ] ].
+	groups := {{weapons
+					reject: [ :item | #('Pistol' 'Signature Weapon') includes: item type label ].
+				40.
+				'primary'}.
+			{weapons select: [ :item | item type label = 'Pistol' ].
+				10.
+				'sidearm'}}.
+	^ groups
+		flatCollect: [ :group |
+			(group first first: group second)
+				withIndexCollect: [ :weapon :index |
+					| definition row |
+					definition := CIInventoryItemDefinition
+							id: weapon identifier asString
+							name: weapon label
+							icon: nil.
+					row := CIInventoryEquipmentSummary
+							item: group third , '-owned-' , index asString
+							fromDefinition: definition
+							metadata: (Dictionary new
+									at: #presentationKind put: 'weapon';
+									at: #inventoryTypeCount put: 1;
+									yourself).
+					row withCarriedObject: (weapon newInstanceAtLevel: 1 tier: tier) ] ]
+]
+
 { #category : 'authentication' }
 CGEditorEquipGatewayFixture >> authenticationOperation [
 	^ 101
@@ -229,7 +325,7 @@ CGEditorEquipGatewayFixture >> execute: request asVerifiedUser: identity using: 
 	GearGateway ifNil: [ ^ self replyWith: #[] status: 503 ].
 	request operation = 103
 		ifTrue: [ request body isEmpty ifFalse: [ ^ self replyWith: #[] status: 400 ].
-			bytes := CIInventoryProfileGraph
+			bytes := CGInventoryProfileGraph
 					encodeReply: (InventoryService profileGraphForVerifiedUser: identity).
 			^ bytes
 				ifNil: [ self replyWith: #[] status: 422 ]
