@@ -621,7 +621,9 @@ collection page and 114 for one owned item's inspector. Gear uses operation
 profile read for existing clients. The opening view carries equipped items,
 their tile and inspector presentation, and saved sets. The read gateway
 retrieves compact resource rows from Inventory. Gear applies compatibility
-rules and supplies Gear rows and inspectors.
+rules and supplies Gear rows and inspectors. Equipment tiles display the
+number of compatible owned items for each slot, independently of the pages
+already loaded.
 
 Page requests carry a collection name and the previous continuation. The
 empty continuation starts the collection. Each reply includes the next

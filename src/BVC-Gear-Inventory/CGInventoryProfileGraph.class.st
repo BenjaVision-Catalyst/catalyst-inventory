@@ -185,6 +185,28 @@ CGInventoryProfileGraph class >> addResourceFallbackTo: graph for: identity [
 ]
 
 { #category : 'projection' }
+CGInventoryProfileGraph class >> applyEquipmentCountsFrom: rows to: graph for: identity [
+	| counts objects cards gear |
+	counts := Bag new.
+	rows do: [ :row | counts addAll: (self equipmentSlotsFor: row) ].
+	objects := graph at: 'objects'.
+	cards := Dictionary new.
+	objects
+		do: [ :record | cards at: (record at: 'id') put: (record at: 'values') ].
+	gear := cards at: identity , ':inventory:gear'.
+	#('toolsWeapons' 'equippedGear')
+		do: [ :section |
+			((gear at: section) at: 'value')
+				do: [ :ref |
+					| values slot |
+					values := cards at: (ref at: 'value').
+					slot := (values at: 'equipmentSlotIdentifier') at: 'value'.
+					values
+						at: 'inventoryTypeCount'
+						put: (self atomFor: (counts occurrencesOf: slot)) ] ]
+]
+
+{ #category : 'projection' }
 CGInventoryProfileGraph class >> descriptionForField: field [
 	(#(isFavorite isJunk isProficient) includes: field)
 		ifTrue: [ ^ MABooleanDescription new
@@ -242,6 +264,14 @@ CGInventoryProfileGraph class >> equipmentCardsFor: slots kind: kind owned: item
 ]
 
 { #category : 'projection' }
+CGInventoryProfileGraph class >> equipmentSlotsFor: row [
+	| wearable |
+	row isModItem ifTrue: [ ^ #('ModStorage') ].
+	wearable := self wearableSlotFor: row.
+	^ wearable ifNil: [ self weaponSlotsFor: row ] ifNotNil: [ {wearable} ]
+]
+
+{ #category : 'projection' }
 CGInventoryProfileGraph class >> forVerifiedUser: identity rows: rows savedSets: sets [
 	^ self
 		forVerifiedUser: identity
@@ -295,12 +325,7 @@ CGInventoryProfileGraph class >> forVerifiedUser: identity summaryRows: visibleR
 	ownedIds := Dictionary new.
 	ownedRows
 		do: [ :row |
-			| wearable destinations |
-			wearable := self wearableSlotFor: row.
-			destinations := row isModItem
-					ifTrue: [ #('ModStorage') ]
-					ifFalse: [ wearable ifNil: [ self weaponSlotsFor: row ] ifNotNil: [ {wearable} ] ].
-			destinations
+			(self equipmentSlotsFor: row)
 				do: [ :slot | (choices at: slot ifAbsentPut: [ OrderedCollection new ]) add: row ] ].
 	#('toolsWeapons' 'equippedGear')
 		do: [ :section |
@@ -329,8 +354,7 @@ CGInventoryProfileGraph class >> forVerifiedUser: identity summaryRows: visibleR
 					card
 						at: 'compatibleEquipment'
 						put: (self atom: 'array' value: links asArray).
-					section = 'toolsWeapons'
-						ifTrue: [ card at: 'inventoryTypeCount' put: (self atomFor: candidates size) ] ] ].
+					card at: 'inventoryTypeCount' put: (self atomFor: candidates size) ] ].
 	self
 		addItemPresentationForRows: visibleRows , ownedRows
 		descriptions: descriptions

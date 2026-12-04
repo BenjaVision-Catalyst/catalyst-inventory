@@ -102,7 +102,7 @@ CGInventoryService >> itemDetailsFor: itemId forVerifiedUser: identity [
 
 { #category : 'projection' }
 CGInventoryService >> openingGraphFor: identity rows: rows savedSets: sets [
-	| graph gear slots |
+	| graph |
 	graph := CGInventoryProfileGraph
 			forVerifiedUser: identity
 			summaryRows: (rows
@@ -115,22 +115,10 @@ CGInventoryService >> openingGraphFor: identity rows: rows savedSets: sets [
 		count: (rows count: #isModItem)
 		allowance: (readStore modStorageAllowanceForOwner: identity).
 	CGInventoryProfileGraph addResourceFallbackTo: graph for: identity.
-	gear := (graph at: 'objects')
-			detect: [ :record | (record at: 'id') = (identity , ':inventory:gear') ].
-	slots := (((gear at: 'values') at: 'toolsWeapons') at: 'value')
-			collect: [ :ref |
-				(graph at: 'objects')
-					detect: [ :record | (record at: 'id') = (ref at: 'value') ] ].
-	slots
-		do: [ :card |
-			| values slot |
-			values := card at: 'values'.
-			slot := (values at: 'equipmentSlotIdentifier') at: 'value'.
-			values
-				at: 'inventoryTypeCount'
-				put: (CGInventoryProfileGraph
-						atomFor: (rows
-								count: [ :row | (CGInventoryProfileGraph weaponSlotsFor: row) includes: slot ])) ].
+	CGInventoryProfileGraph
+		applyEquipmentCountsFrom: rows
+		to: graph
+		for: identity.
 	^ graph
 ]
 
@@ -146,11 +134,7 @@ CGInventoryService >> pageFor: scope after: cursor forVerifiedUser: identity [
 		includes: scope) ifFalse: [ ^ nil ].
 	rows := savedSetsLock
 			critical: [ (readStore allRowsForOwner: identity)
-					select: [ :row |
-						scope = 'ModStorage'
-							ifTrue: [ row isModItem ]
-							ifFalse: [ (CGInventoryProfileGraph wearableSlotFor: row) = scope
-									or: [ (CGInventoryProfileGraph weaponSlotsFor: row) includes: scope ] ] ] ].
+					select: [ :row | (CGInventoryProfileGraph equipmentSlotsFor: row) includes: scope ] ].
 	^ self
 		encodedPageOf: rows
 		kind: 'equipmentCard'

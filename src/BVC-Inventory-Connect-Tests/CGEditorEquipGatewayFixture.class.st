@@ -161,7 +161,8 @@ CGEditorEquipGatewayFixture class >> testOpeningLoadoutKeepsEquippedAttributePre
 	chest := self starterItem.
 	service
 		replaceReadRows: {weapon.
-				chest}
+				chest.
+				self alternateChestItem}
 		forOwner: 'editor-ada'.
 	self
 		assert: (service
@@ -180,7 +181,7 @@ CGEditorEquipGatewayFixture class >> testOpeningLoadoutKeepsEquippedAttributePre
 			rows: (service
 					rowsForVerifiedUser: 'editor-ada'
 					offset: 0
-					limit: 2)
+					limit: 3)
 			savedSets: Dictionary new.
 	cards := (graph at: 'objects')
 			select: [ :record | (record at: 'description') = 'equipmentCard' ].
@@ -192,6 +193,8 @@ CGEditorEquipGatewayFixture class >> testOpeningLoadoutKeepsEquippedAttributePre
 			detect: [ :record |
 				(((record at: 'values') at: 'itemIdentifier') at: 'value')
 					= chest itemIdentifier ]) at: 'values'.
+	self assert: ((weaponCard at: 'inventoryTypeCount') at: 'value') = '1'.
+	self assert: ((chestCard at: 'inventoryTypeCount') at: 'value') = '2'.
 	self assert: (weaponCard at: 'offensiveAttributes' ifAbsent: [ nil ]) notNil.
 	self assert: (chestCard at: 'defensiveAttributes' ifAbsent: [ nil ]) notNil.
 	self assert: (weaponCard at: 'inspector' ifAbsent: [ nil ]) notNil.
