@@ -1,0 +1,272 @@
+"
+Projects a persisted Gear instance into Inventory tile fields and inspector sections.
+"
+Class {
+	#name : 'CGInventoryItemPresentation',
+	#superclass : 'Object',
+	#instVars : [
+		'row',
+		'instance'
+	],
+	#category : 'BVC-Gear-Inventory',
+	#package : 'BVC-Gear-Inventory'
+}
+
+{ #category : 'instance creation' }
+CGInventoryItemPresentation class >> on: aRow [
+	^ self new initializeOn: aRow
+]
+
+{ #category : 'private' }
+CGInventoryItemPresentation >> categoryFor: attribute [
+	| label |
+	label := attribute label asString asLowercase.
+	((label beginsWith: 'armour')
+		or: [ (label endsWith: 'resistance')
+				or: [ #('health' 'hazard protection' 'protection from elites') includes: label ] ])
+		ifTrue: [ ^ 'defensive' ].
+	((label beginsWith: 'gadget')
+		or: [ #('utility' 'status effects' 'repair skills') includes: label ])
+		ifTrue: [ ^ 'utility' ].
+	((label includesSubstring: 'damage')
+		or: [ (label beginsWith: 'critical hit')
+				or: [ #('accuracy' 'stability' 'weapon handling' 'reload speed' 'swap speed' 'magazine size bonus' 'rate of fire bonus' 'optimal range bonus')
+						includes: label ] ]) ifTrue: [ ^ 'offensive' ].
+	^ ''
+]
+
+{ #category : 'private' }
+CGInventoryItemPresentation >> coreRows [
+	| rows |
+	rows := instance majorAttributeRolls collect: [ :roll | self rollRowFor: roll ].
+	(row isModItem
+		and: [ rows isEmpty and: [ instance minorAttributeRolls isEmpty ] ])
+		ifTrue: [ ^ instance attributeValues
+				collect: [ :value |
+					{value attribute label asString.
+						self formatValue: value bonus: true.
+						nil.
+						nil.
+						self categoryFor: value attribute.
+						value attribute identifier asString} ] ].
+	^ rows
+]
+
+{ #category : 'private' }
+CGInventoryItemPresentation >> formatValue: value bonus: isBonus [
+	| magnitude unit suffix text |
+	magnitude := value magnitude.
+	unit := value attribute unit.
+	unit = #fraction ifTrue: [ magnitude := magnitude * 100 ].
+	suffix := (#(#fraction #seconds #metres #roundsPerMinute #rounds #metresPerSecond #pointsPerSecond #hitPointsPerSecond #degrees #multiplier)
+			indexOf: unit)
+			in: [ :index |
+				index = 0
+					ifTrue: [ '' ]
+					ifFalse: [ #('%' ' s' ' m' ' RPM' ' rounds' ' m/s' '/s' ' HP/s' '°' '×') at: index ] ].
+	text := magnitude = magnitude rounded
+			ifTrue: [ magnitude rounded asString ]
+			ifFalse: [ magnitude printShowingDecimalPlaces: 2 ].
+	^ ((isBonus and: [ magnitude > 0 ]) ifTrue: [ '+' ] ifFalse: [ '' ]) , text
+		, suffix
+]
+
+{ #category : 'projection' }
+CGInventoryItemPresentation >> identityFields [
+	| result item armour |
+	item := instance item.
+	result := Dictionary new
+			at: 'inspectorCategory' put: instance type label asString;
+			yourself.
+	item setMembership
+		ifNotNil: [ :set | result at: 'inspectorManufacturer' put: set label asString ].
+	armour := instance fixedAttributes
+			detect: [ :value | value attribute label asString = 'Armour' ]
+			ifNone: [ nil ].
+	armour ifNotNil: [ result at: 'inspectorArmour' put: armour magnitude ].
+	(item isWeapon
+		and: [ instance fixedAttributes
+				anySatisfy: [ :value | value attribute unit = #rounds ] ])
+		ifTrue: [ result at: 'inspectorConsumableIcon' put: 'cartridge' ].
+	^ result
+]
+
+{ #category : 'initialization' }
+CGInventoryItemPresentation >> initializeOn: aRow [
+	row := aRow.
+	instance := row carriedObject.
+	^ self
+]
+
+{ #category : 'projection' }
+CGInventoryItemPresentation >> inspectorSections [
+	| sections definition stats slots |
+	sections := OrderedCollection new.
+	definition := instance item.
+	stats := instance fixedAttributes.
+	(definition isWeapon and: [ stats notEmpty ])
+		ifTrue: [ sections
+				add: {'stats'.
+						'Core Stats'.
+						self weaponStatRowsFor: stats} ]
+		ifFalse: [ (stats notEmpty and: [ row isModItem not ])
+				ifTrue: [ sections
+						add: {'stats'.
+								'Stats'.
+								stats collect: [ :value | self statRowFor: value ]} ] ].
+	self coreRows
+		ifNotEmpty: [ :rows |
+			sections
+				add: {'primary'.
+						'Core Attribute'.
+						rows} ].
+	instance minorAttributeRolls
+		ifNotEmpty: [ :rolls |
+			sections
+				add: {'modifiers'.
+						'Attributes'.
+						rolls collect: [ :roll | self rollRowFor: roll ]} ].
+	slots := self socketRows.
+	slots
+		ifNotEmpty: [ sections
+				add: {'slots'.
+						'Mods'.
+						slots} ].
+	instance talents
+		ifNotEmpty: [ :talents |
+			sections
+				add: {'talent'.
+						'Talent'.
+						talents
+							flatCollect: [ :talent |
+								talent comment
+									ifNil: [ {{'Name'.
+												talent label asString}} ]
+									ifNotNil: [ :comment |
+										{{'Name'.
+												talent label asString}.
+											{'Comment'.
+												comment asString}} ] ]} ].
+	^ sections
+]
+
+{ #category : 'projection' }
+CGInventoryItemPresentation >> isAvailable [
+	^ (instance isKindOf: CGItemInstance)
+		and: [ instance item notNil and: [ instance type notNil ] ]
+]
+
+{ #category : 'projection' }
+CGInventoryItemPresentation >> modSlots [
+	| slots captured |
+	captured := (row isKindOf: CIInventoryEquipmentSummary)
+			ifTrue: [ row modSlots ]
+			ifFalse: [ #() ].
+	slots := instance sockets
+			collect: [ :socket |
+				| id existing fitting |
+				id := socket identifier asString.
+				existing := captured
+						detect: [ :slot | slot slotIdentifier = id ]
+						ifNone: [ nil ].
+				fitting := instance fittingAt: socket.
+				fitting
+					ifNil: [ existing ifNil: [ CIInventoryModSlotSummary slot: id equippedMod: nil ] ]
+					ifNotNil: [ CIInventoryModSlotSummary
+							slot: id
+							equippedMod: fitting modDefinition identifier asString ] ].
+	^ slots
+		, (captured
+				reject: [ :slot | slots anySatisfy: [ :each | each slotIdentifier = slot slotIdentifier ] ])
+]
+
+{ #category : 'private' }
+CGInventoryItemPresentation >> rollRowFor: roll [
+	| value |
+	value := roll value.
+	^ {value attribute label asString.
+		self formatValue: value bonus: true.
+		value magnitude.
+		roll hardMaximum.
+		self categoryFor: value attribute.
+		value attribute identifier asString}
+]
+
+{ #category : 'private' }
+CGInventoryItemPresentation >> rolls [
+	^ instance majorAttributeRolls , instance minorAttributeRolls
+]
+
+{ #category : 'private' }
+CGInventoryItemPresentation >> socketRows [
+	^ self modSlots
+		collect: [ :slot |
+			| socket fitting label modName |
+			socket := instance sockets
+					detect: [ :each | each identifier asString = slot slotIdentifier ]
+					ifNone: [ nil ].
+			fitting := socket ifNotNil: [ instance fittingAt: socket ].
+			label := socket
+					ifNil: [ slot slotIdentifier ]
+					ifNotNil: [ socket label asString ].
+			modName := fitting
+					ifNil: [ slot equippedModIdentifier ifNil: [ 'Empty' ] ]
+					ifNotNil: [ fitting modDefinition label asString ].
+			{label.
+				modName} ]
+]
+
+{ #category : 'private' }
+CGInventoryItemPresentation >> statRowFor: value [
+	| label |
+	label := value attribute label asString.
+	label = 'Weapon Damage' ifTrue: [ label := 'Damage' ].
+	label = 'Rate of Fire' ifTrue: [ label := 'Fire rate' ].
+	label = 'Magazine Capacity' ifTrue: [ label := 'Magazine' ].
+	label = 'Reload Time' ifTrue: [ label := 'Reload time' ].
+	^ {label.
+		self formatValue: value bonus: false}
+]
+
+{ #category : 'projection' }
+CGInventoryItemPresentation >> summary [
+	^ instance item comment ifNil: [ '' ] ifNotNil: #asString
+]
+
+{ #category : 'projection' }
+CGInventoryItemPresentation >> tileFields [
+	| result groups |
+	result := Dictionary new.
+	(instance tier notNil and: [ instance tier number > 0 ])
+		ifTrue: [ result at: 'tierId' put: instance tier number ].
+	instance item setMembership
+		ifNotNil: [ :set | result at: 'brandIdentifier' put: set identifier asString ].
+	instance talents
+		ifNotEmpty: [ :talents | result at: 'talentIdentifier' put: talents first identifier asString ].
+	groups := self rolls
+			groupedBy: [ :roll | self categoryFor: roll value attribute ].
+	#('offensive' 'defensive' 'utility')
+		do: [ :category |
+			(groups at: category ifAbsent: [ #() ])
+				ifNotEmpty: [ :rolls |
+					result
+						at: category , 'Attributes'
+						put: (rolls collect: [ :roll | roll value attribute identifier asString ]) asArray ] ].
+	row isModItem ifTrue: [ result at: 'presentationKind' put: 'mod' ].
+	^ result
+]
+
+{ #category : 'private' }
+CGInventoryItemPresentation >> weaponStatRowsFor: values [
+	| rows byLabel ordered |
+	rows := values collect: [ :value | self statRowFor: value ].
+	byLabel := Dictionary new.
+	rows do: [ :entry | byLabel at: entry first put: entry ].
+	ordered := OrderedCollection new.
+	#('Damage' 'Fire rate' 'Magazine' 'Optimal Range' 'Reload time')
+		do: [ :label |
+			(byLabel removeKey: label ifAbsent: [ nil ])
+				ifNotNil: [ :entry | ordered add: entry ] ].
+	ordered addAll: (rows select: [ :entry | byLabel includesKey: entry first ]).
+	^ ordered
+]

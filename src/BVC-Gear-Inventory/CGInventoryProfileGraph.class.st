@@ -9,6 +9,169 @@ Class {
 }
 
 { #category : 'projection' }
+CGInventoryProfileGraph class >> addInspector: id summary: summary sections: sections descriptions: descriptions objects: objects [
+	| values children |
+	values := Dictionary new.
+	children := sections
+			withIndexCollect: [ :section :priority |
+				| sectionId relationId relation fields |
+				sectionId := id , ':' , section first.
+				relationId := sectionId , ':section'.
+				relation := self
+						relation: relationId
+						from: (MAToOneRelationDescription new
+								label: section second;
+								priority: priority * 10;
+								yourself)
+						to: sectionId.
+				(relation at: 'properties')
+					at: 'metadata:ciCard'
+					put: (self atomFor: section first).
+				descriptions add: relation.
+				fields := self
+						addInspectorRows: section third
+						in: sectionId
+						descriptions: descriptions
+						objects: objects.
+				descriptions
+					add: (self
+							container: sectionId
+							children: fields
+							properties: Dictionary new).
+				values at: relationId put: (self atom: 'reference' value: sectionId).
+				relationId ].
+	summary
+		ifNotEmpty: [ children := #('itemSummary') , children asArray.
+			values at: 'itemSummary' put: (self atomFor: summary) ].
+	descriptions
+		add: (self
+				container: id
+				children: children asArray
+				properties: Dictionary new).
+	objects
+		add: (self
+				object: id
+				description: id
+				values: values).
+	^ self atom: 'reference' value: id
+]
+
+{ #category : 'projection' }
+CGInventoryProfileGraph class >> addInspectorRows: rows in: id descriptions: descriptions objects: objects [
+	| values fields |
+	values := Dictionary new.
+	fields := rows
+			withIndexCollect: [ :row :index |
+				| key field metadata descriptor |
+				key := id , ':' , index asString.
+				descriptor := row second isNumber
+						ifTrue: [ MANumberDescription new ]
+						ifFalse: [ MAStringDescription new ].
+				field := self
+						field: key
+						from: (descriptor
+								label: row first;
+								priority: index;
+								yourself).
+				metadata := field at: 'properties'.
+				row size = 6
+					ifTrue: [ row fifth
+							ifNotEmpty: [ :category | metadata at: 'metadata:ciAttributeType' put: (self atomFor: category) ].
+						metadata
+							at: 'metadata:ciAttributeIdentifier'
+							put: (self atomFor: row sixth).
+						(row fourth notNil and: [ row fourth > 0 ])
+							ifTrue: [ metadata
+									at: 'metadata:ciMeterMillionths'
+									put: (self atomFor: (row third / row fourth * 1000000) rounded) ] ].
+				values at: key put: (self atomFor: row second).
+				descriptions add: field.
+				key ].
+	objects
+		add: (self
+				object: id
+				description: id
+				values: values).
+	^ fields asArray
+]
+
+{ #category : 'projection' }
+CGInventoryProfileGraph class >> addItemPresentationForRows: rows descriptions: descriptions objects: objects [
+	| index projections cards |
+	self addItemPresentationSchemaTo: descriptions.
+	index := Dictionary new.
+	rows do: [ :row | index at: row itemIdentifier put: row ].
+	projections := Dictionary new.
+	cards := objects
+			select: [ :record | (record at: 'description') = 'equipmentCard' ].
+	cards
+		do: [ :card |
+			| values id projection |
+			values := card at: 'values'.
+			id := (values at: 'itemIdentifier') at: 'value'.
+			((values at: 'isEmptySlot' ifAbsent: [ nil ])
+				ifNil: [ false ]
+				ifNotNil: [ :atom | atom at: 'value' ])
+				ifFalse: [ (index at: id ifAbsent: [ nil ])
+						ifNotNil: [ :row |
+							projection := projections
+									at: id
+									ifAbsentPut: [ self
+											presentationValuesFor: row
+											id: 'gear:' , id
+											descriptions: descriptions
+											objects: objects ].
+							values addAll: projection deepCopy ] ] ]
+]
+
+{ #category : 'projection' }
+CGInventoryProfileGraph class >> addItemPresentationSchemaTo: descriptions [
+	| equipment children |
+	equipment := descriptions detect: [ :node | (node at: 'id') = 'equipmentCard' ].
+	children := equipment at: 'children'.
+	#('inspectorCategory' 'inspectorManufacturer' 'inspectorArmour' 'inspectorConsumableIcon' 'itemSummary')
+		do: [ :id |
+			| entry |
+			entry := id = 'inspectorArmour'
+					ifTrue: [ MANumberDescription new ]
+					ifFalse: [ MAStringDescription new ].
+			entry label: id.
+			id = 'itemSummary' ifTrue: [ entry priority: 5 ].
+			descriptions add: (self field: id from: entry) ].
+	descriptions
+		add: (self
+				container: 'gearInspector'
+				children: #()
+				properties: Dictionary new).
+	descriptions
+		add: (self
+				relation: 'inspector'
+				from: (MAToOneRelationDescription new
+						label: 'Inspector';
+						yourself)
+				to: 'gearInspector').
+	equipment
+		at: 'children'
+		put: children
+				, #('inspectorCategory' 'inspectorManufacturer' 'inspectorArmour' 'inspectorConsumableIcon' 'inspector')
+]
+
+{ #category : 'projection' }
+CGInventoryProfileGraph class >> descriptionForField: field [
+	(#(isFavorite isJunk isProficient) includes: field)
+		ifTrue: [ ^ MABooleanDescription new
+				accessor: field;
+				label: field asString;
+				yourself ].
+	field = #requiredPlayerLevel
+		ifTrue: [ ^ MANumberDescription new
+				accessor: field;
+				label: 'Required player level';
+				yourself ].
+	^ super descriptionForField: field
+]
+
+{ #category : 'projection' }
 CGInventoryProfileGraph class >> encodeReply: graph [
 	^ self
 		encodeReply: graph
@@ -85,9 +248,9 @@ CGInventoryProfileGraph class >> forVerifiedUser: identity summaryRows: visibleR
 		do: [ :row |
 			| wearable destinations |
 			wearable := self wearableSlotFor: row.
-			destinations := wearable
-					ifNil: [ self weaponSlotsFor: row ]
-					ifNotNil: [ {wearable} ].
+			destinations := row isModItem
+					ifTrue: [ #('ModStorage') ]
+					ifFalse: [ wearable ifNil: [ self weaponSlotsFor: row ] ifNotNil: [ {wearable} ] ].
 			destinations
 				do: [ :slot | (choices at: slot ifAbsentPut: [ OrderedCollection new ]) add: row ] ].
 	#('toolsWeapons' 'equippedGear')
@@ -119,6 +282,10 @@ CGInventoryProfileGraph class >> forVerifiedUser: identity summaryRows: visibleR
 						put: (self atom: 'array' value: links asArray).
 					section = 'toolsWeapons'
 						ifTrue: [ card at: 'inventoryTypeCount' put: (self atomFor: candidates size) ] ] ].
+	self
+		addItemPresentationForRows: ownedRows
+		descriptions: descriptions
+		objects: objects.
 	graph
 		at: 'descriptions' put: descriptions asArray;
 		at: 'objects' put: objects asArray.
@@ -126,11 +293,40 @@ CGInventoryProfileGraph class >> forVerifiedUser: identity summaryRows: visibleR
 ]
 
 { #category : 'projection' }
+CGInventoryProfileGraph class >> presentationValuesFor: row id: itemId descriptions: descriptions objects: objects [
+	| presentation fields sections |
+	presentation := CGInventoryItemPresentation on: row.
+	presentation isAvailable ifFalse: [ ^ Dictionary new ].
+	fields := presentation tileFields.
+	fields addAll: presentation identityFields.
+	fields := fields collect: [ :value | self atomFor: value ].
+	presentation modSlots
+		ifNotEmpty: [ :slots |
+			fields
+				at: 'modSlots'
+				put: (self
+						modSlotReferences: slots
+						for: itemId
+						objects: objects) ].
+	sections := presentation inspectorSections.
+	fields
+		at: 'inspector'
+		put: (self
+				addInspector: itemId , ':inspector'
+				summary: presentation summary
+				sections: sections
+				descriptions: descriptions
+				objects: objects).
+	^ fields
+]
+
+{ #category : 'projection' }
 CGInventoryProfileGraph class >> recordFieldsFor: kind [
 	| fields |
 	fields := super recordFieldsFor: kind.
 	^ kind = 'equipmentCard'
-		ifTrue: [ fields copyWith: #equipmentSlotIdentifier ]
+		ifTrue: [ fields
+				, #(equipmentSlotIdentifier gearSlotIdentifier requiredPlayerLevel isFavorite isJunk isProficient) ]
 		ifFalse: [ fields ]
 ]
 

@@ -48,25 +48,14 @@ CIInventoryProfileGraph class >> addRecord: id kind: kind values: values to: obj
 	encoded := Dictionary new.
 	values
 		keysAndValuesDo: [ :key :value |
-			key = 'modSlots'
-				ifTrue: [ | refs |
-					refs := value
-							withIndexCollect: [ :mod :index |
-								| modId fields |
-								modId := id , ':mod:' , index asString.
-								fields := Dictionary new
-										at: 'slotIdentifier' put: (self atomFor: mod slotIdentifier);
-										yourself.
-								mod equippedModIdentifier
-									ifNotNil: [ :name | fields at: 'equippedModIdentifier' put: (self atomFor: name) ].
-								objects
-									add: (self
-											object: modId
-											description: 'tileMod'
-											values: fields).
-								self atom: 'reference' value: modId ].
-					encoded at: key put: (self atom: 'array' value: refs asArray copy) ]
-				ifFalse: [ encoded at: key put: (self atomFor: value) ] ].
+			encoded
+				at: key
+				put: (key = 'modSlots'
+						ifTrue: [ self
+								modSlotReferences: value
+								for: id
+								objects: objects ]
+						ifFalse: [ self atomFor: value ]) ].
 	objects
 		add: (self
 				object: id
@@ -481,6 +470,27 @@ CIInventoryProfileGraph class >> inventoryDescription [
 						beReadOnly;
 						yourself) ].
 	^ description
+]
+
+{ #category : 'projection' }
+CIInventoryProfileGraph class >> modSlotReferences: slots for: id objects: objects [
+	| refs |
+	refs := slots
+			withIndexCollect: [ :mod :index |
+				| modId fields |
+				modId := id , ':mod:' , index asString.
+				fields := Dictionary new
+						at: 'slotIdentifier' put: (self atomFor: mod slotIdentifier);
+						yourself.
+				mod equippedModIdentifier
+					ifNotNil: [ :name | fields at: 'equippedModIdentifier' put: (self atomFor: name) ].
+				objects
+					add: (self
+							object: modId
+							description: 'tileMod'
+							values: fields).
+				self atom: 'reference' value: modId ].
+	^ self atom: 'array' value: refs asArray
 ]
 
 { #category : 'projection' }

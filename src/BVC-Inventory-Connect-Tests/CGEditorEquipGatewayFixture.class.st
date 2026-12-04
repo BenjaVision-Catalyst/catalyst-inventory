@@ -34,6 +34,20 @@ CGEditorEquipGatewayFixture class >> alternateChestItem [
 ]
 
 { #category : 'qualification' }
+CGEditorEquipGatewayFixture class >> modRow [
+	| catalog definition |
+	catalog := ThatGameCatalog buildCatalog.
+	definition := catalog named: 'Armour on Kill' among: catalog items.
+	^ (CIInventoryModItemSummary
+		item: 'mod-owned-1'
+		fromDefinition: (CIInventoryItemDefinition
+				id: definition identifier asString
+				name: definition label
+				icon: nil))
+		withCarriedObject: (definition newInstanceAtLevel: 1 tier: CGItemTier standard)
+]
+
+{ #category : 'qualification' }
 CGEditorEquipGatewayFixture class >> starterItem [
 	| catalog piece row |
 	catalog := ThatGameCatalog buildCatalog.
@@ -169,7 +183,7 @@ CGEditorEquipGatewayFixture class >> testOwnedWeaponsAppearInTheirCompatibleSlot
 CGEditorEquipGatewayFixture class >> testPlayProfileOffersTheOwnedPointman [
 	<gtExample>
 	<return: #Dictionary>
-	| service graph chest refs |
+	| service graph chest refs choice inspector |
 	service := CGInventoryService new.
 	[ service start.
 	service replaceReadRows: {self starterItem} forOwner: 'editor-ada'.
@@ -178,13 +192,25 @@ CGEditorEquipGatewayFixture class >> testPlayProfileOffersTheOwnedPointman [
 			detect: [ :object | (object at: 'id') = 'editor-ada:inventory:gear:equippedGear:Chest' ].
 	refs := ((chest at: 'values') at: 'compatibleEquipment') at: 'value'.
 	self assert: refs size = 1.
-	self assert: ((refs first at: 'value') endsWith: ':owned:pointman-owned-1').
+	choice := (graph at: 'objects')
+			detect: [ :object | (object at: 'id') = (refs first at: 'value') ].
+	self
+		assert: (((choice at: 'values') at: 'itemIdentifier') at: 'value') = 'pointman-owned-1'.
+	self
+		assert: (((choice at: 'values') at: 'inspectorManufacturer') at: 'value') = 'Gila Guard'.
+	inspector := ((choice at: 'values') at: 'inspector') at: 'value'.
+	self
+		assert: ((graph at: 'objects')
+				anySatisfy: [ :object |
+					(object at: 'id') = (inspector , ':primary')
+						and: [ (object at: 'values') notEmpty ] ]).
 	service equipWearableItem: 'pointman-owned-1' forVerifiedUser: 'editor-ada'.
 	graph := service profileGraphForVerifiedUser: 'editor-ada'.
 	chest := (graph at: 'objects')
 			detect: [ :object | (object at: 'id') = 'editor-ada:inventory:gear:equippedGear:pointman-owned-1' ].
 	self
 		assert: (((chest at: 'values') at: 'displayName') at: 'value') = 'Pointman'.
+	self assert: (((chest at: 'values') at: 'inspector') at: 'value') = inspector.
 	^ graph ] ensure: [ service stop ]
 ]
 
