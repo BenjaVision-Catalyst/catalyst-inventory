@@ -14,14 +14,16 @@ CGInventoryService >> encodeProfileReply: graph [
 ]
 
 { #category : 'gear loadout' }
-CGInventoryService >> equipWeaponItem: identifier inSlot: slot forVerifiedUser: identity [
+CGInventoryService >> equipItem: identifier inSlot: slot forVerifiedUser: identity [
 	^ savedSetsLock
-		critical: [ | rows item changed reply |
+		critical: [ | rows item wearable changed reply |
 			rows := readStore allRowsForOwner: identity.
 			item := rows
 					detect: [ :row | row itemIdentifier = identifier ]
 					ifNone: [ ^ nil ].
-			((CGInventoryProfileGraph weaponSlotsFor: item) includes: slot)
+			wearable := self wearableSlotFor: item.
+			(wearable = slot
+				or: [ (CGInventoryProfileGraph weaponSlotsFor: item) includes: slot ])
 				ifFalse: [ ^ nil ].
 			changed := item equippedSlotIdentifier = slot
 					ifTrue: [ rows ]

@@ -82,7 +82,7 @@ CGInventoryGateway >> replyToOperation: operation body: body forVerifiedUser: id
 	reply := operation = 110
 			ifTrue: [ inventory equipWearableItem: item forVerifiedUser: identity ]
 			ifFalse: [ inventory
-					equipWeaponItem: item
+					equipItem: item
 					inSlot: fields second
 					forVerifiedUser: identity ].
 	^ self equipmentReplyFor: reply

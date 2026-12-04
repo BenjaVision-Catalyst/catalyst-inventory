@@ -271,6 +271,39 @@ CGEditorEquipGatewayFixture class >> testSavedGearSetSurvivesRestart [
 ]
 
 { #category : 'qualification' }
+CGEditorEquipGatewayFixture class >> testSlotEquipReturnsCommittedWearable [
+	<gtExample>
+	<return: #String>
+	| service gateway row response |
+	service := CGInventoryService new.
+	[ service start.
+	row := self starterItem.
+	service replaceReadRows: {row} forOwner: 'editor-ada'.
+	gateway := CGInventoryGateway on: service.
+	response := gateway
+			replyToOperation: 111
+			body: (STONJSON
+					toString: {'editor-ada'.
+							'Mask'.
+							row itemIdentifier}) utf8Encoded
+			forVerifiedUser: 'editor-ada'.
+	self assert: response second = 422.
+	response := gateway
+			replyToOperation: 111
+			body: (STONJSON
+					toString: {'editor-ada'.
+							'Chest'.
+							row itemIdentifier}) utf8Encoded
+			forVerifiedUser: 'editor-ada'.
+	self assert: response second = 0.
+	self assert: response first notEmpty.
+	^ (service
+		rowsForVerifiedUser: 'editor-ada'
+		offset: 0
+		limit: 1) first equippedSlotIdentifier ] ensure: [ service stop ]
+]
+
+{ #category : 'qualification' }
 CGEditorEquipGatewayFixture class >> useInventory: inventory [
 	InventoryService := inventory.
 	GearGateway := inventory ifNotNil: [ CGInventoryGateway on: inventory ]
