@@ -14,7 +14,8 @@ Class {
 		'requiredSpecialization',
 		'maximumExpertiseLevel',
 		'expertiseDefinition',
-		'allowedTiers'
+		'allowedTiers',
+		'generateAtMaximumLevel'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
@@ -117,7 +118,8 @@ CGItem >> canSatisfyGenerationRequests: someRequests atNormalizedLevel: aLevel [
 	requests := self partitionGenerationRequests: someRequests.
 	^ (self attributeLayout
 		canSatisfyRequests: requests first
-		atNormalizedLevel: aLevel) and: [ self canSelectTalentsFor: requests second ]
+		atNormalizedLevel: (self generationLevelFor: aLevel))
+		and: [ self canSelectTalentsFor: requests second ]
 ]
 
 { #category : 'testing' }
@@ -193,6 +195,17 @@ CGItem >> gameplayRulesDescription [
 		classes: {CGGameplayRule};
 		priority: 100;
 		yourself
+]
+
+{ #category : 'generation' }
+CGItem >> generateAtMaximumLevel [
+	self requireCatalogDraft.
+	generateAtMaximumLevel := true
+]
+
+{ #category : 'generation' }
+CGItem >> generationLevelFor: aRequestedLevel [
+	^ generateAtMaximumLevel == true ifTrue: [ 1.0 ] ifFalse: [ aRequestedLevel ]
 ]
 
 { #category : 'generation' }
@@ -447,13 +460,15 @@ CGItem >> talentSlotsDescription [
 
 { #category : 'tiers' }
 CGItem >> tierAtNormalizedLevel: aLevel [
+	| generationLevel |
+	generationLevel := self generationLevelFor: aLevel.
 	self isGear
 		ifTrue: [ ^ self type wearableProgression
-				ifNotNil: [ :progression | progression tierFor: self at: aLevel ] ].
+				ifNotNil: [ :progression | progression tierFor: self at: generationLevel ] ].
 	self isWeapon
 		ifTrue: [ ^ CGItemTier
 				forEquipment: self
-				at: aLevel
+				at: generationLevel
 				cutoffs: CGItemTier progressionCutoffs ].
 	^ nil
 ]

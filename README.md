@@ -159,6 +159,8 @@ Fixed values keep their authored magnitude. New rolls save both their value
 and their generation bounds, and existing rolls retain their original values
 and authored maxima.
 
+Caduceus always generates at level 1.0 and retains its Tier 6 Exotic rating.
+
 The explicit integer-level and tier APIs remain available to existing
 callers and simulations and use the authored ranges.
 

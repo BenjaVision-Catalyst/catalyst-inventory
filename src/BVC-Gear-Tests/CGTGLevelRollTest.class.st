@@ -7,6 +7,75 @@ Class {
 }
 
 { #category : 'tests' }
+CGTGLevelRollTest >> testCaduceusGeneratesAtMaximumLevelAndProjectsAsExotic [
+	| catalog release definition pool low full drawn legacy basic row restored rolls core request |
+	catalog := ThatGameCatalog buildCatalog.
+	release := CGCatalogRelease catalog: catalog after: nil.
+	definition := catalog named: 'Caduceus' among: catalog items.
+	pool := catalog named: 'Mission Exotic Rewards' among: catalog lootPools.
+	low := release
+			generateItem: definition
+			atNormalizedLevel: 0.1
+			using: (Random seed: 42)
+			requests: #().
+	full := release
+			generateItem: definition
+			atNormalizedLevel: 1.0
+			using: (Random seed: 42)
+			requests: #().
+	core := low majorAttributeRolls first.
+	request := CGAttributeRollRequest
+			slot: core slot
+			minimum: core hardMaximum
+			maximum: core hardMaximum.
+	drawn := release
+			drawEquipmentFromPool: pool
+			atNormalizedLevel: 0.2
+			fixedTier: CGItemTier exotic
+			using: (Random seed: 42)
+			requests: {request}
+			blueprints: #()
+			matching: [ :item | item == definition ].
+	legacy := definition newInstanceAtLevel: 5 tier: CGItemTier exotic.
+	basic := definition newInstance.
+	restored := STON fromString: (STON toString: drawn).
+	{low.
+		full.
+		drawn.
+		legacy.
+		basic.
+		restored}
+		do: [ :instance |
+			self assert: instance normalizedItemLevel equals: 1.0.
+			self assert: instance tier number equals: 6 ].
+	rolls := [ :instance |
+		instance majorAttributeRolls , instance minorAttributeRolls
+			collect: [ :roll |
+				{roll value magnitude.
+					roll generationBounds} ] ].
+	self assert: (rolls value: low) equals: (rolls value: full).
+	self
+		assert: ((rolls value: drawn)
+				allSatisfy: [ :pair |
+					pair second notNil
+						and: [ pair first between: pair second first and: pair second second ] ]).
+	row := CIInventoryEquipmentSummary
+			item: 'caduceus-test'
+			fromDefinition: (CIInventoryItemDefinition
+					id: definition identifier asString
+					name: definition label
+					icon: nil)
+			metadata: (Dictionary new
+					at: #presentationKind put: 'weapon';
+					at: #inventoryTypeCount put: 1;
+					yourself).
+	row := row withCarriedObject: restored.
+	self
+		assert: ((CGInventoryItemPresentation on: row) tileFields at: 'tierId')
+		equals: 6
+]
+
+{ #category : 'tests' }
 CGTGLevelRollTest >> testFixedTiersAndAuthoredValuesKeepTheirMeaning [
 	| catalog release mission light exotic classified armor utility |
 	catalog := ThatGameCatalog buildCatalog.

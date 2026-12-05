@@ -25,39 +25,53 @@ Class {
 
 { #category : 'instance creation' }
 CGItemInstance class >> for: anItem [
-	^ self new initializeFor: anItem
+	^ self
+		for: anItem
+		using: Random new
+		requests: #()
 ]
 
 { #category : 'instance creation' }
 CGItemInstance class >> for: anItem atLevel: aLevel tier: aTier using: aRandom requests: someRequests [
+	| level |
 	self validateItemLevel: aLevel.
 	(anItem allowsTier: aTier)
 		ifFalse: [ self error: 'The item definition does not allow that tier' ].
-	^ (self
-		for: anItem
+	level := (anItem generationLevelFor: nil) ifNil: [ aLevel ] ifNotNil: [ 100 ].
+	^ (self new
+		initializeFor: anItem
 		using: aRandom
-		requests: someRequests) initializeItemLevel: aLevel tier: aTier
+		requests: someRequests) initializeItemLevel: level tier: aTier
 ]
 
 { #category : 'instance creation' }
 CGItemInstance class >> for: anItem atNormalizedLevel: aLevel using: aRandom requests: someRequests [
-	| resolved instance |
+	| resolved generationLevel instance |
 	CGWearableProgression validateLevel: aLevel.
 	resolved := anItem tierAtNormalizedLevel: aLevel.
 	(resolved notNil and: [ anItem allowsTier: resolved ])
 		ifFalse: [ self error: 'The equipment definition does not allow the resolved tier' ].
 	(anItem canSatisfyGenerationRequests: someRequests atNormalizedLevel: aLevel)
 		ifFalse: [ self error: 'The equipment cannot satisfy the requested rolls at this level' ].
+	generationLevel := anItem generationLevelFor: aLevel.
 	instance := self new
 			initializeFor: anItem
 			using: aRandom
 			requests: someRequests
-			rollLevel: aLevel.
-	^ instance initializeNormalizedItemLevel: aLevel tier: resolved
+			rollLevel: generationLevel.
+	^ instance initializeNormalizedItemLevel: generationLevel tier: resolved
 ]
 
 { #category : 'instance creation' }
 CGItemInstance class >> for: anItem using: aRandom requests: someRequests [
+	| fixedLevel |
+	fixedLevel := anItem generationLevelFor: nil.
+	fixedLevel
+		ifNotNil: [ ^ self
+				for: anItem
+				atNormalizedLevel: fixedLevel
+				using: aRandom
+				requests: someRequests ].
 	^ self new
 		initializeFor: anItem
 		using: aRandom
