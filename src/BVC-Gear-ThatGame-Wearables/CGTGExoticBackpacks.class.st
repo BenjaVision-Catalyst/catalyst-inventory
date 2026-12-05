@@ -23,7 +23,7 @@ CGTGExoticBackpacks >> acostasGoBag [
 	^ piece
 		lootFrom: #lootFactionLockboxes
 			requiringBlueprint: false
-			chance: 0.03;
+			weight: 0.03;
 		yourself
 ]
 
@@ -46,7 +46,7 @@ CGTGExoticBackpacks >> birdiesQuickFixPack [
 		lootFrom: #(lootYear6Season3ClimaxBoss);
 		lootFrom: #lootYear6Season3MasterClimaxFirstCompletion
 			requiringBlueprint: false
-			chance: 1;
+			weight: 1;
 		yourself
 ]
 

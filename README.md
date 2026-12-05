@@ -121,7 +121,7 @@ Gameplay rules can read the build's `expertiseLevelFor:` and the instance's
 
 ## Catalyst Gear item levels and tiers
 
-ThatGame wearable drops keep a normalized level from 0 through 1. The standard
+ThatGame equipment drops keep a normalized level from 0 through 1. The standard
 wearable pool rolls that level once using the loot source's progression profile.
 Levels 0.25, 0.50, and 0.80 mark the start of Specialized, Superior, and High-End.
 Named wearables use the same bands. Classified and Exotic wearables keep their
@@ -144,13 +144,23 @@ use tier 5. For definitions without set membership, tiers 1–4 are available by
 default and Exotic, Prototype, and Artisan can be authored through
 `allowedTiers:`. The same method can narrow a set member's allowed tiers.
 
-Generate a wearable through the released catalog with
-`generateWearable:atNormalizedLevel:using:requests:` or use ThatGame's
+Generate equipment through the released catalog with
+`generateItem:atNormalizedLevel:using:requests:` or use ThatGame's
 `drawProgressionWearableFrom:endgame:using:requests:` for ordinary loot.
-Curated reward pools use `drawWearableFromPool:atNormalizedLevel:fixedTier:using:requests:blueprints:`,
-which checks blueprint eligibility and the existing roll requests.
+Use `drawEquipmentFromPool:atNormalizedLevel:fixedTier:using:requests:blueprints:`
+to draw from a released equipment pool. It checks blueprint, tier, and
+roll-request eligibility before choosing by weight.
+
+For each variable attribute, the normalized level moves a window covering 40%
+of the authored range. At level 0 the window runs from the authored minimum
+to 40% of the range. At level 1 it runs from 60% to the authored maximum.
+The window moves continuously, so adjacent tiers overlap at every cutoff.
+Fixed values keep their authored magnitude. New rolls save both their value
+and their generation bounds, and existing rolls retain their original values
+and authored maxima.
+
 The explicit integer-level and tier APIs remain available to existing
-callers and simulations.
+callers and simulations and use the authored ranges.
 
 Each wearable type authors a balanced armor maximum in the catalog.
 Brands and Classified sets can author a multiplier, and a wearable
@@ -212,8 +222,14 @@ The lookup exists during the build. The catalog receives completed objects
 with direct references and validates the resulting definitions.
 
 Use `CGPoolSpec` with `<poolDefinition>` for shared attributes or talents,
-and `<itemPoolDefinition>` for pools that reference items. Factory
-attachments are authored with `<modDefinition>`, then referenced from the
+and `<itemPoolDefinition>` for pools that reference items. Item pool members
+can be given as a name or a name-to-weight association. For a loot source,
+use `lootFrom:requiringBlueprint:weight:`. A member defaults to weight 1,
+and a zero weight excludes it from random draws. The chance for each eligible
+member is its weight divided by the sum of eligible weights. The same item
+can have different weights in different pools.
+
+Factory attachments are authored with `<modDefinition>`, then referenced from the
 item's socket by name. Use `addSocket:interface:` for a replaceable socket.
 A mod can declare `requiredSpecialization:` with the specialization method
 name. For an ordinary option such as an Auxiliary flag,
@@ -694,5 +710,5 @@ the verified user.
 
 Weapons and sidearms choose their minor attribute at random from a shared
 pool of offensive, defensive and utility attributes. Each eligible attribute
-has an equal chance to be selected and keeps its authored roll bounds.
-Persisted items retain their rolled values.
+has an equal chance to be selected. The item's normalized level determines the
+roll window within that attribute's authored bounds.

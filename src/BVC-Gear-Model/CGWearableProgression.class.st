@@ -94,11 +94,10 @@ CGWearableProgression >> matchesArmorAttribute: anAttribute [
 
 { #category : 'evaluating' }
 CGWearableProgression >> tierFor: anItem at: aLevel [
-	self class validateLevel: aLevel.
-	(anItem allowsTier: CGItemTier gearSet) ifTrue: [ ^ CGItemTier gearSet ].
-	(anItem allowsTier: CGItemTier exotic) ifTrue: [ ^ CGItemTier exotic ].
-	^ CGItemTier progressionTiers
-		at: 1 + (tierCutoffs count: [ :cutoff | aLevel >= cutoff ])
+	^ CGItemTier
+		forEquipment: anItem
+		at: aLevel
+		cutoffs: tierCutoffs
 ]
 
 { #category : 'accessing' }

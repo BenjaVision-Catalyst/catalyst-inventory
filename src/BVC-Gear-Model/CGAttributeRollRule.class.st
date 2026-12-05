@@ -57,9 +57,37 @@ CGAttributeRollRule >> boundsFor: aRequest [
 		upper}
 ]
 
+{ #category : 'rolling' }
+CGAttributeRollRule >> boundsFor: aRequest atNormalizedLevel: aLevel [
+	| authored requested lower upper |
+	requested := self boundsFor: aRequest.
+	(requested isNil or: [ aLevel isNil ]) ifTrue: [ ^ requested ].
+	authored := self generationBoundsAt: aLevel.
+	lower := requested first max: authored first.
+	upper := requested second min: authored second.
+	^ lower <= upper
+		ifTrue: [ {lower.
+				upper} ]
+		ifFalse: [ nil ]
+]
+
 { #category : 'publishing' }
 CGAttributeRollRule >> catalogDependencies [
 	^ {attribute}
+]
+
+{ #category : 'rolling' }
+CGAttributeRollRule >> generationBoundsAt: aLevel [
+	| original lower span |
+	original := self boundsFor: nil.
+	aLevel ifNil: [ ^ original ].
+	CGWearableProgression validateLevel: aLevel.
+	lower := original first.
+	span := original second - lower.
+	^ {lower + (span * (3 / 5) * aLevel).
+		aLevel = 1
+			ifTrue: [ original second ]
+			ifFalse: [ lower + (span * (2 / 5 + (3 / 5 * aLevel))) ]}
 ]
 
 { #category : 'initialization' }

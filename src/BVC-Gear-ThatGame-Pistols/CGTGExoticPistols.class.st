@@ -60,7 +60,7 @@ CGTGExoticPistols >> liberty [
 		lootFrom: #(lootTrueSonsMissionsQuestline);
 		lootFrom: #lootMissionExoticRewards
 			requiringBlueprint: true
-			chance: nil;
+			weight: 1;
 		yourself
 ]
 
@@ -130,7 +130,7 @@ CGTGExoticPistols >> tempest [
 		lootFrom: #(lootTheSummitFloor100Completion lootYear7Season2ClimaxBoss);
 		lootFrom: #lootYear7Season2MasterClimaxFirstCompletion
 			requiringBlueprint: false
-			chance: 1;
+			weight: 1;
 		yourself
 ]
 

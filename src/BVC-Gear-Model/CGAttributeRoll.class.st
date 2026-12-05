@@ -6,7 +6,8 @@ Class {
 	#superclass : 'CFObject',
 	#instVars : [
 		'slot',
-		'value'
+		'value',
+		'generationBounds'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
@@ -15,6 +16,22 @@ Class {
 { #category : 'instance creation' }
 CGAttributeRoll class >> slot: aSlot value: anAttributeValue [
 	^ self new initializeSlot: aSlot value: anAttributeValue
+]
+
+{ #category : 'accessing' }
+CGAttributeRoll >> generationBounds [
+	^ generationBounds ifNotNil: #copy
+]
+
+{ #category : 'initialization' }
+CGAttributeRoll >> generationBounds: aRange [
+	generationBounds ifNotNil: [ self error: 'Generation bounds are already set' ].
+	generationBounds := aRange asArray copy
+]
+
+{ #category : 'accessing' }
+CGAttributeRoll >> generationMaximum [
+	^ generationBounds ifNil: [ self hardMaximum ] ifNotNil: #second
 ]
 
 { #category : 'accessing' }

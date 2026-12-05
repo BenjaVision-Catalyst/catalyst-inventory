@@ -35,6 +35,49 @@ CGCatalogRelease >> catalogDescription [
 ]
 
 { #category : 'generating' }
+CGCatalogRelease >> drawEquipmentFromPool: aPool atNormalizedLevel: aLevel fixedTier: aFixedTier using: aRandom requests: someRequests blueprints: unlockedDefinitions [
+	^ self
+		drawEquipmentFromPool: aPool
+		atNormalizedLevel: aLevel
+		fixedTier: aFixedTier
+		using: aRandom
+		requests: someRequests
+		blueprints: unlockedDefinitions
+		matching: [ :definition | definition isGear or: [ definition isWeapon ] ]
+]
+
+{ #category : 'generating' }
+CGCatalogRelease >> drawEquipmentFromPool: aPool atNormalizedLevel: aLevel fixedTier: aFixedTier using: aRandom requests: someRequests blueprints: unlockedDefinitions matching: equipmentFilter [
+	| candidates definition |
+	((catalog includesPool: aPool) and: [ aPool isKindOf: CGItemPool ])
+		ifFalse: [ self error: 'Expected an item pool in this release' ].
+	CGWearableProgression validateLevel: aLevel.
+	(aFixedTier isNil
+		or: [ aFixedTier == CGItemTier gearSet or: [ aFixedTier == CGItemTier exotic ] ])
+		ifFalse: [ self error: 'Choose Classified, Exotic, or a level-derived tier' ].
+	candidates := aPool isLootPool
+			ifTrue: [ aPool membersAvailableWithBlueprints: unlockedDefinitions ]
+			ifFalse: [ aPool membersForDraw ].
+	candidates := candidates
+			select: [ :item |
+				(equipmentFilter value: item)
+					and: [ | resolved |
+						resolved := item tierAtNormalizedLevel: aLevel.
+						resolved notNil
+							and: [ (item allowsTier: resolved)
+									and: [ (aFixedTier
+											ifNil: [ CGItemTier progressionTiers identityIncludes: resolved ]
+											ifNotNil: [ resolved == aFixedTier ])
+											and: [ item canSatisfyGenerationRequests: someRequests atNormalizedLevel: aLevel ] ] ] ] ].
+	definition := aPool selectMemberFrom: candidates using: aRandom.
+	^ self
+		generateItem: definition
+		atNormalizedLevel: aLevel
+		using: aRandom
+		requests: someRequests
+]
+
+{ #category : 'generating' }
 CGCatalogRelease >> drawFromPool: aPool atLevel: aLevel tier: aTier using: aRandom requests: someRequests [
 	((catalog includesPool: aPool)
 		and: [ aPool respondsTo: #drawAtLevel:tier:using:requests: ])
@@ -48,34 +91,16 @@ CGCatalogRelease >> drawFromPool: aPool atLevel: aLevel tier: aTier using: aRand
 
 { #category : 'generating' }
 CGCatalogRelease >> drawWearableFromPool: aPool atNormalizedLevel: aLevel fixedTier: aFixedTier using: aRandom requests: someRequests blueprints: unlockedDefinitions [
-	| candidates definition |
-	((catalog includesPool: aPool) and: [ aPool isKindOf: CGLootPool ])
+	(aPool isKindOf: CGLootPool)
 		ifFalse: [ self error: 'Expected a loot pool in this release' ].
-	CGWearableProgression validateLevel: aLevel.
-	(aFixedTier isNil
-		or: [ aFixedTier == CGItemTier gearSet or: [ aFixedTier == CGItemTier exotic ] ])
-		ifFalse: [ self error: 'Choose Classified, Exotic, or a level-derived wearable tier' ].
-	candidates := (aPool membersAvailableWithBlueprints: unlockedDefinitions)
-			select: [ :item |
-				item isGear
-					and: [ item type wearableProgression notNil
-							and: [ | resolved |
-								resolved := item type wearableProgression tierFor: item at: aLevel.
-								(aFixedTier
-									ifNil: [ CGItemTier progressionTiers identityIncludes: resolved ]
-									ifNotNil: [ resolved == aFixedTier ])
-									and: [ (item allowsTier: resolved)
-											and: [ item canSatisfyGenerationRequests: someRequests ] ] ] ] ].
-	candidates isEmpty
-		ifTrue: [ self
-				error: 'No wearable in this pool satisfies the tier and generation requests' ].
-	definition := candidates
-			at: (CGPool randomIndexFor: candidates size using: aRandom).
 	^ self
-		generateWearable: definition
+		drawEquipmentFromPool: aPool
 		atNormalizedLevel: aLevel
+		fixedTier: aFixedTier
 		using: aRandom
 		requests: someRequests
+		blueprints: unlockedDefinitions
+		matching: #isGear
 ]
 
 { #category : 'generating' }
@@ -90,11 +115,21 @@ CGCatalogRelease >> generateItem: anItem atLevel: aLevel tier: aTier using: aRan
 ]
 
 { #category : 'generating' }
-CGCatalogRelease >> generateWearable: anItem atNormalizedLevel: aLevel using: aRandom requests: someRequests [
+CGCatalogRelease >> generateItem: anItem atNormalizedLevel: aLevel using: aRandom requests: someRequests [
 	(catalog includesItem: anItem)
 		ifFalse: [ self error: 'The item definition is outside this release' ].
 	^ CGItemInstance
 		for: anItem
+		atNormalizedLevel: aLevel
+		using: aRandom
+		requests: someRequests
+]
+
+{ #category : 'generating' }
+CGCatalogRelease >> generateWearable: anItem atNormalizedLevel: aLevel using: aRandom requests: someRequests [
+	anItem isGear ifFalse: [ self error: 'Expected a wearable definition' ].
+	^ self
+		generateItem: anItem
 		atNormalizedLevel: aLevel
 		using: aRandom
 		requests: someRequests

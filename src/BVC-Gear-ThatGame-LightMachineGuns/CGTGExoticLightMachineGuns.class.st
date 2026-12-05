@@ -154,6 +154,6 @@ CGTGExoticLightMachineGuns >> pestilence [
 		lootFrom: #(lootDarkZoneLandmarkBosses);
 		lootFrom: #lootDarkZoneRoamingBosses
 			requiringBlueprint: false
-			chance: 0.01;
+			weight: 0.01;
 		yourself
 ]

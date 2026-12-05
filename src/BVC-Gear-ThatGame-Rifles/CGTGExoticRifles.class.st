@@ -176,7 +176,7 @@ CGTGExoticRifles >> theRavenous [
 		lootFrom: #(lootOperationIronHorseNormalBosses);
 		lootFrom: #lootOperationIronHorseNormalEndCache
 			requiringBlueprint: false
-			chance: 0.1;
+			weight: 0.1;
 		yourself
 ]
 

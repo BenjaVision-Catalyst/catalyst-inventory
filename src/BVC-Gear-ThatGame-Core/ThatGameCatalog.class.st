@@ -54,6 +54,7 @@ ThatGameCatalog class >> buildCatalog [
 	| catalog |
 	catalog := CGCatalogBuilder build: self from: self definitionSources.
 	catalog configureWearableProgression.
+	catalog configureWeaponProgressionPool.
 	catalog configureWearableArmorProfiles.
 	catalog configureDamageFalloff.
 	catalog configureWeaponHandling.
@@ -318,6 +319,21 @@ ThatGameCatalog >> configureWeaponHandling [
 ]
 
 { #category : 'authoring' }
+ThatGameCatalog >> configureWeaponProgressionPool [
+	| pool |
+	pool := CGItemPool new
+			label: 'Weapon Progression';
+			yourself.
+	self items
+		do: [ :definition |
+			(definition isWeapon
+				and: [ (definition isKindOf: CGSignatureWeapon) not
+						and: [ definition allowsTier: CGItemTier standard ] ])
+				ifTrue: [ pool add: definition ] ].
+	self registerPool: pool
+]
+
+{ #category : 'authoring' }
 ThatGameCatalog >> configureWearableArmorProfiles [
 	#(#(105 'Uzina Getica' 'Golan Gear Ltd' '5.11 Tactical' 'Gila Guard' 'Belstone Armory' 'Aegis' 'Foundry Bulwark') #(102.5 'Yaahl Gear' 'Badger Tuff' 'Palisade Steelworks' 'Cavalier') #(95 'Fenris Group AB' 'Overlord Armaments' 'Sokolov Concern' 'Zwiadowka Sp. z o.o.' 'Airaldi Holdings' 'Legatus S.p.A' 'Royal Works' 'Walker, Harris & Co.' 'Providence Defense' 'Grupo Sombra S.A.' 'Petrov Defense Group' 'Unit Alloys' 'Aces & Eights' 'Breaking Point' 'Concentrated Company' 'Hotshot' 'Negotiator''s Dilemma' 'Striker''s Battlegear' 'Tipping Scales' 'Tip of the Spear' 'Virtuoso'))
 		do: [ :profile |
@@ -337,7 +353,7 @@ ThatGameCatalog >> configureWearableProgression [
 						attribute: armor
 						minimumFraction: 0.10
 						curvature: 9
-						tierCutoffs: #(0.25 0.50 0.80)) ].
+						tierCutoffs: CGItemTier progressionCutoffs) ].
 	pool := CGLootPool new
 			label: 'Wearable Progression';
 			sourceKind: #progression;
@@ -347,6 +363,11 @@ ThatGameCatalog >> configureWearableProgression [
 			(definition isGear and: [ definition allowsTier: CGItemTier standard ])
 				ifTrue: [ pool add: definition ] ].
 	self registerPool: pool
+]
+
+{ #category : 'accessing' }
+ThatGameCatalog >> progressionWeaponPool [
+	^ self named: 'Weapon Progression' among: self pools
 ]
 
 { #category : 'accessing' }

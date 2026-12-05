@@ -4,7 +4,8 @@ Class {
 	#instVars : [
 		'item',
 		'requiresBlueprint',
-		'dropChance'
+		'dropChance',
+		'weight'
 	],
 	#category : 'BVC-Gear-Model-Catalog Loot',
 	#package : 'BVC-Gear-Model',
@@ -12,30 +13,24 @@ Class {
 }
 
 { #category : 'instance creation' }
-CGLootEntry class >> item: anItem requiringBlueprint: aBoolean chance: aChance [
+CGLootEntry class >> item: anItem requiringBlueprint: aBoolean weight: aWeight [
 	^ self new
 		initializeItem: anItem
 		requiringBlueprint: aBoolean
-		chance: aChance
-]
-
-{ #category : 'accessing' }
-CGLootEntry >> dropChance [
-	^ dropChance
+		weight: aWeight
 ]
 
 { #category : 'initialization' }
-CGLootEntry >> initializeItem: anItem requiringBlueprint: aBoolean chance: aChance [
+CGLootEntry >> initializeItem: anItem requiringBlueprint: aBoolean weight: aWeight [
 	item ifNotNil: [ self error: 'The loot entry is already configured' ].
-	(anItem notNil and: [ #(true false) includes: aBoolean ])
-		ifFalse: [ self error: 'Expected a loot definition and blueprint eligibility' ].
-	aChance
-		ifNotNil: [ CGAttributeValue validateMagnitude: aChance.
-			(aChance between: 0 and: 1)
-				ifFalse: [ self error: 'A drop chance must be between zero and one' ] ].
+	(anItem isKindOf: CGItem)
+		ifFalse: [ self error: 'Expected a loot item definition' ].
+	(#(true false) includes: aBoolean)
+		ifFalse: [ self error: 'Expected blueprint eligibility' ].
+	CGItemPool validateWeight: aWeight.
 	item := anItem.
 	requiresBlueprint := aBoolean.
-	dropChance := aChance.
+	weight := aWeight.
 	^ self
 ]
 
@@ -47,4 +42,11 @@ CGLootEntry >> item [
 { #category : 'accessing' }
 CGLootEntry >> requiresBlueprint [
 	^ requiresBlueprint
+]
+
+{ #category : 'accessing' }
+CGLootEntry >> weight [
+	"Archived entries stored their authored value in dropChance."
+
+	^ weight ifNil: [ dropChance ifNil: [ 1 ] ]
 ]

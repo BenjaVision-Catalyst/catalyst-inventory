@@ -15,25 +15,33 @@ CGLootPool >> add: anItem [
 	^ self
 		add: anItem
 		requiringBlueprint: false
-		chance: nil
+		weight: 1
 ]
 
 { #category : 'adding' }
-CGLootPool >> add: anItem requiringBlueprint: aBoolean chance: aChance [
+CGLootPool >> add: anItem requiringBlueprint: aBoolean weight: aWeight [
 	| entry previous |
 	self requireCatalogDraft.
 	entry := CGLootEntry
 			item: anItem
 			requiringBlueprint: aBoolean
-			chance: aChance.
+			weight: aWeight.
 	previous := self entryFor: anItem.
 	previous
-		ifNotNil: [ (previous requiresBlueprint == aBoolean and: [ previous dropChance = aChance ])
+		ifNotNil: [ (previous requiresBlueprint == aBoolean and: [ previous weight = aWeight ])
 				ifFalse: [ self error: 'Conflicting acquisition rules for ' , anItem label asString ].
 			^ anItem ].
 	super add: anItem.
 	entriesByItem at: anItem put: entry.
 	^ anItem
+]
+
+{ #category : 'adding' }
+CGLootPool >> add: anItem weight: aWeight [
+	^ self
+		add: anItem
+		requiringBlueprint: false
+		weight: aWeight
 ]
 
 { #category : 'catalog' }
@@ -116,4 +124,11 @@ CGLootPool >> sourceKind: aKind [
 	self requireCatalogDraft.
 	aKind isSymbol ifFalse: [ self error: 'Expected a loot source kind' ].
 	sourceKind := aKind
+]
+
+{ #category : 'membership' }
+CGLootPool >> weightOf: anItem [
+	^ (self entryFor: anItem)
+		ifNil: [ self error: 'The item does not belong to this loot pool' ]
+		ifNotNil: #weight
 ]

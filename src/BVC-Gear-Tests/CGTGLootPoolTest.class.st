@@ -19,11 +19,11 @@ CGTGLootPoolTest >> testBlueprintGatesApplyToNormalAndExplicitDraws [
 	pool
 		add: capacitor
 		requiringBlueprint: true
-		chance: nil.
+		weight: 1.
 	pool
 		add: chameleon
 		requiringBlueprint: false
-		chance: 0.05.
+		weight: 0.05.
 	self
 		assert: pool members asArray
 		equals: {capacitor.
@@ -42,7 +42,7 @@ CGTGLootPoolTest >> testBlueprintGatesApplyToNormalAndExplicitDraws [
 		raise: Error.
 	self
 		assert: (pool
-				drawUsing: [ :size | 
+				drawUsing: [ :size |
 					self assert: size equals: 1.
 					1 ]) item
 		identicalTo: chameleon.
@@ -60,8 +60,8 @@ CGTGLootPoolTest >> testBlueprintGatesApplyToNormalAndExplicitDraws [
 			blueprints: {capacitor}.
 	self assert: copy item identicalTo: capacitor.
 	self assert: copy itemLevel equals: 100.
-	self assert: (pool entryFor: chameleon) dropChance closeTo: 0.05.
-	self assert: (pool entryFor: capacitor) dropChance isNil
+	self assert: (pool entryFor: chameleon) weight closeTo: 0.05.
+	self assert: (pool entryFor: capacitor) weight equals: 1
 ]
 
 { #category : 'tests' }
@@ -139,7 +139,7 @@ CGTGLootPoolTest >> testRandomLootUsesEligibleTiersAndRequestsWithTheExistingIte
 	pool
 		add: exotic
 		requiringBlueprint: true
-		chance: nil.
+		weight: 1.
 	item := pool
 			drawAtLevel: 50
 			tier: CGItemTier highEnd
@@ -182,7 +182,7 @@ CGTGLootPoolTest >> testThatGamePoolsLinkZonesBlueprintsAndBossSourcesByIdentity
 	self assert: (dark includes: excluded).
 	self deny: (dark includes: bighorn).
 	self deny: (mission includes: bighorn).
-	self assert: (legendary entryFor: bighorn) dropChance closeTo: 0.05.
+	self assert: (legendary entryFor: bighorn) weight closeTo: 0.05.
 	self assert: (mission entryFor: capacitor) requiresBlueprint.
 	self deny: (summit entryFor: capacitor) requiresBlueprint.
 	self assert: ((catalog lootPoolsFor: capacitor) identityIncludes: mission).

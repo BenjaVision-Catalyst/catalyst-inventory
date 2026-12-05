@@ -41,6 +41,14 @@ CGItemTier class >> exotic [
 ]
 
 { #category : 'tiers' }
+CGItemTier class >> forEquipment: anItem at: aLevel cutoffs: cutoffs [
+	CGWearableProgression validateLevel: aLevel.
+	(anItem allowsTier: self gearSet) ifTrue: [ ^ self gearSet ].
+	(anItem allowsTier: self exotic) ifTrue: [ ^ self exotic ].
+	^ self progressionTiers at: 1 + (cutoffs count: [ :cutoff | aLevel >= cutoff ])
+]
+
+{ #category : 'tiers' }
 CGItemTier class >> gearSet [
 	^ GearSet ifNil: [ GearSet := self new initializeNumber: 5 label: 'Gear Set' ]
 ]
@@ -48,6 +56,11 @@ CGItemTier class >> gearSet [
 { #category : 'tiers' }
 CGItemTier class >> highEnd [
 	^ HighEnd ifNil: [ HighEnd := self new initializeNumber: 4 label: 'High-End' ]
+]
+
+{ #category : 'tiers' }
+CGItemTier class >> progressionCutoffs [
+	^ #(0.25 0.50 0.80)
 ]
 
 { #category : 'tiers' }

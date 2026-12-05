@@ -32,7 +32,7 @@ CGTGExoticKneepads >> blacklisters [
 		lootFrom: #(lootYear7Season2ClimaxBoss);
 		lootFrom: #lootYear7Season2MasterClimaxFirstCompletion
 			requiringBlueprint: false
-			chance: 1;
+			weight: 1;
 		yourself
 ]
 
@@ -42,7 +42,7 @@ CGTGExoticKneepads >> ninjaBikeMessengerKneepads [
 	^ (self offensiveKneepadsNamed: 'NinjaBike Messenger Kneepads' talent: #parkour)
 		lootFrom: #lootDarkZoneAirdrops
 			requiringBlueprint: false
-			chance: 0.03;
+			weight: 0.03;
 		yourself
 ]
 

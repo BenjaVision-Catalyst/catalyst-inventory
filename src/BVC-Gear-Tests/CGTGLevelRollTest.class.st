@@ -1,0 +1,165 @@
+Class {
+	#name : 'CGTGLevelRollTest',
+	#superclass : 'TestCase',
+	#category : 'BVC-Gear-Tests-ThatGame',
+	#package : 'BVC-Gear-Tests',
+	#tag : 'ThatGame'
+}
+
+{ #category : 'tests' }
+CGTGLevelRollTest >> testFixedTiersAndAuthoredValuesKeepTheirMeaning [
+	| catalog release mission light exotic classified armor utility |
+	catalog := ThatGameCatalog buildCatalog.
+	release := CGCatalogRelease catalog: catalog after: nil.
+	mission := catalog
+			named: 'Galveston at Camp White Oak'
+			among: catalog lootPools.
+	light := catalog named: 'Light Zone' among: catalog lootPools.
+	exotic := release
+			drawEquipmentFromPool: mission
+			atNormalizedLevel: 0.2
+			fixedTier: CGItemTier exotic
+			using: (Random seed: 7)
+			requests: #()
+			blueprints: #()
+			matching: [ :item | item label = 'BTSU Datagloves' ].
+	classified := release
+			drawEquipmentFromPool: light
+			atNormalizedLevel: 0.92
+			fixedTier: CGItemTier gearSet
+			using: (Random seed: 7)
+			requests: #()
+			blueprints: #().
+	self assert: exotic tier equals: CGItemTier exotic.
+	self assert: exotic normalizedItemLevel equals: 0.2.
+	self assert: classified tier equals: CGItemTier gearSet.
+	self assert: classified normalizedItemLevel equals: 0.92.
+	armor := release
+			generateItem: exotic item
+			atNormalizedLevel: 1
+			using: (Random seed: 7)
+			requests: #().
+	self assert: exotic baseArmor < armor baseArmor.
+	utility := exotic fixedAttributes
+			detect: [ :value | value attribute label = 'Utility' ].
+	self assert: utility magnitude equals: 1
+]
+
+{ #category : 'tests' }
+CGTGLevelRollTest >> testGeneratedRollsPersistAndLegacyRollsKeepTheirBounds [
+	| catalog release weapon random newItem legacyItem restored rolls request |
+	catalog := ThatGameCatalog buildCatalog.
+	release := CGCatalogRelease catalog: catalog after: nil.
+	weapon := catalog named: 'Police M4' among: catalog items.
+	random := Random seed: 4521.
+	newItem := release
+			generateItem: weapon
+			atNormalizedLevel: 0.26
+			using: random
+			requests: #().
+	self assert: newItem tier equals: CGItemTier specialized.
+	restored := STON fromString: (STON toString: newItem).
+	rolls := [ :item | item majorAttributeRolls , item minorAttributeRolls ].
+	self deny: (rolls value: newItem) isEmpty.
+	(rolls value: newItem)
+		with: (rolls value: restored)
+		do: [ :original :saved |
+			self assert: saved value magnitude equals: original value magnitude.
+			self assert: saved generationBounds equals: original generationBounds.
+			self
+				assert: (saved value magnitude
+						between: saved generationBounds first
+						and: saved generationMaximum).
+			self assert: saved generationMaximum < saved hardMaximum ].
+	legacyItem := weapon newInstanceAtLevel: 23 tier: CGItemTier highEnd.
+	restored := STON fromString: (STON toString: legacyItem).
+	(rolls value: legacyItem)
+		with: (rolls value: restored)
+		do: [ :original :saved |
+			self assert: saved value magnitude equals: original value magnitude.
+			self assert: saved generationBounds isNil.
+			self assert: saved generationMaximum equals: saved hardMaximum ].
+	request := CGAttributeRollRequest
+			slot: (rolls value: newItem) first slot
+			minimum: (rolls value: newItem) first hardMaximum
+			maximum: (rolls value: newItem) first hardMaximum.
+	self
+		should: [ release
+				generateItem: weapon
+				atNormalizedLevel: 0.26
+				using: random
+				requests: {request} ]
+		raise: Error
+]
+
+{ #category : 'tests' }
+CGTGLevelRollTest >> testPoolWeightsAreRelativeAndEligibilityComesFirst [
+	| catalog first second disabled boss chest random hits |
+	catalog := ThatGameCatalog buildCatalog.
+	first := catalog named: 'Chameleon' among: catalog items.
+	second := catalog named: 'Capacitor' among: catalog items.
+	disabled := catalog named: 'The Sheriff' among: catalog items.
+	boss := CGLootPool new.
+	boss add: first.
+	boss add: second.
+	chest := CGLootPool new.
+	chest add: first weight: 1.
+	chest
+		add: second
+		requiringBlueprint: true
+		weight: 19.
+	chest add: disabled weight: 0.
+	self
+		assert: (boss selectMemberFrom: boss members using: #(0.3) readStream)
+		identicalTo: first.
+	self
+		assert: (chest selectMemberFrom: chest members using: #(0.3) readStream)
+		identicalTo: second.
+	self
+		assert: (chest
+				selectMemberFrom: (chest membersAvailableWithBlueprints: #())
+				using: #(0.999) readStream)
+		identicalTo: first.
+	self assert: (chest copy weightOf: second) equals: 19.
+	self should: [ chest add: first weight: -1 ] raise: Error.
+	random := Random seed: 4591.
+	hits := (1 to: 2000)
+			count: [ :unused | (chest selectMemberFrom: chest members using: random) == first ].
+	self assert: (hits between: 65 and: 140)
+]
+
+{ #category : 'tests' }
+CGTGLevelRollTest >> testRangesOverlapAtTierBoundaries [
+	| catalog attribute rule top adjacent |
+	catalog := ThatGameCatalog buildCatalog.
+	attribute := catalog named: 'Weapon Damage' among: catalog attributes.
+	rule := CGAttributeRollRule
+			attribute: attribute
+			minimum: 20
+			maximum: 100.
+	self assert: (rule generationBoundsAt: 0) first equals: 20.
+	self assert: (rule generationBoundsAt: 0) second closeTo: 52.
+	top := rule generationBoundsAt: 1.
+	self assert: top first closeTo: 68.
+	self assert: top second equals: 100.
+	CGItemTier progressionCutoffs
+		do: [ :cutoff |
+			adjacent := {rule generationBoundsAt: cutoff - 0.01.
+					rule generationBoundsAt: cutoff}.
+			self assert: adjacent first first < adjacent second first.
+			self assert: adjacent first second > adjacent second first.
+			self assert: adjacent first second < adjacent second second ]
+]
+
+{ #category : 'tests' }
+CGTGLevelRollTest >> testWeaponProgressionPoolContainsWeaponsForTheRegularLoadout [
+	| catalog pool |
+	catalog := ThatGameCatalog buildCatalog.
+	pool := catalog progressionWeaponPool.
+	self
+		assert: (pool members
+				allSatisfy: [ :item | item isWeapon and: [ (item isKindOf: CGSignatureWeapon) not ] ]).
+	self assert: (pool members anySatisfy: [ :item | item type label = 'Pistol' ]).
+	self
+		assert: (pool members anySatisfy: [ :item | item type label = 'Assault Rifle' ])
+]

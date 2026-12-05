@@ -34,6 +34,19 @@ CGAttributeLayout >> canSatisfyRequests: someRequests [
 	^ someRequests allSatisfy: [ :request | self canSatisfyRequest: request ]
 ]
 
+{ #category : 'testing' }
+CGAttributeLayout >> canSatisfyRequests: someRequests atNormalizedLevel: aLevel [
+	| slots |
+	slots := IdentitySet new.
+	^ someRequests
+		allSatisfy: [ :request |
+			(request isKindOf: CGAttributeRollRequest)
+				and: [ (self includesSlot: request slot)
+						and: [ (slots includes: request slot) not
+								and: [ slots add: request slot.
+									request slot canRollFor: request atNormalizedLevel: aLevel ] ] ] ]
+]
+
 { #category : 'publishing' }
 CGAttributeLayout >> catalogDependencies [
 	^ self fixedValues , self majorSlots , self minorSlots

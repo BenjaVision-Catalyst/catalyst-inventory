@@ -88,7 +88,7 @@ CGTGExoticMarksmanRifles >> nemesis [
 		lootFrom: #(lootInvadedStrongholdsQuestline);
 		lootFrom: #lootMissionExoticRewards
 			requiringBlueprint: true
-			chance: nil;
+			weight: 1;
 		yourself
 ]
 

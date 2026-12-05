@@ -27,14 +27,14 @@ CGCatalogBuilder class >> build: aCatalogClass from: someSources [
 { #category : 'building' }
 CGCatalogBuilder >> addLootFor: anItem from: someSources [
 	someSources
-		do: [ :source | 
+		do: [ :source |
 			| pool |
 			pool := self resolve: source first.
 			pool isLootPool ifFalse: [ self error: 'Expected a named loot pool' ].
 			pool
 				add: anItem
 				requiringBlueprint: source second
-				chance: source third ]
+				weight: source third ]
 ]
 
 { #category : 'building' }
@@ -207,7 +207,14 @@ CGCatalogBuilder >> buildPool: aSpec [
 	^ self
 		define: aSpec poolClass
 		from: aSpec
-		configure: [ :pool | aSpec members do: [ :name | pool add: (self resolve: name) ] ]
+		configure: [ :pool |
+			aSpec members
+				do: [ :member |
+					(member isKindOf: Association)
+						ifTrue: [ (pool isKindOf: CGItemPool)
+								ifFalse: [ self error: 'Weights are supported by item pools' ].
+							pool add: (self resolve: member key) weight: member value ]
+						ifFalse: [ pool add: (self resolve: member) ] ] ]
 ]
 
 { #category : 'building' }

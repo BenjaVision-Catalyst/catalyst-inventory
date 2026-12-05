@@ -77,10 +77,10 @@ CGItemSetSpec >> lootFrom: someSourceNames [
 { #category : 'accessing' }
 CGItemSetSpec >> lootSources [
 	^ (lootSources ifNil: [ #() ])
-		collect: [ :name | 
+		collect: [ :name |
 			{name.
 				false.
-				nil} ]
+				1} ]
 ]
 
 { #category : 'accessing' }

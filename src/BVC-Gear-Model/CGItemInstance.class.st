@@ -41,21 +41,19 @@ CGItemInstance class >> for: anItem atLevel: aLevel tier: aTier using: aRandom r
 
 { #category : 'instance creation' }
 CGItemInstance class >> for: anItem atNormalizedLevel: aLevel using: aRandom requests: someRequests [
-	| progression |
-	progression := anItem isGear
-			ifTrue: [ anItem type wearableProgression ]
-			ifFalse: [ nil ].
-	progression
-		ifNil: [ self error: 'The wearable definition needs a level curve' ].
+	| resolved instance |
 	CGWearableProgression validateLevel: aLevel.
-	(anItem allowsTier: (progression tierFor: anItem at: aLevel))
-		ifFalse: [ self error: 'The item definition does not allow the resolved tier' ].
-	^ (self
-		for: anItem
-		using: aRandom
-		requests: someRequests)
-		initializeNormalizedItemLevel: aLevel
-		progression: progression
+	resolved := anItem tierAtNormalizedLevel: aLevel.
+	(resolved notNil and: [ anItem allowsTier: resolved ])
+		ifFalse: [ self error: 'The equipment definition does not allow the resolved tier' ].
+	(anItem canSatisfyGenerationRequests: someRequests atNormalizedLevel: aLevel)
+		ifFalse: [ self error: 'The equipment cannot satisfy the requested rolls at this level' ].
+	instance := self new
+			initializeFor: anItem
+			using: aRandom
+			requests: someRequests
+			rollLevel: aLevel.
+	^ instance initializeNormalizedItemLevel: aLevel tier: resolved
 ]
 
 { #category : 'instance creation' }
@@ -280,6 +278,15 @@ CGItemInstance >> initializeFor: anItem [
 
 { #category : 'initialization' }
 CGItemInstance >> initializeFor: anItem using: aRandom requests: someRequests [
+	^ self
+		initializeFor: anItem
+		using: aRandom
+		requests: someRequests
+		rollLevel: nil
+]
+
+{ #category : 'initialization' }
+CGItemInstance >> initializeFor: anItem using: aRandom requests: someRequests rollLevel: aLevel [
 	| layout requests attributeRequests talentRequests |
 	(anItem isKindOf: CGItem)
 		ifFalse: [ self error: 'Expected a Gear item definition' ].
@@ -290,9 +297,17 @@ CGItemInstance >> initializeFor: anItem using: aRandom requests: someRequests [
 	attributeRequests := layout indexRequests: requests first.
 	talentRequests := anItem indexTalentRequests: requests second.
 	majorAttributeRolls := layout majorSlots
-			collect: [ :slot | slot rollFor: (attributeRequests at: slot ifAbsent: [ nil ]) using: aRandom ].
+			collect: [ :slot |
+				slot
+					rollFor: (attributeRequests at: slot ifAbsent: [ nil ])
+					atNormalizedLevel: aLevel
+					using: aRandom ].
 	minorAttributeRolls := layout minorSlots
-			collect: [ :slot | slot rollFor: (attributeRequests at: slot ifAbsent: [ nil ]) using: aRandom ].
+			collect: [ :slot |
+				slot
+					rollFor: (attributeRequests at: slot ifAbsent: [ nil ])
+					atNormalizedLevel: aLevel
+					using: aRandom ].
 	talents := anItem selectTalentsUsing: aRandom indexedRequests: talentRequests.
 	item := anItem.
 	^ self
@@ -306,15 +321,9 @@ CGItemInstance >> initializeItemLevel: aLevel tier: aTier [
 ]
 
 { #category : 'initialization' }
-CGItemInstance >> initializeNormalizedItemLevel: aLevel progression: aProgression [
-	| realizedTier |
-	normalizedItemLevel
-		ifNotNil: [ self error: 'The realized item level is already set' ].
-	realizedTier := aProgression tierFor: item at: aLevel.
-	(item allowsTier: realizedTier)
-		ifFalse: [ self error: 'The item definition does not allow the resolved tier' ].
+CGItemInstance >> initializeNormalizedItemLevel: aLevel tier: aTier [
 	normalizedItemLevel := aLevel.
-	tier := realizedTier.
+	tier := aTier.
 	^ self
 ]
 

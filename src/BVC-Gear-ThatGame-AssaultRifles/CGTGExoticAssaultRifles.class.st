@@ -94,7 +94,7 @@ CGTGExoticAssaultRifles >> capacitor [
 		lootFrom: #(lootTheSummitChallenges);
 		lootFrom: #lootMissionExoticRewards
 			requiringBlueprint: true
-			chance: nil;
+			weight: 1;
 		yourself
 ]
 
@@ -154,7 +154,7 @@ CGTGExoticAssaultRifles >> eagleBearer [
 		lootFrom: #(lootOperationDarkHoursNormalBosses);
 		lootFrom: #lootOperationDarkHoursNormalEndCache
 			requiringBlueprint: false
-			chance: 0.1;
+			weight: 0.1;
 		yourself
 ]
 
@@ -240,6 +240,6 @@ CGTGExoticAssaultRifles >> theBighorn [
 			mod: #theBighornFactoryUnderbarrel;
 		lootFrom: #lootLegendaryBosses
 			requiringBlueprint: false
-			chance: 0.05;
+			weight: 0.05;
 		yourself
 ]

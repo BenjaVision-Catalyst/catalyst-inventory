@@ -64,7 +64,7 @@ CGTGExoticChests >> provocator [
 		lootFrom: #(lootYear6Season2ClimaxBoss);
 		lootFrom: #lootYear6Season2MasterClimaxFirstCompletion
 			requiringBlueprint: false
-			chance: 1;
+			weight: 1;
 		yourself
 ]
 
@@ -75,7 +75,7 @@ CGTGExoticChests >> ridgewaysPride [
 		lootFrom: #(lootTheSummitProject);
 		lootFrom: #lootMissionExoticRewards
 			requiringBlueprint: true
-			chance: nil;
+			weight: 1;
 		yourself
 ]
 

@@ -112,6 +112,15 @@ CGItem >> canSatisfyGenerationRequests: someRequests [
 ]
 
 { #category : 'testing' }
+CGItem >> canSatisfyGenerationRequests: someRequests atNormalizedLevel: aLevel [
+	| requests |
+	requests := self partitionGenerationRequests: someRequests.
+	^ (self attributeLayout
+		canSatisfyRequests: requests first
+		atNormalizedLevel: aLevel) and: [ self canSelectTalentsFor: requests second ]
+]
+
+{ #category : 'testing' }
 CGItem >> canSelectTalentsFor: someRequests [
 	^ (self talentSlots allSatisfy: #hasAvailableTalent)
 		and: [ someRequests allSatisfy: [ :request | self acceptsTalentRequest: request ] ]
@@ -434,6 +443,19 @@ CGItem >> talentSlotsDescription [
 		classes: {CGTalentSlot};
 		priority: 50;
 		yourself
+]
+
+{ #category : 'tiers' }
+CGItem >> tierAtNormalizedLevel: aLevel [
+	self isGear
+		ifTrue: [ ^ self type wearableProgression
+				ifNotNil: [ :progression | progression tierFor: self at: aLevel ] ].
+	self isWeapon
+		ifTrue: [ ^ CGItemTier
+				forEquipment: self
+				at: aLevel
+				cutoffs: CGItemTier progressionCutoffs ].
+	^ nil
 ]
 
 { #category : 'accessing' }

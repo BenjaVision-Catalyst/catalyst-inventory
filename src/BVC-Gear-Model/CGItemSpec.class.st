@@ -86,20 +86,21 @@ CGItemSpec >> itemClass: aValue [
 { #category : 'authoring' }
 CGItemSpec >> lootFrom: someSourceNames [
 	someSourceNames
-		do: [ :name | 
+		do: [ :name |
 			self
 				lootFrom: name
 				requiringBlueprint: false
-				chance: nil ]
+				weight: 1 ]
 ]
 
 { #category : 'authoring' }
-CGItemSpec >> lootFrom: aSourceName requiringBlueprint: aBoolean chance: aChance [
+CGItemSpec >> lootFrom: aSourceName requiringBlueprint: aBoolean weight: aWeight [
+	CGItemPool validateWeight: aWeight.
 	lootSources ifNil: [ lootSources := OrderedCollection new ].
 	lootSources
 		add: {aSourceName.
 				aBoolean.
-				aChance}
+				aWeight}
 ]
 
 { #category : 'accessing' }

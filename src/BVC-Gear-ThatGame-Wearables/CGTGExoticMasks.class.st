@@ -111,7 +111,7 @@ CGTGExoticMasks >> tinkerer [
 		lootFrom: #(lootYear7Season1ClimaxBoss);
 		lootFrom: #lootYear7Season1MasterClimaxFirstCompletion
 			requiringBlueprint: false
-			chance: 1;
+			weight: 1;
 		yourself
 ]
 

@@ -88,6 +88,12 @@ CGAttributeSlot >> canRollFor: aRequest [
 		or: [ aRequest isNil or: [ aRequest acceptsValue: presetValue ] ]
 ]
 
+{ #category : 'testing' }
+CGAttributeSlot >> canRollFor: aRequest atNormalizedLevel: aLevel [
+	presetValue ifNotNil: [ ^ self canRollFor: aRequest ].
+	^ (self rulesFor: aRequest atNormalizedLevel: aLevel) notEmpty
+]
+
 { #category : 'publishing' }
 CGAttributeSlot >> catalogDependencies [
 	^ {attributePool.
@@ -162,21 +168,35 @@ CGAttributeSlot >> presetValueDescription [
 ]
 
 { #category : 'rolling' }
-CGAttributeSlot >> rollFor: aRequest using: aRandom [
-	| candidates selected |
+CGAttributeSlot >> rollFor: aRequest atNormalizedLevel: aLevel using: aRandom [
+	| candidates selected roll |
 	(aRequest notNil and: [ aRequest slot ~~ self ])
 		ifTrue: [ self error: 'The roll request belongs to a different slot' ].
 	presetValue ifNotNil: [ ^ self presetRollFor: aRequest ].
-	candidates := self rulesFor: aRequest.
-	candidates isEmpty
-		ifTrue: [ self error: 'No attribute in the slot satisfies the requested roll' ].
+	candidates := self rulesFor: aRequest atNormalizedLevel: aLevel.
+	candidates
+		ifEmpty: [ self
+				error: 'No attribute in the slot satisfies the requested roll at this level' ].
 	selected := candidates
 			at: (candidates size = 1
 					ifTrue: [ 1 ]
 					ifFalse: [ CGPool randomIndexFor: candidates size using: aRandom ]).
-	^ CGAttributeRoll
-		slot: self
-		value: (selected rollIn: (selected boundsFor: aRequest) using: aRandom)
+	roll := CGAttributeRoll
+			slot: self
+			value: (selected
+					rollIn: (selected boundsFor: aRequest atNormalizedLevel: aLevel)
+					using: aRandom).
+	aLevel
+		ifNotNil: [ roll generationBounds: (selected generationBoundsAt: aLevel) ].
+	^ roll
+]
+
+{ #category : 'rolling' }
+CGAttributeSlot >> rollFor: aRequest using: aRandom [
+	^ self
+		rollFor: aRequest
+		atNormalizedLevel: nil
+		using: aRandom
 ]
 
 { #category : 'accessing' }
@@ -202,4 +222,13 @@ CGAttributeSlot >> rulesFor: aRequest [
 	matching := self eligibleRules
 			select: [ :rule | aRequest isNil or: [ aRequest acceptsAttribute: rule attribute ] ].
 	^ matching select: [ :rule | (rule boundsFor: aRequest) notNil ]
+]
+
+{ #category : 'rolling' }
+CGAttributeSlot >> rulesFor: aRequest atNormalizedLevel: aLevel [
+	aLevel ifNil: [ ^ self rulesFor: aRequest ].
+	^ self eligibleRules
+		select: [ :rule |
+			(aRequest isNil or: [ aRequest acceptsAttribute: rule attribute ])
+				and: [ (rule boundsFor: aRequest atNormalizedLevel: aLevel) notNil ] ]
 ]

@@ -60,7 +60,7 @@ CGTGExoticSubmachineGuns >> chatterbox [
 		lootFrom: #(lootHyenaCacheQuestline);
 		lootFrom: #lootMissionExoticRewards
 			requiringBlueprint: true
-			chance: nil;
+			weight: 1;
 		yourself
 ]
 
@@ -90,7 +90,7 @@ CGTGExoticSubmachineGuns >> ladyDeath [
 			mod: #ladyDeathFactoryUnderbarrel;
 		lootFrom: #lootNewYorkOpenWorldBosses
 			requiringBlueprint: false
-			chance: 0.03;
+			weight: 0.03;
 		yourself
 ]
 
@@ -120,10 +120,10 @@ CGTGExoticSubmachineGuns >> ouroboros [
 			mod: #ouroborosFactoryUnderbarrel;
 		lootFrom: #lootIncursionChest
 			requiringBlueprint: false
-			chance: 0.1;
+			weight: 0.1;
 		lootFrom: #lootIncursionBoss
 			requiringBlueprint: false
-			chance: 0.01;
+			weight: 0.01;
 		yourself
 ]
 

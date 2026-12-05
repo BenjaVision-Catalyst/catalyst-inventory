@@ -237,7 +237,7 @@ CGInventoryItemPresentation >> modSlots [
 
 { #category : 'private' }
 CGInventoryItemPresentation >> rollRowFor: roll [
-	^ self attributeRowFor: roll value maximum: roll hardMaximum
+	^ self attributeRowFor: roll value maximum: roll generationMaximum
 ]
 
 { #category : 'private' }
