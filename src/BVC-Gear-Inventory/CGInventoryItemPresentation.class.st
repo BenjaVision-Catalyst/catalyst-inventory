@@ -44,7 +44,7 @@ CGInventoryItemPresentation >> coreRows [
 		ifTrue: [ ^ instance attributeValues
 				collect: [ :value |
 					{value attribute label asString.
-						self formatValue: value bonus: true.
+						self formatValue: value.
 						nil.
 						nil.
 						self categoryFor: value attribute.
@@ -71,22 +71,27 @@ CGInventoryItemPresentation >> damageFalloffSection [
 ]
 
 { #category : 'private' }
-CGInventoryItemPresentation >> formatValue: value bonus: isBonus [
+CGInventoryItemPresentation >> formatValue: value [
 	| magnitude unit suffix text |
 	magnitude := value magnitude.
 	unit := value attribute unit.
-	unit = #fraction ifTrue: [ magnitude := magnitude * 100 ].
-	suffix := (#(#fraction #seconds #metres #roundsPerMinute #rounds #metresPerSecond #pointsPerSecond #hitPointsPerSecond #degrees #multiplier)
+	unit = #fraction
+		ifTrue: [ ^ (magnitude * 100 printShowingDecimalPlaces: 1) , '%' ].
+	unit = #pointsPerSecond
+		ifTrue: [ text := magnitude abs >= 1000
+					ifTrue: [ (magnitude / 1000 printShowingDecimalPlaces: 1) , 'K' ]
+					ifFalse: [ magnitude rounded asString ].
+			^ text , '/s' ].
+	suffix := (#(#seconds #metres #roundsPerMinute #rounds #metresPerSecond #hitPointsPerSecond #degrees #multiplier)
 			indexOf: unit)
 			in: [ :index |
 				index = 0
 					ifTrue: [ '' ]
-					ifFalse: [ #('%' ' s' ' m' ' RPM' ' rounds' ' m/s' '/s' ' HP/s' '°' '×') at: index ] ].
+					ifFalse: [ #(' s' ' m' ' RPM' ' rounds' ' m/s' ' HP/s' '°' '×') at: index ] ].
 	text := magnitude = magnitude rounded
 			ifTrue: [ magnitude rounded asString ]
 			ifFalse: [ magnitude printShowingDecimalPlaces: 2 ].
-	^ ((isBonus and: [ magnitude > 0 ]) ifTrue: [ '+' ] ifFalse: [ '' ]) , text
-		, suffix
+	^ text , suffix
 ]
 
 { #category : 'projection' }
@@ -207,7 +212,7 @@ CGInventoryItemPresentation >> rollRowFor: roll [
 	| value |
 	value := roll value.
 	^ {value attribute label asString.
-		self formatValue: value bonus: true.
+		self formatValue: value.
 		value magnitude.
 		roll hardMaximum.
 		self categoryFor: value attribute.
@@ -247,7 +252,7 @@ CGInventoryItemPresentation >> statRowFor: value [
 	label = 'Magazine Capacity' ifTrue: [ label := 'Magazine' ].
 	label = 'Reload Time' ifTrue: [ label := 'Reload time' ].
 	^ {label.
-		self formatValue: value bonus: false}
+		self formatValue: value}
 ]
 
 { #category : 'projection' }

@@ -110,6 +110,21 @@ CGInventoryEncounterTest >> testApplyingLoadoutSwapsItemsAndKeepsTheUnchangedGad
 ]
 
 { #category : 'tests' }
+CGInventoryEncounterTest >> testInspectorAttributeValuesUseReadablePrecision [
+	| presentation |
+	presentation := CGInventoryItemPresentation new.
+	#(#(#fraction 0.1236 '12.4%') #(#fraction 0.2 '20.0%') #(#fraction -0.1242 '-12.4%') #(#fraction 0 '0.0%') #(#pointsPerSecond 499.7 '500/s') #(#pointsPerSecond 1525 '1.5K/s') #(#pointsPerSecond 1990 '2.0K/s') #(#pointsPerSecond -4925 '-4.9K/s') #(#seconds 1.74 '1.74 s') #(#points 8700 '8700'))
+		do: [ :entry |
+			| attribute value |
+			attribute := CGAttribute new
+					label: 'Test attribute';
+					unit: entry first;
+					yourself.
+			value := CGAttributeValue attribute: attribute magnitude: entry second.
+			self assert: (presentation statRowFor: value) second equals: entry third ]
+]
+
+{ #category : 'tests' }
 CGInventoryEncounterTest >> testInventoryEquipsOnlyTheExactObjectsCarriedByTheVerifiedOwner [
 	| weapon carried other store legacy primary secondary server encounter |
 	weapon := CGWeapon new
