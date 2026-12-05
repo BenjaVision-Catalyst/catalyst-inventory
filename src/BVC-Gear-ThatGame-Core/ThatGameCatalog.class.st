@@ -54,6 +54,7 @@ ThatGameCatalog class >> buildCatalog [
 	| catalog |
 	catalog := CGCatalogBuilder build: self from: self definitionSources.
 	catalog configureWearableProgression.
+	catalog configureWearableArmorProfiles.
 	^ catalog validate
 ]
 
@@ -249,6 +250,14 @@ ThatGameCatalog class >> specializationSources [
 ]
 
 { #category : 'authoring' }
+ThatGameCatalog >> configureWearableArmorProfiles [
+	#(#(105 'Uzina Getica' 'Golan Gear Ltd' '5.11 Tactical' 'Gila Guard' 'Belstone Armory' 'Aegis' 'Foundry Bulwark') #(102.5 'Yaahl Gear' 'Badger Tuff' 'Palisade Steelworks' 'Cavalier') #(95 'Fenris Group AB' 'Overlord Armaments' 'Sokolov Concern' 'Zwiadowka Sp. z o.o.' 'Airaldi Holdings' 'Legatus S.p.A' 'Royal Works' 'Walker, Harris & Co.' 'Providence Defense' 'Grupo Sombra S.A.' 'Petrov Defense Group' 'Unit Alloys' 'Aces & Eights' 'Breaking Point' 'Concentrated Company' 'Hotshot' 'Negotiator''s Dilemma' 'Striker''s Battlegear' 'Tipping Scales' 'Tip of the Spear' 'Virtuoso'))
+		do: [ :profile |
+			profile allButFirst
+				do: [ :name | (self named: name among: self itemSets) baseArmorMultiplier: profile first / 100 ] ]
+]
+
+{ #category : 'authoring' }
 ThatGameCatalog >> configureWearableProgression [
 	| armor pool |
 	armor := self named: 'Armour' among: self attributes.
@@ -290,6 +299,13 @@ ThatGameCatalog >> validationErrors [
 			select: [ :talent | talent comment trimBoth isEmpty ].
 	^ (super validationErrors
 		, (missingComments
-				collect: [ :talent | 'Specify the comment for talent ' , talent label asString ]))
-		asSortedCollection asArray
+				collect: [ :talent | 'Specify the comment for talent ' , talent label asString ])
+		, self wearableArmorProfileValidationErrors) asSortedCollection asArray
+]
+
+{ #category : 'validation' }
+ThatGameCatalog >> wearableArmorProfileValidationErrors [
+	^ (self items
+		select: [ :item | item isGear and: [ (item baseArmorMultiplier between: 0.95 and: 1.05) not ] ])
+		collect: [ :item | 'Base armor multiplier outside the ThatGame range for ' , item label asString ]
 ]

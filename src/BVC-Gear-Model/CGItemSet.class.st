@@ -5,7 +5,8 @@ Class {
 	#name : 'CGItemSet',
 	#superclass : 'CGLabelledCatalogDefinition',
 	#instVars : [
-		'pieceBonuses'
+		'pieceBonuses',
+		'baseArmorMultiplier'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
@@ -14,6 +15,18 @@ Class {
 { #category : 'testing' }
 CGItemSet class >> isMembership: anObject [
 	^ (anObject isKindOf: CGBrandSet) or: [ anObject isKindOf: CGClassifiedSet ]
+]
+
+{ #category : 'accessing' }
+CGItemSet >> baseArmorMultiplier [
+	^ baseArmorMultiplier ifNil: [ 1 ]
+]
+
+{ #category : 'authoring' }
+CGItemSet >> baseArmorMultiplier: aMultiplier [
+	self requireCatalogDraft.
+	CGWearableProgression validateBaseArmorMultiplier: aMultiplier.
+	baseArmorMultiplier := aMultiplier
 ]
 
 { #category : 'bonuses' }

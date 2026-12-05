@@ -14,7 +14,8 @@ Class {
 		'itemLevel',
 		'tier',
 		'normalizedItemLevel',
-		'importedWearableProgression'
+		'importedWearableProgression',
+		'importedBaseArmorMultiplier'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
@@ -70,15 +71,18 @@ CGItemInstance class >> validateItemLevel: aLevel [
 ]
 
 { #category : 'migration' }
+CGItemInstance >> adoptWearableArmorProfileFrom: aDefinition [
+	self requireMatchingWearableDefinition: aDefinition.
+	importedBaseArmorMultiplier := aDefinition baseArmorMultiplier.
+	^ self
+]
+
+{ #category : 'migration' }
 CGItemInstance >> adoptWearableLevel: aLevel usingDefinition: aDefinition [
 	| progression realizedTier originalArmor |
 	normalizedItemLevel
 		ifNotNil: [ self error: 'The realized item level is already set' ].
-	(item isGear
-		and: [ aDefinition isGear
-				and: [ item label = aDefinition label
-						and: [ self type label = aDefinition type label ] ] ])
-		ifFalse: [ self error: 'The migration needs the matching wearable definition' ].
+	self requireMatchingWearableDefinition: aDefinition.
 	progression := aDefinition type wearableProgression.
 	realizedTier := progression tierFor: aDefinition at: aLevel.
 	(aDefinition allowsTier: realizedTier)
@@ -91,6 +95,7 @@ CGItemInstance >> adoptWearableLevel: aLevel usingDefinition: aDefinition [
 			ifNotNil: [ progression withArmorAttribute: originalArmor value attribute ].
 	normalizedItemLevel := aLevel.
 	tier := realizedTier.
+	self adoptWearableArmorProfileFrom: aDefinition.
 	^ self
 ]
 
@@ -123,11 +128,12 @@ CGItemInstance >> attributeValues [
 
 { #category : 'calculating armor' }
 CGItemInstance >> baseArmor [
-	| progression level |
+	| progression level multiplier |
 	progression := self wearableProgression.
 	level := self normalizedItemLevel.
 	(progression isNil or: [ level isNil ]) ifTrue: [ ^ nil ].
-	^ progression baseArmorAt: level
+	multiplier := importedBaseArmorMultiplier ifNil: [ item baseArmorMultiplier ].
+	^ progression baseArmorAt: level multiplier: multiplier
 ]
 
 { #category : 'private - fittings' }
@@ -390,6 +396,15 @@ CGItemInstance >> replaceableFittingAt: aSocket [
 	current := self fittingAt: aSocket.
 	aSocket isLocked ifTrue: [ self error: 'A factory fitting is locked' ].
 	^ current
+]
+
+{ #category : 'migration' }
+CGItemInstance >> requireMatchingWearableDefinition: aDefinition [
+	(item isGear
+		and: [ aDefinition isGear
+				and: [ item label = aDefinition label
+						and: [ self type label = aDefinition type label ] ] ])
+		ifFalse: [ self error: 'The migration needs the matching wearable definition' ]
 ]
 
 { #category : 'fittings' }

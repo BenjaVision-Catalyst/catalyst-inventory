@@ -26,6 +26,13 @@ CGWearableProgression class >> maximumArmor: anAmount attribute: anAttribute min
 ]
 
 { #category : 'validation' }
+CGWearableProgression class >> validateBaseArmorMultiplier: aMultiplier [
+	CGAttributeValue validateMagnitude: aMultiplier.
+	aMultiplier > 0
+		ifFalse: [ self error: 'Expected a positive base armor multiplier' ]
+]
+
+{ #category : 'validation' }
 CGWearableProgression class >> validateLevel: aLevel [
 	CGAttributeValue validateMagnitude: aLevel.
 	(aLevel between: 0 and: 1)
@@ -39,12 +46,20 @@ CGWearableProgression >> armorAttribute [
 
 { #category : 'evaluating' }
 CGWearableProgression >> baseArmorAt: aLevel [
-	| growth |
+	^ self baseArmorAt: aLevel multiplier: 1
+]
+
+{ #category : 'evaluating' }
+CGWearableProgression >> baseArmorAt: aLevel multiplier: aMultiplier [
+	| adjustedMaximum growth |
 	self class validateLevel: aLevel.
-	aLevel = 0 ifTrue: [ ^ (maximumArmor * minimumFraction) rounded ].
-	aLevel = 1 ifTrue: [ ^ maximumArmor ].
+	self class validateBaseArmorMultiplier: aMultiplier.
+	adjustedMaximum := maximumArmor * aMultiplier.
+	aLevel = 0 ifTrue: [ ^ (adjustedMaximum * minimumFraction) rounded ].
+	aLevel = 1 ifTrue: [ ^ adjustedMaximum rounded ].
 	growth := 1 - ((1 + (curvature * (1 - aLevel))) ln / (1 + curvature) ln).
-	^ (maximumArmor * (minimumFraction + ((1 - minimumFraction) * growth))) rounded
+	^ (adjustedMaximum * (minimumFraction + ((1 - minimumFraction) * growth)))
+		rounded
 ]
 
 { #category : 'initialization' }

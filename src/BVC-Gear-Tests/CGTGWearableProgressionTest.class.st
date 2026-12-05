@@ -40,6 +40,65 @@ CGTGWearableProgressionTest >> testArmorAcceleratesAndPreservesTheSlotBudget [
 ]
 
 { #category : 'tests' }
+CGTGWearableProgressionTest >> testAuthoredArmorProfilesAreBoundedAndVaryTheSameSlot [
+	| release catalog sample defense offense balanced classified |
+	release := self catalogAndRelease.
+	catalog := release catalog.
+	sample := [ :name |
+		| set piece |
+		set := catalog named: name among: catalog itemSets.
+		piece := catalog items
+				detect: [ :item | item isGear and: [ item setMembership == set and: [ item type label = 'Mask' ] ] ].
+		release
+			generateWearable: piece
+			atNormalizedLevel: 1
+			using: (Random seed: 1)
+			requests: #() ].
+	defense := sample value: 'Gila Guard'.
+	offense := sample value: 'Walker, Harris & Co.'.
+	balanced := sample value: 'Edelweiss GPz'.
+	classified := sample value: 'Foundry Bulwark'.
+	self assert: defense baseArmor equals: 101522.
+	self assert: offense baseArmor equals: 91854.
+	self assert: balanced baseArmor equals: 96688.
+	self assert: classified baseArmor equals: defense baseArmor.
+	self assert: classified tier identicalTo: CGItemTier gearSet.
+	self assert: (catalog items select: #isGear) size equals: 410.
+	self
+		assert: ((catalog items select: #isGear)
+				allSatisfy: [ :item | item baseArmorMultiplier between: 0.95 and: 1.05 ])
+]
+
+{ #category : 'tests' }
+CGTGWearableProgressionTest >> testAuthoredPieceCanOverrideItsBrandWithinTheCatalogRange [
+	| catalog pointman |
+	catalog := ThatGameCatalog buildCatalog.
+	pointman := catalog named: 'Pointman' among: catalog items.
+	self
+		assert: pointman baseArmorMultiplier
+		equals: pointman setMembership baseArmorMultiplier.
+	pointman baseArmorMultiplier: 1.02.
+	self assert: pointman baseArmorMultiplier equals: 1.02.
+	self assert: catalog validationErrors isEmpty.
+	pointman baseArmorMultiplier: 1.051.
+	self
+		assert: (catalog validationErrors
+				anySatisfy: [ :message |
+					message
+						includesSubstring: 'Base armor multiplier outside the ThatGame range for Pointman' ]).
+	pointman baseArmorMultiplier: 0.949.
+	self
+		assert: (catalog validationErrors
+				anySatisfy: [ :message |
+					message
+						includesSubstring: 'Base armor multiplier outside the ThatGame range for Pointman' ]).
+	pointman baseArmorMultiplier: nil.
+	self
+		assert: pointman baseArmorMultiplier
+		equals: pointman setMembership baseArmorMultiplier
+]
+
+{ #category : 'tests' }
 CGTGWearableProgressionTest >> testExpertiseAndTheCoreContributeOnce [
 	| release definition item progression build profile rule result |
 	release := self catalogAndRelease.
@@ -59,8 +118,8 @@ CGTGWearableProgressionTest >> testExpertiseAndTheCoreContributeOnce [
 				at: 1).
 	progression awardExpertiseLevel: 10 forDefinition: definition.
 	profile := item armorAtExpertiseLevel: (build expertiseLevelFor: item).
-	self assert: profile baseArmor equals: 190206.
-	self assert: profile expertiseArmor equals: 19021.
+	self assert: profile baseArmor equals: 199716.
+	self assert: profile expertiseArmor equals: 19972.
 	self
 		assert: profile coreArmor
 		equals: item majorAttributeRolls first value magnitude.
@@ -79,6 +138,30 @@ CGTGWearableProgressionTest >> testExpertiseAndTheCoreContributeOnce [
 ]
 
 { #category : 'tests' }
+CGTGWearableProgressionTest >> testImportedArmorProfilePreservesTheRealizedLevelAndTier [
+	| catalog definition legacy instance rolls legacyArmor |
+	catalog := self catalogAndRelease catalog.
+	definition := catalog named: 'Pointman' among: catalog items.
+	legacy := definition copy.
+	legacy baseArmorMultiplier: 1.
+	instance := legacy newInstance.
+	instance adoptWearableLevel: 0.70 usingDefinition: legacy.
+	rolls := instance majorAttributeRolls.
+	legacyArmor := instance armorAtExpertiseLevel: 10.
+	self assert: legacyArmor baseArmor equals: 92938.
+	instance adoptWearableArmorProfileFrom: definition.
+	self assert: instance normalizedItemLevel equals: 0.70.
+	self assert: instance tier identicalTo: CGItemTier superior.
+	self assert: instance item identicalTo: legacy.
+	self assert: instance majorAttributeRolls equals: rolls.
+	self
+		assert: (instance armorAtExpertiseLevel: 10) coreArmor
+		equals: legacyArmor coreArmor.
+	self assert: (instance armorAtExpertiseLevel: 10) expertiseArmor equals: 9759.
+	self assert: instance baseArmor equals: 97585
+]
+
+{ #category : 'tests' }
 CGTGWearableProgressionTest >> testLegacyPointmanCanAdoptLevelWithoutRecreatingTheItem [
 	| catalog definition legacy instance beforeRolls beforeTalents |
 	catalog := self catalogAndRelease catalog.
@@ -91,7 +174,7 @@ CGTGWearableProgressionTest >> testLegacyPointmanCanAdoptLevelWithoutRecreatingT
 	instance adoptWearableLevel: 0.70 usingDefinition: definition.
 	self assert: instance item identicalTo: legacy.
 	self assert: instance tier identicalTo: CGItemTier superior.
-	self assert: instance baseArmor equals: 92938.
+	self assert: instance baseArmor equals: 97585.
 	self assert: instance majorAttributeRolls equals: beforeRolls.
 	self assert: instance talents equals: beforeTalents.
 	self
@@ -134,10 +217,14 @@ CGTGWearableProgressionTest >> testNamedGearScalesAndClassifiedAndExoticTiersSta
 			self assert: rare tier identicalTo: CGItemTier exotic.
 			self
 				assert: set baseArmor
-				equals: (classified type wearableProgression baseArmorAt: pair first).
+				equals: (classified type wearableProgression
+						baseArmorAt: pair first
+						multiplier: classified baseArmorMultiplier).
 			self
 				assert: rare baseArmor
-				equals: (exotic type wearableProgression baseArmorAt: pair first) ]
+				equals: (exotic type wearableProgression
+						baseArmorAt: pair first
+						multiplier: exotic baseArmorMultiplier) ]
 ]
 
 { #category : 'tests' }

@@ -152,9 +152,12 @@ which checks blueprint eligibility and the existing roll requests.
 The explicit integer-level and tier APIs remain available to existing
 callers and simulations.
 
-Each wearable type authors its maximum armor in the catalog. Armor starts
-at 10 percent and rises with increasing gains to the full slot maximum.
-`armorAtExpertiseLevel:` gives the item breakdown. Expertise scales the
+Each wearable type authors a balanced armor maximum in the catalog.
+Brands and Classified sets can author a multiplier, and a wearable
+definition can override the inherited value. ThatGame validates the
+effective multiplier against its 0.95–1.05 range. Armor starts at 10
+percent of the adjusted maximum and rises with increasing gains to
+reach that maximum. `armorAtExpertiseLevel:` gives the item breakdown. Expertise scales the
 base. The blue core enters the loadout through its existing flat stat
 contribution. The Inventory identity line uses the base and Expertise
 sum. Full, opening, and paged Gear views carry the same values.
