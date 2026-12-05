@@ -27,7 +27,7 @@ CGInventoryItemPresentation >> attributeRowFor: value maximum: maximum [
 	^ {label.
 		text.
 		value magnitude.
-		maximum.
+		label = 'Utility' ifTrue: [ nil ] ifFalse: [ maximum ].
 		self categoryFor: value attribute.
 		value attribute identifier asString}
 ]

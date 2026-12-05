@@ -679,9 +679,9 @@ already loaded.
 The Gear inspector displays signs on attribute bonuses and penalties and
 uses one decimal place for percentages. Health and Gadget Health use whole
 points below 1,000 and one decimal place in thousands from 1,000 upward.
-Armor Regeneration uses the same scale with a per-second suffix. A fixed
-Utility core uses the standard core attribute row and meter. The inspector
-labels the Weapon Damage Bonus attribute Weapon Damage.
+Armor Regeneration uses the same scale with a per-second suffix. Utility
+cores show their fixed +1 value and Utility icon in the core attribute
+section. The inspector labels the Weapon Damage Bonus attribute Weapon Damage.
 
 Page requests carry a collection name and the previous continuation. The
 empty continuation starts the collection. Each reply includes the next

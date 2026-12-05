@@ -150,8 +150,8 @@ CGInventoryEncounterTest >> testInspectorHealthUsesCompactWholePointsAndPercenta
 ]
 
 { #category : 'tests' }
-CGInventoryEncounterTest >> testInspectorProjectsFixedUtilityAsAFullCoreAttribute [
-	| catalog item row presentation sections core tile graph field metadata |
+CGInventoryEncounterTest >> testInspectorProjectsFixedUtilityAsACoreAttributeWithoutAMeter [
+	| catalog item row presentation sections core tile graph field metadata utility rolledCore |
 	catalog := ThatGameCatalog buildCatalog.
 	item := (catalog named: 'BTSU Datagloves' among: catalog items) newInstance.
 	row := CIInventoryGearSummary
@@ -170,7 +170,7 @@ CGInventoryEncounterTest >> testInspectorProjectsFixedUtilityAsAFullCoreAttribut
 	self assert: core first equals: 'Utility'.
 	self assert: core second equals: '+1'.
 	self assert: core third equals: 1.
-	self assert: core fourth equals: 1.
+	self assert: core fourth isNil.
 	self assert: core fifth equals: 'utility'.
 	tile := presentation tileFields.
 	self assert: ((tile at: 'utilityAttributes') includes: core sixth).
@@ -186,9 +186,17 @@ CGInventoryEncounterTest >> testInspectorProjectsFixedUtilityAsAFullCoreAttribut
 	self
 		assert: ((metadata at: 'metadata:ciAttributeType') at: 'value')
 		equals: 'utility'.
-	self
-		assert: ((metadata at: 'metadata:ciMeterMillionths') at: 'value')
-		equals: '1000000'
+	self deny: (metadata includesKey: 'metadata:ciMeterMillionths').
+	utility := catalog named: 'Utility' among: catalog attributes.
+	rolledCore := presentation
+			rollRowFor: (CGAttributeRoll
+					slot: (CGAttributeSlot
+							attribute: utility
+							minimum: 1
+							maximum: 1)
+					value: (CGAttributeValue attribute: utility magnitude: 1)).
+	self assert: rolledCore second equals: '+1'.
+	self assert: rolledCore fourth isNil
 ]
 
 { #category : 'tests' }
