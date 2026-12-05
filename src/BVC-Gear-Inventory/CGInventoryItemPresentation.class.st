@@ -187,7 +187,7 @@ CGInventoryItemPresentation >> inspectorSections [
 				add: {'slots'.
 						'Mods'.
 						slots} ].
-	instance talents
+	self talentsForDisplay
 		ifNotEmpty: [ :talents |
 			sections
 				add: {'talent'.
@@ -277,6 +277,19 @@ CGInventoryItemPresentation >> summary [
 ]
 
 { #category : 'private' }
+CGInventoryItemPresentation >> talentsForDisplay [
+	| talents set upgrade |
+	talents := instance talents.
+	set := instance setMembership.
+	set ifNil: [ ^ talents ].
+	upgrade := set slotUpgrades
+			detect: [ :candidate | candidate itemType == instance type ]
+			ifNone: [ ^ talents ].
+	(talents identityIncludes: upgrade talent) ifTrue: [ ^ talents ].
+	^ talents copyWith: upgrade talent
+]
+
+{ #category : 'private' }
 CGInventoryItemPresentation >> tileAttributeValues [
 	^ (instance majorAttributeRolls collect: #value) , self fixedCoreValues
 		, (instance minorAttributeRolls collect: #value)
@@ -290,7 +303,7 @@ CGInventoryItemPresentation >> tileFields [
 		ifTrue: [ result at: 'tierId' put: instance tier number ].
 	instance item setMembership
 		ifNotNil: [ :set | result at: 'brandIdentifier' put: set identifier asString ].
-	instance talents
+	self talentsForDisplay
 		ifNotEmpty: [ :talents | result at: 'talentIdentifier' put: talents first identifier asString ].
 	groups := self tileAttributeValues
 			groupedBy: [ :value | self categoryFor: value attribute ].

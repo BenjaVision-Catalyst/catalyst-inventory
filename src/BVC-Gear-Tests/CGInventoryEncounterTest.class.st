@@ -150,6 +150,69 @@ CGInventoryEncounterTest >> testInspectorHealthUsesCompactWholePointsAndPercenta
 ]
 
 { #category : 'tests' }
+CGInventoryEncounterTest >> testInspectorProjectsClassifiedUpgradesForTheirOwnedSlots [
+	| catalog release |
+	catalog := ThatGameCatalog buildCatalog.
+	release := CGCatalogRelease catalog: catalog after: nil.
+	#(#('Foundry Bulwark Vest' 'Chest' 'Process Refinery') #('Tipping Scales Backpack' 'Backpack' 'Snowball') #('Heartbreaker Kneepads' 'KneePads' nil))
+		do: [ :example |
+			| definition item row expected summary details talentRecords |
+			definition := catalog named: example first among: catalog items.
+			item := release
+					generateWearable: definition
+					atNormalizedLevel: 0.6
+					using: (Random seed: 37)
+					requests: #().
+			item := STON fromString: (STON toString: item).
+			row := CIInventoryGearSummary
+					item: 'classified-piece'
+					fromDefinition: (CIInventoryItemDefinition
+							id: definition identifier asString
+							name: definition label
+							icon: nil)
+					metadata: (Dictionary
+							newFromPairs: {#presentationKind.
+									'gear'.
+									#gearSlotIdentifier.
+									example second.
+									#inventoryTypeCount.
+									1}).
+			row := row withCarriedObject: item.
+			summary := CGInventoryProfileGraph
+					summaryValuesFor: row
+					id: 'classified-piece'
+					objects: OrderedCollection new.
+			details := CGInventoryProfileGraph
+					pageFor: {row}
+					kind: 'equipmentCard'
+					keyedBy: #itemIdentifier
+					details: true
+					next: nil.
+			talentRecords := (details at: 'objects')
+					select: [ :object | (object at: 'id') endsWith: ':inspector:talent' ].
+			example third
+				ifNil: [ self deny: (summary includesKey: 'talentIdentifier').
+					self assert: talentRecords isEmpty ]
+				ifNotNil: [ | talentRecord talentId values |
+					expected := (item setMembership slotUpgrades
+							detect: [ :upgrade | upgrade itemType == item type ]) talent.
+					self
+						assert: ((summary at: 'talentIdentifier') at: 'value')
+						equals: expected identifier asString.
+					self assert: talentRecords size equals: 1.
+					talentRecord := talentRecords first.
+					talentId := talentRecord at: 'id'.
+					values := talentRecord at: 'values'.
+					self
+						assert: ((values at: talentId , ':1') at: 'value')
+						equals: example third.
+					self
+						assert: ((values at: talentId , ':2') at: 'value')
+						equals: expected comment asString ].
+			self assert: item talents isEmpty ]
+]
+
+{ #category : 'tests' }
 CGInventoryEncounterTest >> testInspectorProjectsFixedUtilityAsACoreAttributeWithoutAMeter [
 	| catalog item row presentation sections core tile graph field metadata utility rolledCore |
 	catalog := ThatGameCatalog buildCatalog.
