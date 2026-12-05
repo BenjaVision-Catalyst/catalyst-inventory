@@ -75,6 +75,8 @@ CGInventoryProfileGraph class >> addInspectorRows: rows in: id kind: kind descri
 								priority: index;
 								yourself).
 				metadata := field at: 'properties'.
+				kind = 'meters'
+					ifTrue: [ metadata at: 'metadata:ciHandlingMaximum' put: (self atomFor: row third) ].
 				kind = 'falloff'
 					ifTrue: [ metadata at: 'metadata:ciDistanceMetres' put: (self atomFor: row third) ].
 				row size = 6

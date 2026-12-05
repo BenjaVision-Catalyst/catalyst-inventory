@@ -134,6 +134,7 @@ CGInventoryItemPresentation >> inspectorSections [
 						add: {'stats'.
 								'Stats'.
 								stats collect: [ :value | self statRowFor: value ]} ] ].
+	self weaponHandlingSection ifNotNil: [ :section | sections add: section ].
 	self damageFalloffSection ifNotNil: [ :section | sections add: section ].
 	self coreRows
 		ifNotEmpty: [ :rows |
@@ -275,6 +276,24 @@ CGInventoryItemPresentation >> tileFields [
 						put: (rolls collect: [ :roll | roll value attribute identifier asString ]) asArray ] ].
 	row isModItem ifTrue: [ result at: 'presentationKind' put: 'mod' ].
 	^ result
+]
+
+{ #category : 'inspector' }
+CGInventoryItemPresentation >> weaponHandlingSection [
+	| preview context handling |
+	instance item isWeapon ifFalse: [ ^ nil ].
+	preview := CGGearSet equippedItems: {instance}.
+	context := CGWeaponStatContext sourceItem: instance recipient: #wearer.
+	handling := preview effectiveWeaponHandlingIn: context.
+	^ handling
+		ifNotNil: [ {'meters'.
+				'Weapon Handling'.
+				{{'Accuracy'.
+						handling accuracy asFloat.
+						CGWeaponHandling maximum}.
+					{'Stability'.
+						handling stability asFloat.
+						CGWeaponHandling maximum}}} ]
 ]
 
 { #category : 'private' }

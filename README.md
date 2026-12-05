@@ -426,6 +426,24 @@ base status duration for Poison, Disorient, and Shock. Use the
 timed stat query for the recipient's Movement Speed and Damage
 Taken, supplying the active effects.
 
+The ThatGame catalog authors independent normalized Accuracy and Stability
+ratings in `CGTGWeaponHandlingTuning`. Existing models and their variants have
+authored ratings, and weapons can override either value through
+`baseAccuracy:` or `baseStability:`. A new weapon starts with its archetype
+defaults. Factory fittings and talents provide their existing bonuses or
+penalties through the stat rules.
+
+For combat, `CGGearSet>>effectiveWeaponHandlingIn:` applies the build's
+Accuracy, Stability and shared Weapon Handling contributions, then bounds
+each effective rating from zero to one. `weaponAimStateFor:` creates the
+state for a carried weapon. Use its current reticle center and spread
+radius for display, and sample a shot offset from the same cone before
+recording the shot's bloom and recoil. Advance the state with elapsed game
+time so its cone and recoil recover between shots. The Inventory Gear
+inspector uses the same calculation for an item and its fitted mods, and
+publishes the effective value and its maximum for each meter. The meters
+show a fill over the fixed scale.
+
 The published catalog stores and evaluates damage-retention curves. A weapon
 or damaging tool can author `damageFalloffOverride:` in metres or in multiples
 of its effective Optimal Range. Without an override, a confirmed ammunition

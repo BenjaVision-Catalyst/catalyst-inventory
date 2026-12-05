@@ -290,15 +290,34 @@ CGGearSet >> addShotStatEffects: someEffects for: anAttribute context: aContext 
 
 { #category : 'private - stats' }
 CGGearSet >> addStatContributions: someContributions for: anAttribute context: aContext origin: anOrigin source: aSource to: applied [
-	| sourceItem scoped |
+	self
+		addStatContributions: someContributions
+		for: anAttribute
+		context: aContext
+		origin: anOrigin
+		source: aSource
+		to: applied
+		matching: [ :attribute | attribute == anAttribute ]
+]
+
+{ #category : 'private - stats' }
+CGGearSet >> addStatContributions: someContributions for: anAttribute context: aContext origin: anOrigin source: aSource to: applied matching: aBlock [
+	| sourceItem |
 	sourceItem := self statSourceItemOf: anOrigin.
-	scoped := someContributions
-			select: [ :contribution | 
-				contribution attribute == anAttribute
-					and: [ contribution scope includes: aContext sourceItem: sourceItem ] ].
-	applied
-		addAll: (scoped
-				collect: [ :contribution | contribution issuedFrom: anOrigin by: aSource ])
+	someContributions
+		do: [ :contribution |
+			((aBlock value: contribution attribute)
+				and: [ contribution scope includes: aContext sourceItem: sourceItem ])
+				ifTrue: [ | matched |
+					matched := contribution attribute == anAttribute
+							ifTrue: [ contribution ]
+							ifFalse: [ CGStatContribution
+									attribute: anAttribute
+									operation: contribution operation
+									group: contribution group
+									magnitude: contribution magnitude
+									scope: contribution scope ].
+					applied add: (matched issuedFrom: anOrigin by: aSource) ] ]
 ]
 
 { #category : 'private - stats' }
@@ -777,6 +796,38 @@ CGGearSet >> effectiveFalloffRangeIn: aContext forShot: aShot [
 		legacyFalloffRangeFrom: base
 		rule: rule
 		context: aContext
+]
+
+{ #category : 'weapon handling' }
+CGGearSet >> effectiveWeaponHandlingIn: aContext [
+	| item definition base rules shared cap |
+	item := aContext sourceItem.
+	(item isKindOf: CGItemInstance)
+		ifFalse: [ self error: 'Handling requires a carried source item' ].
+	definition := item weaponHandlingDefinition.
+	definition ifNil: [ ^ nil ].
+	base := definition baseHandling.
+	base ifNil: [ ^ nil ].
+	rules := definition type handlingRules.
+	shared := self
+			weaponHandlingStat: rules third
+			base: 0
+			context: aContext.
+	cap := CGStatCap
+			at: #final
+			minimum: 0
+			maximum: CGWeaponHandling maximum.
+	^ CGWeaponHandling
+		accuracy: (cap
+				applyTo: (self
+						weaponHandlingStat: rules first
+						base: base accuracy + shared
+						context: aContext))
+		stability: (cap
+				applyTo: (self
+						weaponHandlingStat: rules second
+						base: base stability + shared
+						context: aContext))
 ]
 
 { #category : 'private - gameplay' }
@@ -1619,6 +1670,14 @@ CGGearSet >> statContext: aContext defaultingTo: aMode [
 
 { #category : 'private - stats' }
 CGGearSet >> statContributionsFor: anAttribute context: aContext [
+	^ self
+		statContributionsFor: anAttribute
+		context: aContext
+		matching: [ :attribute | attribute == anAttribute ]
+]
+
+{ #category : 'private - stats' }
+CGGearSet >> statContributionsFor: anAttribute context: aContext matching: aBlock [
 	| applied activations context |
 	context := self statContext: aContext defaultingTo: self confirmedCombatMode.
 	applied := OrderedCollection new.
@@ -1626,7 +1685,7 @@ CGGearSet >> statContributionsFor: anAttribute context: aContext [
 	self
 		gameplayRulesFor: activations
 		combatMode: context effectiveCombatMode
-		do: [ :rule :origin | 
+		do: [ :rule :origin |
 			self
 				addStatContributions: (rule
 						statContributionsFor: context
@@ -1636,18 +1695,20 @@ CGGearSet >> statContributionsFor: anAttribute context: aContext [
 				context: context
 				origin: origin
 				source: rule
-				to: applied ].
+				to: applied
+				matching: aBlock ].
 	activations
-		do: [ :activation | 
+		do: [ :activation |
 			activation activeBonuses
-				do: [ :bonus | 
+				do: [ :bonus |
 					self
 						addStatContributions: bonus statContributions
 						for: anAttribute
 						context: context
 						origin: activation
 						source: bonus
-						to: applied ] ].
+						to: applied
+						matching: aBlock ] ].
 	self addWearableArmorFor: anAttribute to: applied.
 	^ applied
 ]
@@ -1836,4 +1897,28 @@ CGGearSet >> validateConfirmedUse: anEvent [
 	anEvent source type ifNil: [ self error: 'Confirmed use needs an item type' ].
 	self playerProgression
 		ifNil: [ self error: 'Confirmed use needs the player gear progression' ]
+]
+
+{ #category : 'weapon handling' }
+CGGearSet >> weaponAimStateFor: anItem [
+	| definition |
+	(anItem isKindOf: CGItemInstance)
+		ifFalse: [ self error: 'Aim requires a carried source item' ].
+	definition := anItem weaponHandlingDefinition.
+	^ definition
+		ifNotNil: [ definition type aimProfile
+				ifNotNil: [ :profile | CGWeaponAimState profile: profile ] ]
+]
+
+{ #category : 'private - stats' }
+CGGearSet >> weaponHandlingStat: aRule base: aRating context: aContext [
+	| attribute contributions |
+	attribute := aRule attribute.	"Saved weapon definitions and their fittings may refer to different catalog copies."
+	contributions := self
+			statContributionsFor: attribute
+			context: aContext
+			matching: [ :other |
+				other == attribute
+					or: [ other label = attribute label and: [ other unit = attribute unit ] ] ].
+	^ aRule valueFrom: aRating contributions: contributions
 ]

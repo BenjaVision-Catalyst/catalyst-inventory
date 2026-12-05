@@ -56,6 +56,7 @@ ThatGameCatalog class >> buildCatalog [
 	catalog configureWearableProgression.
 	catalog configureWearableArmorProfiles.
 	catalog configureDamageFalloff.
+	catalog configureWeaponHandling.
 	^ catalog validate
 ]
 
@@ -285,6 +286,35 @@ ThatGameCatalog >> configureDamageFalloff [
 				optimalRangeRule: rangeRule ].
 	(self named: 'The Sheriff' among: self items)
 		damageFalloffOverride: CGDamageFalloffCurve fullDamage
+]
+
+{ #category : 'authoring' }
+ThatGameCatalog >> configureWeaponHandling [
+	| tuning ratings rules weapons |
+	tuning := CGTGWeaponHandlingTuning new.
+	tuning configureAimProfilesIn: self.
+	ratings := tuning ratingsByWeaponName.
+	rules := #('Accuracy' 'Stability' 'Weapon Handling')
+			collect: [ :label | self statRuleFor: (self named: label among: self attributes) ].
+	tuning archetypeDefaults
+		do: [ :entry |
+			(self named: entry first among: self itemTypes)
+				defaultHandling: (CGWeaponHandling accuracy: entry second / 100 stability: entry third / 100)
+				rules: rules ].
+	weapons := self items select: #isWeapon.
+	weapons
+		do: [ :weapon |
+			weapon baseHandling
+				ifNil: [ self error: 'Missing weapon archetype handling: ' , weapon label ].
+			(ratings removeKey: weapon label ifAbsent: [ nil ])
+				ifNotNil: [ :rating |
+					weapon
+						baseAccuracy: rating accuracy;
+						baseStability: rating stability ] ].
+	ratings
+		ifNotEmpty: [ self
+				error: 'Unknown weapon handling entries: '
+						, ratings keys asSortedCollection asArray printString ]
 ]
 
 { #category : 'authoring' }

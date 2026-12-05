@@ -4,6 +4,10 @@ An authored weapon definition.
 Class {
 	#name : 'CGWeapon',
 	#superclass : 'CGTool',
+	#instVars : [
+		'accuracyOverride',
+		'stabilityOverride'
+	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
 }
@@ -11,6 +15,30 @@ Class {
 { #category : 'accessing' }
 CGWeapon class >> itemTypeClass [
 	^ CGWeaponType
+]
+
+{ #category : 'authoring' }
+CGWeapon >> baseAccuracy: aRating [
+	self requireCatalogDraft.
+	CGWeaponHandling validateRating: aRating.
+	accuracyOverride := aRating
+]
+
+{ #category : 'accessing' }
+CGWeapon >> baseHandling [
+	| defaults |
+	defaults := self type defaultHandling.
+	defaults ifNil: [ ^ nil ].
+	^ CGWeaponHandling
+		accuracy: (accuracyOverride ifNil: [ defaults accuracy ])
+		stability: (stabilityOverride ifNil: [ defaults stability ])
+]
+
+{ #category : 'authoring' }
+CGWeapon >> baseStability: aRating [
+	self requireCatalogDraft.
+	CGWeaponHandling validateRating: aRating.
+	stabilityOverride := aRating
 ]
 
 { #category : 'testing' }

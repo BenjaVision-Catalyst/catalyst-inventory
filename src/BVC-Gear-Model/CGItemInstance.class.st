@@ -16,7 +16,8 @@ Class {
 		'normalizedItemLevel',
 		'importedWearableProgression',
 		'importedBaseArmorMultiplier',
-		'importedFalloffType'
+		'importedFalloffType',
+		'importedHandlingDefinition'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
@@ -79,6 +80,17 @@ CGItemInstance >> adoptDamageFalloffFrom: aDefinition [
 						and: [ self type label = aDefinition type label ] ] ])
 		ifFalse: [ self error: 'The migration needs the matching tool definition' ].
 	importedFalloffType := aDefinition type.
+	^ self
+]
+
+{ #category : 'migration' }
+CGItemInstance >> adoptWeaponHandlingFrom: aDefinition [
+	(item isWeapon
+		and: [ aDefinition isWeapon
+				and: [ item label = aDefinition label
+						and: [ self type label = aDefinition type label ] ] ])
+		ifFalse: [ self error: 'The migration needs the matching weapon definition' ].
+	importedHandlingDefinition := aDefinition.
 	^ self
 ]
 
@@ -526,6 +538,12 @@ CGItemInstance >> validateReplaceableFitting: aFitting [
 		ifNotNil: [ self error: 'This modification instance is already fitted' ].
 	(self isFittedAtOrUnder: modInstance)
 		ifTrue: [ self error: 'A modification cannot contain itself' ]
+]
+
+{ #category : 'accessing' }
+CGItemInstance >> weaponHandlingDefinition [
+	item isWeapon ifFalse: [ ^ nil ].
+	^ importedHandlingDefinition ifNil: [ item ]
 ]
 
 { #category : 'accessing' }
