@@ -430,13 +430,18 @@ The ThatGame catalog authors independent normalized Accuracy and Stability
 ratings in `CGTGWeaponHandlingTuning`. Existing models and their variants have
 authored ratings, and weapons can override either value through
 `baseAccuracy:` or `baseStability:`. A new weapon starts with its archetype
-defaults. Factory fittings and talents provide their existing bonuses or
+defaults. The ratings describe the same handling across archetypes.
+Shotguns generally sit lower on the Accuracy scale, with room for individual
+weapons to overlap. Factory fittings and talents apply their bonuses or
 penalties through the stat rules.
 
 For combat, `CGGearSet>>effectiveWeaponHandlingIn:` applies the build's
 Accuracy, Stability and shared Weapon Handling contributions, then bounds
-each effective rating from zero to one. `weaponAimStateFor:` creates the
-state for a carried weapon. Use its current reticle center and spread
+each effective rating from zero to one. Every archetype uses the same
+aim profile. Zero Accuracy gives the widest spread and one gives the
+tightest spread. Zero Stability gives the most recoil and one gives
+the least. `weaponAimStateFor:` creates the state for a carried weapon.
+Use its current reticle center and spread
 radius for display, and sample a shot offset from the same cone before
 recording the shot's bloom and recoil. Advance the state with elapsed game
 time so its cone and recoil recover between shots. The Inventory Gear

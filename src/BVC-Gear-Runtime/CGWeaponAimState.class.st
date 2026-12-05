@@ -39,15 +39,16 @@ CGWeaponAimState >> initializeProfile: aProfile [
 
 { #category : 'simulation' }
 CGWeaponAimState >> recordShotUsing: handling lateralSample: aSample [
-	| kick nextRecoil |
+	| kick nextRecoil availableBloom |
 	CGAttributeValue validateMagnitude: aSample.
 	(aSample between: -1 and: 1)
 		ifFalse: [ self error: 'Expected a signed unit recoil sample' ].
-	bloom := bloom + (profile bloomPerShot * (1 - (0.65 * handling accuracy)))
-			min: profile maximumSpread.
-	kick := profile recoilKick.
-	nextRecoil := recoil
-			+ ((kick x * aSample) @ kick y * (1 - (0.7 * handling stability))).
+	availableBloom := (self spreadLimitUsing: handling)
+			- (self settledSpreadUsing: handling).
+	bloom := bloom + (profile bloomPerShot * (1 - (0.9 * handling accuracy)))
+			min: availableBloom.
+	kick := profile recoilKick * (1 - (0.93 * handling stability)).
+	nextRecoil := recoil + ((kick x * aSample) @ kick y).
 	recoil := ((nextRecoil x max: (4 * kick x) negated) min: 4 * kick x)
 			@ (nextRecoil y min: 4 * kick y)
 ]
@@ -57,6 +58,11 @@ CGWeaponAimState >> reticleCentre [
 	^ recoil copy
 ]
 
+{ #category : 'private - simulation' }
+CGWeaponAimState >> settledSpreadUsing: handling [
+	^ profile idleSpread * (1 - (0.97 * handling accuracy))
+]
+
 { #category : 'simulation' }
 CGWeaponAimState >> shotOffsetFor: aSample using: handling [
 	((aSample isKindOf: Point) and: [ aSample x squared + aSample y squared <= 1 ])
@@ -64,8 +70,13 @@ CGWeaponAimState >> shotOffsetFor: aSample using: handling [
 	^ recoil + (aSample * (self spreadRadiusUsing: handling))
 ]
 
+{ #category : 'private - simulation' }
+CGWeaponAimState >> spreadLimitUsing: handling [
+	^ profile maximumSpread * (1 - (0.92 * handling accuracy))
+]
+
 { #category : 'reticle' }
 CGWeaponAimState >> spreadRadiusUsing: handling [
-	^ profile idleSpread * (1 - (0.5 * handling accuracy)) + bloom
-		min: profile maximumSpread
+	^ (self settledSpreadUsing: handling) + bloom
+		min: (self spreadLimitUsing: handling)
 ]

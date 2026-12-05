@@ -46,6 +46,37 @@ CGTGWeaponHandlingTest >> testAllCatalogWeaponsHaveAuthoredRatingsAndAimProfiles
 ]
 
 { #category : 'tests' }
+CGTGWeaponHandlingTest >> testEqualRatingsProduceEqualAimAcrossWeaponArchetypes [
+	| catalog items states handling minimal maximum worst best |
+	catalog := self catalog.
+	items := #('ACR' 'M870 Express' 'Mantis' 'D50')
+			collect: [ :name | (catalog named: name among: catalog items) newInstance ].
+	states := items
+			collect: [ :item | (CGGearSet equippedItems: {item}) weaponAimStateFor: item ].
+	handling := CGWeaponHandling accuracy: 0.7 stability: 0.62.
+	states
+		do: [ :state |
+			state recordShotUsing: handling lateralSample: 0.5.
+			state advanceBy: 0.03 using: handling.
+			state recordShotUsing: handling lateralSample: -0.25 ].
+	self
+		assert: (states collect: [ :state | state spreadRadiusUsing: handling ]) asSet size
+		equals: 1.
+	self assert: (states collect: #reticleCentre) asSet size equals: 1.
+	minimal := CGWeaponHandling accuracy: 0 stability: 0.
+	maximum := CGWeaponHandling accuracy: 1 stability: 1.
+	worst := (CGGearSet equippedItems: items) weaponAimStateFor: items first.
+	best := (CGGearSet equippedItems: items) weaponAimStateFor: items second.
+	20
+		timesRepeat: [ worst recordShotUsing: minimal lateralSample: 1.
+			best recordShotUsing: maximum lateralSample: 1 ].
+	self
+		assert: (best spreadRadiusUsing: maximum) < ((worst spreadRadiusUsing: minimal) / 10).
+	self assert: best reticleCentre x < (worst reticleCentre x / 10).
+	self assert: best reticleCentre y < (worst reticleCentre y / 10)
+]
+
+{ #category : 'tests' }
 CGTGWeaponHandlingTest >> testHandlingClampsAfterModifiers [
 	| catalog definition carried handling |
 	catalog := self catalog.
@@ -72,7 +103,7 @@ CGTGWeaponHandlingTest >> testHandlingNotesAndFittingsAffectTheItemOnce [
 	railsplitter := self handlingFor: weapons fourth in: build.
 	blackFriday := self handlingFor: weapons fifth in: build.
 	newReliable := self handlingFor: weapons sixth in: build.
-	self assert: sheriff accuracy equals: 1.
+	self assert: sheriff accuracy closeTo: 0.74.
 	self assert: stoner stability closeTo: 0.8.
 	self assert: glory accuracy closeTo: 0.67.
 	self assert: glory stability equals: 1.
@@ -141,7 +172,7 @@ CGTGWeaponHandlingTest >> testPersistedWeaponKeepsItsDefinitionAndFittingBonusIn
 
 { #category : 'tests' }
 CGTGWeaponHandlingTest >> testSpreadAndRecoilUseSeparateRatingsAndMatchTheReticle [
-	| catalog carried gear highAccuracy highStability precise steady sampled |
+	| catalog carried gear highAccuracy highStability precise steady sampled minimumSpread |
 	catalog := self catalog.
 	carried := (catalog named: 'ACR' among: catalog items) newInstance.
 	gear := CGGearSet equippedItems: {carried}.
@@ -149,6 +180,7 @@ CGTGWeaponHandlingTest >> testSpreadAndRecoilUseSeparateRatingsAndMatchTheReticl
 	highStability := CGWeaponHandling accuracy: 0 stability: 1.
 	precise := gear weaponAimStateFor: carried.
 	steady := gear weaponAimStateFor: carried.
+	minimumSpread := precise spreadRadiusUsing: highAccuracy.
 	precise recordShotUsing: highAccuracy lateralSample: 0.5.
 	steady recordShotUsing: highStability lateralSample: 0.5.
 	self
@@ -163,9 +195,7 @@ CGTGWeaponHandlingTest >> testSpreadAndRecoilUseSeparateRatingsAndMatchTheReticl
 	self assert: sampled y equals: precise reticleCentre y.
 	precise advanceBy: 0.1 using: highAccuracy.
 	steady advanceBy: 0.1 using: highStability.
-	self
-		assert: (precise spreadRadiusUsing: highAccuracy)
-		closeTo: carried type aimProfile idleSpread / 2.
+	self assert: (precise spreadRadiusUsing: highAccuracy) closeTo: minimumSpread.
 	self
 		assert: (steady spreadRadiusUsing: highStability) > carried type aimProfile idleSpread
 ]
@@ -187,4 +217,16 @@ CGTGWeaponHandlingTest >> testSustainedFireTalentChangesCurrentHandling [
 	after := self handlingFor: item in: build.
 	self assert: after accuracy closeTo: before accuracy + 0.01.
 	self assert: after stability closeTo: before stability + 0.01
+]
+
+{ #category : 'tests' }
+CGTGWeaponHandlingTest >> testTypicalShotgunAndRifleAccuracyCanOverlapOnTheSharedScale [
+	| catalog sawedOff carbine sheriff lightweight |
+	catalog := self catalog.
+	sawedOff := catalog named: 'Sawed-Off Double Barrel' among: catalog items.
+	carbine := catalog named: 'Carbine 7' among: catalog items.
+	sheriff := catalog named: 'The Sheriff' among: catalog items.
+	lightweight := catalog named: 'Lightweight M4' among: catalog items.
+	self assert: sawedOff baseHandling accuracy < carbine baseHandling accuracy.
+	self assert: sheriff baseHandling accuracy > lightweight baseHandling accuracy
 ]

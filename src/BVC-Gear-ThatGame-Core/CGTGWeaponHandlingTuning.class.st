@@ -32,18 +32,16 @@ CGTGWeaponHandlingTuning >> auxiliaryShotguns [
 
 { #category : 'archetype ratings' }
 CGTGWeaponHandlingTuning >> configureAimProfilesIn: aCatalog [
-	"Ideal reticle scale and recoil character for each game archetype."
-
-	#(#('Assault Rifle' 1.2 6 0.85 3 0.7 1.1 5.3) #('Auxiliary Shotgun' 4 10 1.8 3.5 1.35 2.6 5) #('Light Machine Gun' 1.6 7.5 1.1 2.8 0.95 1.35 4.7) #('Marksman Rifle' 0.65 4 1.3 2.8 0.55 2.4 4.5) #('Pistol' 1.35 6.5 0.8 3.8 0.65 1.4 6) #('Rifle' 0.95 5.5 0.95 3.1 0.65 1.8 5) #('Shotgun' 3.5 10 1.6 3.3 1.2 2.4 4.8) #('Signature Weapon' 1.25 7 1.15 2.8 1.0 2.7 4.2) #('Submachine Gun' 1.8 8 0.95 4.1 0.8 0.85 6))
-		do: [ :row |
-			(aCatalog named: row first among: aCatalog itemTypes)
-				aimProfile: (CGWeaponAimProfile
-						idleSpread: row second
-						maximumSpread: row third
-						bloomPerShot: row fourth
-						spreadRecovery: row fifth
-						recoilKick: (row at: 6) @ (row at: 7)
-						recoilRecovery: (row at: 8)) ]
+	| profile |
+	profile := CGWeaponAimProfile
+			idleSpread: 4.5
+			maximumSpread: 9
+			bloomPerShot: 1.4
+			spreadRecovery: 2.8
+			recoilKick: 1.2 @ 2.7
+			recoilRecovery: 5.
+	self archetypeDefaults
+		do: [ :row | (aCatalog named: row first among: aCatalog itemTypes) aimProfile: profile ]
 ]
 
 { #category : 'weapon ratings' }
@@ -86,7 +84,7 @@ CGTGWeaponHandlingTuning >> rifles [
 
 { #category : 'weapon ratings' }
 CGTGWeaponHandlingTuning >> shotguns [
-	^ #(#(37 48 'ACS-12' 'Lefty' 'Rock n'' Roll' 'Stack Broker') #(36 43 'Black Market SASG-12 S' 'Black Market SASG-12 S Replica' 'SASG-12' 'Tactical SASG-12 K' 'Tsunami') #(27 30 'Double Barrel Shotgun' 'Double Barrel Shotgun Replica' 'Boomstick') #(23 28 'Sawed-Off Double Barrel') #(47 44 'Custom M870 MCS' 'Custom M870 MCS Replica' 'Military M870' 'M870 Express' 'M870 Express Replica' 'Cuélebre' 'Lockdown') #(48 51 'KSG Shotgun') #(58 50 'The Send-Off') #(43 52 'Marine Super 90' 'Super 90' 'Super 90 Replica' 'Enforcer') #(37 45 'Tactical Super 90 SBS' 'Tactical Super 90 SBS Replica') #(50 52 'Like Glue') #(43 47 'SPAS-12' 'SPAS-12 Replica') #(50 49 'Thorn') #(40 51 'Six12' 'The Mop') #(46 40 'Lullaby' 'Sweet Dreams') #(47 47 'Overlord') #(44 52 'Scorpio') #(100 43 'The Sheriff'))
+	^ #(#(37 48 'ACS-12' 'Lefty' 'Rock n'' Roll' 'Stack Broker') #(36 43 'Black Market SASG-12 S' 'Black Market SASG-12 S Replica' 'SASG-12' 'Tactical SASG-12 K' 'Tsunami') #(27 30 'Double Barrel Shotgun' 'Double Barrel Shotgun Replica' 'Boomstick') #(23 28 'Sawed-Off Double Barrel') #(47 44 'Custom M870 MCS' 'Custom M870 MCS Replica' 'Military M870' 'M870 Express' 'M870 Express Replica' 'Cuélebre' 'Lockdown') #(48 51 'KSG Shotgun') #(58 50 'The Send-Off') #(43 52 'Marine Super 90' 'Super 90' 'Super 90 Replica' 'Enforcer') #(37 45 'Tactical Super 90 SBS' 'Tactical Super 90 SBS Replica') #(50 52 'Like Glue') #(43 47 'SPAS-12' 'SPAS-12 Replica') #(50 49 'Thorn') #(40 51 'Six12' 'The Mop') #(46 40 'Lullaby' 'Sweet Dreams') #(47 47 'Overlord') #(44 52 'Scorpio') #(74 43 'The Sheriff'))
 ]
 
 { #category : 'weapon ratings' }
