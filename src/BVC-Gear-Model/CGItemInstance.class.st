@@ -15,7 +15,8 @@ Class {
 		'tier',
 		'normalizedItemLevel',
 		'importedWearableProgression',
-		'importedBaseArmorMultiplier'
+		'importedBaseArmorMultiplier',
+		'importedFalloffType'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
@@ -68,6 +69,17 @@ CGItemInstance class >> for: anItem using: aRandom requests: someRequests [
 CGItemInstance class >> validateItemLevel: aLevel [
 	(aLevel isInteger and: [ aLevel between: 1 and: 100 ])
 		ifFalse: [ self error: 'Item level must be an integer between 1 and 100' ]
+]
+
+{ #category : 'migration' }
+CGItemInstance >> adoptDamageFalloffFrom: aDefinition [
+	((item isKindOf: CGTool)
+		and: [ (aDefinition isKindOf: CGTool)
+				and: [ item label = aDefinition label
+						and: [ self type label = aDefinition type label ] ] ])
+		ifFalse: [ self error: 'The migration needs the matching tool definition' ].
+	importedFalloffType := aDefinition type.
+	^ self
 ]
 
 { #category : 'migration' }
@@ -126,6 +138,15 @@ CGItemInstance >> attributeValues [
 		, (self minorAttributeRolls collect: #value)
 ]
 
+{ #category : 'accessing' }
+CGItemInstance >> authoredDamageFalloffForAmmunitionProfile: aProfile [
+	(item isKindOf: CGTool) ifFalse: [ ^ nil ].
+	item damageFalloffOverride ifNotNil: [ :curve | ^ curve ].
+	(item isWeapon and: [ item hasDamageFalloff not ])
+		ifTrue: [ ^ CGDamageFalloffCurve fullDamage ].
+	^ self falloffType damageFalloffForAmmunitionProfile: aProfile
+]
+
 { #category : 'calculating armor' }
 CGItemInstance >> baseArmor [
 	| progression level multiplier |
@@ -148,6 +169,11 @@ CGItemInstance >> factoryFittingAt: aSocket [
 CGItemInstance >> factoryFittings [
 	^ (self sockets select: #isLocked)
 		collect: [ :socket | self factoryFittingAt: socket ]
+]
+
+{ #category : 'accessing' }
+CGItemInstance >> falloffType [
+	^ importedFalloffType ifNil: [ self type ]
 ]
 
 { #category : 'fittings' }

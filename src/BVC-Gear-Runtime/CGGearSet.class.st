@@ -528,6 +528,24 @@ CGGearSet >> calculateStat: aRule base: aBase context: aContext forShot: aShot a
 	self error: 'The shot must have been confirmed in this encounter'
 ]
 
+{ #category : 'calculating damage' }
+CGGearSet >> calculateWeaponHitDamage: aRule base: aBase context: aContext forShot: aShot ammunitionProfile: aProfile [
+	| damage |
+	(aShot source == aContext sourceItem
+		and: [ aShot hit and: [ self includesEquippedWeapon: aShot source ] ])
+		ifFalse: [ self error: 'Expected a confirmed hit by the equipped source weapon' ].
+	damage := (self
+			calculateStat: aRule
+			base: aBase
+			context: aContext
+			forShot: aShot) value.
+	^ self
+		damageAfterFalloff: damage
+		context: aContext
+		ammunitionProfile: aProfile
+		forShot: aShot
+]
+
 { #category : 'weapon properties' }
 CGGearSet >> canFireOnTriggerEdge: anEdge of: aWeapon [
 	(#(pull release) includes: anEdge)
@@ -660,6 +678,32 @@ CGGearSet >> currentGadgetCooldownFor: aGadget [
 	^ self gadgetCooldowns at: aGadget ifAbsent: [ nil ]
 ]
 
+{ #category : 'calculating damage' }
+CGGearSet >> damageAfterFalloff: anAmount context: aContext ammunitionProfile: aProfile [
+	^ self
+		damageAfterFalloff: anAmount
+		context: aContext
+		ammunitionProfile: aProfile
+		forShot: nil
+]
+
+{ #category : 'calculating damage' }
+CGGearSet >> damageAfterFalloff: anAmount context: aContext ammunitionProfile: aProfile forShot: aShot [
+	| curve distance |
+	CGAttributeValue validateMagnitude: anAmount.
+	anAmount < 0 ifTrue: [ self error: 'Expected nonnegative damage' ].
+	distance := aContext distanceMetres.
+	CGAttributeValue validateMagnitude: distance.
+	distance < 0 ifTrue: [ self error: 'Expected nonnegative hit distance' ].
+	curve := self
+			resolvedDamageFalloffIn: aContext
+			ammunitionProfile: aProfile
+			forShot: aShot.
+	^ curve
+		ifNil: [ anAmount ]
+		ifNotNil: [ anAmount * (curve multiplierAtMetres: distance) ]
+]
+
 { #category : 'activation' }
 CGGearSet >> deactivateHandheldAt: aSlot [
 	activeHandheldSlots := self activeHandheldSlots
@@ -704,6 +748,35 @@ CGGearSet >> discardInactiveClassifiedRuleStatesAmong: someItems [
 												and: [ entry key itemSet == itemSet and: [ entry value encounterStateKey == key ] ] ] ] ] ])
 				do: [ :key | states removeKey: key ].
 			states ifEmpty: [ ruleStates removeKey: itemSet ] ]
+]
+
+{ #category : 'calculating damage' }
+CGGearSet >> effectiveFalloffRangeIn: aContext forShot: aShot [
+	| item rule canonicalAttribute base |
+	item := aContext sourceItem.
+	rule := item falloffType falloffRangeRule.
+	rule ifNil: [ ^ nil ].
+	canonicalAttribute := rule attribute.
+	base := item fixedAttributes
+			detect: [ :entry |
+				entry attribute label = canonicalAttribute label
+					and: [ entry attribute unit = canonicalAttribute unit ] ]
+			ifNone: [ ^ nil ].
+	base attribute == canonicalAttribute
+		ifTrue: [ ^ (aShot
+				ifNil: [ self
+						calculateStat: rule
+						base: base magnitude
+						context: aContext ]
+				ifNotNil: [ self
+						calculateStat: rule
+						base: base magnitude
+						context: aContext
+						forShot: aShot ]) value ].
+	^ self
+		legacyFalloffRangeFrom: base
+		rule: rule
+		context: aContext
 ]
 
 { #category : 'private - gameplay' }
@@ -1213,6 +1286,29 @@ CGGearSet >> isGadgetReady: anItem [
 	^ remaining notNil and: [ remaining = 0 ]
 ]
 
+{ #category : 'calculating damage' }
+CGGearSet >> legacyFalloffRangeFrom: aBase rule: aRule context: aContext [
+	| mapped |
+	mapped := OrderedCollection new.
+	(self statContributionsFor: aBase attribute context: aContext)
+		do: [ :contribution |
+			| originalGroup group |
+			originalGroup := contribution group.
+			group := originalGroup
+					ifNotNil: [ aRule groups
+							detect: [ :each | each label = originalGroup label ]
+							ifNone: [ nil ] ].
+			(originalGroup isNil or: [ group notNil ])
+				ifTrue: [ mapped
+						add: (CGStatContribution
+								attribute: aRule attribute
+								operation: contribution operation
+								group: group
+								magnitude: contribution magnitude
+								scope: contribution scope) ] ].
+	^ aRule valueFrom: aBase magnitude contributions: mapped
+]
+
 { #category : 'gadget stats' }
 CGGearSet >> markedHitMultiplierFor: anItem hitMarkedZone: aBoolean [
 	(self includesEquippedGadget: anItem) ifFalse: [ ^ 1 ].
@@ -1354,6 +1450,28 @@ CGGearSet >> requireEquipmentSlot: aSlot [
 	(equipmentSlots notNil
 		and: [ equipmentSlots anySatisfy: [ :each | each == aSlot ] ])
 		ifFalse: [ self error: 'The slot does not belong to this equipped build' ]
+]
+
+{ #category : 'calculating damage' }
+CGGearSet >> resolvedDamageFalloffIn: aContext ammunitionProfile: aProfile [
+	^ self
+		resolvedDamageFalloffIn: aContext
+		ammunitionProfile: aProfile
+		forShot: nil
+]
+
+{ #category : 'calculating damage' }
+CGGearSet >> resolvedDamageFalloffIn: aContext ammunitionProfile: aProfile forShot: aShot [
+	| item curve |
+	item := aContext sourceItem.
+	(item isKindOf: CGItemInstance)
+		ifFalse: [ self error: 'Falloff requires a carried source item' ].
+	(aProfile isNil or: [ aProfile isSymbol ])
+		ifFalse: [ self error: 'Expected an ammunition profile identifier' ].
+	curve := item authoredDamageFalloffForAmmunitionProfile: aProfile.
+	(curve isNil or: [ curve isRelative not ]) ifTrue: [ ^ curve ].
+	^ curve
+		resolvedForOptimalRange: (self effectiveFalloffRangeIn: aContext forShot: aShot)
 ]
 
 { #category : 'private - specialization' }

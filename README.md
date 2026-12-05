@@ -426,10 +426,20 @@ base status duration for Poison, Disorient, and Shock. Use the
 timed stat query for the recipient's Movement Speed and Damage
 Taken, supplying the active effects.
 
-After calculating shot damage, send `damage:afterFalloff:` to
-the weapon definition with the usual distance factor. The
-Sheriff answers its shot damage at any distance. Its fixed
-Autentico annotations describe the listed base profile.
+The published catalog stores and evaluates damage-retention curves. A weapon
+or damaging tool can author `damageFalloffOverride:` in metres or in multiples
+of its effective Optimal Range. Without an override, a confirmed ammunition
+profile selects its curve on the tool type, falling back to the type default.
+The Sheriff authors a flat full-damage curve. Projectile reach and pellet
+hit counts are separate from damage retention.
+
+For a confirmed shot, supply the server-observed distance in
+`CGWeaponStatContext` and query
+`CGGearSet>>calculateWeaponHitDamage:base:context:forShot:ammunitionProfile:`.
+The Gear Inventory inspector resolves and publishes the same range profile
+for the item's standard ammunition. UE plots those points on a 0–100%
+retained-damage scale. Signature tools without an authored range profile
+can supply an absolute curve when their design requires it.
 
 Check `canFireOnTriggerEdge:of:` for Ruthless and Merciless. Pass
 `#triggerEdge` on confirmed shots and resolve the direct shot

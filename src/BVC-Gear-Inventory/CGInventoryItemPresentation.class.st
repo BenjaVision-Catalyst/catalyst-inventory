@@ -52,6 +52,24 @@ CGInventoryItemPresentation >> coreRows [
 	^ rows
 ]
 
+{ #category : 'inspector' }
+CGInventoryItemPresentation >> damageFalloffSection [
+	| preview context curve |
+	(instance item isKindOf: CGTool) ifFalse: [ ^ nil ].
+	(instance authoredDamageFalloffForAmmunitionProfile: nil) ifNil: [ ^ nil ].
+	preview := CGGearSet equippedItems: {instance}.
+	context := CGWeaponStatContext sourceItem: instance recipient: #wearer.
+	curve := preview resolvedDamageFalloffIn: context ammunitionProfile: nil.
+	^ curve
+		ifNotNil: [ {'falloff'.
+				'Damage Drop Off'.
+				curve points
+					collect: [ :point |
+						{point first asString.
+							(point second * 100) asFloat.
+							point first asFloat} ]} ]
+]
+
 { #category : 'private' }
 CGInventoryItemPresentation >> formatValue: value bonus: isBonus [
 	| magnitude unit suffix text |
@@ -116,6 +134,7 @@ CGInventoryItemPresentation >> inspectorSections [
 						add: {'stats'.
 								'Stats'.
 								stats collect: [ :value | self statRowFor: value ]} ] ].
+	self damageFalloffSection ifNotNil: [ :section | sections add: section ].
 	self coreRows
 		ifNotEmpty: [ :rows |
 			sections

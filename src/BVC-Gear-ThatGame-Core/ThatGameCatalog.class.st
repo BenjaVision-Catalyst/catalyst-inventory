@@ -55,6 +55,7 @@ ThatGameCatalog class >> buildCatalog [
 	catalog := CGCatalogBuilder build: self from: self definitionSources.
 	catalog configureWearableProgression.
 	catalog configureWearableArmorProfiles.
+	catalog configureDamageFalloff.
 	^ catalog validate
 ]
 
@@ -247,6 +248,43 @@ ThatGameCatalog class >> specializationSources [
 		CGTGSharpshooterEquipment new.
 		CGTGSurvivalistEquipment new.
 		CGTGTechnicianEquipment new}
+]
+
+{ #category : 'authoring' }
+ThatGameCatalog >> configureDamageFalloff [
+	| rangeRule pellet short general precision |
+	rangeRule := self
+			statRuleFor: (self named: 'Optimal Range' among: self attributes).
+	pellet := CGDamageFalloffCurve
+			relative: #(#(0 1) #(1 1) #(1.6 0.55) #(2.5 0.30) #(3.5 0.30)).
+	short := CGDamageFalloffCurve
+			relative: #(#(0 1) #(1 1) #(1.8 0.64) #(2.8 0.44) #(3.6 0.44)).
+	general := CGDamageFalloffCurve
+			relative: #(#(0 1) #(1 1) #(2 0.74) #(3 0.55) #(4 0.55)).
+	precision := CGDamageFalloffCurve
+			relative: #(#(0 1) #(1 1) #(2.2 0.86) #(3.2 0.70) #(4 0.70)).
+	#('Shotgun' 'Auxiliary Shotgun')
+		do: [ :name |
+			(self named: name among: self itemTypes)
+				damageFalloff: pellet optimalRangeRule: rangeRule;
+				damageFalloff: general forAmmunitionProfile: #slug ].
+	#('Pistol' 'Submachine Gun')
+		do: [ :name |
+			(self named: name among: self itemTypes)
+				damageFalloff: short
+				optimalRangeRule: rangeRule ].
+	#('Assault Rifle' 'Light Machine Gun')
+		do: [ :name |
+			(self named: name among: self itemTypes)
+				damageFalloff: general
+				optimalRangeRule: rangeRule ].
+	#('Rifle' 'Marksman Rifle')
+		do: [ :name |
+			(self named: name among: self itemTypes)
+				damageFalloff: precision
+				optimalRangeRule: rangeRule ].
+	(self named: 'The Sheriff' among: self items)
+		damageFalloffOverride: CGDamageFalloffCurve fullDamage
 ]
 
 { #category : 'authoring' }

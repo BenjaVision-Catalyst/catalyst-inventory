@@ -31,6 +31,7 @@ CGInventoryProfileGraph class >> addInspector: id summary: summary sections: sec
 				fields := self
 						addInspectorRows: section third
 						in: sectionId
+						kind: section first
 						descriptions: descriptions
 						objects: objects.
 				descriptions
@@ -56,8 +57,8 @@ CGInventoryProfileGraph class >> addInspector: id summary: summary sections: sec
 	^ self atom: 'reference' value: id
 ]
 
-{ #category : 'projection' }
-CGInventoryProfileGraph class >> addInspectorRows: rows in: id descriptions: descriptions objects: objects [
+{ #category : 'building graphs' }
+CGInventoryProfileGraph class >> addInspectorRows: rows in: id kind: kind descriptions: descriptions objects: objects [
 	| values fields |
 	values := Dictionary new.
 	fields := rows
@@ -74,6 +75,8 @@ CGInventoryProfileGraph class >> addInspectorRows: rows in: id descriptions: des
 								priority: index;
 								yourself).
 				metadata := field at: 'properties'.
+				kind = 'falloff'
+					ifTrue: [ metadata at: 'metadata:ciDistanceMetres' put: (self atomFor: row third) ].
 				row size = 6
 					ifTrue: [ row fifth
 							ifNotEmpty: [ :category | metadata at: 'metadata:ciAttributeType' put: (self atomFor: category) ].
