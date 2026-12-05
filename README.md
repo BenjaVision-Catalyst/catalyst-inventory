@@ -124,9 +124,9 @@ Gameplay rules can read the build's `expertiseLevelFor:` and the instance's
 ThatGame equipment drops keep a normalized level from 0 through 1. The standard
 wearable pool rolls that level once using the loot source's progression profile.
 Levels 0.25, 0.50, and 0.80 mark the start of Specialized, Superior, and High-End.
-Named wearables use the same bands. Classified and Exotic wearables keep their
-authored tier and use the same level for armor. The catalog lists the tiers in
-order.
+Named wearables use the same bands. Classified wearables retain Tier 5 and
+use their level to calculate armor. All Exotic equipment is Tier 6 and has
+normalized level 1.0. Exotic armor and new attribute rolls use that level.
 
 | Tier | Name |
 | --- | --- |
@@ -159,10 +159,9 @@ Fixed values keep their authored magnitude. New rolls save both their value
 and their generation bounds, and existing rolls retain their original values
 and authored maxima.
 
-Caduceus always generates at level 1.0 and retains its Tier 6 Exotic rating.
-
 The explicit integer-level and tier APIs remain available to existing
-callers and simulations and use the authored ranges.
+callers and simulations and use the authored ranges. Exotic equipment receives
+level 100 on that scale.
 
 Each wearable type authors a balanced armor maximum in the catalog.
 Brands and Classified sets can author a multiplier, and a wearable

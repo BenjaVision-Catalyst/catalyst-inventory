@@ -38,7 +38,6 @@ CGTGExoticAssaultRifles >> caduceus [
 	<itemDefinition>
 	^ (self exoticWeaponOfType: #assaultRifle)
 		label: 'Caduceus';
-		configure: [ :weapon | weapon generateAtMaximumLevel ];
 		comment: 'An Exotic rifle that repairs its wearer and allies after damaging critical hits.';
 		addFixed: #weaponDamage magnitude: 59221;
 		addFixed: #rateOfFire magnitude: 650;

@@ -215,6 +215,7 @@ CGTGWearableProgressionTest >> testNamedGearScalesAndClassifiedAndExoticTiersSta
 			self assert: ordinary tier number equals: pair second.
 			self assert: set tier identicalTo: CGItemTier gearSet.
 			self assert: rare tier identicalTo: CGItemTier exotic.
+			self assert: rare normalizedItemLevel equals: 1.0.
 			self
 				assert: set baseArmor
 				equals: (classified type wearableProgression
@@ -223,7 +224,7 @@ CGTGWearableProgressionTest >> testNamedGearScalesAndClassifiedAndExoticTiersSta
 			self
 				assert: rare baseArmor
 				equals: (exotic type wearableProgression
-						baseArmorAt: pair first
+						baseArmorAt: 1.0
 						multiplier: exotic baseArmorMultiplier) ]
 ]
 

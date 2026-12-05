@@ -1,5 +1,7 @@
 "
 An authored Catalyst Gear item definition with a direct reference to its item type.
+
+The generateAtMaximumLevel slot is retained for reading older inventory snapshots. Exotic generation levels now come from the tier.
 "
 Class {
 	#name : 'CGItem',
@@ -198,14 +200,9 @@ CGItem >> gameplayRulesDescription [
 ]
 
 { #category : 'generation' }
-CGItem >> generateAtMaximumLevel [
-	self requireCatalogDraft.
-	generateAtMaximumLevel := true
-]
-
-{ #category : 'generation' }
 CGItem >> generationLevelFor: aRequestedLevel [
-	^ generateAtMaximumLevel == true ifTrue: [ 1.0 ] ifFalse: [ aRequestedLevel ]
+	(self allowsTier: CGItemTier exotic) ifTrue: [ ^ 1.0 ].
+	^ aRequestedLevel
 ]
 
 { #category : 'generation' }
@@ -460,15 +457,16 @@ CGItem >> talentSlotsDescription [
 
 { #category : 'tiers' }
 CGItem >> tierAtNormalizedLevel: aLevel [
-	| generationLevel |
-	generationLevel := self generationLevelFor: aLevel.
+	(self allowsTier: CGItemTier exotic)
+		ifTrue: [ CGWearableProgression validateLevel: aLevel.
+			^ CGItemTier exotic ].
 	self isGear
 		ifTrue: [ ^ self type wearableProgression
-				ifNotNil: [ :progression | progression tierFor: self at: generationLevel ] ].
+				ifNotNil: [ :progression | progression tierFor: self at: aLevel ] ].
 	self isWeapon
 		ifTrue: [ ^ CGItemTier
 				forEquipment: self
-				at: generationLevel
+				at: aLevel
 				cutoffs: CGItemTier progressionCutoffs ].
 	^ nil
 ]

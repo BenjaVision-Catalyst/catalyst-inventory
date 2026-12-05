@@ -37,7 +37,7 @@ CGItemInstance class >> for: anItem atLevel: aLevel tier: aTier using: aRandom r
 	self validateItemLevel: aLevel.
 	(anItem allowsTier: aTier)
 		ifFalse: [ self error: 'The item definition does not allow that tier' ].
-	level := (anItem generationLevelFor: nil) ifNil: [ aLevel ] ifNotNil: [ 100 ].
+	level := aTier == CGItemTier exotic ifTrue: [ 100 ] ifFalse: [ aLevel ].
 	^ (self new
 		initializeFor: anItem
 		using: aRandom
@@ -282,6 +282,13 @@ CGItemInstance >> fixedAttributesDescription [
 		yourself
 ]
 
+{ #category : 'testing' }
+CGItemInstance >> hasExoticTier [
+	^ self tier
+		ifNil: [ false ]
+		ifNotNil: [ :realized | realized number = CGItemTier exotic number ]
+]
+
 { #category : 'initialization' }
 CGItemInstance >> initializeFor: anItem [
 	^ self
@@ -373,6 +380,7 @@ CGItemInstance >> itemDescription [
 
 { #category : 'accessing' }
 CGItemInstance >> itemLevel [
+	(itemLevel notNil and: [ self hasExoticTier ]) ifTrue: [ ^ 100 ].
 	^ itemLevel
 ]
 
@@ -422,6 +430,7 @@ CGItemInstance >> minorAttributeRollsDescription [
 
 { #category : 'accessing' }
 CGItemInstance >> normalizedItemLevel [
+	self hasExoticTier ifTrue: [ ^ 1.0 ].
 	normalizedItemLevel ifNotNil: [ ^ normalizedItemLevel ].
 	^ itemLevel ifNotNil: [ (itemLevel - 1) / 99 ]
 ]
@@ -528,7 +537,11 @@ CGItemInstance >> talentsDescription [
 
 { #category : 'accessing' }
 CGItemInstance >> tier [
-	^ tier
+	tier ifNotNil: [ ^ tier ].
+	^ (item notNil
+		and: [ item allowedTiers
+				anySatisfy: [ :allowed | allowed number = CGItemTier exotic number ] ])
+		ifTrue: [ CGItemTier exotic ]
 ]
 
 { #category : 'descriptions' }

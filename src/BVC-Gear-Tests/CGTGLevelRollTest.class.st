@@ -76,6 +76,37 @@ CGTGLevelRollTest >> testCaduceusGeneratesAtMaximumLevelAndProjectsAsExotic [
 ]
 
 { #category : 'tests' }
+CGTGLevelRollTest >> testEveryExoticGeneratesAtMaximumLevel [
+	| catalog release exotics |
+	catalog := ThatGameCatalog buildCatalog.
+	release := CGCatalogRelease catalog: catalog after: nil.
+	exotics := catalog items
+			select: [ :item | (item isWeapon or: [ item isGear ]) and: [ item allowsTier: CGItemTier exotic ] ].
+	self assert: (exotics anySatisfy: #isGear).
+	self assert: (exotics anySatisfy: #isWeapon).
+	exotics
+		do: [ :definition |
+			| item restored |
+			item := release
+					generateItem: definition
+					atNormalizedLevel: 0.25
+					using: (Random seed: 179)
+					requests: #().
+			self assert: item normalizedItemLevel equals: 1.0.
+			self assert: item tier number equals: 6.
+			self
+				assert: (item majorAttributeRolls , item minorAttributeRolls
+						allSatisfy: [ :roll | roll generationBounds isNil or: [ roll generationMaximum = roll hardMaximum ] ]).
+			item initializeNormalizedItemLevel: 0.25 tier: CGItemTier exotic.
+			restored := STON fromString: (STON toString: item).
+			self assert: restored normalizedItemLevel equals: 1.0.
+			item initializeNormalizedItemLevel: nil tier: nil.
+			restored := STON fromString: (STON toString: item).
+			self assert: restored normalizedItemLevel equals: 1.0.
+			self assert: restored tier number equals: 6 ]
+]
+
+{ #category : 'tests' }
 CGTGLevelRollTest >> testFixedTiersAndAuthoredValuesKeepTheirMeaning [
 	| catalog release mission light exotic classified armor utility |
 	catalog := ThatGameCatalog buildCatalog.
@@ -100,15 +131,15 @@ CGTGLevelRollTest >> testFixedTiersAndAuthoredValuesKeepTheirMeaning [
 			requests: #()
 			blueprints: #().
 	self assert: exotic tier equals: CGItemTier exotic.
-	self assert: exotic normalizedItemLevel equals: 0.2.
+	self assert: exotic normalizedItemLevel equals: 1.0.
 	self assert: classified tier equals: CGItemTier gearSet.
 	self assert: classified normalizedItemLevel equals: 0.92.
 	armor := release
-			generateItem: exotic item
+			generateItem: classified item
 			atNormalizedLevel: 1
 			using: (Random seed: 7)
 			requests: #().
-	self assert: exotic baseArmor < armor baseArmor.
+	self assert: classified baseArmor < armor baseArmor.
 	utility := exotic fixedAttributes
 			detect: [ :value | value attribute label = 'Utility' ].
 	self assert: utility magnitude equals: 1
