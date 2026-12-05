@@ -125,6 +125,31 @@ CGInventoryEncounterTest >> testInspectorAttributeValuesUseReadablePrecision [
 ]
 
 { #category : 'tests' }
+CGInventoryEncounterTest >> testInspectorHealthUsesCompactWholePointsAndPercentages [
+	| presentation |
+	presentation := CGInventoryItemPresentation new.
+	{{CGTGAttributes new health.
+			498.6.
+			'499'}.
+		{CGTGAttributes new health.
+			18935.
+			'18.9K'}.
+		{CGTGGearStats new gadgetHealth.
+			152500.
+			'152.5K'}.
+		{CGTGAttributes new healthDamage.
+			0.1264.
+			'12.6%'}.
+		{CGTGAttributes new healthOnKill.
+			0.075.
+			'7.5%'}}
+		do: [ :entry |
+			| value |
+			value := CGAttributeValue attribute: entry first magnitude: entry second.
+			self assert: (presentation statRowFor: value) second equals: entry third ]
+]
+
+{ #category : 'tests' }
 CGInventoryEncounterTest >> testInventoryEquipsOnlyTheExactObjectsCarriedByTheVerifiedOwner [
 	| weapon carried other store legacy primary secondary server encounter |
 	weapon := CGWeapon new

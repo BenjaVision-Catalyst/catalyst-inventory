@@ -677,8 +677,9 @@ number of compatible owned items for each slot, independently of the pages
 already loaded.
 
 The Gear inspector displays a sign for negative values and uses one decimal
-place for percentages. Armor Regeneration uses whole points per second
-below 1,000 and one decimal place in thousands from 1,000 upward.
+place for percentages. Health and Gadget Health use whole points below 1,000
+and one decimal place in thousands from 1,000 upward. Armor Regeneration
+uses the same scale with a per-second suffix.
 
 Page requests carry a collection name and the previous continuation. The
 empty continuation starts the collection. Each reply includes the next

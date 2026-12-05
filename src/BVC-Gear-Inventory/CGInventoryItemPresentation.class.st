@@ -71,6 +71,13 @@ CGInventoryItemPresentation >> damageFalloffSection [
 ]
 
 { #category : 'private' }
+CGInventoryItemPresentation >> formatCompactPoints: magnitude [
+	^ magnitude abs >= 1000
+		ifTrue: [ (magnitude / 1000 printShowingDecimalPlaces: 1) , 'K' ]
+		ifFalse: [ magnitude rounded asString ]
+]
+
+{ #category : 'private' }
 CGInventoryItemPresentation >> formatValue: value [
 	| magnitude unit suffix text |
 	magnitude := value magnitude.
@@ -78,10 +85,10 @@ CGInventoryItemPresentation >> formatValue: value [
 	unit = #fraction
 		ifTrue: [ ^ (magnitude * 100 printShowingDecimalPlaces: 1) , '%' ].
 	unit = #pointsPerSecond
-		ifTrue: [ text := magnitude abs >= 1000
-					ifTrue: [ (magnitude / 1000 printShowingDecimalPlaces: 1) , 'K' ]
-					ifFalse: [ magnitude rounded asString ].
-			^ text , '/s' ].
+		ifTrue: [ ^ (self formatCompactPoints: magnitude) , '/s' ].
+	(unit = #points
+		and: [ #('Health' 'Gadget Health') includes: value attribute label ])
+		ifTrue: [ ^ self formatCompactPoints: magnitude ].
 	suffix := (#(#seconds #metres #roundsPerMinute #rounds #metresPerSecond #hitPointsPerSecond #degrees #multiplier)
 			indexOf: unit)
 			in: [ :index |
