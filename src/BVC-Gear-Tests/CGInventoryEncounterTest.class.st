@@ -150,6 +150,82 @@ CGInventoryEncounterTest >> testInspectorHealthUsesCompactWholePointsAndPercenta
 ]
 
 { #category : 'tests' }
+CGInventoryEncounterTest >> testInspectorProjectsFixedUtilityAsAFullCoreAttribute [
+	| catalog item row presentation sections core tile graph field metadata |
+	catalog := ThatGameCatalog buildCatalog.
+	item := (catalog named: 'BTSU Datagloves' among: catalog items) newInstance.
+	row := CIInventoryGearSummary
+			item: 'utility-core'
+			fromDefinition: (CIInventoryItemDefinition
+					id: 'utility-core'
+					name: 'BTSU Datagloves'
+					icon: nil)
+			metadata: (Dictionary
+					newFromPairs: #(#presentationKind 'gear' #gearSlotIdentifier 'Gloves' #inventoryTypeCount 1)).
+	row := row withCarriedObject: item.
+	presentation := CGInventoryItemPresentation on: row.
+	sections := presentation inspectorSections.
+	self deny: (sections anySatisfy: [ :section | section first = 'stats' ]).
+	core := (sections detect: [ :section | section first = 'primary' ]) third first.
+	self assert: core first equals: 'Utility'.
+	self assert: core second equals: '+1'.
+	self assert: core third equals: 1.
+	self assert: core fourth equals: 1.
+	self assert: core fifth equals: 'utility'.
+	tile := presentation tileFields.
+	self assert: ((tile at: 'utilityAttributes') includes: core sixth).
+	graph := CGInventoryProfileGraph
+			pageFor: {row}
+			kind: 'equipmentCard'
+			keyedBy: #itemIdentifier
+			details: true
+			next: nil.
+	field := (graph at: 'descriptions')
+			detect: [ :entry | (entry at: 'id') endsWith: ':primary:1' ].
+	metadata := field at: 'properties'.
+	self
+		assert: ((metadata at: 'metadata:ciAttributeType') at: 'value')
+		equals: 'utility'.
+	self
+		assert: ((metadata at: 'metadata:ciMeterMillionths') at: 'value')
+		equals: '1000000'
+]
+
+{ #category : 'tests' }
+CGInventoryEncounterTest >> testInspectorSignsAttributeBonusesAndKeepsBaseStatsUnsigned [
+	| presentation stats assertions |
+	presentation := CGInventoryItemPresentation new.
+	assertions := {{CGTGGearStats new armourRegeneration.
+				1625.
+				'Armour Regeneration'.
+				'+1.6K/s'}.
+			{CGTGAttributes new weaponDamageBonus.
+				0.015.
+				'Weapon Damage'.
+				'+1.5%'}.
+			{CGTGAttributes new weaponDamageBonus.
+				-0.015.
+				'Weapon Damage'.
+				'-1.5%'}.
+			{CGTGAttributes new weaponDamageBonus.
+				0.
+				'Weapon Damage'.
+				'0.0%'}}.
+	assertions
+		do: [ :entry |
+			| value attributeRow |
+			value := CGAttributeValue attribute: entry first magnitude: entry second.
+			attributeRow := presentation attributeRowFor: value maximum: nil.
+			self assert: attributeRow first equals: entry third.
+			self assert: attributeRow second equals: entry fourth.
+			self assert: attributeRow third equals: entry second ].
+	stats := presentation
+			statRowFor: (CGAttributeValue attribute: CGTGAttributes new weaponDamage magnitude: 1200).
+	self assert: stats first equals: 'Damage'.
+	self assert: stats second equals: '1200'
+]
+
+{ #category : 'tests' }
 CGInventoryEncounterTest >> testInventoryEquipsOnlyTheExactObjectsCarriedByTheVerifiedOwner [
 	| weapon carried other store legacy primary secondary server encounter |
 	weapon := CGWeapon new

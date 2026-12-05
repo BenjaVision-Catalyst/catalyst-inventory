@@ -18,6 +18,21 @@ CGInventoryItemPresentation class >> on: aRow [
 ]
 
 { #category : 'private' }
+CGInventoryItemPresentation >> attributeRowFor: value maximum: maximum [
+	| label text |
+	label := value attribute label asString.
+	label = 'Weapon Damage Bonus' ifTrue: [ label := 'Weapon Damage' ].
+	text := self formatValue: value.
+	value magnitude > 0 ifTrue: [ text := '+' , text ].
+	^ {label.
+		text.
+		value magnitude.
+		maximum.
+		self categoryFor: value attribute.
+		value attribute identifier asString}
+]
+
+{ #category : 'private' }
 CGInventoryItemPresentation >> categoryFor: attribute [
 	| label |
 	label := attribute label asString asLowercase.
@@ -36,19 +51,16 @@ CGInventoryItemPresentation >> categoryFor: attribute [
 ]
 
 { #category : 'private' }
-CGInventoryItemPresentation >> coreRows [
+CGInventoryItemPresentation >> coreRowsWithFixed: fixedCores [
 	| rows |
-	rows := instance majorAttributeRolls collect: [ :roll | self rollRowFor: roll ].
+	rows := (instance majorAttributeRolls
+			collect: [ :roll | self rollRowFor: roll ])
+			, (fixedCores
+					collect: [ :value | self attributeRowFor: value maximum: value magnitude ]).
 	(row isModItem
 		and: [ rows isEmpty and: [ instance minorAttributeRolls isEmpty ] ])
 		ifTrue: [ ^ instance attributeValues
-				collect: [ :value |
-					{value attribute label asString.
-						self formatValue: value.
-						nil.
-						nil.
-						self categoryFor: value attribute.
-						value attribute identifier asString} ] ].
+				collect: [ :value | self attributeRowFor: value maximum: nil ] ].
 	^ rows
 ]
 
@@ -68,6 +80,13 @@ CGInventoryItemPresentation >> damageFalloffSection [
 						{point first asString.
 							(point second * 100) asFloat.
 							point first asFloat} ]} ]
+]
+
+{ #category : 'private' }
+CGInventoryItemPresentation >> fixedCoreValues [
+	instance item isGear ifFalse: [ ^ #() ].
+	^ instance fixedAttributes
+		select: [ :value | value attribute unit = #count and: [ value attribute label = 'Utility' ] ]
 ]
 
 { #category : 'private' }
@@ -132,10 +151,12 @@ CGInventoryItemPresentation >> initializeOn: aRow [
 
 { #category : 'projection' }
 CGInventoryItemPresentation >> inspectorSections [
-	| sections definition stats slots |
+	| sections definition stats slots fixedCores |
 	sections := OrderedCollection new.
 	definition := instance item.
-	stats := instance fixedAttributes.
+	fixedCores := self fixedCoreValues.
+	stats := instance fixedAttributes
+			reject: [ :value | fixedCores includes: value ].
 	(definition isWeapon and: [ stats notEmpty ])
 		ifTrue: [ sections
 				add: {'stats'.
@@ -148,7 +169,7 @@ CGInventoryItemPresentation >> inspectorSections [
 								stats collect: [ :value | self statRowFor: value ]} ] ].
 	self weaponHandlingSection ifNotNil: [ :section | sections add: section ].
 	self damageFalloffSection ifNotNil: [ :section | sections add: section ].
-	self coreRows
+	(self coreRowsWithFixed: fixedCores)
 		ifNotEmpty: [ :rows |
 			sections
 				add: {'primary'.
@@ -216,19 +237,7 @@ CGInventoryItemPresentation >> modSlots [
 
 { #category : 'private' }
 CGInventoryItemPresentation >> rollRowFor: roll [
-	| value |
-	value := roll value.
-	^ {value attribute label asString.
-		self formatValue: value.
-		value magnitude.
-		roll hardMaximum.
-		self categoryFor: value attribute.
-		value attribute identifier asString}
-]
-
-{ #category : 'private' }
-CGInventoryItemPresentation >> rolls [
-	^ instance majorAttributeRolls , instance minorAttributeRolls
+	^ self attributeRowFor: roll value maximum: roll hardMaximum
 ]
 
 { #category : 'private' }
@@ -267,6 +276,12 @@ CGInventoryItemPresentation >> summary [
 	^ instance item comment ifNil: [ '' ] ifNotNil: #asString
 ]
 
+{ #category : 'private' }
+CGInventoryItemPresentation >> tileAttributeValues [
+	^ (instance majorAttributeRolls collect: #value) , self fixedCoreValues
+		, (instance minorAttributeRolls collect: #value)
+]
+
 { #category : 'projection' }
 CGInventoryItemPresentation >> tileFields [
 	| result groups |
@@ -277,15 +292,15 @@ CGInventoryItemPresentation >> tileFields [
 		ifNotNil: [ :set | result at: 'brandIdentifier' put: set identifier asString ].
 	instance talents
 		ifNotEmpty: [ :talents | result at: 'talentIdentifier' put: talents first identifier asString ].
-	groups := self rolls
-			groupedBy: [ :roll | self categoryFor: roll value attribute ].
+	groups := self tileAttributeValues
+			groupedBy: [ :value | self categoryFor: value attribute ].
 	#('offensive' 'defensive' 'utility')
 		do: [ :category |
 			(groups at: category ifAbsent: [ #() ])
-				ifNotEmpty: [ :rolls |
+				ifNotEmpty: [ :values |
 					result
 						at: category , 'Attributes'
-						put: (rolls collect: [ :roll | roll value attribute identifier asString ]) asArray ] ].
+						put: (values collect: [ :value | value attribute identifier asString ]) asArray ] ].
 	row isModItem ifTrue: [ result at: 'presentationKind' put: 'mod' ].
 	^ result
 ]
