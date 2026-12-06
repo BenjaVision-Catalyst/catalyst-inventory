@@ -96,12 +96,6 @@ CGInventoryItemPresentation >> classifiedScope: scope matches: otherScope [
 CGInventoryItemPresentation >> classifiedSectionFor: set [
 	| rows slots thresholds |
 	rows := OrderedCollection new.
-	rows
-		add: {'Set'.
-				set label asString.
-				'title'.
-				0.
-				''}.
 	slots := set memberTypes collect: [ :type | self classifiedSlotFor: type ].
 	slots ifEmpty: [ slots := #('Mask' 'Chest' 'Backpack' 'Gloves' 'KneePads') ].
 	slots
@@ -144,7 +138,7 @@ CGInventoryItemPresentation >> classifiedSectionFor: set [
 										count.
 										''} ] ] ].
 	^ {'classifiedSet'.
-		'Classified Set'.
+		set label asString.
 		rows asArray.
 		set identifier asString}
 ]

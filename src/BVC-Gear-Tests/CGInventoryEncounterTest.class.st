@@ -111,7 +111,7 @@ CGInventoryEncounterTest >> testApplyingLoadoutSwapsItemsAndKeepsTheUnchangedGad
 
 { #category : 'tests' }
 CGInventoryEncounterTest >> testClassifiedPanelsShareDefinitionsAndPreserveModeAndWeaponScope [
-	| catalog release makeRow rows graph measured breaker core efficiency |
+	| catalog release makeRow rows graph panel measured breaker core efficiency |
 	catalog := ThatGameCatalog buildCatalog.
 	release := CGCatalogRelease catalog: catalog after: nil.
 	makeRow := [ :name |
@@ -142,8 +142,13 @@ CGInventoryEncounterTest >> testClassifiedPanelsShareDefinitionsAndPreserveModeA
 		assert: ((graph at: 'objects')
 				count: [ :entry | (entry at: 'id') beginsWith: 'gear:classifiedSet:' ])
 		equals: 4.
-	measured := (CGInventoryItemPresentation on: rows first) inspectorSections
-			first third.
+	panel := (CGInventoryItemPresentation on: rows first) inspectorSections first.
+	self assert: panel second equals: 'Measured Assembly'.
+	measured := panel third.
+	self
+		assert: ((measured first: 5) collect: #third)
+		equals: #('slot' 'slot' 'slot' 'slot' 'slot').
+	self deny: (measured anySatisfy: [ :entry | entry third = 'title' ]).
 	self
 		assert: ((measured select: [ :each | each third = 'slot' ]) collect: #second)
 		equals: #('Mask' 'Chest' 'Backpack' 'Gloves' 'KneePads').
