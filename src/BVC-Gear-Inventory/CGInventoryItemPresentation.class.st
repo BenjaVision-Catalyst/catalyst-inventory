@@ -21,7 +21,7 @@ CGInventoryItemPresentation class >> on: aRow [
 CGInventoryItemPresentation >> appendClassifiedStats: contributions pieces: count to: rows [
 	| grouped |
 	grouped := OrderedDictionary new.
-	contributions
+	(self classifiedStatsForDisplay: contributions)
 		do: [ :stat |
 			(grouped
 				at: {stat attribute.
@@ -49,16 +49,6 @@ CGInventoryItemPresentation >> appendClassifiedStats: contributions pieces: coun
 						'stat'.
 						count.
 						''} ]
-]
-
-{ #category : 'private' }
-CGInventoryItemPresentation >> appendClassifiedTalent: talent kind: kind pieces: count slot: slot to: rows [
-	rows
-		add: {talent label asString.
-				talent comment ifNil: [ '' ] ifNotNil: #asString.
-				kind.
-				count.
-				slot}
 ]
 
 { #category : 'private' }
@@ -94,6 +84,14 @@ CGInventoryItemPresentation >> categoryFor: attribute [
 	^ ''
 ]
 
+{ #category : 'private' }
+CGInventoryItemPresentation >> classifiedScope: scope matches: otherScope [
+	^ scope sourceType == otherScope sourceType
+		and: [ scope combatMode == otherScope combatMode
+				and: [ scope recipient == otherScope recipient
+						and: [ scope localToOrigin = otherScope localToOrigin ] ] ]
+]
+
 { #category : 'inspector' }
 CGInventoryItemPresentation >> classifiedSectionFor: set [
 	| rows slots thresholds |
@@ -114,19 +112,7 @@ CGInventoryItemPresentation >> classifiedSectionFor: set [
 						'slot'.
 						0.
 						slot} ].
-	(set slotUpgrades select: #isItemFeature)
-		do: [ :upgrade |
-			| slot |
-			slot := self classifiedSlotFor: upgrade itemType.
-			self
-				appendClassifiedTalent: upgrade talent
-				kind: 'feature'
-				pieces: 0
-				slot: slot
-				to: rows ].
-	thresholds := ((set pieceBonuses collect: #requiredPieces)
-			, ((set slotUpgrades reject: #isItemFeature) collect: #requiredPieces)) asSet
-			sorted.
+	thresholds := (set pieceBonuses collect: #requiredPieces) asSet sorted.
 	thresholds
 		do: [ :count |
 			rows
@@ -151,21 +137,12 @@ CGInventoryItemPresentation >> classifiedSectionFor: set [
 						to: rows.
 					bonus talents
 						do: [ :talent |
-							self
-								appendClassifiedTalent: talent
-								kind: 'talent'
-								pieces: count
-								slot: ''
-								to: rows ] ].
-			(set slotUpgrades
-				select: [ :upgrade | upgrade isItemFeature not and: [ upgrade requiredPieces = count ] ])
-				do: [ :upgrade |
-					self
-						appendClassifiedTalent: upgrade talent
-						kind: 'upgrade'
-						pieces: count
-						slot: (self classifiedSlotFor: upgrade itemType)
-						to: rows ] ].
+							rows
+								add: {talent label asString.
+										talent comment ifNil: [ '' ] ifNotNil: #asString.
+										'talent'.
+										count.
+										''} ] ] ].
 	^ {'classifiedSet'.
 		'Classified Set'.
 		rows asArray.
@@ -177,6 +154,29 @@ CGInventoryItemPresentation >> classifiedSlotFor: itemType [
 	^ itemType label = 'Kneepads'
 		ifTrue: [ 'KneePads' ]
 		ifFalse: [ itemType label asString ]
+]
+
+{ #category : 'private' }
+CGInventoryItemPresentation >> classifiedStatsForDisplay: contributions [
+	| visible bundles |
+	visible := OrderedCollection newFrom: contributions.
+	bundles := contributions
+			select: [ :stat | stat attribute label = 'Gadget Efficiency' and: [ stat operation = #flat ] ].
+	bundles
+		do: [ :efficiency |
+			| components |
+			components := #(#('Gadget Damage' #groupBonus 'Gadget Bonus') #('Gadget Repair' #groupBonus 'Gadget Bonus') #('Gadget Duration' #groupBonus 'Gadget Duration and Health Bonuses') #('Gadget Health' #groupBonus 'Gadget Duration and Health Bonuses') #('Gadget Haste' #flat nil) #('Status Effects' #flat nil))
+					collect: [ :spec |
+						visible
+							detect: [ :stat |
+								stat attribute label = spec first
+									and: [ stat operation = spec second
+											and: [ (stat group ifNotNil: #label) = spec third
+													and: [ stat magnitude = efficiency magnitude
+															and: [ self classifiedScope: stat scope matches: efficiency scope ] ] ] ] ]
+							ifNone: [ nil ] ].
+			(components noneSatisfy: #isNil) ifTrue: [ visible removeAll: components ] ].
+	^ visible
 ]
 
 { #category : 'private' }
@@ -336,7 +336,7 @@ CGInventoryItemPresentation >> inspectorSections [
 				add: {'slots'.
 						'Mods'.
 						slots} ].
-	instance talents
+	self talentsForDisplay
 		ifNotEmpty: [ :talents |
 			sections
 				add: {'talent'.

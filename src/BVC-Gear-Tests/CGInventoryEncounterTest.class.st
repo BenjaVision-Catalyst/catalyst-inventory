@@ -111,7 +111,7 @@ CGInventoryEncounterTest >> testApplyingLoadoutSwapsItemsAndKeepsTheUnchangedGad
 
 { #category : 'tests' }
 CGInventoryEncounterTest >> testClassifiedPanelsShareDefinitionsAndPreserveModeAndWeaponScope [
-	| catalog release makeRow rows graph measured breaker core |
+	| catalog release makeRow rows graph measured breaker core efficiency |
 	catalog := ThatGameCatalog buildCatalog.
 	release := CGCatalogRelease catalog: catalog after: nil.
 	makeRow := [ :name |
@@ -130,7 +130,7 @@ CGInventoryEncounterTest >> testClassifiedPanelsShareDefinitionsAndPreserveModeA
 			metadata: (Dictionary
 					newFromPairs: #(#presentationKind 'gear' #gearSlotIdentifier 'Backpack' #inventoryTypeCount 1)))
 			withCarriedObject: item ].
-	rows := #('Measured Assembly Vest' 'Measured Assembly Backpack' 'Heartbreaker Vest' 'Core Strength Backpack' 'NinjaBike Messenger Backpack')
+	rows := #('Measured Assembly Vest' 'Measured Assembly Backpack' 'Heartbreaker Vest' 'Core Strength Backpack' 'NinjaBike Messenger Backpack' 'Ortiz: Reficere Vest')
 			collect: makeRow.
 	graph := CGInventoryProfileGraph
 			pageFor: rows
@@ -141,7 +141,7 @@ CGInventoryEncounterTest >> testClassifiedPanelsShareDefinitionsAndPreserveModeA
 	self
 		assert: ((graph at: 'objects')
 				count: [ :entry | (entry at: 'id') beginsWith: 'gear:classifiedSet:' ])
-		equals: 3.
+		equals: 4.
 	measured := (CGInventoryItemPresentation on: rows first) inspectorSections
 			first third.
 	self
@@ -166,8 +166,17 @@ CGInventoryEncounterTest >> testClassifiedPanelsShareDefinitionsAndPreserveModeA
 	core := (CGInventoryItemPresentation on: rows fourth) inspectorSections first
 			third.
 	self
-		assert: (core detect: [ :each | each first = 'Outer Core' ]) third
-		equals: 'feature'.
+		assert: ((core select: [ :each | each third = 'stat' and: [ each fourth = 3 ] ])
+				collect: #first)
+		equals: #('Weapon Damage' 'Armour' 'Gadget Efficiency').
+	efficiency := (CGInventoryItemPresentation on: rows sixth) inspectorSections
+			first third.
+	self
+		assert: ((efficiency select: [ :each | each third = 'stat' and: [ each fourth = 2 ] ])
+				collect: [ :each |
+					{each first.
+						each second} ])
+		equals: #(#('Gadget Efficiency' '+8.0%')).
 	self
 		assert: ((CGInventoryItemPresentation on: rows fifth) identityFields
 				at: 'classifiedSetSubstitute')
@@ -218,7 +227,7 @@ CGInventoryEncounterTest >> testInspectorProjectsClassifiedUpgradesForTheirOwned
 	| catalog release |
 	catalog := ThatGameCatalog buildCatalog.
 	release := CGCatalogRelease catalog: catalog after: nil.
-	#(#('Foundry Bulwark Vest' 'Chest' 'Process Refinery') #('Tipping Scales Backpack' 'Backpack' 'Snowball') #('Heartbreaker Kneepads' 'KneePads' nil))
+	#(#('Foundry Bulwark Vest' 'Chest' 'Process Refinery') #('Tipping Scales Backpack' 'Backpack' 'Snowball') #('Core Strength Backpack' 'Backpack' 'Outer Core') #('Heartbreaker Kneepads' 'KneePads' nil))
 		do: [ :example |
 			| definition item row expected summary details talentRecords |
 			definition := catalog named: example first among: catalog items.
@@ -253,33 +262,30 @@ CGInventoryEncounterTest >> testInspectorProjectsClassifiedUpgradesForTheirOwned
 					details: true
 					next: nil.
 			talentRecords := (details at: 'objects')
-					select: [ :object | (object at: 'id') beginsWith: 'gear:classifiedSet:' ].
-			self assert: talentRecords size equals: 1.
+					select: [ :object | (object at: 'id') endsWith: ':inspector:talent' ].
 			self
 				assert: ((summary at: 'classifiedSetKey') at: 'value')
 				equals: item setMembership label asString.
 			example third
-				ifNil: [ self deny: (summary includesKey: 'talentIdentifier') ]
-				ifNotNil: [ | field properties value |
+				ifNil: [ self deny: (summary includesKey: 'talentIdentifier').
+					self assert: talentRecords isEmpty ]
+				ifNotNil: [ | record values id panel |
 					expected := (item setMembership slotUpgrades
 							detect: [ :upgrade | upgrade itemType == item type ]) talent.
 					self
 						assert: ((summary at: 'talentIdentifier') at: 'value')
 						equals: expected identifier asString.
-					field := (details at: 'descriptions')
-							detect: [ :entry |
-								| label |
-								label := (entry at: 'properties')
-										at: 'label'
-										ifAbsent: [ Dictionary new ].
-								(label at: 'value' ifAbsent: [ '' ]) = example third ].
-					properties := field at: 'properties'.
+					self assert: talentRecords size equals: 1.
+					record := talentRecords first.
+					id := record at: 'id'.
+					values := record at: 'values'.
+					self assert: ((values at: id , ':1') at: 'value') equals: example third.
 					self
-						assert: ((properties at: 'metadata:ciSetSlot') at: 'value')
-						equals: example second.
-					value := ((talentRecords first at: 'values') at: (field at: 'id'))
-							at: 'value'.
-					self assert: value equals: expected comment asString ].
+						assert: ((values at: id , ':2') at: 'value')
+						equals: expected comment asString.
+					panel := (CGInventoryItemPresentation on: row) inspectorSections first
+							third.
+					self deny: (panel anySatisfy: [ :entry | entry first = example third ]) ].
 			self assert: item talents isEmpty ]
 ]
 
