@@ -255,7 +255,10 @@ CGInventoryItemPresentation >> formatNumberLabel: descriptor [
 	magnitude := descriptor first.
 	style := descriptor second.
 	text := style = 'percent'
-			ifTrue: [ (magnitude * 100 printShowingDecimalPlaces: 1) , '%' ]
+			ifTrue: [ | rounded |
+				rounded := magnitude * 100 printShowingDecimalPlaces: 1.
+				(rounded endsWith: '.0') ifTrue: [ rounded := rounded allButLast: 2 ].
+				rounded , '%' ]
 			ifFalse: [ style = 'compact'
 					ifTrue: [ self formatCompactPoints: magnitude ]
 					ifFalse: [ magnitude = magnitude rounded

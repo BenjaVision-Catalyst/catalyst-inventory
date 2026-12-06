@@ -154,20 +154,20 @@ CGInventoryEncounterTest >> testClassifiedPanelsShareDefinitionsAndPreserveModeA
 		equals: #('Mask' 'Chest' 'Backpack' 'Gloves' 'KneePads').
 	self
 		assert: (measured detect: [ :each | each first = 'Gadget Haste' ]) second
-		equals: 'PvE +15.0% / PvP +10.0%'.
+		equals: 'PvE +15% / PvP +10%'.
 	self
 		assert: (measured detect: [ :each | each first = 'Gadget Repair' ]) second
-		equals: '+60.0%'.
+		equals: '+60%'.
 	breaker := (CGInventoryItemPresentation on: rows third) inspectorSections first
 			third.
 	self
 		assert: (breaker detect: [ :each | each first = 'Weapon Damage (Assault Rifle)' ])
 				second
-		equals: '+15.0%'.
+		equals: '+15%'.
 	self
 		assert: (breaker detect: [ :each | each first = 'Weapon Damage (Light Machine Gun)' ])
 				second
-		equals: '+15.0%'.
+		equals: '+15%'.
 	core := (CGInventoryItemPresentation on: rows fourth) inspectorSections first
 			third.
 	self
@@ -181,7 +181,7 @@ CGInventoryEncounterTest >> testClassifiedPanelsShareDefinitionsAndPreserveModeA
 				collect: [ :each |
 					{each first.
 						each second} ])
-		equals: #(#('Gadget Efficiency' '+8.0%')).
+		equals: #(#('Gadget Efficiency' '+8%')).
 	self
 		assert: ((CGInventoryItemPresentation on: rows fifth) identityFields
 				at: 'classifiedSetSubstitute')
@@ -191,7 +191,7 @@ CGInventoryEncounterTest >> testClassifiedPanelsShareDefinitionsAndPreserveModeA
 CGInventoryEncounterTest >> testInspectorAttributeValuesUseReadablePrecision [
 	| presentation |
 	presentation := CGInventoryItemPresentation new.
-	#(#(#fraction 0.1236 '12.4%') #(#fraction 0.2 '20.0%') #(#fraction -0.1242 '-12.4%') #(#fraction 0 '0.0%') #(#pointsPerSecond 499.7 '500/s') #(#pointsPerSecond 1525 '1.5k/s') #(#pointsPerSecond 1990 '2.0k/s') #(#pointsPerSecond -4925 '-4.9k/s') #(#seconds 1.74 '1.74 s') #(#points 8700 '8700'))
+	#(#(#fraction 0.1236 '12.4%') #(#fraction 0.2 '20%') #(#fraction 0.05 '5%') #(#fraction 0.1996 '20%') #(#fraction 0.2014 '20.1%') #(#fraction -0.1242 '-12.4%') #(#fraction 0 '0%') #(#pointsPerSecond 499.7 '500/s') #(#pointsPerSecond 1525 '1.5k/s') #(#pointsPerSecond 1990 '2.0k/s') #(#pointsPerSecond -4925 '-4.9k/s') #(#seconds 1.74 '1.74 s') #(#points 8700 '8700'))
 		do: [ :entry |
 			| attribute value |
 			attribute := CGAttribute new
@@ -364,7 +364,7 @@ CGInventoryEncounterTest >> testInspectorSignsAttributeBonusesAndKeepsBaseStatsU
 			{CGTGAttributes new weaponDamageBonus.
 				0.
 				'Weapon Damage'.
-				'0.0%'}}.
+				'0%'}}.
 	assertions
 		do: [ :entry |
 			| value attributeRow |
