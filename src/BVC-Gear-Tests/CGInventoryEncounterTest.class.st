@@ -191,7 +191,7 @@ CGInventoryEncounterTest >> testClassifiedPanelsShareDefinitionsAndPreserveModeA
 CGInventoryEncounterTest >> testInspectorAttributeValuesUseReadablePrecision [
 	| presentation |
 	presentation := CGInventoryItemPresentation new.
-	#(#(#fraction 0.1236 '12.4%') #(#fraction 0.2 '20.0%') #(#fraction -0.1242 '-12.4%') #(#fraction 0 '0.0%') #(#pointsPerSecond 499.7 '500/s') #(#pointsPerSecond 1525 '1.5K/s') #(#pointsPerSecond 1990 '2.0K/s') #(#pointsPerSecond -4925 '-4.9K/s') #(#seconds 1.74 '1.74 s') #(#points 8700 '8700'))
+	#(#(#fraction 0.1236 '12.4%') #(#fraction 0.2 '20.0%') #(#fraction -0.1242 '-12.4%') #(#fraction 0 '0.0%') #(#pointsPerSecond 499.7 '500/s') #(#pointsPerSecond 1525 '1.5k/s') #(#pointsPerSecond 1990 '2.0k/s') #(#pointsPerSecond -4925 '-4.9k/s') #(#seconds 1.74 '1.74 s') #(#points 8700 '8700'))
 		do: [ :entry |
 			| attribute value |
 			attribute := CGAttribute new
@@ -211,10 +211,10 @@ CGInventoryEncounterTest >> testInspectorHealthUsesCompactWholePointsAndPercenta
 			'499'}.
 		{CGTGAttributes new health.
 			18935.
-			'18.9K'}.
+			'18.9k'}.
 		{CGTGGearStats new gadgetHealth.
 			152500.
-			'152.5K'}.
+			'152.5k'}.
 		{CGTGAttributes new healthDamage.
 			0.1264.
 			'12.6%'}.
@@ -332,6 +332,7 @@ CGInventoryEncounterTest >> testInspectorProjectsFixedUtilityAsACoreAttributeWit
 		assert: ((metadata at: 'metadata:ciAttributeType') at: 'value')
 		equals: 'utility'.
 	self deny: (metadata includesKey: 'metadata:ciMeterMillionths').
+	self assert: (metadata includesKey: 'metadata:ciNumberLabels').
 	utility := catalog named: 'Utility' among: catalog attributes.
 	rolledCore := presentation
 			rollRowFor: (CGAttributeRoll
@@ -351,7 +352,7 @@ CGInventoryEncounterTest >> testInspectorSignsAttributeBonusesAndKeepsBaseStatsU
 	assertions := {{CGTGGearStats new armourRegeneration.
 				1625.
 				'Armour Regeneration'.
-				'+1.6K/s'}.
+				'+1.6k/s'}.
 			{CGTGAttributes new weaponDamageBonus.
 				0.015.
 				'Weapon Damage'.

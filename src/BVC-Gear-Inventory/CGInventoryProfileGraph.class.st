@@ -67,7 +67,7 @@ CGInventoryProfileGraph class >> addInspectorRows: rows in: id kind: kind descri
 	values := Dictionary new.
 	fields := rows
 			withIndexCollect: [ :row :index |
-				| key field metadata descriptor |
+				| key field metadata descriptor labels |
 				key := id , ':' , index asString.
 				descriptor := row second isNumber
 						ifTrue: [ MANumberDescription new ]
@@ -79,6 +79,10 @@ CGInventoryProfileGraph class >> addInspectorRows: rows in: id kind: kind descri
 								priority: index;
 								yourself).
 				metadata := field at: 'properties'.
+				labels := row last isDictionary
+						ifTrue: [ row last at: 'numberLabels' ifAbsent: [ nil ] ].
+				labels
+					ifNotNil: [ metadata at: 'metadata:ciNumberLabels' put: (self atomFor: labels) ].
 				kind = 'classifiedSet'
 					ifTrue: [ metadata at: 'metadata:ciSetRow' put: (self atomFor: row third).
 						metadata at: 'metadata:ciSetPieces' put: (self atomFor: row fourth).
@@ -88,7 +92,7 @@ CGInventoryProfileGraph class >> addInspectorRows: rows in: id kind: kind descri
 					ifTrue: [ metadata at: 'metadata:ciHandlingMaximum' put: (self atomFor: row third) ].
 				kind = 'falloff'
 					ifTrue: [ metadata at: 'metadata:ciDistanceMetres' put: (self atomFor: row third) ].
-				row size = 6
+				row size - (labels ifNil: [ 0 ] ifNotNil: [ 1 ]) = 6
 					ifTrue: [ row fifth
 							ifNotEmpty: [ :category | metadata at: 'metadata:ciAttributeType' put: (self atomFor: category) ].
 						metadata

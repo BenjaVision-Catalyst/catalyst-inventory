@@ -31,39 +31,46 @@ CGInventoryItemPresentation >> appendClassifiedStats: contributions pieces: coun
 				ifAbsentPut: [ OrderedCollection new ]) add: stat ].
 	grouped
 		valuesDo: [ :stats |
-			| first scope title value |
+			| first scope title numbers value |
 			first := stats first.
 			scope := first scope sourceType.
 			title := first attribute label asString.
 			scope ifNotNil: [ title := title , ' (' , scope label asString , ')' ].
-			value := (stats size = 1
+			numbers := (stats size = 1
 					or: [ stats size = 2
 							and: [ stats first magnitude = stats second magnitude
 									and: [ stats first scope combatMode ~= stats second scope combatMode ] ] ])
-					ifTrue: [ self formatClassifiedStat: first withMode: stats size = 1 ]
-					ifFalse: [ String space , '/ '
-							join: (stats collect: [ :stat | self formatClassifiedStat: stat withMode: true ]) ].
+					ifTrue: [ {self classifiedNumberLabelFor: first withMode: stats size = 1} ]
+					ifFalse: [ (stats collect: [ :stat | self classifiedNumberLabelFor: stat withMode: true ])
+							asArray ].
+			value := ' / '
+					join: (numbers collect: [ :number | self formatNumberLabel: number ]).
 			rows
 				add: {title.
 						value.
 						'stat'.
 						count.
-						''} ]
+						''.
+						Dictionary new
+							at: 'numberLabels' put: numbers;
+							yourself} ]
 ]
 
 { #category : 'private' }
 CGInventoryItemPresentation >> attributeRowFor: value maximum: maximum [
-	| label text |
+	| label number |
 	label := value attribute label asString.
 	label = 'Weapon Damage Bonus' ifTrue: [ label := 'Weapon Damage' ].
-	text := self formatValue: value.
-	value magnitude > 0 ifTrue: [ text := '+' , text ].
+	number := self numberLabelFor: value signed: true.
 	^ {label.
-		text.
+		self formatNumberLabel: number.
 		value magnitude.
 		label = 'Utility' ifTrue: [ nil ] ifFalse: [ maximum ].
 		self categoryFor: value attribute.
-		value attribute identifier asString}
+		value attribute identifier asString.
+		Dictionary new
+			at: 'numberLabels' put: {number};
+			yourself}
 ]
 
 { #category : 'private' }
@@ -82,6 +89,24 @@ CGInventoryItemPresentation >> categoryFor: attribute [
 				or: [ #('accuracy' 'stability' 'weapon handling' 'reload speed' 'swap speed' 'magazine size bonus' 'rate of fire bonus' 'optimal range bonus')
 						includes: label ] ]) ifTrue: [ ^ 'offensive' ].
 	^ ''
+]
+
+{ #category : 'formatting' }
+CGInventoryItemPresentation >> classifiedNumberLabelFor: stat withMode: showMode [
+	| descriptor mode |
+	descriptor := stat operation = #groupBonus
+			ifTrue: [ {stat magnitude.
+					'percent'.
+					''.
+					''.
+					true} ]
+			ifFalse: [ self
+					numberLabelFor: (CGAttributeValue attribute: stat attribute magnitude: stat magnitude)
+					signed: true ].
+	mode := stat scope combatMode.
+	(showMode and: [ mode notNil ])
+		ifTrue: [ descriptor at: 4 put: (mode = #pvp ifTrue: [ 'PvP ' ] ifFalse: [ 'PvE ' ]) ].
+	^ descriptor
 ]
 
 { #category : 'private' }
@@ -119,12 +144,15 @@ CGInventoryItemPresentation >> classifiedSectionFor: set [
 				do: [ :bonus |
 					bonus attributes
 						do: [ :value |
+							| attribute |
+							attribute := self attributeRowFor: value maximum: nil.
 							rows
 								add: {value attribute label asString.
-										(self attributeRowFor: value maximum: nil) second.
+										attribute second.
 										'stat'.
 										count.
-										''} ].
+										''.
+										attribute last} ].
 					self
 						appendClassifiedStats: bonus statContributions
 						pieces: count
@@ -215,48 +243,26 @@ CGInventoryItemPresentation >> fixedCoreValues [
 ]
 
 { #category : 'private' }
-CGInventoryItemPresentation >> formatClassifiedStat: stat withMode: showMode [
-	| text mode |
-	text := stat operation = #groupBonus
-			ifTrue: [ (stat magnitude * 100 printShowingDecimalPlaces: 1) , '%' ]
-			ifFalse: [ self
-					formatValue: (CGAttributeValue attribute: stat attribute magnitude: stat magnitude) ].
-	stat magnitude > 0 ifTrue: [ text := '+' , text ].
-	mode := stat scope combatMode.
-	(showMode and: [ mode notNil ])
-		ifTrue: [ text := (mode = #pvp ifTrue: [ 'PvP ' ] ifFalse: [ 'PvE ' ]) , text ].
-	^ text
-]
-
-{ #category : 'private' }
 CGInventoryItemPresentation >> formatCompactPoints: magnitude [
 	^ magnitude abs >= 1000
-		ifTrue: [ (magnitude / 1000 printShowingDecimalPlaces: 1) , 'K' ]
+		ifTrue: [ (magnitude / 1000 printShowingDecimalPlaces: 1) , 'k' ]
 		ifFalse: [ magnitude rounded asString ]
 ]
 
-{ #category : 'private' }
-CGInventoryItemPresentation >> formatValue: value [
-	| magnitude unit suffix text |
-	magnitude := value magnitude.
-	unit := value attribute unit.
-	unit = #fraction
-		ifTrue: [ ^ (magnitude * 100 printShowingDecimalPlaces: 1) , '%' ].
-	unit = #pointsPerSecond
-		ifTrue: [ ^ (self formatCompactPoints: magnitude) , '/s' ].
-	(unit = #points
-		and: [ #('Health' 'Gadget Health') includes: value attribute label ])
-		ifTrue: [ ^ self formatCompactPoints: magnitude ].
-	suffix := (#(#seconds #metres #roundsPerMinute #rounds #metresPerSecond #hitPointsPerSecond #degrees #multiplier)
-			indexOf: unit)
-			in: [ :index |
-				index = 0
-					ifTrue: [ '' ]
-					ifFalse: [ #(' s' ' m' ' RPM' ' rounds' ' m/s' ' HP/s' '°' '×') at: index ] ].
-	text := magnitude = magnitude rounded
-			ifTrue: [ magnitude rounded asString ]
-			ifFalse: [ magnitude printShowingDecimalPlaces: 2 ].
-	^ text , suffix
+{ #category : 'formatting' }
+CGInventoryItemPresentation >> formatNumberLabel: descriptor [
+	| magnitude style text |
+	magnitude := descriptor first.
+	style := descriptor second.
+	text := style = 'percent'
+			ifTrue: [ (magnitude * 100 printShowingDecimalPlaces: 1) , '%' ]
+			ifFalse: [ style = 'compact'
+					ifTrue: [ self formatCompactPoints: magnitude ]
+					ifFalse: [ magnitude = magnitude rounded
+							ifTrue: [ magnitude rounded asString ]
+							ifFalse: [ magnitude printShowingDecimalPlaces: 2 ] ] ].
+	(descriptor fifth and: [ magnitude > 0 ]) ifTrue: [ text := '+' , text ].
+	^ descriptor fourth , text , descriptor third
 ]
 
 { #category : 'projection' }
@@ -389,6 +395,31 @@ CGInventoryItemPresentation >> modSlots [
 				reject: [ :slot | slots anySatisfy: [ :each | each slotIdentifier = slot slotIdentifier ] ])
 ]
 
+{ #category : 'formatting' }
+CGInventoryItemPresentation >> numberLabelFor: value signed: signed [
+	| unit suffix style |
+	unit := value attribute unit.
+	style := 'points'.
+	unit = #fraction ifTrue: [ style := 'percent' ].
+	(unit = #pointsPerSecond
+		or: [ unit = #points
+				and: [ #('Health' 'Gadget Health') includes: value attribute label ] ])
+		ifTrue: [ style := 'compact' ].
+	suffix := unit = #pointsPerSecond
+			ifTrue: [ '/s' ]
+			ifFalse: [ | index |
+				index := #(#seconds #metres #roundsPerMinute #rounds #metresPerSecond #hitPointsPerSecond #degrees #multiplier)
+						indexOf: unit.
+				index = 0
+					ifTrue: [ '' ]
+					ifFalse: [ #(' s' ' m' ' RPM' ' rounds' ' m/s' ' HP/s' '°' '×') at: index ] ].
+	^ {value magnitude.
+		style.
+		suffix.
+		''.
+		signed}
+]
+
 { #category : 'private' }
 CGInventoryItemPresentation >> rollRowFor: roll [
 	^ self attributeRowFor: roll value maximum: roll generationMaximum
@@ -415,14 +446,18 @@ CGInventoryItemPresentation >> socketRows [
 
 { #category : 'private' }
 CGInventoryItemPresentation >> statRowFor: value [
-	| label |
+	| label number |
 	label := value attribute label asString.
 	label = 'Weapon Damage' ifTrue: [ label := 'Damage' ].
 	label = 'Rate of Fire' ifTrue: [ label := 'Fire rate' ].
 	label = 'Magazine Capacity' ifTrue: [ label := 'Magazine' ].
 	label = 'Reload Time' ifTrue: [ label := 'Reload time' ].
+	number := self numberLabelFor: value signed: false.
 	^ {label.
-		self formatValue: value}
+		self formatNumberLabel: number.
+		Dictionary new
+			at: 'numberLabels' put: {number};
+			yourself}
 ]
 
 { #category : 'projection' }
