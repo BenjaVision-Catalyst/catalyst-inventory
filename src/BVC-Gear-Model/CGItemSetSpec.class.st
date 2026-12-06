@@ -110,9 +110,19 @@ CGItemSetSpec >> thresholds [
 
 { #category : 'authoring' }
 CGItemSetSpec >> upgrade: aTalentName forType: aTypeName atPieces: aCount [
+	self
+		upgrade: aTalentName
+		forType: aTypeName
+		atPieces: aCount
+		itemFeature: false
+]
+
+{ #category : 'authoring' }
+CGItemSetSpec >> upgrade: aTalentName forType: aTypeName atPieces: aCount itemFeature: aBoolean [
 	slotUpgrades ifNil: [ slotUpgrades := OrderedCollection new ].
 	slotUpgrades
 		add: {aTypeName.
 				aTalentName.
-				aCount}
+				aCount.
+				aBoolean}
 ]

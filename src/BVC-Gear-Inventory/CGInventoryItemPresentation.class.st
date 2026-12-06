@@ -18,6 +18,50 @@ CGInventoryItemPresentation class >> on: aRow [
 ]
 
 { #category : 'private' }
+CGInventoryItemPresentation >> appendClassifiedStats: contributions pieces: count to: rows [
+	| grouped |
+	grouped := OrderedDictionary new.
+	contributions
+		do: [ :stat |
+			(grouped
+				at: {stat attribute.
+						stat operation.
+						stat group.
+						stat scope sourceType}
+				ifAbsentPut: [ OrderedCollection new ]) add: stat ].
+	grouped
+		valuesDo: [ :stats |
+			| first scope title value |
+			first := stats first.
+			scope := first scope sourceType.
+			title := first attribute label asString.
+			scope ifNotNil: [ title := title , ' (' , scope label asString , ')' ].
+			value := (stats size = 1
+					or: [ stats size = 2
+							and: [ stats first magnitude = stats second magnitude
+									and: [ stats first scope combatMode ~= stats second scope combatMode ] ] ])
+					ifTrue: [ self formatClassifiedStat: first withMode: stats size = 1 ]
+					ifFalse: [ String space , '/ '
+							join: (stats collect: [ :stat | self formatClassifiedStat: stat withMode: true ]) ].
+			rows
+				add: {title.
+						value.
+						'stat'.
+						count.
+						''} ]
+]
+
+{ #category : 'private' }
+CGInventoryItemPresentation >> appendClassifiedTalent: talent kind: kind pieces: count slot: slot to: rows [
+	rows
+		add: {talent label asString.
+				talent comment ifNil: [ '' ] ifNotNil: #asString.
+				kind.
+				count.
+				slot}
+]
+
+{ #category : 'private' }
 CGInventoryItemPresentation >> attributeRowFor: value maximum: maximum [
 	| label text |
 	label := value attribute label asString.
@@ -48,6 +92,91 @@ CGInventoryItemPresentation >> categoryFor: attribute [
 				or: [ #('accuracy' 'stability' 'weapon handling' 'reload speed' 'swap speed' 'magazine size bonus' 'rate of fire bonus' 'optimal range bonus')
 						includes: label ] ]) ifTrue: [ ^ 'offensive' ].
 	^ ''
+]
+
+{ #category : 'inspector' }
+CGInventoryItemPresentation >> classifiedSectionFor: set [
+	| rows slots thresholds |
+	rows := OrderedCollection new.
+	rows
+		add: {'Set'.
+				set label asString.
+				'title'.
+				0.
+				''}.
+	slots := set memberTypes collect: [ :type | self classifiedSlotFor: type ].
+	slots ifEmpty: [ slots := #('Mask' 'Chest' 'Backpack' 'Gloves' 'KneePads') ].
+	slots
+		do: [ :slot |
+			rows
+				add: {slot.
+						slot.
+						'slot'.
+						0.
+						slot} ].
+	(set slotUpgrades select: #isItemFeature)
+		do: [ :upgrade |
+			| slot |
+			slot := self classifiedSlotFor: upgrade itemType.
+			self
+				appendClassifiedTalent: upgrade talent
+				kind: 'feature'
+				pieces: 0
+				slot: slot
+				to: rows ].
+	thresholds := ((set pieceBonuses collect: #requiredPieces)
+			, ((set slotUpgrades reject: #isItemFeature) collect: #requiredPieces)) asSet
+			sorted.
+	thresholds
+		do: [ :count |
+			rows
+				add: {count asString , ' pieces'.
+						''.
+						'threshold'.
+						count.
+						''}.
+			(set pieceBonuses select: [ :bonus | bonus requiredPieces = count ])
+				do: [ :bonus |
+					bonus attributes
+						do: [ :value |
+							rows
+								add: {value attribute label asString.
+										(self attributeRowFor: value maximum: nil) second.
+										'stat'.
+										count.
+										''} ].
+					self
+						appendClassifiedStats: bonus statContributions
+						pieces: count
+						to: rows.
+					bonus talents
+						do: [ :talent |
+							self
+								appendClassifiedTalent: talent
+								kind: 'talent'
+								pieces: count
+								slot: ''
+								to: rows ] ].
+			(set slotUpgrades
+				select: [ :upgrade | upgrade isItemFeature not and: [ upgrade requiredPieces = count ] ])
+				do: [ :upgrade |
+					self
+						appendClassifiedTalent: upgrade talent
+						kind: 'upgrade'
+						pieces: count
+						slot: (self classifiedSlotFor: upgrade itemType)
+						to: rows ] ].
+	^ {'classifiedSet'.
+		'Classified Set'.
+		rows asArray.
+		set identifier asString}
+]
+
+{ #category : 'private' }
+CGInventoryItemPresentation >> classifiedSlotFor: itemType [
+	^ itemType label = 'Kneepads'
+		ifTrue: [ 'KneePads' ]
+		ifFalse: [ itemType label asString ]
 ]
 
 { #category : 'private' }
@@ -90,6 +219,20 @@ CGInventoryItemPresentation >> fixedCoreValues [
 ]
 
 { #category : 'private' }
+CGInventoryItemPresentation >> formatClassifiedStat: stat withMode: showMode [
+	| text mode |
+	text := stat operation = #groupBonus
+			ifTrue: [ (stat magnitude * 100 printShowingDecimalPlaces: 1) , '%' ]
+			ifFalse: [ self
+					formatValue: (CGAttributeValue attribute: stat attribute magnitude: stat magnitude) ].
+	stat magnitude > 0 ifTrue: [ text := '+' , text ].
+	mode := stat scope combatMode.
+	(showMode and: [ mode notNil ])
+		ifTrue: [ text := (mode = #pvp ifTrue: [ 'PvP ' ] ifFalse: [ 'PvE ' ]) , text ].
+	^ text
+]
+
+{ #category : 'private' }
 CGInventoryItemPresentation >> formatCompactPoints: magnitude [
 	^ magnitude abs >= 1000
 		ifTrue: [ (magnitude / 1000 printShowingDecimalPlaces: 1) , 'K' ]
@@ -129,6 +272,10 @@ CGInventoryItemPresentation >> identityFields [
 			yourself.
 	item setMembership
 		ifNotNil: [ :set | result at: 'inspectorManufacturer' put: set label asString ].
+	item classifiedSet
+		ifNotNil: [ :set | result at: 'classifiedSetKey' put: set label asString ].
+	self isClassifiedSubstitute
+		ifTrue: [ result at: 'classifiedSetSubstitute' put: true ].
 	item isGear
 		ifTrue: [ armor := instance armorAtExpertiseLevel: (row expertiseLevel ifNil: [ 0 ]).
 			armor
@@ -154,6 +301,8 @@ CGInventoryItemPresentation >> inspectorSections [
 	| sections definition stats slots fixedCores |
 	sections := OrderedCollection new.
 	definition := instance item.
+	definition classifiedSet
+		ifNotNil: [ :set | sections add: (self classifiedSectionFor: set) ].
 	fixedCores := self fixedCoreValues.
 	stats := instance fixedAttributes
 			reject: [ :value | fixedCores includes: value ].
@@ -187,7 +336,7 @@ CGInventoryItemPresentation >> inspectorSections [
 				add: {'slots'.
 						'Mods'.
 						slots} ].
-	self talentsForDisplay
+	instance talents
 		ifNotEmpty: [ :talents |
 			sections
 				add: {'talent'.
@@ -209,6 +358,15 @@ CGInventoryItemPresentation >> inspectorSections [
 CGInventoryItemPresentation >> isAvailable [
 	^ (instance isKindOf: CGItemInstance)
 		and: [ instance item notNil and: [ instance type notNil ] ]
+]
+
+{ #category : 'private' }
+CGInventoryItemPresentation >> isClassifiedSubstitute [
+	instance item isGear ifFalse: [ ^ false ].
+	CGGearSet new
+		gameplayRulesOf: instance
+		do: [ :rule :origin | rule substitutesForEveryClassifiedSet ifTrue: [ ^ true ] ].
+	^ false
 ]
 
 { #category : 'projection' }

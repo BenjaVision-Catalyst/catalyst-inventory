@@ -166,17 +166,21 @@ CGCatalogBuilder >> buildItemSet: aSpec [
 	set := self
 			define: aSpec setClass
 			from: aSpec
-			configure: [ :definition | 
+			configure: [ :definition |
 				definition
 					pieceBonuses: (aSpec thresholds collect: [ :threshold | self buildSetBonus: threshold ]);
 					slotUpgrades: (aSpec slotUpgrades
-							collect: [ :entry | 
+							collect: [ :entry |
 								CGSetUpgrade
 									type: (self resolve: entry first)
 									talent: (self resolve: entry second)
-									atPieces: entry third ]) ].
+									atPieces: entry third
+									itemFeature: (entry at: 4 ifAbsent: [ false ]) ]).
+				definition isClassifiedSet
+					ifTrue: [ definition
+							memberTypes: (aSpec pieces collect: [ :piece | self resolve: piece type ]) ] ].
 	aSpec pieces
-		do: [ :piece | 
+		do: [ :piece |
 			setPieces
 				add: {piece.
 						set.

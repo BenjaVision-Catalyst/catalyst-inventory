@@ -4,7 +4,8 @@ Class {
 	#instVars : [
 		'itemType',
 		'talent',
-		'requiredPieces'
+		'requiredPieces',
+		'itemFeature'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
@@ -19,6 +20,16 @@ CGSetUpgrade class >> type: aType talent: aTalent atPieces: aCount [
 		initializeType: aType
 		talent: aTalent
 		atPieces: aCount
+]
+
+{ #category : 'instance creation' }
+CGSetUpgrade class >> type: aType talent: aTalent atPieces: aCount itemFeature: aBoolean [
+	^ (self
+		type: aType
+		talent: aTalent
+		atPieces: aCount)
+		itemFeature: aBoolean;
+		yourself
 ]
 
 { #category : 'testing' }
@@ -38,6 +49,16 @@ CGSetUpgrade >> initializeType: aType talent: aTalent atPieces: aCount [
 	itemType := aType.
 	talent := aTalent.
 	requiredPieces := aCount
+]
+
+{ #category : 'testing' }
+CGSetUpgrade >> isItemFeature [
+	^ itemFeature == true
+]
+
+{ #category : 'initialization' }
+CGSetUpgrade >> itemFeature: aBoolean [
+	itemFeature := aBoolean
 ]
 
 { #category : 'accessing' }

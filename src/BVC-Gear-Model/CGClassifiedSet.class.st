@@ -5,7 +5,8 @@ Class {
 	#name : 'CGClassifiedSet',
 	#superclass : 'CGItemSet',
 	#instVars : [
-		'slotUpgrades'
+		'slotUpgrades',
+		'memberTypes'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
@@ -24,6 +25,17 @@ CGClassifiedSet >> isClassifiedSet [
 { #category : 'tiers' }
 CGClassifiedSet >> itemTiers [
 	^ {CGItemTier gearSet}
+]
+
+{ #category : 'accessing' }
+CGClassifiedSet >> memberTypes [
+	^ memberTypes ifNil: [ #() ] ifNotNil: [ memberTypes copy ]
+]
+
+{ #category : 'authoring' }
+CGClassifiedSet >> memberTypes: someTypes [
+	self requireCatalogDraft.
+	memberTypes := someTypes asArray
 ]
 
 { #category : 'accessing' }

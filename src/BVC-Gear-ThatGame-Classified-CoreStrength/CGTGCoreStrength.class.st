@@ -41,7 +41,7 @@ CGTGCoreStrength >> coreStrength [
 	<itemSetDefinition>
 	^ (self
 		classifiedNamed: 'Core Strength'
-		configureCore: [ :piece | 
+		configureCore: [ :piece |
 			piece type == #backpack
 				ifTrue: [ self addAllCoresTo: piece ]
 				ifFalse: [ self addGearCoreChoiceTo: piece ] ])
@@ -61,7 +61,8 @@ CGTGCoreStrength >> coreStrength [
 			atPieces: 4;
 		upgrade: #outerCore
 			forType: #backpack
-			atPieces: 4;
+			atPieces: 4
+			itemFeature: true;
 		lootFrom: #(lootLightZone);
 		yourself
 ]

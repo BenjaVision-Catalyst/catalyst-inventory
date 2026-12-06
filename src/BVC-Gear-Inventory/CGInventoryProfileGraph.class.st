@@ -15,30 +15,34 @@ CGInventoryProfileGraph class >> addInspector: id summary: summary sections: sec
 	children := sections
 			withIndexCollect: [ :section :priority |
 				| sectionId relationId relation fields |
-				sectionId := id , ':' , section first.
-				relationId := sectionId , ':section'.
+				relationId := id , ':' , section first , ':section'.
+				sectionId := section first = 'classifiedSet'
+						ifTrue: [ 'gear:classifiedSet:' , section fourth ]
+						ifFalse: [ id , ':' , section first ].
 				relation := self
 						relation: relationId
 						from: (MAToOneRelationDescription new
 								label: section second;
-								priority: priority * 10;
+								priority: (section first = 'classifiedSet' ifTrue: [ 0 ] ifFalse: [ priority * 10 ]);
 								yourself)
 						to: sectionId.
 				(relation at: 'properties')
 					at: 'metadata:ciCard'
 					put: (self atomFor: section first).
 				descriptions add: relation.
-				fields := self
-						addInspectorRows: section third
-						in: sectionId
-						kind: section first
-						descriptions: descriptions
-						objects: objects.
-				descriptions
-					add: (self
-							container: sectionId
-							children: fields
-							properties: Dictionary new).
+				(section first ~= 'classifiedSet'
+					or: [ objects noneSatisfy: [ :record | (record at: 'id') = sectionId ] ])
+					ifTrue: [ fields := self
+								addInspectorRows: section third
+								in: sectionId
+								kind: section first
+								descriptions: descriptions
+								objects: objects.
+						descriptions
+							add: (self
+									container: sectionId
+									children: fields
+									properties: Dictionary new) ].
 				values at: relationId put: (self atom: 'reference' value: sectionId).
 				relationId ].
 	summary
@@ -75,6 +79,11 @@ CGInventoryProfileGraph class >> addInspectorRows: rows in: id kind: kind descri
 								priority: index;
 								yourself).
 				metadata := field at: 'properties'.
+				kind = 'classifiedSet'
+					ifTrue: [ metadata at: 'metadata:ciSetRow' put: (self atomFor: row third).
+						metadata at: 'metadata:ciSetPieces' put: (self atomFor: row fourth).
+						row fifth
+							ifNotEmpty: [ metadata at: 'metadata:ciSetSlot' put: (self atomFor: row fifth) ] ].
 				kind = 'meters'
 					ifTrue: [ metadata at: 'metadata:ciHandlingMaximum' put: (self atomFor: row third) ].
 				kind = 'falloff'
@@ -134,12 +143,14 @@ CGInventoryProfileGraph class >> addItemPresentationSchemaTo: descriptions [
 	| equipment children |
 	equipment := descriptions detect: [ :node | (node at: 'id') = 'equipmentCard' ].
 	children := equipment at: 'children'.
-	#('inspectorCategory' 'inspectorManufacturer' 'inspectorArmour' 'gearLevel' 'itemArmor' 'inspectorConsumableIcon' 'itemSummary')
+	#('inspectorCategory' 'inspectorManufacturer' 'inspectorArmour' 'gearLevel' 'itemArmor' 'inspectorConsumableIcon' 'classifiedSetKey' 'classifiedSetSubstitute' 'itemSummary')
 		do: [ :id |
 			| entry |
 			entry := (#('inspectorArmour' 'gearLevel' 'itemArmor') includes: id)
 					ifTrue: [ MANumberDescription new ]
-					ifFalse: [ MAStringDescription new ].
+					ifFalse: [ id = 'classifiedSetSubstitute'
+							ifTrue: [ MABooleanDescription new ]
+							ifFalse: [ MAStringDescription new ] ].
 			entry label: id.
 			id = 'itemSummary' ifTrue: [ entry priority: 5 ].
 			descriptions add: (self field: id from: entry) ].
@@ -158,7 +169,7 @@ CGInventoryProfileGraph class >> addItemPresentationSchemaTo: descriptions [
 	equipment
 		at: 'children'
 		put: children
-				, #('inspectorCategory' 'inspectorManufacturer' 'inspectorArmour' 'gearLevel' 'itemArmor' 'inspectorConsumableIcon' 'inspector')
+				, #('inspectorCategory' 'inspectorManufacturer' 'inspectorArmour' 'gearLevel' 'itemArmor' 'inspectorConsumableIcon' 'classifiedSetKey' 'classifiedSetSubstitute' 'inspector')
 ]
 
 { #category : 'projection' }

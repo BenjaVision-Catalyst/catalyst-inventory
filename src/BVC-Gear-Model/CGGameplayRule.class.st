@@ -105,6 +105,11 @@ CGGameplayRule >> statusImmunitiesFor: anActor in: aBuild origin: anOrigin [
 	^ #()
 ]
 
+{ #category : 'testing' }
+CGGameplayRule >> substitutesForEveryClassifiedSet [
+	^ false
+]
+
 { #category : 'gameplay' }
 CGGameplayRule >> substitutesPieceFor: aSet in: aBuild origin: anOrigin [
 	^ false
