@@ -469,7 +469,27 @@ CGInventoryItemPresentation >> tileFields [
 						at: category , 'Attributes'
 						put: (values collect: [ :value | value attribute identifier asString ]) asArray ] ].
 	row isModItem ifTrue: [ result at: 'presentationKind' put: 'mod' ].
+	result addAll: self weaponCardStats.
 	^ result
+]
+
+{ #category : 'projection' }
+CGInventoryItemPresentation >> weaponCardStats [
+	| fields stats damage rate |
+	fields := Dictionary new.
+	instance item isWeapon ifFalse: [ ^ fields ].
+	stats := Dictionary new.
+	instance fixedAttributes
+		do: [ :value | stats at: value attribute label put: value magnitude ].
+	damage := stats at: 'Weapon Damage' ifAbsent: [ nil ].
+	rate := stats at: 'Rate of Fire' ifAbsent: [ nil ].
+	damage ifNotNil: [ fields at: 'damagePerShot' put: damage ].
+	(damage notNil and: [ rate notNil ])
+		ifTrue: [ fields at: 'damagePerSecond' put: damage * rate / 60.0 ].
+	stats
+		at: 'Magazine Capacity'
+		ifPresent: [ :magazine | fields at: 'magazineCapacity' put: magazine ].
+	^ fields
 ]
 
 { #category : 'inspector' }

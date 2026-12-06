@@ -553,6 +553,43 @@ CGInventoryEncounterTest >> testInventorySnapshotKeepsGenericRowsAndStorageAllow
 ]
 
 { #category : 'tests' }
+CGInventoryEncounterTest >> testPagedWeaponCardsIncludeTheThreeCombatStats [
+	| catalog item row graph record values equipment |
+	catalog := ThatGameCatalog buildCatalog.
+	item := (catalog named: 'Tactical .308' among: catalog items) newInstance.
+	row := CIInventoryEquipmentSummary
+			item: 'weapon-card'
+			fromDefinition: (CIInventoryItemDefinition
+					id: 'weapon-card'
+					name: 'Tactical .308'
+					icon: nil)
+			metadata: (Dictionary
+					newFromPairs: #(#presentationKind 'weapon' #inventoryTypeCount 1)).
+	row := row withCarriedObject: item.
+	graph := CGInventoryProfileGraph
+			pageFor: {row}
+			kind: 'equipmentCard'
+			keyedBy: #itemIdentifier
+			details: false
+			next: nil.
+	record := (graph at: 'objects')
+			detect: [ :entry | (entry at: 'description') = 'equipmentCard' ].
+	values := record at: 'values'.
+	equipment := (graph at: 'descriptions')
+			detect: [ :entry | (entry at: 'id') = 'equipmentCard' ].
+	#('damagePerShot' 'damagePerSecond' 'magazineCapacity')
+		do: [ :key | self assert: ((equipment at: 'children') includes: key) ].
+	self
+		assert: ((values at: 'damagePerShot') at: 'value') asNumber
+		equals: 403809.5.
+	self
+		assert: ((values at: 'damagePerSecond') at: 'value') asNumber
+		equals: 605714.25.
+	self assert: ((values at: 'magazineCapacity') at: 'value') asNumber equals: 7.
+	self deny: (values includesKey: 'inspector')
+]
+
+{ #category : 'tests' }
 CGInventoryEncounterTest >> testPartySignatureAmmoPointsGoToTheVerifiedRecipient [
 	| catalog specialization sourceBuild recipientBuild slot signature weapon store source recipient actor defeat award receipt effects |
 	catalog := ThatGameCatalog buildCatalog.
