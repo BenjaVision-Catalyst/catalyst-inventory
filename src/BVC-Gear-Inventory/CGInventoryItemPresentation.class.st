@@ -133,7 +133,9 @@ CGInventoryItemPresentation >> classifiedSectionFor: set [
 						do: [ :talent |
 							rows
 								add: {talent label asString.
-										talent comment ifNil: [ '' ] ifNotNil: #asString.
+										(CGInventoryTalentDescription for: talent)
+											ifNil: [ '' ]
+											ifNotNil: #asString.
 										'talent'.
 										count.
 										''} ] ] ].
@@ -337,7 +339,7 @@ CGInventoryItemPresentation >> inspectorSections [
 						'Talent'.
 						talents
 							flatCollect: [ :talent |
-								talent comment
+								(CGInventoryTalentDescription for: talent)
 									ifNil: [ {{'Name'.
 												talent label asString}} ]
 									ifNotNil: [ :comment |

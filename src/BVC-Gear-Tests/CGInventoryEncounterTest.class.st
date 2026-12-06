@@ -287,7 +287,7 @@ CGInventoryEncounterTest >> testInspectorProjectsClassifiedUpgradesForTheirOwned
 					self assert: ((values at: id , ':1') at: 'value') equals: example third.
 					self
 						assert: ((values at: id , ':2') at: 'value')
-						equals: expected comment asString.
+						equals: (CGInventoryTalentDescription for: expected).
 					panel := (CGInventoryItemPresentation on: row) inspectorSections first
 							third.
 					self deny: (panel anySatisfy: [ :entry | entry first = example third ]) ].
@@ -660,4 +660,33 @@ CGInventoryEncounterTest >> testRemovingAnItemFromInventoryIsAppliedBeforeConfir
 	encounter applyLoadout: assignment confirmedAt: 33.
 	self assert: (encounter equippedItemAt: slot) identicalTo: item.
 	self assert: (encounter gearSet gadgetCooldownRemainingFor: item) equals: 8
+]
+
+{ #category : 'tests' }
+CGInventoryEncounterTest >> testTalentDescriptionsUsePvEValuesAndKeepAuthoredCombatText [
+	| catalog flagged slots |
+	catalog := ThatGameCatalog buildCatalog.
+	flagged := catalog talents
+			select: [ :talent | (talent comment ifNil: [ '' ]) asLowercase includesSubstring: 'pvp' ].
+	slots := (catalog classifiedSets flatCollect: #slotUpgrades) collect: #talent.
+	self assert: flagged notEmpty.
+	flagged
+		do: [ :talent |
+			| description |
+			description := CGInventoryTalentDescription for: talent.
+			self assert: description notNil.
+			self deny: description isEmpty.
+			self
+				deny: ((description asLowercase includesSubstring: 'pvp')
+						or: [ description asLowercase includesSubstring: 'pve' ]).
+			self
+				assert: (talent gameplayRules notEmpty or: [ slots identityIncludes: talent ]) ].
+	#(#('Glass Cannon' 'All damage you deal is amplified by 25%. All damage you take is amplified by 50%.' '20% in PvP') #('Process Refinery' 'With four Foundry Bulwark pieces and the set''s chest equipped, Makeshift Repairs completes in five seconds.' 'eight seconds in PvP') #('Perfect Brazen' 'Hit one enemy with at least 4 pellets to amplify the next shot by 1% per pellet, counting up to 8 pellets.' '3% per pellet in PvP'))
+		do: [ :example |
+			| talent |
+			talent := catalog named: example first among: catalog talents.
+			self assert: (talent comment asString includesSubstring: example third).
+			self
+				assert: (CGInventoryTalentDescription for: talent)
+				equals: example second ]
 ]
