@@ -143,10 +143,10 @@ CGInventoryProfileGraph class >> addItemPresentationSchemaTo: descriptions [
 	| equipment children |
 	equipment := descriptions detect: [ :node | (node at: 'id') = 'equipmentCard' ].
 	children := equipment at: 'children'.
-	#('inspectorCategory' 'inspectorManufacturer' 'inspectorArmour' 'gearLevel' 'itemArmor' 'inspectorConsumableIcon' 'classifiedSetKey' 'classifiedSetSubstitute' 'damagePerShot' 'damagePerSecond' 'magazineCapacity' 'itemSummary')
+	#('inspectorCategory' 'inspectorManufacturer' 'inspectorArmour' 'gearLevel' 'itemArmor' 'inspectorConsumableIcon' 'classifiedSetKey' 'classifiedSetSubstitute' 'damagePerShot' 'roundsPerMinute' 'magazineCapacity' 'itemSummary')
 		do: [ :id |
 			| entry |
-			entry := (#('inspectorArmour' 'gearLevel' 'itemArmor' 'damagePerShot' 'damagePerSecond' 'magazineCapacity')
+			entry := (#('inspectorArmour' 'gearLevel' 'itemArmor' 'damagePerShot' 'roundsPerMinute' 'magazineCapacity')
 					includes: id)
 					ifTrue: [ MANumberDescription new ]
 					ifFalse: [ id = 'classifiedSetSubstitute'
@@ -170,7 +170,7 @@ CGInventoryProfileGraph class >> addItemPresentationSchemaTo: descriptions [
 	equipment
 		at: 'children'
 		put: children
-				, #('inspectorCategory' 'inspectorManufacturer' 'inspectorArmour' 'gearLevel' 'itemArmor' 'inspectorConsumableIcon' 'classifiedSetKey' 'classifiedSetSubstitute' 'damagePerShot' 'damagePerSecond' 'magazineCapacity' 'inspector')
+				, #('inspectorCategory' 'inspectorManufacturer' 'inspectorArmour' 'gearLevel' 'itemArmor' 'inspectorConsumableIcon' 'classifiedSetKey' 'classifiedSetSubstitute' 'damagePerShot' 'roundsPerMinute' 'magazineCapacity' 'inspector')
 ]
 
 { #category : 'projection' }

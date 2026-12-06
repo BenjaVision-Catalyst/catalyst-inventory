@@ -484,8 +484,7 @@ CGInventoryItemPresentation >> weaponCardStats [
 	damage := stats at: 'Weapon Damage' ifAbsent: [ nil ].
 	rate := stats at: 'Rate of Fire' ifAbsent: [ nil ].
 	damage ifNotNil: [ fields at: 'damagePerShot' put: damage ].
-	(damage notNil and: [ rate notNil ])
-		ifTrue: [ fields at: 'damagePerSecond' put: damage * rate / 60.0 ].
+	rate ifNotNil: [ fields at: 'roundsPerMinute' put: rate ].
 	stats
 		at: 'Magazine Capacity'
 		ifPresent: [ :magazine | fields at: 'magazineCapacity' put: magazine ].
