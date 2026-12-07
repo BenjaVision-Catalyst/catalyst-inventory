@@ -480,10 +480,14 @@ CGCatalogBuilder >> read: aPragma buildWith: aBlock [
 			((Pragma allNamed: aPragma in: source class) collect: #methodSelector)
 				asSortedCollection
 				do: [ :selector | 
+					| definition |
 					sourceMethod := source class name asString , '>>' , selector asString.
 					[ (bindings includesKey: selector)
 						ifTrue: [ self error: 'Duplicate definition name #' , selector asString ].
-					bindings at: selector put: (aBlock value: (source perform: selector)) ]
+					definition := source perform: selector.
+					(#(attributeDefinition calculationGroupDefinition) includes: aPragma)
+						ifTrue: [ definition catalogKey ifNil: [ definition catalogKey: selector ] ].
+					bindings at: selector put: (aBlock value: definition) ]
 						on: Error
 						do: [ :error | 
 							self

@@ -138,6 +138,42 @@ CGTGDamageFalloffTest >> testRangeModifiersMoveTheWholeCurve [
 ]
 
 { #category : 'tests' }
+CGTGDamageFalloffTest >> testRenamedFalloffStatAndGroupPreserveLegacyRangeAfterReload [
+	| current legacy definition canonical item originalRule currentRule group context before copy after |
+	current := self catalog.
+	legacy := self catalog.
+	definition := (legacy named: 'Lullaby' among: legacy items) copy.
+	canonical := current named: 'Lullaby' among: current items.
+	originalRule := definition type falloffRangeRule.
+	currentRule := canonical type falloffRangeRule.
+	group := originalRule groups first.
+	definition
+		gameplayRules: definition gameplayRules
+				, {CGStatModifierRule
+							contributions: {CGStatContribution
+										groupBonus: 0.2
+										to: originalRule attribute
+										group: group
+										scope: CGStatScope unrestricted}}.
+	item := definition newInstance.
+	context := CGWeaponStatContext sourceItem: item recipient: #wearer.
+	before := (CGGearSet equippedItems: {item})
+			resolvedDamageFalloffIn: context
+			ammunitionProfile: nil.
+	originalRule attribute instVarNamed: 'catalogKey' put: nil.
+	group instVarNamed: 'catalogKey' put: nil.
+	currentRule attribute label: 'Renamed optimal range'.
+	currentRule groups first label: 'Renamed range group'.
+	item adoptDamageFalloffFrom: canonical.
+	copy := STON fromString: (STON toString: item).
+	context := CGWeaponStatContext sourceItem: copy recipient: #wearer.
+	after := (CGGearSet equippedItems: {copy})
+			resolvedDamageFalloffIn: context
+			ammunitionProfile: nil.
+	self assert: after points equals: before points
+]
+
+{ #category : 'tests' }
 CGTGDamageFalloffTest >> testWeaponTypeAndAmmoDefaultsAllowAnItemOverride [
 	| catalog ordinary context build pellets slugs unknown override tool custom sheriff |
 	catalog := self catalog.

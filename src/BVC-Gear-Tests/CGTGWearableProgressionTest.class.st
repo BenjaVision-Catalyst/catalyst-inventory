@@ -266,6 +266,35 @@ CGTGWearableProgressionTest >> testProgressionLootCanRollEveryTierAndAnExactMaxi
 ]
 
 { #category : 'tests' }
+CGTGWearableProgressionTest >> testRenamedArmorStatPreservesLegacyCoreExactlyOnce [
+	| previous current oldDefinition newDefinition oldArmor newArmor item build context original renamed |
+	previous := ThatGameCatalog buildCatalog.
+	current := ThatGameCatalog buildCatalog.
+	oldDefinition := (previous named: 'Pointman' among: previous items) copy.
+	oldDefinition allowedTiers: {CGItemTier highEnd}.
+	newDefinition := current named: 'Pointman' among: current items.
+	oldArmor := oldDefinition type wearableProgression armorAttribute.
+	newArmor := newDefinition type wearableProgression armorAttribute.
+	oldArmor instVarNamed: 'catalogKey' put: nil.
+	newArmor label: 'Renamed armour'.
+	item := oldDefinition newInstance.
+	item adoptWearableLevel: 0.7 usingDefinition: newDefinition.
+	item := STON fromString: (STON toString: item).
+	build := CGGearSet equippedItems: {item}.
+	context := CGStatContext sourceItem: item recipient: nil.
+	original := build
+			calculateStat: (previous statRuleFor: oldArmor)
+			base: 0
+			context: context.
+	renamed := build
+			calculateStat: (current statRuleFor: newArmor)
+			base: 0
+			context: context.
+	self assert: (item armorAtExpertiseLevel: 0) coreArmor > 0.
+	self assert: renamed value closeTo: original value
+]
+
+{ #category : 'tests' }
 CGTGWearableProgressionTest >> testTierAndArmorTravelInBothInventoryProjections [
 	| release definition instance row item summary detail |
 	release := self catalogAndRelease.

@@ -41,9 +41,10 @@ CGStatRule >> acceptsCap: aCap [
 { #category : 'validation' }
 CGStatRule >> acceptsContribution: aContribution [
 	^ (aContribution isKindOf: CGStatContribution)
-		and: [ aContribution attribute == attribute
+		and: [ (attribute hasSameStatIdentityAs: aContribution attribute)
 				and: [ aContribution group isNil
-						or: [ groups anySatisfy: [ :group | group == aContribution group ] ] ] ]
+						or: [ groups
+								anySatisfy: [ :group | group hasSameStatIdentityAs: aContribution group ] ] ] ]
 ]
 
 { #category : 'evaluation' }
@@ -67,7 +68,7 @@ CGStatRule >> applyCapAt: aStage to: aValue [
 CGStatRule >> applyGroup: aGroup to: aValue contributions: someContributions [
 	| groupContributions factor |
 	groupContributions := someContributions
-			select: [ :contribution | contribution group == aGroup ].
+			select: [ :contribution | aGroup hasSameStatIdentityAs: contribution group ].
 	factor := 1
 			+ (groupContributions inject: 0 into: [ :total :bonus | total + bonus magnitude ]).
 	^ self applyCapAt: aGroup to: aValue * factor

@@ -6,7 +6,8 @@ Class {
 	#superclass : 'CFLabelledObject',
 	#instVars : [
 		'catalogSealed',
-		'comment'
+		'comment',
+		'catalogKey'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
@@ -15,6 +16,18 @@ Class {
 { #category : 'publishing' }
 CGLabelledCatalogDefinition >> catalogDependencies [
 	^ #()
+]
+
+{ #category : 'accessing' }
+CGLabelledCatalogDefinition >> catalogKey [
+	^ catalogKey
+]
+
+{ #category : 'accessing' }
+CGLabelledCatalogDefinition >> catalogKey: aSymbol [
+	self requireCatalogDraft.
+	aSymbol isSymbol ifFalse: [ self error: 'A catalog key must be a symbol' ].
+	catalogKey := aSymbol
 ]
 
 { #category : 'catalog validation' }
@@ -44,6 +57,15 @@ CGLabelledCatalogDefinition >> commentDescription [
 		yourself
 ]
 
+{ #category : 'testing' }
+CGLabelledCatalogDefinition >> hasSameStatIdentityAs: aDefinition [
+	| key |
+	self == aDefinition ifTrue: [ ^ true ].
+	self class == aDefinition class ifFalse: [ ^ false ].
+	key := self statIdentityKey.
+	^ key notNil and: [ key = aDefinition statIdentityKey ]
+]
+
 { #category : 'accessing' }
 CGLabelledCatalogDefinition >> icon: anIcon [
 	self requireCatalogDraft.
@@ -59,6 +81,11 @@ CGLabelledCatalogDefinition >> isCatalogSealed [
 CGLabelledCatalogDefinition >> label: aLabel [
 	self requireCatalogDraft.
 	super label: aLabel
+]
+
+{ #category : 'private' }
+CGLabelledCatalogDefinition >> legacyStatIdentityKey [
+	^ nil
 ]
 
 { #category : 'copying' }
@@ -87,4 +114,9 @@ CGLabelledCatalogDefinition >> requiresCatalogRegistration [
 { #category : 'publishing' }
 CGLabelledCatalogDefinition >> sealCatalogDefinition [
 	catalogSealed := true
+]
+
+{ #category : 'accessing' }
+CGLabelledCatalogDefinition >> statIdentityKey [
+	^ catalogKey ifNil: [ self legacyStatIdentityKey ]
 ]

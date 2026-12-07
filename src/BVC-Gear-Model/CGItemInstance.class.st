@@ -145,8 +145,8 @@ CGItemInstance >> armorAtExpertiseLevel: aGrade [
 	attribute := self wearableProgression armorAttribute.
 	core := self majorAttributeRolls
 			inject: 0
-			into: [ :sum :roll |
-				roll value attribute == attribute
+			into: [ :sum :roll | 
+				(attribute hasSameStatIdentityAs: roll value attribute)
 					ifTrue: [ sum + roll value magnitude ]
 					ifFalse: [ sum ] ].
 	bonus := (item expertiseArmorBonusAtLevel: aGrade base: base) rounded.

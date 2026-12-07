@@ -65,7 +65,9 @@ CGInventoryItemPresentation >> attributeRowFor: value maximum: maximum [
 	^ {label.
 		self formatNumberLabel: number.
 		value magnitude.
-		label = 'Utility' ifTrue: [ nil ] ifFalse: [ maximum ].
+		value attribute statIdentityKey = #utility
+			ifTrue: [ nil ]
+			ifFalse: [ maximum ].
 		self categoryFor: value attribute.
 		value attribute identifier asString.
 		Dictionary new
@@ -75,19 +77,14 @@ CGInventoryItemPresentation >> attributeRowFor: value maximum: maximum [
 
 { #category : 'private' }
 CGInventoryItemPresentation >> categoryFor: attribute [
-	| label |
-	label := attribute label asString asLowercase.
-	((label beginsWith: 'armour')
-		or: [ (label endsWith: 'resistance')
-				or: [ #('health' 'hazard protection' 'protection from elites') includes: label ] ])
-		ifTrue: [ ^ 'defensive' ].
-	((label beginsWith: 'gadget')
-		or: [ #('utility' 'status effects' 'repair skills') includes: label ])
-		ifTrue: [ ^ 'utility' ].
-	((label includesSubstring: 'damage')
-		or: [ (label beginsWith: 'critical hit')
-				or: [ #('accuracy' 'stability' 'weapon handling' 'reload speed' 'swap speed' 'magazine size bonus' 'rate of fire bonus' 'optimal range bonus')
-						includes: label ] ]) ifTrue: [ ^ 'offensive' ].
+	| key |
+	key := attribute statIdentityKey.
+	(#(armour armourKitCapacity armourOnKill armourOnKillAmount armourRegeneration armourRegenerationRate bleedResistance blindResistance burnResistance deafResistance disorientResistance disruptResistance ensnareResistance explosiveResistance explosiveStaggerResistance hazardProtection health protectionFromElites pulseResistance shockResistance)
+		includes: key) ifTrue: [ ^ 'defensive' ].
+	(#(gadgetActiveRegenerationBonus gadgetAmmoBonus gadgetDamage gadgetDamageBonus gadgetDuration gadgetDurationBonus gadgetEfficiency gadgetHaste gadgetHealth gadgetHealthBonus gadgetRange gadgetRangeBonus gadgetRepair gadgetRepairBonus gadgetTier statusEffects utility)
+		includes: key) ifTrue: [ ^ 'utility' ].
+	(#(accuracy bleedDamage burnDamage criticalHitChance criticalHitDamage damageDealt damageTaken damageToArmour damageToTargetsOutOfCover explosiveDamage grenadeDamage headshotDamage healthDamage intrinsicWeaponDamageBonus magazineSizeBonus meleeDamage meleeDamageBonus optimalRangeBonus rateOfFireBonus reloadSpeed stability swapSpeed weaponDamage weaponDamageBonus weaponHandling)
+		includes: key) ifTrue: [ ^ 'offensive' ].
 	^ ''
 ]
 
@@ -185,17 +182,19 @@ CGInventoryItemPresentation >> classifiedStatsForDisplay: contributions [
 	| visible bundles |
 	visible := OrderedCollection newFrom: contributions.
 	bundles := contributions
-			select: [ :stat | stat attribute label = 'Gadget Efficiency' and: [ stat operation = #flat ] ].
+			select: [ :stat | 
+				stat attribute statIdentityKey = #gadgetEfficiency
+					and: [ stat operation = #flat ] ].
 	bundles
-		do: [ :efficiency |
+		do: [ :efficiency | 
 			| components |
-			components := #(#('Gadget Damage' #groupBonus 'Gadget Bonus') #('Gadget Repair' #groupBonus 'Gadget Bonus') #('Gadget Duration' #groupBonus 'Gadget Duration and Health Bonuses') #('Gadget Health' #groupBonus 'Gadget Duration and Health Bonuses') #('Gadget Haste' #flat nil) #('Status Effects' #flat nil))
-					collect: [ :spec |
+			components := #(#(#gadgetDamage #groupBonus #gadgetBonusGroup) #(#gadgetRepair #groupBonus #gadgetBonusGroup) #(#gadgetDuration #groupBonus #gadgetDurabilityGroup) #(#gadgetHealth #groupBonus #gadgetDurabilityGroup) #(#gadgetHaste #flat nil) #(#statusEffects #flat nil))
+					collect: [ :spec | 
 						visible
-							detect: [ :stat |
-								stat attribute label = spec first
+							detect: [ :stat | 
+								stat attribute statIdentityKey = spec first
 									and: [ stat operation = spec second
-											and: [ (stat group ifNotNil: #label) = spec third
+											and: [ (stat group ifNotNil: #statIdentityKey) = spec third
 													and: [ stat magnitude = efficiency magnitude
 															and: [ self classifiedScope: stat scope matches: efficiency scope ] ] ] ] ]
 							ifNone: [ nil ] ].
@@ -239,7 +238,7 @@ CGInventoryItemPresentation >> damageFalloffSection [
 CGInventoryItemPresentation >> fixedCoreValues [
 	instance item isGear ifFalse: [ ^ #() ].
 	^ instance fixedAttributes
-		select: [ :value | value attribute unit = #count and: [ value attribute label = 'Utility' ] ]
+		select: [ :value | value attribute statIdentityKey = #utility ]
 ]
 
 { #category : 'private' }
@@ -513,19 +512,14 @@ CGInventoryItemPresentation >> tileFields [
 
 { #category : 'projection' }
 CGInventoryItemPresentation >> weaponCardStats [
-	| fields stats damage rate |
+	| fields |
 	fields := Dictionary new.
 	instance item isWeapon ifFalse: [ ^ fields ].
-	stats := Dictionary new.
-	instance fixedAttributes
-		do: [ :value | stats at: value attribute label put: value magnitude ].
-	damage := stats at: 'Weapon Damage' ifAbsent: [ nil ].
-	rate := stats at: 'Rate of Fire' ifAbsent: [ nil ].
-	damage ifNotNil: [ fields at: 'damagePerShot' put: damage ].
-	rate ifNotNil: [ fields at: 'roundsPerMinute' put: rate ].
-	stats
-		at: 'Magazine Capacity'
-		ifPresent: [ :magazine | fields at: 'magazineCapacity' put: magazine ].
+	#(#(#weaponDamage 'damagePerShot') #(#rateOfFire 'roundsPerMinute') #(#magazineCapacity 'magazineCapacity'))
+		do: [ :spec | 
+			instance fixedAttributes
+				detect: [ :value | value attribute statIdentityKey = spec first ]
+				ifFound: [ :value | fields at: spec second put: value magnitude ] ].
 	^ fields
 ]
 
@@ -549,15 +543,17 @@ CGInventoryItemPresentation >> weaponHandlingSection [
 
 { #category : 'private' }
 CGInventoryItemPresentation >> weaponStatRowsFor: values [
-	| rows byLabel ordered |
-	rows := values collect: [ :value | self statRowFor: value ].
-	byLabel := Dictionary new.
-	rows do: [ :entry | byLabel at: entry first put: entry ].
+	| preferred ordered |
+	preferred := #(weaponDamage rateOfFire magazineCapacity optimalRange reloadTime).
 	ordered := OrderedCollection new.
-	#('Damage' 'Fire rate' 'Magazine' 'Optimal Range' 'Reload time')
-		do: [ :label |
-			(byLabel removeKey: label ifAbsent: [ nil ])
-				ifNotNil: [ :entry | ordered add: entry ] ].
-	ordered addAll: (rows select: [ :entry | byLabel includesKey: entry first ]).
+	preferred
+		do: [ :key | 
+			values
+				do: [ :value | 
+					value attribute statIdentityKey = key
+						ifTrue: [ ordered add: (self statRowFor: value) ] ] ].
+	(values
+		reject: [ :value | preferred includes: value attribute statIdentityKey ])
+		do: [ :value | ordered add: (self statRowFor: value) ].
 	^ ordered
 ]

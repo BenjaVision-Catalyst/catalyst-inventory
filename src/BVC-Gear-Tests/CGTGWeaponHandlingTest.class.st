@@ -171,6 +171,57 @@ CGTGWeaponHandlingTest >> testPersistedWeaponKeepsItsDefinitionAndFittingBonusIn
 ]
 
 { #category : 'tests' }
+CGTGWeaponHandlingTest >> testRenamedHandlingStatsPreserveLegacyFittingAfterReload [
+	| current legacy item grip socket before after copy |
+	current := self catalog.
+	legacy := self catalog.
+	item := (legacy named: 'Carbine 7' among: legacy items) newInstance.
+	grip := legacy named: 'Angled Grip' among: legacy modifications.
+	socket := item sockets
+			detect: [ :each | (each acceptsMod: grip) and: [ each isLocked not ] ].
+	item fit: grip in: socket.
+	before := self handlingFor: item in: (CGGearSet equippedItems: {item}).
+	legacy attributes
+		do: [ :attribute | 
+			(#(accuracy stability weaponHandling) includes: attribute catalogKey)
+				ifTrue: [ attribute instVarNamed: 'catalogKey' put: nil ] ].
+	current attributes
+		do: [ :attribute | 
+			(#(accuracy stability weaponHandling) includes: attribute catalogKey)
+				ifTrue: [ attribute label: 'Renamed ' , attribute label ] ].
+	item adoptWeaponHandlingFrom: (current named: 'Carbine 7' among: current items).
+	copy := STON fromString: (STON toString: item).
+	after := self handlingFor: copy in: (CGGearSet equippedItems: {copy}).
+	self assert: after accuracy closeTo: before accuracy.
+	self assert: after stability closeTo: before stability
+]
+
+{ #category : 'tests' }
+CGTGWeaponHandlingTest >> testRenamedStatsKeepNumericWeaponCardValues [
+	| catalog item row readCard baseline |
+	catalog := self catalog.
+	item := (catalog named: 'Carbine 7' among: catalog items) newInstance.
+	row := CIInventoryEquipmentSummary
+			item: 'stat-key-card'
+			fromDefinition: (CIInventoryItemDefinition
+					id: 'stat-key-card'
+					name: 'Stat key card'
+					icon: nil)
+			metadata: (Dictionary
+					newFromPairs: #(#presentationKind 'weapon' #inventoryTypeCount 1)).
+	readCard := [ :carried | 
+		(CGInventoryItemPresentation on: (row withCarriedObject: carried))
+			weaponCardStats ].
+	baseline := readCard value: item.
+	self assert: baseline size equals: 3.
+	item fixedAttributes
+		do: [ :value | value attribute label: 'Renamed ' , value attribute label ].
+	self
+		assert: (readCard value: (STON fromString: (STON toString: item)))
+		equals: baseline
+]
+
+{ #category : 'tests' }
 CGTGWeaponHandlingTest >> testSpreadAndRecoilUseSeparateRatingsAndMatchTheReticle [
 	| catalog carried gear highAccuracy highStability precise steady sampled minimumSpread |
 	catalog := self catalog.

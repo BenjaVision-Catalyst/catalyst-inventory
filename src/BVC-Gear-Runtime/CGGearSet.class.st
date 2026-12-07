@@ -268,7 +268,7 @@ CGGearSet >> addShotStatEffects: someEffects for: anAttribute context: aContext 
 			select: [ :effect | 
 				(#(modifyShotDamage replaceShotStat) includes: effect kind)
 					and: [ effect target == aContext sourceItem
-							and: [ effect value attribute == anAttribute
+							and: [ (anAttribute hasSameStatIdentityAs: effect value attribute)
 									and: [ effect permitsCombatMode: aContext effectiveCombatMode ] ] ] ].
 	headhunter := (candidates select: #isHeadhunterDamage)
 			ifNotEmpty: [ :bonuses | bonuses detectMax: [ :effect | effect value magnitude ] ].
@@ -297,7 +297,7 @@ CGGearSet >> addStatContributions: someContributions for: anAttribute context: a
 		origin: anOrigin
 		source: aSource
 		to: applied
-		matching: [ :attribute | attribute == anAttribute ]
+		matching: [ :attribute | anAttribute hasSameStatIdentityAs: attribute ]
 ]
 
 { #category : 'private - stats' }
@@ -342,19 +342,15 @@ CGGearSet >> addTimedStatEffects: someEffects for: anAttribute context: aContext
 { #category : 'calculating stats' }
 CGGearSet >> addWearableArmorFor: anAttribute to: contributions [
 	self equippedItems
-		do: [ :instance |
-			| progression armor amount |
+		do: [ :instance | 
+			| progression |
 			progression := instance wearableProgression.
 			(progression notNil and: [ progression matchesArmorAttribute: anAttribute ])
-				ifTrue: [ armor := instance armorAtExpertiseLevel: (self expertiseLevelFor: instance).
-					armor
-						ifNotNil: [  "The original major roll enters the regular flat rule when its attribute is from this catalog."amount := progression
-									armorAttribute == anAttribute
-									ifTrue: [ armor identityArmor ]
-									ifFalse: [ armor totalArmor ].
+				ifTrue: [ (instance armorAtExpertiseLevel: (self expertiseLevelFor: instance))
+						ifNotNil: [  "The major roll contributes through its own flat rule.":armor | 
 							contributions
 								add: ((CGStatContribution
-										flat: amount
+										flat: armor identityArmor
 										to: anAttribute
 										scope: CGStatScope unrestricted) issuedFrom: instance by: progression) ] ] ]
 ]
@@ -771,31 +767,23 @@ CGGearSet >> discardInactiveClassifiedRuleStatesAmong: someItems [
 
 { #category : 'calculating damage' }
 CGGearSet >> effectiveFalloffRangeIn: aContext forShot: aShot [
-	| item rule canonicalAttribute base |
+	| item rule base |
 	item := aContext sourceItem.
 	rule := item falloffType falloffRangeRule.
 	rule ifNil: [ ^ nil ].
-	canonicalAttribute := rule attribute.
 	base := item fixedAttributes
-			detect: [ :entry |
-				entry attribute label = canonicalAttribute label
-					and: [ entry attribute unit = canonicalAttribute unit ] ]
+			detect: [ :entry | rule attribute hasSameStatIdentityAs: entry attribute ]
 			ifNone: [ ^ nil ].
-	base attribute == canonicalAttribute
-		ifTrue: [ ^ (aShot
-				ifNil: [ self
-						calculateStat: rule
-						base: base magnitude
-						context: aContext ]
-				ifNotNil: [ self
-						calculateStat: rule
-						base: base magnitude
-						context: aContext
-						forShot: aShot ]) value ].
-	^ self
-		legacyFalloffRangeFrom: base
-		rule: rule
-		context: aContext
+	^ (aShot
+		ifNil: [ self
+				calculateStat: rule
+				base: base magnitude
+				context: aContext ]
+		ifNotNil: [ self
+				calculateStat: rule
+				base: base magnitude
+				context: aContext
+				forShot: aShot ]) value
 ]
 
 { #category : 'weapon handling' }
@@ -1337,29 +1325,6 @@ CGGearSet >> isGadgetReady: anItem [
 	^ remaining notNil and: [ remaining = 0 ]
 ]
 
-{ #category : 'calculating damage' }
-CGGearSet >> legacyFalloffRangeFrom: aBase rule: aRule context: aContext [
-	| mapped |
-	mapped := OrderedCollection new.
-	(self statContributionsFor: aBase attribute context: aContext)
-		do: [ :contribution |
-			| originalGroup group |
-			originalGroup := contribution group.
-			group := originalGroup
-					ifNotNil: [ aRule groups
-							detect: [ :each | each label = originalGroup label ]
-							ifNone: [ nil ] ].
-			(originalGroup isNil or: [ group notNil ])
-				ifTrue: [ mapped
-						add: (CGStatContribution
-								attribute: aRule attribute
-								operation: contribution operation
-								group: group
-								magnitude: contribution magnitude
-								scope: contribution scope) ] ].
-	^ aRule valueFrom: aBase magnitude contributions: mapped
-]
-
 { #category : 'gadget stats' }
 CGGearSet >> markedHitMultiplierFor: anItem hitMarkedZone: aBoolean [
 	(self includesEquippedGadget: anItem) ifFalse: [ ^ 1 ].
@@ -1673,7 +1638,7 @@ CGGearSet >> statContributionsFor: anAttribute context: aContext [
 	^ self
 		statContributionsFor: anAttribute
 		context: aContext
-		matching: [ :attribute | attribute == anAttribute ]
+		matching: [ :attribute | anAttribute hasSameStatIdentityAs: attribute ]
 ]
 
 { #category : 'private - stats' }
@@ -1912,13 +1877,7 @@ CGGearSet >> weaponAimStateFor: anItem [
 
 { #category : 'private - stats' }
 CGGearSet >> weaponHandlingStat: aRule base: aRating context: aContext [
-	| attribute contributions |
-	attribute := aRule attribute.	"Saved weapon definitions and their fittings may refer to different catalog copies."
-	contributions := self
-			statContributionsFor: attribute
-			context: aContext
-			matching: [ :other |
-				other == attribute
-					or: [ other label = attribute label and: [ other unit = attribute unit ] ] ].
-	^ aRule valueFrom: aRating contributions: contributions
+	^ aRule
+		valueFrom: aRating
+		contributions: (self statContributionsFor: aRule attribute context: aContext)
 ]

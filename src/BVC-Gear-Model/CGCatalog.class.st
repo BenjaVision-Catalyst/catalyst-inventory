@@ -459,7 +459,7 @@ CGCatalog >> specializationsDescription [
 { #category : 'catalog access' }
 CGCatalog >> statRuleFor: anAttribute [
 	^ self statRules
-		detect: [ :rule | rule attribute == anAttribute ]
+		detect: [ :rule | anAttribute hasSameStatIdentityAs: rule attribute ]
 		ifNone: [ self error: 'No stat rule for attribute ' , anAttribute label asString ]
 ]
 
@@ -532,6 +532,19 @@ CGCatalog >> validateNamesIn: someDefinitions as: aKind reportingTo: someErrors 
 				reportingTo: someErrors ]
 ]
 
+{ #category : 'private' }
+CGCatalog >> validateStatKeysIn: definitions reportingTo: errors [
+	| seen |
+	seen := Set new.
+	definitions
+		do: [ :definition | 
+			definition catalogKey
+				ifNotNil: [ :key | 
+					(seen includes: key)
+						ifTrue: [ errors add: 'Duplicate stat catalog key ' , key asString ]
+						ifFalse: [ seen add: key ] ] ]
+]
+
 { #category : 'catalog validation' }
 CGCatalog >> validationErrors [
 	| errors registered reachable itemNamesByType ruleAttributes |
@@ -577,6 +590,8 @@ CGCatalog >> validationErrors [
 		validateNamesIn: self calculationGroups
 		as: 'calculation group'
 		reportingTo: errors.
+	self validateStatKeysIn: self attributes reportingTo: errors.
+	self validateStatKeysIn: self calculationGroups reportingTo: errors.
 	self statRules
 		do: [ :rule | 
 			(ruleAttributes includes: rule attribute)

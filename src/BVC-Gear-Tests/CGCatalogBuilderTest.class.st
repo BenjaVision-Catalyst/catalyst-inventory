@@ -129,6 +129,24 @@ CGCatalogBuilderTest >> testResolvesNamesWithinEachBuild [
 ]
 
 { #category : 'tests' }
+CGCatalogBuilderTest >> testStatKeySurvivesRenameAndSerialization [
+	| left right unrelated |
+	left := (CGCatalogBuilder build: CGCatalog from: {self}) attributes first.
+	right := (CGCatalogBuilder build: CGCatalog from: {self}) attributes first.
+	right label: 'Damage to health'.
+	right := STON fromString: (STON toString: right).
+	unrelated := CGAttribute new
+			catalogKey: #anotherStat;
+			label: left label;
+			unit: left unit;
+			yourself.
+	self assert: left catalogKey equals: #healthDamage.
+	self assert: right catalogKey equals: left catalogKey.
+	self assert: (left hasSameStatIdentityAs: right).
+	self deny: (left hasSameStatIdentityAs: unrelated)
+]
+
+{ #category : 'tests' }
 CGCatalogBuilderTest >> testUnknownNameIdentifiesTheSource [
 	attributeName := #missingDamage.
 	self

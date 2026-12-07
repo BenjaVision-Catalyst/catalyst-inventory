@@ -87,9 +87,7 @@ CGWearableProgression >> initializeMaximumArmor: anAmount attribute: anAttribute
 
 { #category : 'testing' }
 CGWearableProgression >> matchesArmorAttribute: anAttribute [
-	^ anAttribute == armorAttribute
-		or: [ anAttribute label = armorAttribute label
-				and: [ anAttribute unit = armorAttribute unit ] ]
+	^ armorAttribute hasSameStatIdentityAs: anAttribute
 ]
 
 { #category : 'evaluating' }

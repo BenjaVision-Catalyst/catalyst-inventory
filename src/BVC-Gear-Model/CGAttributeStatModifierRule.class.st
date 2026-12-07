@@ -72,7 +72,7 @@ CGAttributeStatModifierRule >> statContributionsFor: aContext in: aBuild origin:
 	| values |
 	(anOrigin respondsTo: #attributeValues) ifFalse: [ ^ #() ].
 	values := anOrigin attributeValues
-			select: [ :value | value attribute == sourceAttribute ].
+			select: [ :value | sourceAttribute hasSameStatIdentityAs: value attribute ].
 	^ values
 		collect: [ :value | 
 			CGStatContribution
