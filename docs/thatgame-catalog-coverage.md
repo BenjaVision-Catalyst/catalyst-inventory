@@ -14,7 +14,8 @@ in both checks.
 | Specializations | Six specializations account for all 100 perk rows. There are 42 direct equipment rewards and 58 executable perks. The weapon, gadget and mod rewards, six grenade profiles, and armor kit effects use canonical catalog objects. |
 | Expertise | All 323 weapons, 410 wearables and 43 gadgets have authored Expertise support. A player's earned level applies to carried copies of the same definition. |
 | Loot | 125 sources link 341 distinct definitions through 518 memberships. The catalog retains 5 blueprint-gated memberships and 14 stated drop chances. |
-| Totals | 1,038 item definitions, 58 item types, 88 attributes, 69 stat rules, and 149 pools. The eight item tiers are defined. Tool types are available for authoring when That Game adds tool items. |
+| Handheld tools | The Laser Block Cutter and Loose-Material Collector use the two main handheld positions. Each has one major and one minor roll for equip testing. |
+| Totals | 1,040 item definitions, 60 item types, 89 attributes, 69 stat rules, and 149 pools. The eight item tiers are defined. |
 
 ## ACF weapon models
 

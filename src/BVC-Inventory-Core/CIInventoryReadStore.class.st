@@ -69,7 +69,7 @@ CIInventoryReadStore >> gearSetSlotFor: row [
 	(row isKindOf: CIInventoryEquipmentSummary) ifFalse: [ ^ nil ].
 	slot := row equippedSlotIdentifier.
 	slot ifNil: [ ^ nil ].
-	row presentationKind = 'weapon' ifTrue: [ ^ slot ].
+	(#('tool' 'weapon') includes: row presentationKind) ifTrue: [ ^ slot ].
 	(#('Chest' 'Backpack' 'Gloves' 'KneePads' 'Mask' 'Watch' 'GadgetLeft' 'GadgetRight')
 		includes: slot) ifTrue: [ ^ slot ].
 	^ nil

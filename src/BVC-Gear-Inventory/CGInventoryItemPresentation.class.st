@@ -293,6 +293,9 @@ CGInventoryItemPresentation >> identityFields [
 	item isWeapon
 		ifTrue: [ instance weaponModelAssetPath
 				ifNotNil: [ :path | result at: 'weaponModelAsset' put: path ] ].
+	((item isKindOf: CGTool)
+		and: [ item isWeapon not and: [ item catalogKey notNil ] ])
+		ifTrue: [ result at: 'handheldToolId' put: item catalogKey asString ].
 	^ result
 ]
 

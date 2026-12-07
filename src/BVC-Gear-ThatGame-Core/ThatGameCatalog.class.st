@@ -168,7 +168,8 @@ ThatGameCatalog class >> equipmentSources [
 		CGTGNamedPistols new.
 		CGTGExoticPistols new.
 		CGTGExoticPistolMods new.
-		CGTGExoticPistolTalents new}
+		CGTGExoticPistolTalents new.
+		CGTGMiningTools new}
 ]
 
 { #category : 'loot' }

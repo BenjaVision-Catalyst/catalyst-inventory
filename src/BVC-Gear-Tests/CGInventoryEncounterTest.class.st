@@ -8,6 +8,28 @@ Class {
 	#package : 'BVC-Gear-Tests'
 }
 
+{ #category : 'qualification' }
+CGInventoryEncounterTest class >> miningToolRows [
+	| catalog |
+	catalog := ThatGameCatalog buildCatalog.
+	^ #('tool.mining.laserBlockCutter' 'tool.mining.looseMaterialCollector')
+		collect: [ :key | 
+			| item definition row |
+			item := catalog items detect: [ :each | each catalogKey = key asSymbol ].
+			definition := CIInventoryItemDefinition
+					id: key
+					name: item label
+					icon: nil.
+			row := CIInventoryEquipmentSummary
+					item: key , '.test-owned'
+					fromDefinition: definition
+					metadata: (Dictionary new
+							at: #presentationKind put: 'tool';
+							at: #inventoryTypeCount put: 1;
+							yourself).
+			row withCarriedObject: (item newInstanceAtLevel: 1 tier: CGItemTier standard) ]
+]
+
 { #category : 'helpers' }
 CGInventoryEncounterTest >> assignments: someAssignments [
 	| assignments |
@@ -551,6 +573,56 @@ CGInventoryEncounterTest >> testInventorySnapshotKeepsGenericRowsAndStorageAllow
 	self assert: (restored modStorageAllowanceForOwner: 'alice') equals: 9.
 	self assertEmpty: (restored allRowsForOwner: 'bob') ]
 		ensure: [ file ensureDelete ]
+]
+
+{ #category : 'tests' }
+CGInventoryEncounterTest >> testMiningToolsUseBothMainHandheldSlots [
+	| rows service store owned target |
+	rows := self class miningToolRows.
+	store := CIInventoryReadStore new.
+	service := CGInventoryService new.
+	service instVarNamed: 'readStore' put: store.
+	service instVarNamed: 'savedSetsLock' put: Mutex new.
+	store replaceRows: rows forOwner: 'mining-test'.
+	rows
+		do: [ :row | 
+			| tool presentation |
+			tool := row carriedObject.
+			self assert: (tool item isKindOf: CGTool).
+			self deny: tool item isWeapon.
+			self assert: tool majorAttributeRolls size equals: 1.
+			self assert: tool minorAttributeRolls size equals: 1.
+			self
+				assert: (CGInventoryProfileGraph weaponSlotsFor: row)
+				equals: #('MeleeWeapon' 'LeftHandWeapon').
+			presentation := CGInventoryItemPresentation on: row.
+			self
+				assert: (presentation identityFields at: 'handheldToolId')
+				equals: row definitionIdentifier.
+			self
+				assert: (service
+						equipItem: row itemIdentifier
+						inSlot: 'RangedWeapon'
+						forVerifiedUser: 'mining-test'
+						openingOnly: true) isNil ].
+	target := rows first itemIdentifier.
+	self
+		assert: (service
+				equipItem: target
+				inSlot: 'MeleeWeapon'
+				forVerifiedUser: 'mining-test'
+				openingOnly: true) notNil.
+	self
+		assert: (service
+				equipItem: target
+				inSlot: 'LeftHandWeapon'
+				forVerifiedUser: 'mining-test'
+				openingOnly: true) notNil.
+	owned := store equippedSlotsForOwner: 'mining-test' outfit: false.
+	self
+		assert: owned
+		equals: {{'LeftHandWeapon'.
+					target}}
 ]
 
 { #category : 'tests' }

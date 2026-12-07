@@ -147,7 +147,7 @@ CGInventoryProfileGraph class >> addItemPresentationSchemaTo: descriptions [
 	| equipment children |
 	equipment := descriptions detect: [ :node | (node at: 'id') = 'equipmentCard' ].
 	children := equipment at: 'children'.
-	#('inspectorCategory' 'inspectorManufacturer' 'weaponModelAsset' 'inspectorArmour' 'gearLevel' 'itemArmor' 'inspectorConsumableIcon' 'classifiedSetKey' 'classifiedSetSubstitute' 'damagePerShot' 'roundsPerMinute' 'magazineCapacity' 'itemSummary')
+	#('inspectorCategory' 'inspectorManufacturer' 'weaponModelAsset' 'handheldToolId' 'inspectorArmour' 'gearLevel' 'itemArmor' 'inspectorConsumableIcon' 'classifiedSetKey' 'classifiedSetSubstitute' 'damagePerShot' 'roundsPerMinute' 'magazineCapacity' 'itemSummary')
 		do: [ :id | 
 			| entry |
 			entry := (#('inspectorArmour' 'gearLevel' 'itemArmor' 'damagePerShot' 'roundsPerMinute' 'magazineCapacity')
@@ -174,7 +174,7 @@ CGInventoryProfileGraph class >> addItemPresentationSchemaTo: descriptions [
 	equipment
 		at: 'children'
 		put: children
-				, #('inspectorCategory' 'inspectorManufacturer' 'weaponModelAsset' 'inspectorArmour' 'gearLevel' 'itemArmor' 'inspectorConsumableIcon' 'classifiedSetKey' 'classifiedSetSubstitute' 'damagePerShot' 'roundsPerMinute' 'magazineCapacity' 'inspector')
+				, #('inspectorCategory' 'inspectorManufacturer' 'weaponModelAsset' 'handheldToolId' 'inspectorArmour' 'gearLevel' 'itemArmor' 'inspectorConsumableIcon' 'classifiedSetKey' 'classifiedSetSubstitute' 'damagePerShot' 'roundsPerMinute' 'magazineCapacity' 'inspector')
 ]
 
 { #category : 'projection' }
@@ -445,17 +445,22 @@ CGInventoryProfileGraph class >> summaryValuesFor: row id: itemId objects: objec
 
 { #category : 'projection' }
 CGInventoryProfileGraph class >> weaponSlotsFor: row [
-	| instance weapon slots |
-	((row isKindOf: CIInventoryEquipmentSummary)
-		and: [ row presentationKind = 'weapon' ]) ifFalse: [ ^ #() ].
+	| instance item slots |
+	(row isKindOf: CIInventoryEquipmentSummary) ifFalse: [ ^ #() ].
 	instance := row carriedObject.
 	(instance isKindOf: CGItemInstance) ifFalse: [ ^ #() ].
-	weapon := instance item.
-	(weapon isWeapon and: [ (weapon isKindOf: CGSignatureWeapon) not ])
-		ifFalse: [ ^ #() ].
-	slots := weapon type label = 'Pistol'
-			ifTrue: [ #('RangedWeapon') ]
-			ifFalse: [ #('MeleeWeapon' 'LeftHandWeapon') ].
+	item := instance item.
+	row presentationKind = 'tool'
+		ifTrue: [ ((item isKindOf: CGTool) and: [ item isWeapon not ]) ifFalse: [ ^ #() ].
+			slots := item isAuxiliary
+					ifTrue: [ #('RangedWeapon') ]
+					ifFalse: [ #('MeleeWeapon' 'LeftHandWeapon') ] ]
+		ifFalse: [ (row presentationKind = 'weapon'
+				and: [ item isWeapon and: [ (item isKindOf: CGSignatureWeapon) not ] ])
+				ifFalse: [ ^ #() ].
+			slots := item type label = 'Pistol'
+					ifTrue: [ #('RangedWeapon') ]
+					ifFalse: [ #('MeleeWeapon' 'LeftHandWeapon') ] ].
 	^ slots select: [ :slot | row permitsCapturedEquipmentSlot: slot ]
 ]
 
