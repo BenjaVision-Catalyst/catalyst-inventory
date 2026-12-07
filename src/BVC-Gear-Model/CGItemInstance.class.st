@@ -17,7 +17,8 @@ Class {
 		'importedWearableProgression',
 		'importedBaseArmorMultiplier',
 		'importedFalloffType',
-		'importedHandlingDefinition'
+		'importedHandlingDefinition',
+		'importedWeaponModelAssetPath'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
@@ -103,6 +104,20 @@ CGItemInstance >> adoptWeaponHandlingFrom: aDefinition [
 						and: [ self type label = aDefinition type label ] ] ])
 		ifFalse: [ self error: 'The migration needs the matching weapon definition' ].
 	importedHandlingDefinition := aDefinition.
+	^ self
+]
+
+{ #category : 'migration' }
+CGItemInstance >> adoptWeaponModelFrom: aDefinition [
+	| model |
+	(item isWeapon
+		and: [ aDefinition isWeapon
+				and: [ item label = aDefinition label
+						and: [ self type label = aDefinition type label ] ] ])
+		ifFalse: [ self error: 'The migration needs the matching weapon definition' ].
+	model := aDefinition modelAssetPath.
+	model ifNil: [ self error: 'The matching weapon has no model' ].
+	importedWeaponModelAssetPath := model.
 	^ self
 ]
 
@@ -580,6 +595,12 @@ CGItemInstance >> validateReplaceableFitting: aFitting [
 CGItemInstance >> weaponHandlingDefinition [
 	item isWeapon ifFalse: [ ^ nil ].
 	^ importedHandlingDefinition ifNil: [ item ]
+]
+
+{ #category : 'accessing' }
+CGItemInstance >> weaponModelAssetPath [
+	^ importedWeaponModelAssetPath
+		ifNil: [ item isWeapon ifTrue: [ item modelAssetPath ] ]
 ]
 
 { #category : 'accessing' }

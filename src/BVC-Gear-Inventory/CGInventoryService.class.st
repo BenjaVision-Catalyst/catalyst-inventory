@@ -8,6 +8,38 @@ Class {
 	#package : 'BVC-Gear-Inventory'
 }
 
+{ #category : 'migration' }
+CGInventoryService >> backfillWeaponModelsFor: identity usingCatalog: aCatalog [
+	| definitions |
+	definitions := Dictionary new.
+	(aCatalog items select: #isWeapon)
+		do: [ :weapon | 
+			definitions
+				at: {weapon label.
+						weapon type label}
+				put: weapon ].
+	^ savedSetsLock
+		critical: [ | replacements changed |
+			changed := 0.
+			replacements := (readStore allRowsForOwner: identity)
+					collect: [ :row | 
+						| instance definition |
+						instance := row carriedObject.
+						((instance isKindOf: CGItemInstance)
+							and: [ instance item isWeapon and: [ instance weaponModelAssetPath isNil ] ])
+							ifTrue: [ definition := definitions
+										at: {instance item label.
+												instance type label}
+										ifAbsent: [ self
+												error: 'Unmatched legacy weapon: ' , instance item label ].
+								changed := changed + 1.
+								row withCarriedObject: (instance copy adoptWeaponModelFrom: definition) ]
+							ifFalse: [ row ] ].
+			changed > 0
+				ifTrue: [ readStore replaceRows: replacements forOwner: identity ].
+			changed ]
+]
+
 { #category : 'gear loadout' }
 CGInventoryService >> encodeProfileReply: graph [
 	^ CGInventoryProfileGraph encodeReply: graph

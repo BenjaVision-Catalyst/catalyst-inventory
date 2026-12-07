@@ -30,10 +30,10 @@ resolved Unreal asset path as `weaponModelAsset`.
 | Shotgun | Shotguns, auxiliary shotguns, both signature launchers and the K8 flamethrower |
 | Recurve bow | Crossbow |
 
-FirstPlanet drew stock ACF equipment with all four meshes in Play-in-Editor.
-Gateway-owned weapon models reach the Inventory card data. Applying that data
-to a pawn’s equipped ACF item is a separate integration. Older snapshots with
-embedded weapon definitions need a model backfill to expose the new path.
+FirstPlanet draws Gateway-owned weapons using the matching stock ACF item in
+standalone Play-in-Editor. Inventory applies model references on confirmed
+loadouts. The Gear snapshot backfill assigns missing models to matching legacy
+weapons without regenerating their level, attributes, fittings or talents.
 
 ## Verification
 

@@ -172,6 +172,34 @@ CGTGCatalogTest >> testMissingGadgetCooldownIsDiagnosedBeforePublication [
 ]
 
 { #category : 'tests' }
+CGTGCatalogTest >> testModelBackfillPreservesAnOwnedWeapon [
+	| catalog definition previous owned restored |
+	catalog := ThatGameCatalog buildCatalog.
+	definition := catalog named: 'Tactical .308' among: catalog items.
+	previous := definition copy.
+	previous
+		type: (definition type copy
+				defaultModelAssetPath: nil;
+				yourself).
+	owned := previous newInstance.
+	self assert: owned weaponModelAssetPath isNil.
+	owned adoptWeaponModelFrom: definition.
+	restored := STON fromString: (STON toString: owned).
+	self assert: restored weaponModelAssetPath equals: CGTGWeaponModels rifle.
+	self assert: restored item label equals: owned item label.
+	self assert: restored itemLevel equals: owned itemLevel.
+	self
+		assert: (restored majorAttributeRolls collect: [ :roll | roll value magnitude ])
+		equals: (owned majorAttributeRolls collect: [ :roll | roll value magnitude ]).
+	self
+		assert: (restored minorAttributeRolls collect: [ :roll | roll value magnitude ])
+		equals: (owned minorAttributeRolls collect: [ :roll | roll value magnitude ]).
+	self
+		assert: (restored talents collect: #label)
+		equals: (owned talents collect: #label)
+]
+
+{ #category : 'tests' }
 CGTGCatalogTest >> testRevisionCanKeepItsSealedExpertiseIdentity [
 	| server initial updated original revision type |
 	server := CGCatalogServer new.

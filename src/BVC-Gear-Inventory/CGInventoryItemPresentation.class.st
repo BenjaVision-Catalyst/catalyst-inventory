@@ -291,7 +291,7 @@ CGInventoryItemPresentation >> identityFields [
 				anySatisfy: [ :value | value attribute unit = #rounds ] ])
 		ifTrue: [ result at: 'inspectorConsumableIcon' put: 'cartridge' ].
 	item isWeapon
-		ifTrue: [ item modelAssetPath
+		ifTrue: [ instance weaponModelAssetPath
 				ifNotNil: [ :path | result at: 'weaponModelAsset' put: path ] ].
 	^ result
 ]
