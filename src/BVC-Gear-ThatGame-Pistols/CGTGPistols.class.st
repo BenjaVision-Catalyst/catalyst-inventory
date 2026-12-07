@@ -196,7 +196,10 @@ CGTGPistols >> pistol [
 	^ self baseWeaponType
 		label: 'Pistol';
 		addFixed: #headshotDamage magnitude: 1.0;
-		configure: [ :type | type auxiliary: true ];
+		configure: [ :type | 
+			type
+				auxiliary: true;
+				defaultModelAssetPath: CGTGWeaponModels pistol ];
 		addTalentPool: #pistolTalents;
 		yourself
 ]

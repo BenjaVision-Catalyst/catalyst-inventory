@@ -147,8 +147,8 @@ CGInventoryProfileGraph class >> addItemPresentationSchemaTo: descriptions [
 	| equipment children |
 	equipment := descriptions detect: [ :node | (node at: 'id') = 'equipmentCard' ].
 	children := equipment at: 'children'.
-	#('inspectorCategory' 'inspectorManufacturer' 'inspectorArmour' 'gearLevel' 'itemArmor' 'inspectorConsumableIcon' 'classifiedSetKey' 'classifiedSetSubstitute' 'damagePerShot' 'roundsPerMinute' 'magazineCapacity' 'itemSummary')
-		do: [ :id |
+	#('inspectorCategory' 'inspectorManufacturer' 'weaponModelAsset' 'inspectorArmour' 'gearLevel' 'itemArmor' 'inspectorConsumableIcon' 'classifiedSetKey' 'classifiedSetSubstitute' 'damagePerShot' 'roundsPerMinute' 'magazineCapacity' 'itemSummary')
+		do: [ :id | 
 			| entry |
 			entry := (#('inspectorArmour' 'gearLevel' 'itemArmor' 'damagePerShot' 'roundsPerMinute' 'magazineCapacity')
 					includes: id)
@@ -174,7 +174,7 @@ CGInventoryProfileGraph class >> addItemPresentationSchemaTo: descriptions [
 	equipment
 		at: 'children'
 		put: children
-				, #('inspectorCategory' 'inspectorManufacturer' 'inspectorArmour' 'gearLevel' 'itemArmor' 'inspectorConsumableIcon' 'classifiedSetKey' 'classifiedSetSubstitute' 'damagePerShot' 'roundsPerMinute' 'magazineCapacity' 'inspector')
+				, #('inspectorCategory' 'inspectorManufacturer' 'weaponModelAsset' 'inspectorArmour' 'gearLevel' 'itemArmor' 'inspectorConsumableIcon' 'classifiedSetKey' 'classifiedSetSubstitute' 'damagePerShot' 'roundsPerMinute' 'magazineCapacity' 'inspector')
 ]
 
 { #category : 'projection' }

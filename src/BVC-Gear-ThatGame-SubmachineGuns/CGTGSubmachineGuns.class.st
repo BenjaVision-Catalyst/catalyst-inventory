@@ -339,6 +339,7 @@ CGTGSubmachineGuns >> submachineGun [
 		addFixed: #headshotDamage magnitude: 0.50;
 		addMajor: #criticalHitChance maximum: 0.21;
 		addTalentPool: #submachineGunTalents;
+		configure: [ :type | type defaultModelAssetPath: CGTGWeaponModels rifle ];
 		yourself
 ]
 

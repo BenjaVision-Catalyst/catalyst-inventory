@@ -6,7 +6,8 @@ Class {
 	#superclass : 'CGTool',
 	#instVars : [
 		'accuracyOverride',
-		'stabilityOverride'
+		'stabilityOverride',
+		'modelAssetPathOverride'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
@@ -72,6 +73,27 @@ CGWeapon >> hasDamageFalloff [
 { #category : 'testing' }
 CGWeapon >> isWeapon [
 	^ true
+]
+
+{ #category : 'accessing' }
+CGWeapon >> modelAssetPath [
+	^ modelAssetPathOverride ifNil: [ self type ifNotNil: #defaultModelAssetPath ]
+]
+
+{ #category : 'authoring' }
+CGWeapon >> modelAssetPath: aPath [
+	self requireCatalogDraft.
+	modelAssetPathOverride := aPath
+]
+
+{ #category : 'magritte' }
+CGWeapon >> modelAssetPathDescription [
+	<magritteDescription>
+	^ MAStringDescription new
+		accessor: #modelAssetPath;
+		label: 'Model asset';
+		beReadonly;
+		yourself
 ]
 
 { #category : 'gameplay' }

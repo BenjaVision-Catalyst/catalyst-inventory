@@ -19,7 +19,7 @@ CGTGSignatureWeapons >> signatureWeapon [
 ]
 
 { #category : 'catalog building' }
-CGTGSignatureWeapons >> signatureWeaponNamed: aLabel requires: aName profile: aProfile [
+CGTGSignatureWeapons >> signatureWeaponNamed: aLabel requires: aName profile: aProfile modelAsset: aPath [
 	^ CGItemSpec new
 		itemClass: CGSignatureWeapon;
 		label: aLabel;
@@ -31,6 +31,9 @@ CGTGSignatureWeapons >> signatureWeaponNamed: aLabel requires: aName profile: aP
 		addFixed: #rateOfFire magnitude: aProfile rateOfFire;
 		addFixed: #reloadTime magnitude: aProfile reloadTime;
 		addFixed: #magazineCapacity magnitude: aProfile magazineCapacity;
-		configure: [ :weapon | weapon profile: aProfile ];
+		configure: [ :weapon | 
+			weapon
+				profile: aProfile;
+				modelAssetPath: aPath ];
 		yourself
 ]

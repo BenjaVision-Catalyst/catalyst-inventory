@@ -21,6 +21,7 @@ CGTGSurvivalistEquipment >> crossbow [
 				reserveCapacity: 4;
 				ammoPerGrant: 2;
 				yourself)
+		modelAsset: CGTGWeaponModels recurveBow
 ]
 
 { #category : 'catalog definitions' }

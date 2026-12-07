@@ -238,6 +238,7 @@ CGTGRifles >> rifle [
 		addFixed: #headshotDamage magnitude: 0.80;
 		addMajor: #criticalHitDamage maximum: 0.34;
 		addTalentPool: #rifleTalents;
+		configure: [ :type | type defaultModelAssetPath: CGTGWeaponModels rifle ];
 		yourself
 ]
 

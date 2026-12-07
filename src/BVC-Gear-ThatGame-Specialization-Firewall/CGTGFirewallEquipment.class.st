@@ -62,6 +62,7 @@ CGTGFirewallEquipment >> k8JetStreamFlamethrower [
 				reserveCapacity: 100;
 				ammoPerGrant: 50;
 				yourself)
+		modelAsset: CGTGWeaponModels shotgun
 ]
 
 { #category : 'catalog loot' }

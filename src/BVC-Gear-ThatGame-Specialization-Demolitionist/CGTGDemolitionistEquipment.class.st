@@ -110,6 +110,7 @@ CGTGDemolitionistEquipment >> m32a1GrenadeLauncher [
 				reserveCapacity: 6;
 				ammoPerGrant: 3;
 				yourself)
+		modelAsset: CGTGWeaponModels shotgun
 ]
 
 { #category : 'catalog definitions' }

@@ -578,13 +578,16 @@ CGInventoryEncounterTest >> testPagedWeaponCardsIncludeTheThreeCombatStats [
 	values := record at: 'values'.
 	equipment := (graph at: 'descriptions')
 			detect: [ :entry | (entry at: 'id') = 'equipmentCard' ].
-	#('damagePerShot' 'roundsPerMinute' 'magazineCapacity')
+	#('damagePerShot' 'roundsPerMinute' 'magazineCapacity' 'weaponModelAsset')
 		do: [ :key | self assert: ((equipment at: 'children') includes: key) ].
 	self
 		assert: ((values at: 'damagePerShot') at: 'value') asNumber
 		equals: 403809.5.
 	self assert: ((values at: 'roundsPerMinute') at: 'value') asNumber equals: 90.
 	self assert: ((values at: 'magazineCapacity') at: 'value') asNumber equals: 7.
+	self
+		assert: ((values at: 'weaponModelAsset') at: 'value')
+		equals: CGTGWeaponModels rifle.
 	self deny: (values includesKey: 'damagePerSecond').
 	self deny: (values includesKey: 'inspector')
 ]

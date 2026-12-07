@@ -183,6 +183,7 @@ CGTGTechnicianEquipment >> p017Launcher [
 				ammoPerGrant: 6;
 				unitsPerSalvo: 6;
 				yourself)
+		modelAsset: CGTGWeaponModels shotgun
 ]
 
 { #category : 'specializations' }

@@ -93,6 +93,7 @@ CGTGGunnerEquipment >> minigun [
 				reserveCapacity: 80;
 				ammoPerGrant: 40;
 				yourself)
+		modelAsset: CGTGWeaponModels rifle
 ]
 
 { #category : 'talents' }

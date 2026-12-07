@@ -174,4 +174,5 @@ CGTGSharpshooterEquipment >> tac50Rifle [
 				reserveCapacity: 4;
 				ammoPerGrant: 2;
 				yourself)
+		modelAsset: CGTGWeaponModels rifle
 ]

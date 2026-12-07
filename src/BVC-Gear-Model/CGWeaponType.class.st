@@ -7,7 +7,8 @@ Class {
 	#instVars : [
 		'defaultHandling',
 		'handlingRules',
-		'aimProfile'
+		'aimProfile',
+		'defaultModelAssetPath'
 	],
 	#category : 'BVC-Gear-Model',
 	#package : 'BVC-Gear-Model'
@@ -46,6 +47,27 @@ CGWeaponType >> defaultHandling: aHandling rules: someRules [
 				error: 'Expected default handling and the Accuracy, Stability and Weapon Handling stat rules' ].
 	defaultHandling := aHandling.
 	handlingRules := someRules asArray copy
+]
+
+{ #category : 'accessing' }
+CGWeaponType >> defaultModelAssetPath [
+	^ defaultModelAssetPath
+]
+
+{ #category : 'authoring' }
+CGWeaponType >> defaultModelAssetPath: aPath [
+	self requireCatalogDraft.
+	defaultModelAssetPath := aPath
+]
+
+{ #category : 'magritte' }
+CGWeaponType >> defaultModelAssetPathDescription [
+	<magritteDescription>
+	^ MAStringDescription new
+		accessor: #defaultModelAssetPath;
+		label: 'Default model asset';
+		beReadonly;
+		yourself
 ]
 
 { #category : 'accessing' }

@@ -29,7 +29,10 @@ CGTGShotguns >> auxiliaryShotgun [
 	<itemTypeDefinition>
 	^ self shotgunType
 		label: 'Auxiliary Shotgun';
-		configure: [ :type | type auxiliary: true ];
+		configure: [ :type | 
+			type
+				auxiliary: true;
+				defaultModelAssetPath: CGTGWeaponModels shotgun ];
 		yourself
 ]
 
@@ -239,6 +242,7 @@ CGTGShotguns >> shotgun [
 	<itemTypeDefinition>
 	^ self shotgunType
 		label: 'Shotgun';
+		configure: [ :type | type defaultModelAssetPath: CGTGWeaponModels shotgun ];
 		yourself
 ]
 

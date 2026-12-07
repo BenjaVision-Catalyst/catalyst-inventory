@@ -64,6 +64,7 @@ CGTGAssaultRifles >> assaultRifle [
 		addFixed: #headshotDamage magnitude: 0.55;
 		addMajor: #healthDamage maximum: 0.21;
 		addTalentPool: #assaultRifleTalents;
+		configure: [ :type | type defaultModelAssetPath: CGTGWeaponModels rifle ];
 		yourself
 ]
 

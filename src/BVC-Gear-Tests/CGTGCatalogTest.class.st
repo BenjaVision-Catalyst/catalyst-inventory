@@ -102,6 +102,32 @@ CGTGCatalogTest >> testDeveloperCanAuthorAndGenerateAnItemUsingSharedObjects [
 ]
 
 { #category : 'tests' }
+CGTGCatalogTest >> testEveryWeaponHasAModel [
+	| catalog weapons |
+	catalog := ThatGameCatalog buildCatalog.
+	weapons := catalog items select: #isWeapon.
+	self deny: weapons isEmpty.
+	self
+		assert: (weapons
+				allSatisfy: [ :weapon | weapon modelAssetPath notNil and: [ weapon modelAssetPath notEmpty ] ]).
+	self
+		assert: (catalog named: 'Police M4' among: weapons) modelAssetPath
+		equals: CGTGWeaponModels rifle.
+	self
+		assert: (catalog named: 'The Sheriff' among: weapons) modelAssetPath
+		equals: CGTGWeaponModels shotgun.
+	self
+		assert: (catalog named: 'Crossbow' among: weapons) modelAssetPath
+		equals: CGTGWeaponModels recurveBow.
+	self
+		assert: (catalog named: 'P-017 Launcher' among: weapons) modelAssetPath
+		equals: CGTGWeaponModels shotgun.
+	self
+		assert: (catalog named: 'TAC-50 C Rifle' among: weapons) modelAssetPath
+		equals: CGTGWeaponModels rifle
+]
+
+{ #category : 'tests' }
 CGTGCatalogTest >> testForeignReferencePreventsPublication [
 	| server active catalog foreignTalent pool |
 	server := CGCatalogServer new.

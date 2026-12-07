@@ -281,6 +281,7 @@ CGTGLightMachineGuns >> lightMachineGun [
 		addFixed: #headshotDamage magnitude: 0.65;
 		addMajor: #damageToTargetsOutOfCover maximum: 0.12;
 		addTalentPool: #lightMachineGunTalents;
+		configure: [ :type | type defaultModelAssetPath: CGTGWeaponModels rifle ];
 		yourself
 ]
 

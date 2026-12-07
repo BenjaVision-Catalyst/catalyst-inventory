@@ -16,6 +16,25 @@ in both checks.
 | Loot | 125 sources link 341 distinct definitions through 518 memberships. The catalog retains 5 blueprint-gated memberships and 14 stated drop chances. |
 | Totals | 1,038 item definitions, 58 item types, 88 attributes, 69 stat rules, and 149 pools. The eight item tiers are defined. Tool types are available for authoring when That Game adds tool items. |
 
+## ACF weapon models
+
+All 323 weapon definitions resolve to a FullSample skeletal mesh. Authoring
+sets the default on the weapon type and specifies each signature weapon’s
+model alongside its definition. Gear Inventory weapon cards expose the
+resolved Unreal asset path as `weaponModelAsset`.
+
+| ACF model | Assigned weapons |
+| --- | --- |
+| Pistol | Pistols |
+| Rifle | Assault rifles, rifles, marksman rifles, light machine guns, submachine guns, the Minigun and TAC-50 |
+| Shotgun | Shotguns, auxiliary shotguns, both signature launchers and the K8 flamethrower |
+| Recurve bow | Crossbow |
+
+FirstPlanet drew stock ACF equipment with all four meshes in Play-in-Editor.
+Gateway-owned weapon models reach the Inventory card data. Applying that data
+to a pawn’s equipped ACF item is a separate integration. Older snapshots with
+embedded weapon definitions need a model backfill to expose the new path.
+
 ## Verification
 
 - The complete Gear and Inventory suites passed 576 tests in GT after the portability changes.

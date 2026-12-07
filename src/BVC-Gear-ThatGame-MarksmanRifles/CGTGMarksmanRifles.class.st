@@ -153,6 +153,7 @@ CGTGMarksmanRifles >> marksmanRifle [
 		addFixed: #headshotDamage magnitude: 0;
 		addMajor: #headshotDamage maximum: 1.11;
 		addTalentPool: #marksmanRifleTalents;
+		configure: [ :type | type defaultModelAssetPath: CGTGWeaponModels rifle ];
 		yourself
 ]
 
