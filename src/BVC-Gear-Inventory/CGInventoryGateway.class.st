@@ -18,7 +18,56 @@ CGInventoryGateway class >> on: service [
 
 { #category : 'operations' }
 CGInventoryGateway class >> operations [
-	^ CIInventorySavedSetGateway operations , #(109 110 111 112 113 114 115)
+	^ CIInventorySavedSetGateway operations
+		, #(109 110 111 112 113 114 115 116 117)
+]
+
+{ #category : 'operations' }
+CGInventoryGateway >> buildingReplyTo: operation body: body forVerifiedUser: identity [
+	| fields stack count placement quantity |
+	operation = 116
+		ifTrue: [ body isEmpty
+				ifFalse: [ ^ {#[].
+						400} ].
+			^ {inventory starterBuildingStockForVerifiedUser: identity.
+				0} ].
+	(body size between: 1 and: 512)
+		ifFalse: [ ^ {#[].
+				400} ].
+	fields := [ STONJSON fromString: body utf8Decoded ]
+			on: Error
+			do: [ :error |
+				^ {#[].
+					400} ].
+	(fields isArray and: [ fields size = 3 ])
+		ifFalse: [ ^ {#[].
+				400} ].
+	stack := fields first.
+	count := fields second.
+	placement := fields third.
+	(stack isString and: [ stack size between: 1 and: 128 ])
+		ifFalse: [ ^ {#[].
+				400} ].
+	(count isInteger and: [ count between: 1 and: 1000000000 ])
+		ifFalse: [ ^ {#[].
+				400} ].
+	(placement isString and: [ placement size = 32 ])
+		ifFalse: [ ^ {#[].
+				400} ].
+	(placement
+		allSatisfy: [ :character | '0123456789abcdefABCDEF' includes: character ])
+		ifFalse: [ ^ {#[].
+				400} ].
+	quantity := inventory
+			spendBuildingStack: stack
+			expectedCount: count
+			forPlacement: placement asLowercase
+			forVerifiedUser: identity.
+	^ quantity
+		ifNil: [ {#[].
+				409} ]
+		ifNotNil: [ {(STONJSON toString: {quantity}) utf8Encoded.
+				0} ]
 ]
 
 { #category : 'private' }
@@ -51,6 +100,11 @@ CGInventoryGateway >> initializeOn: service [
 { #category : 'operations' }
 CGInventoryGateway >> replyToOperation: operation body: body forVerifiedUser: identity [
 	| fields item reply |
+	(#(116 117) includes: operation)
+		ifTrue: [ ^ self
+				buildingReplyTo: operation
+				body: body
+				forVerifiedUser: identity ].
 	(#(112 113 114) includes: operation)
 		ifTrue: [ ^ (CIInventoryReadGateway on: inventory)
 				replyToOperation: operation

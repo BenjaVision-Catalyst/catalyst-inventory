@@ -432,7 +432,7 @@ CIInventoryProfileGraph class >> groupsFor: section owned: items [
 						(items
 							select: [ :item |
 								(item isKindOf: CIInventoryResourceStackSummary)
-									and: [ group third includes: item definitionIdentifier ] ])
+									and: [ item count > 0 and: [ group third includes: item definitionIdentifier ] ] ])
 							collect: [ :item | self valuesFor: item fields: (self recordFieldsFor: 'resourceStack') ]} ] ].
 	section = 'gear' ifFalse: [ ^ #() ].
 	gear := items select: [ :item | item isKindOf: CIInventoryEquipmentSummary ].
@@ -599,7 +599,7 @@ CIInventoryProfileGraph class >> resourceGroupFor: row [
 
 { #category : 'projection' }
 CIInventoryProfileGraph class >> resourceGroups [
-	^ #(#('currencies' 'Currencies' #('Credits' 'Tokens' 'Marks')) #('keys' 'Keys' #('DepotKey' 'RelayKey')) #('foodDrink' 'Food / Drink' #('Water' 'Rations' 'Fruit' 'Tea' 'Bread')) #('rock' 'Rock' #('Granite' 'Shale' 'Quartz' 'Flint')) #('wood' 'Wood' #('Oak' 'Birch' 'Pine')) #('garden' 'Garden' #('Seeds' 'Compost' 'Sprouts')) #('building' 'Building' #('Bricks' 'Panels' 'Fasteners' 'Glass')))
+	^ #(#('currencies' 'Currencies' #('Credits' 'Tokens' 'Marks')) #('keys' 'Keys' #('DepotKey' 'RelayKey')) #('foodDrink' 'Food / Drink' #('Water' 'Rations' 'Fruit' 'Tea' 'Bread')) #('rock' 'Rock' #('Granite' 'Shale' 'Quartz' 'Flint')) #('wood' 'Wood' #('Oak' 'Birch' 'Pine')) #('garden' 'Garden' #('Seeds' 'Compost' 'Sprouts')) #('building' 'Building' #('Bricks' 'Panels' 'Fasteners' 'Glass' 'SandstoneBlock' 'GraniteBlock')))
 ]
 
 { #category : 'projection' }

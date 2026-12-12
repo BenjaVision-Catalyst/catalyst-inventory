@@ -711,6 +711,15 @@ rules and supplies Gear rows and inspectors. Equipment tiles display the
 number of compatible owned items for each slot, independently of the pages
 already loaded.
 
+Architect's development playtest uses the same verified subject. Operation
+116 takes an empty body and grants the two starter stacks once, then returns
+their stack IDs, definitions, names and current counts. The positive stacks
+appear under Building in the paged Inventory. Operation 117 takes the stack
+ID, expected count and placement request ID, then returns the remaining count
+after spending one block. Repeating the last successful placement ID returns
+the same count. The depleted stack stays in the snapshot so reopening
+Inventory cannot refill it.
+
 The Gear inspector displays signs on attribute bonuses and penalties and
 uses one decimal place for percentages. Health and Gadget Health use whole
 points below 1,000 and one decimal place in thousands from 1,000 upward.

@@ -102,6 +102,104 @@ CGEditorEquipGatewayFixture class >> starterItem [
 ]
 
 { #category : 'qualification' }
+CGEditorEquipGatewayFixture class >> testArchitectStarterStockAndDebitsSurviveRestart [
+	<gtExample>
+	<return: #Array>
+	| path settings service gateway read spend stock token result |
+	path := FileLocator temp
+			/ ('inventory-architect-' , UUID new asString , '.ston').
+	settings := CIInventoryConfiguration new
+			inventorySnapshotPath: path fullName;
+			yourself.
+	read := [ :owner |
+		| reply |
+		reply := gateway
+				replyToOperation: 116
+				body: #[]
+				forVerifiedUser: owner.
+		self assert: reply second equals: 0.
+		STONJSON fromString: reply first utf8Decoded ].
+	spend := [ :owner :count :request |
+		gateway
+			replyToOperation: 117
+			body: (STONJSON
+					toString: {'architect-starter-sandstone'.
+							count.
+							request}) utf8Encoded
+			forVerifiedUser: owner ].
+	service := CGInventoryService new.
+	[ service applyConfiguration: settings.
+	gateway := CGInventoryGateway on: service.
+	stock := read value: 'editor-ada'.
+	self assert: (stock collect: #last) asArray equals: #(1000 100).
+	self
+		assert: (stock collect: #second) asArray
+		equals: #('SandstoneBlock' 'GraniteBlock').
+	self assert: (read value: 'editor-ada') equals: stock.
+	token := String new: 32 withAll: $a.
+	self
+		assert: (spend
+				value: 'editor-grace'
+				value: 1000
+				value: token) second
+		equals: 409.
+	result := spend
+			value: 'editor-ada'
+			value: 1000
+			value: token.
+	self assert: result second equals: 0.
+	self assert: result first utf8Decoded equals: '[999]'.
+	self
+		assert: (spend
+				value: 'editor-ada'
+				value: 1000
+				value: token) first
+		equals: result first.
+	self
+		assert: (spend
+				value: 'editor-ada'
+				value: 1000
+				value: (String new: 32 withAll: $b)) second
+		equals: 409.
+	self
+		assert: (service
+				pageFor: 'resources'
+				after: ''
+				forVerifiedUser: 'editor-ada') notNil.
+	service
+		replaceReadRows: {CIInventoryBuildingStackSummary
+					stack: 'architect-starter-sandstone'
+					definition: 'SandstoneBlock'
+					name: 'Sandstone Block'
+					count: 1}
+		forOwner: 'editor-ada'.
+	self
+		assert: (spend
+				value: 'editor-ada'
+				value: 1
+				value: token) first utf8Decoded
+		equals: '[0]'.
+	service stop.
+	service := CGInventoryService new.
+	service applyConfiguration: settings.
+	gateway := CGInventoryGateway on: service.
+	stock := read value: 'editor-ada'.
+	self assert: (stock collect: #last) asArray equals: #(0 100).
+	self
+		assert: (spend
+				value: 'editor-ada'
+				value: 1
+				value: token) first utf8Decoded
+		equals: '[0]'.
+	self
+		assert: ((read value: 'editor-grace') collect: #last) asArray
+		equals: #(1000 100).
+	^ stock asArray ]
+		ensure: [ service stop.
+			path ensureDelete ]
+]
+
+{ #category : 'qualification' }
 CGEditorEquipGatewayFixture class >> testEquipOwnedPointman [
 	<gtExample>
 	<return: #CIInventoryGearSummary>

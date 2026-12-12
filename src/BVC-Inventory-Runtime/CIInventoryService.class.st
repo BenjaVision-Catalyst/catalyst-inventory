@@ -183,7 +183,7 @@ CIInventoryService >> pageFor: scope after: cursor forVerifiedUser: identity [
 	scope = 'resources' ifFalse: [ ^ nil ].
 	rows := savedSetsLock
 			critical: [ (readStore allRowsForOwner: identity)
-					select: [ :row | row isKindOf: CIInventoryResourceStackSummary ] ].
+					select: [ :row | (row isKindOf: CIInventoryResourceStackSummary) and: [ row count > 0 ] ] ].
 	order := CIInventoryProfileGraph resourceGroups collect: #first.
 	key := [ :row |
 		| index |
@@ -280,6 +280,22 @@ CIInventoryService >> rowsForVerifiedUser: anIdentifier offset: anOffset limit: 
 				limit: aLimit ]
 ]
 
+{ #category : 'writing' }
+CIInventoryService >> spendBuildingStack: stack expectedCount: expected forPlacement: placement forVerifiedUser: identity [
+	^ savedSetsLock
+		critical: [ | rows item updated |
+			rows := readStore allRowsForOwner: identity.
+			item := rows detect: [ :row | row itemIdentifier = stack ] ifNone: [ ^ nil ].
+			(item isKindOf: CIInventoryBuildingStackSummary) ifFalse: [ ^ nil ].
+			item lastPlacementIdentifier = placement ifTrue: [ ^ item count ].
+			(item count = expected and: [ item count > 0 ]) ifFalse: [ ^ nil ].
+			updated := item spendForPlacement: placement.
+			readStore
+				replaceRows: (rows collect: [ :row | row == item ifTrue: [ updated ] ifFalse: [ row ] ])
+				forOwner: identity.
+			updated count ]
+]
+
 { #category : 'lifecycle' }
 CIInventoryService >> start [
 	| snapshotPath |
@@ -290,6 +306,40 @@ CIInventoryService >> start [
 			ifNotNil: [ CIInventorySnapshotStore at: snapshotPath ].
 	savedSetsLock := Semaphore forMutualExclusion.
 	super start
+]
+
+{ #category : 'private' }
+CIInventoryService >> starterBuildingStacks [
+	^ {CIInventoryBuildingStackSummary
+			stack: 'architect-starter-sandstone'
+			definition: 'SandstoneBlock'
+			name: 'Sandstone Block'
+			count: 1000.
+		CIInventoryBuildingStackSummary
+			stack: 'architect-starter-granite'
+			definition: 'GraniteBlock'
+			name: 'Granite Block'
+			count: 100}
+]
+
+{ #category : 'reading' }
+CIInventoryService >> starterBuildingStockForVerifiedUser: identity [
+	^ savedSetsLock
+		critical: [ | rows starters added |
+			rows := readStore allRowsForOwner: identity.
+			starters := self starterBuildingStacks.
+			added := starters
+					reject: [ :starter | rows anySatisfy: [ :row | row itemIdentifier = starter itemIdentifier ] ].
+			added isEmpty
+				ifFalse: [ rows := rows , added.
+					readStore replaceRows: rows forOwner: identity ].
+			(STONJSON
+				toString: ((rows select: [ :row | row isKindOf: CIInventoryBuildingStackSummary ])
+						collect: [ :row |
+							{row itemIdentifier.
+								row definitionIdentifier.
+								row displayName.
+								row count} ])) utf8Encoded ]
 ]
 
 { #category : 'lifecycle' }
