@@ -249,10 +249,10 @@ CGEditorEquipGatewayFixture class >> testEquipOwnedPointman [
 ]
 
 { #category : 'qualification' }
-CGEditorEquipGatewayFixture class >> testLargeEquippedInventoryFitsGateway [
+CGEditorEquipGatewayFixture class >> testLargeEquippedInventoryPreservesInspectorDetails [
 	<gtExample>
 	<return: #Dictionary>
-	| service gateway weapons chest rows opening reply body json cards page detail |
+	| service gateway weapons chest rows readProfile verifyDetails opening equipped reply |
 	weapons := self weaponRows.
 	chest := self starterItem
 			equippedSlotIdentifier: 'Chest';
@@ -261,49 +261,41 @@ CGEditorEquipGatewayFixture class >> testLargeEquippedInventoryFitsGateway [
 	weapons second equippedSlotIdentifier: 'LeftHandWeapon'.
 	(weapons at: 41) equippedSlotIdentifier: 'RangedWeapon'.
 	rows := {chest} , weapons.
+	equipped := {chest.
+			weapons first.
+			weapons second.
+			weapons at: 41}.
+	readProfile := [ :response | 
+		| bytes |
+		self assert: response second equals: 0.
+		bytes := response first.
+		self assert: (bytes first: 4) utf8Decoded equals: 'ZLIB'.
+		STONJSON
+			fromString: (ZLibReadStream on: (bytes allButFirst: 8) readStream) upToEnd utf8Decoded ].
+	verifyDetails := [ :profile :items | 
+		| objects cards |
+		objects := profile at: 'objects'.
+		cards := objects
+				select: [ :record | (record at: 'description') = 'equipmentCard' ].
+		items
+			do: [ :item | 
+				| fields inspector |
+				fields := (cards
+						detect: [ :card | (((card at: 'values') at: 'itemIdentifier') at: 'value') = item itemIdentifier ])
+						at: 'values'.
+				inspector := (fields at: 'inspector') at: 'value'.
+				self
+					assert: (objects anySatisfy: [ :record | (record at: 'id') = inspector ]) ] ].
 	service := CGInventoryService new.
 	[ service start.
 	service replaceReadRows: rows forOwner: 'large-loadout'.
-	opening := service
-			openingGraphFor: 'large-loadout'
-			rows: rows
-			savedSets: Dictionary new.
-	self assert: (CGInventoryProfileGraph encodeReply: opening) size > 4080.
 	gateway := CGInventoryGateway on: service.
-	reply := gateway
+	opening := readProfile
+			value: (gateway
 			replyToOperation: 112
 			body: #[]
-			forVerifiedUser: 'large-loadout'.
-	self assert: reply second equals: 0.
-	body := reply first.
-	self assert: (body size between: 1 and: 4080).
-	self assert: (body first: 4) utf8Decoded equals: 'ZLIB'.
-	json := STONJSON
-			fromString: (ZLibReadStream on: (body allButFirst: 8) readStream) upToEnd utf8Decoded.
-	cards := (json at: 'objects')
-			select: [ :row | (row at: 'description') = 'equipmentCard' ].
-	self
-		assert: (cards
-				anySatisfy: [ :card |
-					| fields |
-					fields := card at: 'values'.
-					((fields at: 'itemIdentifier') at: 'value') = weapons first itemIdentifier
-						and: [ fields includesKey: 'weaponModelAsset' ] ]).
-	self
-		assert: ((json at: 'objects')
-				anySatisfy: [ :record | (record at: 'id') = 'large-loadout:inventory:resources' ]).
-	page := gateway
-			replyToOperation: 113
-			body: '["MeleeWeapon",""]' utf8Encoded
-			forVerifiedUser: 'large-loadout'.
-	self assert: page second equals: 0.
-	self assert: (page first size between: 1 and: 4080).
-	detail := gateway
-			replyToOperation: 114
-			body: (STONJSON toString: {weapons first itemIdentifier}) utf8Encoded
-			forVerifiedUser: 'large-loadout'.
-	self assert: detail second equals: 0.
-	self assert: (detail first size between: 1 and: 4080).
+					forVerifiedUser: 'large-loadout').
+	verifyDetails value: opening value: equipped.
 	reply := gateway
 			replyToOperation: 115
 			body: (STONJSON
@@ -311,9 +303,13 @@ CGEditorEquipGatewayFixture class >> testLargeEquippedInventoryFitsGateway [
 							'MeleeWeapon'.
 							weapons third itemIdentifier}) utf8Encoded
 			forVerifiedUser: 'large-loadout'.
-	self assert: reply second equals: 0.
-	self assert: (reply first size between: 1 and: 4080).
-	^ json ] ensure: [ service stop ]
+	verifyDetails
+		value: (readProfile value: reply)
+		value: {chest.
+				weapons third.
+				weapons second.
+				weapons at: 41}.
+	^ opening ] ensure: [ service stop ]
 ]
 
 { #category : 'qualification' }

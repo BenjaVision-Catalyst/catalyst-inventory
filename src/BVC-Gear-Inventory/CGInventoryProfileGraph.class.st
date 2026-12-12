@@ -228,23 +228,6 @@ CGInventoryProfileGraph class >> applyEquipmentCountsFrom: rows to: graph for: i
 ]
 
 { #category : 'projection' }
-CGInventoryProfileGraph class >> compactOpeningGraph: graph [
-	| objects fields |
-	"Opening still carries item identity, slot counts and equipped models. Item details are available separately."
-	fields := #('inspector' 'modSlots' 'offensiveAttributes' 'defensiveAttributes' 'utilityAttributes' 'itemSummary').
-	objects := (graph at: 'objects')
-			reject: [ :object | (object at: 'id') beginsWith: 'gear:' ].
-	(objects select: [ :object | (object at: 'description') = 'equipmentCard' ])
-		do: [ :card | fields do: [ :field | (card at: 'values') removeKey: field ifAbsent: [  ] ] ].
-	^ graph
-		at: 'objects' put: objects;
-		at: 'descriptions'
-			put: ((graph at: 'descriptions')
-					reject: [ :description | (description at: 'id') beginsWith: 'gear:' ]);
-		yourself
-]
-
-{ #category : 'projection' }
 CGInventoryProfileGraph class >> descriptionForField: field [
 	(#(isFavorite isJunk isProficient) includes: field)
 		ifTrue: [ ^ MABooleanDescription new
@@ -257,14 +240,6 @@ CGInventoryProfileGraph class >> descriptionForField: field [
 				label: 'Required player level';
 				yourself ].
 	^ super descriptionForField: field
-]
-
-{ #category : 'projection' }
-CGInventoryProfileGraph class >> encodeReply: graph [
-	^ self
-		encodeReply: graph
-		maximumGraphBytes: 2097152
-		maximumReplyBytes: 262144
 ]
 
 { #category : 'projection' }

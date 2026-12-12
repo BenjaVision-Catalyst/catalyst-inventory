@@ -709,10 +709,9 @@ their tile and inspector presentation, and saved sets. The read gateway
 retrieves compact resource rows from Inventory. Gear applies compatibility
 rules and supplies Gear rows and inspectors. Equipment tiles display the
 number of compatible owned items for each slot, independently of the pages
-already loaded. Opening, paging, compact equip and item detail replies respect
-the Gateway's 4,080-byte limit. A large opening view keeps equipped slots,
-item identity, models and saved sets. Detailed inspectors are available from
-the item detail operation. Collection pages reduce their row count as needed.
+already loaded. Opening and equip replies include the complete equipped item
+projection, including inspectors. Collection pages use the requested collection
+and cursor. Connect segments and reassembles the replies.
 
 Architect's development playtest uses the same verified subject. Operation
 116 takes an empty body and grants the two starter stacks once, then returns

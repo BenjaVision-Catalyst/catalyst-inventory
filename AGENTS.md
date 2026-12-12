@@ -8,3 +8,6 @@
   clean clone and verify class/method definitions against the live image before
   testing, committing and pushing. Keep GT open until recovery is verified.
 - After each tested change set, commit with a very concise summary and push.
+- Inventory owns the reply schema and pagination. Connect owns segmentation.
+  Keep every projected field when encoding the reply. Do not set Inventory
+  response limits based on transport segments, frames or buffers.

@@ -349,7 +349,6 @@ CIInventoryGatewayQualificationApplication >> execute: request asVerifiedUser: i
 				put: (rows collect: [ :row | fields collect: [ :field | row perform: field ] ]);
 			yourself.
 	bytes := (STONJSON toString: reply) utf8Encoded.
-	bytes size > 4080 ifTrue: [ ^ self replyWith: #[] status: 422 ].
 	^ self replyWith: bytes status: 0
 ]
 

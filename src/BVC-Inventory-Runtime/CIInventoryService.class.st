@@ -59,11 +59,6 @@ CIInventoryService >> deleteSavedSet: setIdentifier forVerifiedUser: identity [
 				forOwner: identity ]
 ]
 
-{ #category : 'projection' }
-CIInventoryService >> encodeOpeningProfileReply: graph [
-	^ self encodeProfileReply: graph
-]
-
 { #category : 'private' }
 CIInventoryService >> encodeProfileReply: graph [
 	^ CIInventoryProfileGraph encodeReply: graph
@@ -71,24 +66,18 @@ CIInventoryService >> encodeProfileReply: graph [
 
 { #category : 'projection' }
 CIInventoryService >> encodedPageOf: rows kind: kind after: cursor orderedBy: ordering identifiedBy: id graph: graphClass [
-	| remaining size reply page next |
+	| remaining page next |
 	remaining := (rows select: [ :row | (ordering value: row) > cursor ])
 			sorted: [ :left :right | (ordering value: left) < (ordering value: right) ].
-	size := remaining size min: 24.
-	[ page := remaining first: size.
-	next := (size < remaining size and: [ size > 0 ])
-			ifTrue: [ ordering value: page last ].
-	reply := graphClass
+	page := remaining first: (remaining size min: 24).
+	next := page size < remaining size ifTrue: [ ordering value: page last ].
+	^ graphClass
 			encodeReply: (graphClass
 					pageFor: page
 					kind: kind
 					keyedBy: id
 					details: false
 					next: next)
-			maximumGraphBytes: 131072
-			maximumReplyBytes: 4080.
-	reply notNil or: [ size <= 1 ] ] whileFalse: [ size := size // 2 max: 1 ].
-	^ reply
 ]
 
 { #category : 'writing' }
@@ -155,7 +144,7 @@ CIInventoryService >> openingGraphFor: identity rows: rows savedSets: sets [
 CIInventoryService >> openingReplyForVerifiedUser: identity [
 	^ savedSetsLock
 		critical: [ self
-				encodeOpeningProfileReply: (self
+				encodeProfileReply: (self
 						openingGraphFor: identity
 						rows: (readStore allRowsForOwner: identity)
 						savedSets: (readStore savedSetsForOwner: identity)) ]
