@@ -3,7 +3,15 @@
 `BVC-Inventory-Core` owns portable Inventory rows, item summaries, and
 owner-scoped storage for what players currently carry. Catalyst Gear owns
 equipment definitions, generation, and gameplay. Inventory passes carried
-objects into a Gear encounter through `CIInventoryEncounter`.
+objects into a Gear encounter through `CGInventoryEncounter` in
+`BVC-Gear-Inventory`.
+
+Open **Catalyst task guide** in the BenjaVision Catalyst DevKit book in GT.
+Start with [carried state and Gear](#catalyst-gear-and-carried-inventory),
+[authenticated paging](#paged-gear-backed-inventory) or
+[catalog authoring](#authoring-the-thatgame-catalog).
+
+## Install and verify
 
 The GT DevKit loads the `Development` group of the `CatalystInventory`
 Metacello baseline from `src`. It includes Inventory Runtime, Catalyst
@@ -18,7 +26,17 @@ The GT groups `CatalystGearSimulation` and `CatalystGearTests` load the
 current simulator and Gear tests. [ThatGame catalog coverage](docs/thatgame-catalog-coverage.md)
 
 The [Unreal companion plugin](https://github.com/BenjaVision-Catalyst/catalyst-inventory-ue-plugin)
-owns the future ACF integration.
+owns Unreal presentation and ACF integration. Edit plugin source in that
+repository. ThatGame58 stages Gear as a sibling plugin. Compare its installed
+receipt with the host lock before testing FirstPlanet.
+
+Use `ThatGame.Inventory.ActiveGateway` with the paged fixture to check that the
+mounted view follows profile revisions, preserves selection across pages and
+displays only the verified subject's data. Run native GT qualification under
+`CCNativeMcpLease` with one independent Runtime owner through cleanup. Wait
+outside GT for the completion marker before inspecting results.
+
+## Saved sets and persistence
 
 The authenticated Inventory qualification gateway supports Create for Gear
 Sets and Outfits. Operation 104 accepts one byte, 0 for Gear Sets or 1 for
