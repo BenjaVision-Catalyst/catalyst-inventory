@@ -41,6 +41,20 @@ CGInventoryService >> backfillWeaponModelsFor: identity usingCatalog: aCatalog [
 ]
 
 { #category : 'gear loadout' }
+CGInventoryService >> encodeOpeningProfileReply: graph [
+	| reply |
+	reply := CGInventoryProfileGraph
+			encodeReply: graph
+			maximumGraphBytes: 2097152
+			maximumReplyBytes: 4080.
+	reply ifNotNil: [ ^ reply ].
+	^ CGInventoryProfileGraph
+		encodeReply: (CGInventoryProfileGraph compactOpeningGraph: graph)
+		maximumGraphBytes: 2097152
+		maximumReplyBytes: 4080
+]
+
+{ #category : 'gear loadout' }
 CGInventoryService >> encodeProfileReply: graph [
 	^ CGInventoryProfileGraph encodeReply: graph
 ]
@@ -73,16 +87,17 @@ CGInventoryService >> equipItem: identifier inSlot: slot forVerifiedUser: identi
 										identifier}}
 							forOwner: identity
 							outfit: false ].
-			reply := self
-					encodeProfileReply: (compact
-							ifTrue: [ self
+			reply := compact
+					ifTrue: [ self
+							encodeOpeningProfileReply: (self
 									openingGraphFor: identity
 									rows: changed
-									savedSets: (readStore savedSetsForOwner: identity) ]
-							ifFalse: [ self
+									savedSets: (readStore savedSetsForOwner: identity)) ]
+					ifFalse: [ self
+							encodeProfileReply: (self
 									profileGraphFor: identity
 									rows: changed
-									savedSets: (readStore savedSetsForOwner: identity) ]).
+									savedSets: (readStore savedSetsForOwner: identity)) ].
 			(reply notNil and: [ changed ~~ rows ])
 				ifTrue: [ readStore replaceRows: changed forOwner: identity ].
 			reply ]
@@ -129,7 +144,7 @@ CGInventoryService >> itemDetailsFor: itemId forVerifiedUser: identity [
 	^ CGInventoryProfileGraph
 		encodeReply: graph
 		maximumGraphBytes: 131072
-		maximumReplyBytes: 65536
+		maximumReplyBytes: 4080
 ]
 
 { #category : 'projection' }

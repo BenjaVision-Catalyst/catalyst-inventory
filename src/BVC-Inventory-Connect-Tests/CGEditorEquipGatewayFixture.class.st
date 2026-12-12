@@ -249,6 +249,74 @@ CGEditorEquipGatewayFixture class >> testEquipOwnedPointman [
 ]
 
 { #category : 'qualification' }
+CGEditorEquipGatewayFixture class >> testLargeEquippedInventoryFitsGateway [
+	<gtExample>
+	<return: #Dictionary>
+	| service gateway weapons chest rows opening reply body json cards page detail |
+	weapons := self weaponRows.
+	chest := self starterItem
+			equippedSlotIdentifier: 'Chest';
+			yourself.
+	weapons first equippedSlotIdentifier: 'MeleeWeapon'.
+	weapons second equippedSlotIdentifier: 'LeftHandWeapon'.
+	(weapons at: 41) equippedSlotIdentifier: 'RangedWeapon'.
+	rows := {chest} , weapons.
+	service := CGInventoryService new.
+	[ service start.
+	service replaceReadRows: rows forOwner: 'large-loadout'.
+	opening := service
+			openingGraphFor: 'large-loadout'
+			rows: rows
+			savedSets: Dictionary new.
+	self assert: (CGInventoryProfileGraph encodeReply: opening) size > 4080.
+	gateway := CGInventoryGateway on: service.
+	reply := gateway
+			replyToOperation: 112
+			body: #[]
+			forVerifiedUser: 'large-loadout'.
+	self assert: reply second equals: 0.
+	body := reply first.
+	self assert: (body size between: 1 and: 4080).
+	self assert: (body first: 4) utf8Decoded equals: 'ZLIB'.
+	json := STONJSON
+			fromString: (ZLibReadStream on: (body allButFirst: 8) readStream) upToEnd utf8Decoded.
+	cards := (json at: 'objects')
+			select: [ :row | (row at: 'description') = 'equipmentCard' ].
+	self
+		assert: (cards
+				anySatisfy: [ :card |
+					| fields |
+					fields := card at: 'values'.
+					((fields at: 'itemIdentifier') at: 'value') = weapons first itemIdentifier
+						and: [ fields includesKey: 'weaponModelAsset' ] ]).
+	self
+		assert: ((json at: 'objects')
+				anySatisfy: [ :record | (record at: 'id') = 'large-loadout:inventory:resources' ]).
+	page := gateway
+			replyToOperation: 113
+			body: '["MeleeWeapon",""]' utf8Encoded
+			forVerifiedUser: 'large-loadout'.
+	self assert: page second equals: 0.
+	self assert: (page first size between: 1 and: 4080).
+	detail := gateway
+			replyToOperation: 114
+			body: (STONJSON toString: {weapons first itemIdentifier}) utf8Encoded
+			forVerifiedUser: 'large-loadout'.
+	self assert: detail second equals: 0.
+	self assert: (detail first size between: 1 and: 4080).
+	reply := gateway
+			replyToOperation: 115
+			body: (STONJSON
+					toString: {'large-loadout'.
+							'MeleeWeapon'.
+							weapons third itemIdentifier}) utf8Encoded
+			forVerifiedUser: 'large-loadout'.
+	self assert: reply second equals: 0.
+	self assert: (reply first size between: 1 and: 4080).
+	^ json ] ensure: [ service stop ]
+]
+
+{ #category : 'qualification' }
 CGEditorEquipGatewayFixture class >> testOpeningLoadoutKeepsEquippedAttributePresentation [
 	<gtExample>
 	<return: #Dictionary>

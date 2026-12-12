@@ -59,6 +59,11 @@ CIInventoryService >> deleteSavedSet: setIdentifier forVerifiedUser: identity [
 				forOwner: identity ]
 ]
 
+{ #category : 'projection' }
+CIInventoryService >> encodeOpeningProfileReply: graph [
+	^ self encodeProfileReply: graph
+]
+
 { #category : 'private' }
 CIInventoryService >> encodeProfileReply: graph [
 	^ CIInventoryProfileGraph encodeReply: graph
@@ -81,7 +86,7 @@ CIInventoryService >> encodedPageOf: rows kind: kind after: cursor orderedBy: or
 					details: false
 					next: next)
 			maximumGraphBytes: 131072
-			maximumReplyBytes: 65536.
+			maximumReplyBytes: 4080.
 	reply notNil or: [ size <= 1 ] ] whileFalse: [ size := size // 2 max: 1 ].
 	^ reply
 ]
@@ -150,7 +155,7 @@ CIInventoryService >> openingGraphFor: identity rows: rows savedSets: sets [
 CIInventoryService >> openingReplyForVerifiedUser: identity [
 	^ savedSetsLock
 		critical: [ self
-				encodeProfileReply: (self
+				encodeOpeningProfileReply: (self
 						openingGraphFor: identity
 						rows: (readStore allRowsForOwner: identity)
 						savedSets: (readStore savedSetsForOwner: identity)) ]
