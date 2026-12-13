@@ -775,6 +775,58 @@ CGInventoryEncounterTest >> testRemovingAnItemFromInventoryIsAppliedBeforeConfir
 ]
 
 { #category : 'tests' }
+CGInventoryEncounterTest >> testSurveyProjectorUsesAuxiliarySlot [
+	| catalog projector key row store service id |
+	key := 'tool.building.surveyProjector'.
+	catalog := ThatGameCatalog buildCatalog.
+	projector := catalog items detect: [ :tool | tool catalogKey = key asSymbol ].
+	self assert: projector isAuxiliary.
+	id := 'survey-projector-test'.
+	row := (CIInventoryEquipmentSummary
+			item: id
+			fromDefinition: (CIInventoryItemDefinition
+					id: key
+					name: projector label
+					icon: nil)
+			metadata: (Dictionary
+					newFromPairs: #(#presentationKind 'tool' #inventoryTypeCount 1)))
+			withCarriedObject: (projector newInstanceAtLevel: 1 tier: CGItemTier standard).
+	self
+		assert: ((CGInventoryItemPresentation on: row) identityFields at: 'handheldToolId')
+		equals: key.
+	self
+		assert: (CGInventoryProfileGraph weaponSlotsFor: row)
+		equals: #('RangedWeapon').
+	store := CIInventoryReadStore new.
+	service := CGInventoryService new.
+	service instVarNamed: 'readStore' put: store.
+	service instVarNamed: 'savedSetsLock' put: Mutex new.
+	store replaceRows: {row} forOwner: 'surveyor'.
+	self
+		assert: (service
+				equipItem: id
+				inSlot: 'MeleeWeapon'
+				forVerifiedUser: 'surveyor'
+				openingOnly: true) isNil.
+	self
+		assert: (service
+				equipItem: id
+				inSlot: 'RangedWeapon'
+				forVerifiedUser: 'other-owner'
+				openingOnly: true) isNil.
+	self
+		assert: (service
+				equipItem: id
+				inSlot: 'RangedWeapon'
+				forVerifiedUser: 'surveyor'
+				openingOnly: true) notNil.
+	self
+		assert: (store equippedSlotsForOwner: 'surveyor' outfit: false)
+		equals: {{'RangedWeapon'.
+					id}}
+]
+
+{ #category : 'tests' }
 CGInventoryEncounterTest >> testTalentDescriptionsUsePvEValuesAndKeepAuthoredCombatText [
 	| catalog flagged slots |
 	catalog := ThatGameCatalog buildCatalog.
