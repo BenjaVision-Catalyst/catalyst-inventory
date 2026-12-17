@@ -632,6 +632,10 @@ CGEditorEquipGatewayFixture >> authenticationOperation [
 CGEditorEquipGatewayFixture >> execute: request asVerifiedUser: identity using: producer [
 	| reply bytes |
 	GearGateway ifNil: [ ^ self replyWith: #[] status: 503 ].
+	request operation = 102
+		ifTrue: [ request body isEmpty ifFalse: [ ^ self replyWith: #[] status: 400 ].
+			self retireConnection: request connectionIdentifier.
+			^ self replyWith: #[] status: 0 ].
 	request operation = 103
 		ifTrue: [ request body isEmpty ifFalse: [ ^ self replyWith: #[] status: 400 ].
 			bytes := CGInventoryProfileGraph
