@@ -19,7 +19,7 @@ CGInventoryGateway class >> on: service [
 { #category : 'operations' }
 CGInventoryGateway class >> operations [
 	^ CIInventorySavedSetGateway operations
-		, #(109 110 111 112 113 114 115 116 117)
+		, #(109 110 111 112 113 114 115 116 117 118 119 120 121)
 ]
 
 { #category : 'operations' }
@@ -100,6 +100,11 @@ CGInventoryGateway >> initializeOn: service [
 { #category : 'operations' }
 CGInventoryGateway >> replyToOperation: operation body: body forVerifiedUser: identity [
 	| fields item reply |
+	(#(118 119 120 121) includes: operation)
+		ifTrue: [ ^ self
+				storageReply: operation
+				body: body
+				forVerifiedUser: identity ].
 	(#(116 117) includes: operation)
 		ifTrue: [ ^ self
 				buildingReplyTo: operation
@@ -146,4 +151,30 @@ CGInventoryGateway >> replyToOperation: operation body: body forVerifiedUser: id
 					forVerifiedUser: identity
 					openingOnly: operation = 115 ].
 	^ self equipmentReplyFor: reply
+]
+
+{ #category : 'storage' }
+CGInventoryGateway >> storageReply: operation body: body forVerifiedUser: owner [
+	| fields |
+	fields := [ STONJSON fromString: body utf8Decoded ]
+			on: Error
+			do: [ :e |
+				^ {#[].
+					400} ].
+	(fields isArray
+		and: [ fields size = (operation = 119 ifTrue: [ 5 ] ifFalse: [ 1 ])
+				and: [ fields first isString and: [ fields first size between: 1 and: 256 ] ] ])
+		ifFalse: [ ^ {#[].
+				400} ].
+	operation = 119
+		ifTrue: [ ((fields second isString and: [ fields second size = 36 ])
+				and: [ (fields third isInteger and: [ fields third >= 0 ])
+						and: [ (fields fourth isString and: [ fields fourth size = 32 ])
+								and: [ fields fifth isString and: [ fields fifth isNotEmpty ] ] ] ])
+				ifFalse: [ ^ {#[].
+						400} ] ].
+	^ inventory
+		storageReply: operation
+		fields: fields
+		forVerifiedUser: owner
 ]

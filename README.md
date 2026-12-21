@@ -42,15 +42,44 @@ The authenticated Inventory qualification gateway supports Create for Gear
 Sets and Outfits. Operation 104 accepts one byte, 0 for Gear Sets or 1 for
 Outfits, and derives the owner from the verified session. The Inventory service
 assigns the next available name, captures the owner's equipped slots, and
-returns the updated Magritte profile. Saved sets use the Runtime service's
-in-memory store for the lifetime of that service.
+returns the updated Magritte profile. Without a snapshot path, saved sets live for the lifetime of the service.
 
 For GT inventory persistence, set `CIInventoryConfiguration>>inventorySnapshotPath:`
 to a file on storage available to the authoritative Inventory service after a
 restart. The service commits inventory rows and storage allowances on each
-change. Use one authoritative service per snapshot path. Generic version 1
-and 2 snapshots remain readable. Files containing retired workbook objects
+change. Use one authoritative service per snapshot path. Generic versions 1, 2 and 3 remain readable. Version 4 adds world storage. Files containing retired workbook objects
 require an explicit migration before use with the current runtime.
+
+### Host-owned storage checkpoints
+
+The Inventory service can store a device and the corresponding participant
+inventories together. The game host owns the checkpoint schema and access
+policy. The verified Gateway subject owns the namespace. Only a configured
+snapshot store accepts these operations. The same Inventory lock protects
+checkout and save. A write replaces the whole snapshot by rename and restores
+the previous in-memory maps on failure. Keep one service per file.
+
+Use a JSON array as the request body. All successful replies have status zero.
+
+| Operation | Fields | Reply |
+| --- | --- | --- |
+| 118 | Device key | JSON array of revision, checkpoint string and exclusive writer token. A new checkout invalidates earlier writers for this owner and key. Revision zero means absent. |
+| 119 | Device key, writer token, expected revision, 32-character request ID, checkpoint string | New revision in decimal. An identical retry of the latest write returns that revision. A changed retry, stale writer or stale revision returns 409. |
+| 120 | Intended host's verified account ID | A one-use ticket for the calling guest, valid for 60 seconds. |
+| 121 | Ticket | The guest's verified ID as UTF-8, only for the intended host. An invalid ticket returns 403. |
+
+Writer tokens and guest tickets expire when the worker restarts. They are
+separate from inventory and saved-set identifiers. Inventory treats the
+checkpoint as an opaque document. The game host must validate it before
+restoring any device, enforce permissions and keep restricted rows off client
+channels. This supports a trusted listen host. A public economy needs a
+trusted server and independent admission controls.
+
+Run `CIStorageGatewayTest` in GT for ownership, ticket expiry on use,
+stale writes, restart and coexistence with building stock. The FirstPlanet
+host provides the end-to-end two-player restart test.
+
+### Equipping a saved set
 
 Equip uses operation 105 with the saved-set UUID as a UTF-8 payload. The
 service resolves the set within the authenticated player's Gear Sets and

@@ -3,7 +3,9 @@ Class {
 	#superclass : 'CRWorkerService',
 	#instVars : [
 		'readStore',
-		'savedSetsLock'
+		'savedSetsLock',
+		'storageLeases',
+		'storageTickets'
 	],
 	#category : 'BVC-Inventory-Runtime',
 	#package : 'BVC-Inventory-Runtime'
@@ -289,6 +291,8 @@ CIInventoryService >> start [
 			ifNil: [ CIInventoryReadStore new ]
 			ifNotNil: [ CIInventorySnapshotStore at: snapshotPath ].
 	savedSetsLock := Semaphore forMutualExclusion.
+	storageLeases := Dictionary new.
+	storageTickets := Dictionary new.
 	super start
 ]
 
@@ -331,6 +335,71 @@ CIInventoryService >> stop [
 	savedSetsLock := nil.
 	readStore := nil.
 	super stop
+]
+
+{ #category : 'storage' }
+CIInventoryService >> storageReply: operation fields: fields forVerifiedUser: owner [
+	"Only the authenticated host can read or replace its own world. A guest can issue a short-lived single-use ticket for that host."
+
+	^ savedSetsLock
+		critical: [ | device key token record now revision |
+			(readStore isKindOf: CIInventorySnapshotStore)
+				ifFalse: [ ^ {#[].
+						503} ].
+			storageTickets ifNil: [ storageTickets := Dictionary new ].
+			storageLeases ifNil: [ storageLeases := Dictionary new ].
+			now := DateAndTime now asSeconds.
+			storageTickets keys copy
+				do: [ :k | (storageTickets at: k) third <= now ifTrue: [ storageTickets removeKey: k ] ].
+			device := fields first.
+			key := {owner.
+					device}.
+			operation = 120
+				ifTrue: [ storageTickets size >= 512
+						ifTrue: [ ^ {#[].
+								429} ].
+					token := UUID new asString.
+					storageTickets
+						at: token
+						put: {owner.
+								device.
+								now + 60}.
+					^ {token utf8Encoded.
+						0} ].
+			operation = 121
+				ifTrue: [ record := storageTickets
+							at: device
+							ifAbsent: [ ^ {#[].
+									403} ].
+					record second = owner
+						ifFalse: [ ^ {#[].
+								403} ].
+					storageTickets removeKey: device.
+					^ {record first utf8Encoded.
+						0} ].
+			operation = 118
+				ifTrue: [ record := readStore storageFor: device ownedBy: owner.
+					token := UUID new asString.
+					storageLeases at: key put: token.
+					^ {(STONJSON
+							toString: {record first.
+									record second.
+									token}) utf8Encoded.
+						0} ].
+			(storageLeases at: key ifAbsent: [ nil ]) = fields second
+				ifFalse: [ ^ {#[].
+						409} ].
+			revision := readStore
+					saveStorage: fields fifth
+					for: device
+					ownedBy: owner
+					expected: fields third
+					request: fields fourth.
+			revision
+				ifNil: [ ^ {#[].
+						409} ].
+			{revision printString utf8Encoded.
+				0} ]
 ]
 
 { #category : 'private' }

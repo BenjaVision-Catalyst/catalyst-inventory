@@ -2,7 +2,8 @@ Class {
 	#name : 'CIInventorySnapshotStore',
 	#superclass : 'CIInventoryReadStore',
 	#instVars : [
-		'snapshotFile'
+		'snapshotFile',
+		'storageByOwner'
 	],
 	#category : 'BVC-Inventory-Runtime',
 	#package : 'BVC-Inventory-Runtime'
@@ -29,6 +30,11 @@ CIInventorySnapshotStore >> openSnapshotAt: aPath [
 					or: [ (snapshot size = 4 and: [ snapshot first = 2 ])
 							or: [ snapshot size = 5
 									and: [ snapshot first = 3 and: [ snapshot fifth isDictionary ] ] ] ] ].
+	validVersion := validVersion
+			or: [ snapshot isArray
+					and: [ snapshot size = 6
+							and: [ snapshot first = 4
+									and: [ snapshot fifth isDictionary and: [ snapshot sixth isDictionary ] ] ] ] ].
 	(validVersion and: [ snapshot second isDictionary ])
 		ifFalse: [ self error: 'Invalid inventory snapshot' ].
 	(snapshot size >= 4
@@ -41,7 +47,8 @@ CIInventorySnapshotStore >> openSnapshotAt: aPath [
 		ifNotNil: [ :allowances |
 			allowances
 				keysAndValuesDo: [ :owner :allowance | super modStorageAllowance: allowance forOwner: owner ] ].
-	snapshot size = 5
+	snapshot size = 6 ifTrue: [ storageByOwner := snapshot sixth ].
+	snapshot size >= 5
 		ifTrue: [ snapshot fifth
 				keysAndValuesDo: [ :owner :sets | super replaceSavedSets: sets forOwner: owner ] ].
 	^ self
@@ -59,7 +66,9 @@ CIInventorySnapshotStore >> replaceSavedSets: sets forOwner: identity [
 
 { #category : 'private' }
 CIInventorySnapshotStore >> saveAfter: mutation [
-	| previousRows previousAllowances previousSets result |
+	| previousRows previousAllowances previousSets previousStorage result |
+	previousStorage := storageByOwner.
+	storageByOwner := previousStorage ifNotNil: #copy.
 	previousRows := rowsByOwner.
 	previousAllowances := modStorageAllowancesByOwner.
 	previousSets := savedSetsByOwner.
@@ -68,27 +77,65 @@ CIInventorySnapshotStore >> saveAfter: mutation [
 	savedSetsByOwner := previousSets ifNotNil: #copy.
 	[ result := mutation value.
 	self writeSnapshot ]
-		ifCurtailed: [ rowsByOwner := previousRows.
+		ifCurtailed: [ storageByOwner := previousStorage.
+			rowsByOwner := previousRows.
 			modStorageAllowancesByOwner := previousAllowances.
 			savedSetsByOwner := previousSets ].
 	^ result
 ]
 
+{ #category : 'storage' }
+CIInventorySnapshotStore >> saveStorage: payload for: device ownedBy: owner expected: version request: request [
+	"The host commits the complete device and participant checkpoint in one file replacement."
+
+	| current |
+	current := self storageFor: device ownedBy: owner.
+	current third = request
+		ifTrue: [ ^ (current second = payload and: [ current first = (version + 1) ])
+				ifTrue: [ current first ]
+				ifFalse: [ nil ] ].
+	current first = version ifFalse: [ ^ nil ].
+	self
+		saveAfter: [ storageByOwner ifNil: [ storageByOwner := Dictionary new ].
+			storageByOwner
+				at: {owner copy.
+						device copy}
+				put: {version + 1.
+						payload copy.
+						request copy} ].
+	^ version + 1
+]
+
+{ #category : 'storage' }
+CIInventorySnapshotStore >> storageFor: device ownedBy: owner [
+	^ (storageByOwner
+		ifNil: [ ^ {0.
+				''.
+				''} ])
+		at: {owner.
+				device}
+		ifAbsent: [ {0.
+				''.
+				''} ]
+]
+
 { #category : 'private' }
 CIInventorySnapshotStore >> writeSnapshot [
-	| temporary |
+	| temporary data |
 	snapshotFile parent ensureCreateDirectory.
 	temporary := snapshotFile parent
 			/ (snapshotFile basename , '.' , UUID new asString , '.tmp').
 	[ temporary
 		writeStreamDo: [ :stream |
-			STON
-				put: {3.
-						rowsByOwner.
-						modStorageAllowancesByOwner.
-						nil.
-						savedSetsByOwner ifNil: [ Dictionary new ]}
-				onStream: stream ].
+			data := {3.
+					rowsByOwner.
+					modStorageAllowancesByOwner.
+					nil.
+					savedSetsByOwner ifNil: [ Dictionary new ]}.
+			storageByOwner
+				ifNotNil: [ data at: 1 put: 4.
+					data := data copyWith: storageByOwner ].
+			STON put: data onStream: stream ].
 	File
 		rename: (File encodePathString: temporary pathString)
 		to: (File encodePathString: snapshotFile pathString) ]
