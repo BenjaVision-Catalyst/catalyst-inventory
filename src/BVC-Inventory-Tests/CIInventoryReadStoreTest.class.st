@@ -91,6 +91,64 @@ CIInventoryReadStoreTest >> testApplyingOutfitSwapsItemsAndKeepsUnlistedSlots [
 ]
 
 { #category : 'tests' }
+CIInventoryReadStoreTest >> testChestMovesPreserveInventoryAcrossRestart [
+	| path chest pack cap item bin result block equipment |
+	path := FileLocator temp asFileReference / UUID new asString.
+	[ chest := {'host'. 'world'. 'kit'}.
+	pack := CIInventorySnapshotStore at: path fullName.
+	cap := (CIInventoryApparelItemSummary item: 'hat' fromDefinition: (CIInventoryItemDefinition id: 'hat' name: 'Hat' icon: nil))
+		equippedApparelSlotIdentifier: 'Hat'; yourself.
+	item := CIInventoryResourceStackSummary stack: 'rock' definition: 'Granite' name: 'Granite' count: 8.
+	block := CIInventoryBuildingStackSummary stack: 'starter' definition: 'SandstoneBlock' name: 'Sandstone' count: 1000.
+	equipment := (CIInventoryEquipmentSummary item: 'vest' fromDefinition: (CIInventoryItemDefinition id: 'vest' name: 'Vest' icon: nil)
+		metadata: (Dictionary new at:#presentationKind put:'gear'; at:#inventoryTypeCount put:1; yourself)) equippedSlotIdentifier: 'Chest'; yourself.
+	pack replaceRows: {cap. item. block. equipment} forOwner: 'owner'.
+	self assert: (pack moveChestItem: 'rock' expected: 9 amount: 3 depositing: true player: 'owner' key: chest capacity: 4) isNil.
+	#('hat' 'vest' 'starter' 'rock') with: #(1 1 1000 8) do: [ :id :n |
+		bin := pack moveChestItem: id expected: n amount: (id = 'rock' ifTrue: [3] ifFalse: [n]) depositing: true player: 'owner' key: chest capacity: 4 ].
+	self assert: bin size equals: 4.
+	bin := pack moveChestItem: 'rock' expected: 5 amount: 1 depositing: true player: 'owner' key: chest capacity: 4.
+	pack := CIInventorySnapshotStore at: path fullName.
+	bin := pack chestRowsAt: chest.
+	self assert: bin first equippedApparelSlotIdentifier isNil.
+	self deny: bin second isEquippedEquipment.
+	self assert: bin third count equals: 1000.
+	self assert: bin fourth count equals: 4.
+	self assert: (pack allRowsForOwner: 'owner') first count equals: 4.
+	result := pack moveChestItem: 'vest' expected: 1 amount: 1 depositing: false player: 'guest' key: chest capacity: 4.
+	self assert: result size equals: 3.
+	self assert: ((CIInventorySnapshotStore at: path fullName) allRowsForOwner: 'guest') first itemIdentifier equals: 'vest'
+	] ensure: [path ensureDelete]
+]
+
+{ #category : 'tests' }
+CIInventoryReadStoreTest >> testChestStacksFillInDestinationOrder [
+	| path store key make move rows |
+	path := FileLocator temp asFileReference / UUID new asString.
+	[ store := CIInventorySnapshotStore at: path fullName.
+	key := #('host' 'world' 'chest').
+	make := [ :id :n | CIInventoryResourceStackSummary stack: id definition: 'Granite' name: 'Granite' count: n ].
+	store replaceRows: {make value: 'a' value: 97. make value: 'b' value: 12} forOwner: 'player'.
+	move := [ :id :n :capacity | store moveChestItem: id expected: n amount: n depositing: true player: 'player' key: key capacity: capacity ].
+	move value: 'a' value: 97 value: 1.
+	rows := move value: 'b' value: 12 value: 1.
+	self assert: rows first count equals: 100.
+	store := CIInventorySnapshotStore at: path fullName.
+	self assert: (move value: 'b' value: 9 value: 1) isNil.
+	self assert: (store chestRowsAt: key) first count equals: 100.
+	self assert: (store allRowsForOwner: 'player') first count equals: 9.
+	rows := move value: 'b' value: 9 value: 2.
+	self assert: (rows collect: #count) equals: #(100 9).
+	self assert: rows first itemIdentifier equals: 'a'.
+	store replaceRows: {make value: 'c' value: 60. make value: 'b' value: 99. make value: 'd' value: 90} forOwner: 'other'.
+	store moveChestItem: 'a' expected: 100 amount: 100 depositing: false player: 'other' key: key capacity: 2.
+	store := CIInventorySnapshotStore at: path fullName.
+	self assert: ((store allRowsForOwner: 'other') asArray collect: #count) equals: #(100 100 100 49).
+	self assert: (store chestRowsAt: key) first count equals: 9
+	] ensure: [path ensureDelete]
+]
+
+{ #category : 'tests' }
 CIInventoryReadStoreTest >> testInvalidBoundsAndMissingOwnerRefuse [
 	self
 		should: [ store

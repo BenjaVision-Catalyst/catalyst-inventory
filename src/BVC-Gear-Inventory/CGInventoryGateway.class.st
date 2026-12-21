@@ -19,7 +19,7 @@ CGInventoryGateway class >> on: service [
 { #category : 'operations' }
 CGInventoryGateway class >> operations [
 	^ CIInventorySavedSetGateway operations
-		, #(109 110 111 112 113 114 115 116 117 118 119 120 121 122)
+		, #(109 110 111 112 113 114 115 116 117 118 119 120 121 122 123)
 ]
 
 { #category : 'operations' }
@@ -100,6 +100,9 @@ CGInventoryGateway >> initializeOn: service [
 { #category : 'operations' }
 CGInventoryGateway >> replyToOperation: operation body: body forVerifiedUser: identity [
 	| fields item reply |
+	operation = 123 ifTrue: [
+		^ [ inventory chestReply: (STONJSON fromString: body utf8Decoded) forVerifiedUser: identity ]
+			on: Error do: [ :ex | {#[]. 400} ] ].
 	operation = 122 ifTrue: [ ^ self stackReply: body forVerifiedUser: identity ].
 	(#(118 119 120 121) includes: operation)
 		ifTrue: [ ^ self

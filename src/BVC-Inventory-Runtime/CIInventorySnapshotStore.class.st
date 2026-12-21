@@ -14,9 +14,91 @@ CIInventorySnapshotStore class >> at: aPath [
 	^ self new openSnapshotAt: aPath
 ]
 
+{ #category : 'storage' }
+CIInventorySnapshotStore >> addChestStack: stack to: rows capacity: capacity [
+	"Use the same order as the destination grid. Only mutate the candidate collection."
+	| indexes remaining limit |
+	remaining := stack count.
+	limit := stack stackLimit.
+	limit > 0 ifFalse: [ ^ false ].
+	indexes := (1 to: rows size) asArray.
+	capacity ifNil: [
+		indexes sort: [:a :b | (rows at: a) itemIdentifier < (rows at: b) itemIdentifier ] ].
+	indexes do: [ :i |
+		| target units |
+		target := rows at: i.
+		(target class = stack class and: [ target definitionIdentifier = stack definitionIdentifier ]) ifTrue: [
+			units := remaining min: limit - target count.
+			units > 0 ifTrue: [
+				rows at: i put: (target copy initializeCount: target count + units).
+				remaining := remaining - units.
+				remaining = 0 ifTrue: [ ^ true ] ] ] ].
+	[ remaining > 0 ] whileTrue: [
+		| next units |
+		(capacity notNil and: [ rows size >= capacity ]) ifTrue: [ ^ false ].
+		units := remaining min: limit.
+		next := remaining = stack count
+			ifTrue: [ stack copy initializeCount: units ]
+			ifFalse: [ stack class stack: UUID new asString definition: stack definitionIdentifier name: stack displayName count: units ].
+		rows add: next.
+		remaining := remaining - units ].
+	^ true
+]
+
+{ #category : 'storage' }
+CIInventorySnapshotStore >> chestRowsAt: key [
+	"Device contents share the same atomic snapshot as player rows. Three-part keys are distinct from world checkpoints."
+	^ storageByOwner ifNil: [ #() ] ifNotNil: [ (storageByOwner at: key ifAbsent: [ #() ]) copy ]
+]
+
 { #category : 'writing' }
 CIInventorySnapshotStore >> modStorageAllowance: allowance forOwner: identity [
 	^ self saveAfter: [ super modStorageAllowance: allowance forOwner: identity ]
+]
+
+{ #category : 'storage' }
+CIInventorySnapshotStore >> moveChestItem: identifier expected: expected amount: requested depositing: deposit player: player key: key capacity: capacity [
+	"Called under the inventory service lock. Preserve whole instances and create a fresh identity only for a split."
+	| pack bin from to item stack count moved next existing amount |
+	amount := requested.
+	pack := (self allRowsForOwner: player) asOrderedCollection.
+	bin := (self chestRowsAt: key) asOrderedCollection.
+	from := deposit ifTrue: [ pack ] ifFalse: [ bin ].
+	to := deposit ifTrue: [ bin ] ifFalse: [ pack ].
+	item := from detect: [ :row | row itemIdentifier = identifier ] ifNone: [ ^ nil ].
+	stack := item isKindOf: CIInventoryResourceStackSummary.
+	count := stack ifTrue: [ item count ] ifFalse: [ 1 ].
+	(count = expected and: [ amount isInteger and: [ amount between: 1 and: count ] ]) ifFalse: [ ^ nil ].
+	(deposit and: [ stack not and: [ bin size >= capacity ] ]) ifTrue: [ ^ nil ].
+	(deposit and: [ stack ]) ifTrue: [
+		| room |
+		room := (capacity - bin size) * item stackLimit.
+		bin do: [ :row |
+			(row class = item class and: [ row definitionIdentifier = item definitionIdentifier ])
+				ifTrue: [room := room + ((row stackLimit - row count) max: 0)] ].
+		amount := amount min: room.
+		amount <= 0 ifTrue: [ ^ nil ] ].
+	moved := item.
+	(amount < count or: [ deposit and: [ item isKindOf: CIInventoryBuildingStackSummary ] ])
+		ifTrue: [
+			from at: (from indexOf: item) put: (item copy initializeCount: count - amount).
+			moved := item class stack: UUID new asString definition: item definitionIdentifier name: item displayName count: amount ]
+		ifFalse: [ from remove: item ].
+	(deposit and: [ item isKindOf: CIInventoryEquipmentSummary ])
+		ifTrue: [ moved := self copyRow: item inSlot: nil outfit: false ].
+	(deposit and: [ item isKindOf: CIInventoryApparelItemSummary ])
+		ifTrue: [ moved := self copyRow: item inSlot: nil outfit: true ].
+	existing := to detect: [ :row | row itemIdentifier = moved itemIdentifier ] ifNone: [ nil ].
+	existing ifNotNil: [ ^ nil ].
+	stack
+		ifTrue: [ (self addChestStack: moved to: to capacity: (deposit ifTrue: [ capacity ] ifFalse: [ nil ])) ifFalse: [ ^ nil ] ]
+		ifFalse: [ to add: moved ].
+	next := bin asArray.
+	self saveAfter: [
+		super replaceRows: pack asArray forOwner: player.
+		storageByOwner ifNil: [ storageByOwner := Dictionary new ].
+		storageByOwner at: key copy put: next ].
+	^ next
 ]
 
 { #category : 'initialization' }

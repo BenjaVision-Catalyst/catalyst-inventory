@@ -32,6 +32,63 @@ CIInventoryService >> applySavedSet: savedSet forOwner: identity outfit: isOutfi
 	^ reply
 ]
 
+{ #category : 'storage' }
+CIInventoryService >> chestReply: fields forVerifiedUser: owner [
+	"Both the connected player and the current authoritative host must approve a move. Never accept a client-supplied item object."
+	^ savedSetsLock critical: [
+		| now token checkpoint root placement key player request rights rows bad |
+		bad := {#[]. 400}.
+		(readStore isKindOf: CIInventorySnapshotStore) ifFalse: [ ^ {#[]. 503} ].
+		(fields isArray and: [ fields size = 6 or: [ fields size = 4 ] ]) ifFalse: [ ^ bad ].
+		now := DateAndTime now asSeconds.
+		storageTickets keys copy do: [ :k | (storageTickets at: k) third <= now ifTrue: [ storageTickets removeKey: k ] ].
+		fields first = 'intent' ifTrue: [
+			(fields size = 6 and: [ fields second isString and: [ fields third isString and: [
+				(fields third size between: 1 and: 256) and: [ fields fourth isInteger and: [
+					fields fifth isInteger and: [ fields sixth == true or: [ fields sixth == false ] ] ] ] ] ] ]) ifFalse: [ ^ bad ].
+			storageTickets size >= 512 ifTrue: [ ^ {#[]. 429} ].
+			token := UUID new asString.
+			storageTickets at: {#move. token} put: {owner. fields. now + 30}.
+			^ {token utf8Encoded. 0} ].
+		(fields allSatisfy: [ :f | f isString and: [ f size between: 1 and: 256 ] ]) ifFalse: [ ^ bad ].
+		(storageLeases at: {owner. fields second} ifAbsent: [nil]) = fields third ifFalse: [ ^ {#[]. 409} ].
+		checkpoint := readStore storageFor: fields second ownedBy: owner.
+		root := STONJSON fromString: checkpoint second.
+		placement := (root at: 'players') at: fields fourth.
+		key := {owner. fields second. placement at: 'kit'}.
+		placement := placement at: 'chest'.
+		fields first = 'list' ifTrue: [ ^ self chestSummaryFor: (readStore chestRowsAt: key) ].
+		(fields first = 'move' and: [fields size = 6]) ifFalse: [ ^ bad ].
+		player := fields fifth.
+		token := storageTickets removeKey: {#move. fields sixth} ifAbsent: [ ^ {#[]. 403} ].
+		request := token second.
+		(token first = player and: [ request second = key third ]) ifFalse: [ ^ {#[]. 403} ].
+		rights := fields fourth = player ifTrue: [ 3 ] ifFalse: [
+			(placement at: 'grants') at: player ifAbsent: [ placement at: 'globalAccess' ] ].
+		(rights = 3 or: [rights = 1 and: [request sixth]]) ifFalse: [ ^ {#[]. 403} ].
+		(request sixth and: [placement at: 'blocksOnly' ifAbsent: [false]]) ifTrue: [
+			((readStore allRowsForOwner: player) anySatisfy: [:row |
+				row itemIdentifier = request third and: [row isKindOf: CIInventoryBuildingStackSummary]])
+				ifFalse: [ ^ {#[]. 403} ] ].
+		rows := readStore moveChestItem: request third expected: request fourth amount: request fifth
+			depositing: request sixth player: player key: key capacity: 4 - (placement at: 'items') size.
+		rows ifNil: [ ^ {#[]. 409} ].
+		self chestSummaryFor: rows ]
+]
+
+{ #category : 'storage' }
+CIInventoryService >> chestSummaryFor: rows [
+	^ { (STONJSON toString: (rows collect: [ :row |
+		| kind count |
+		kind := 'Gear'.
+		count := 1.
+		(row isKindOf: CIInventoryApparelItemSummary) ifTrue: [ kind := 'Apparel' ].
+		(row isKindOf: CIInventoryResourceStackSummary) ifTrue: [
+			kind := 'Resources'.
+			count := row count ].
+		{row itemIdentifier. row definitionIdentifier. row displayName. count. kind} ])) utf8Encoded. 0 }
+]
+
 { #category : 'writing' }
 CIInventoryService >> createSavedSetFor: identity outfit: isOutfit [
 	^ savedSetsLock
