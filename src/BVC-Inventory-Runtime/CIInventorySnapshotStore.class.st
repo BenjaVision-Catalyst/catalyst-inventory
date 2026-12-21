@@ -61,7 +61,7 @@ CIInventorySnapshotStore >> moveChestItem: identifier expected: expected amount:
 	"Called under the inventory service lock. Preserve whole instances and create a fresh identity only for a split."
 	| pack bin from to item stack count moved next existing amount |
 	amount := requested.
-	pack := (self allRowsForOwner: player) asOrderedCollection.
+	pack := (player isArray ifTrue: [self chestRowsAt: player] ifFalse: [self allRowsForOwner: player]) asOrderedCollection.
 	bin := (self chestRowsAt: key) asOrderedCollection.
 	from := deposit ifTrue: [ pack ] ifFalse: [ bin ].
 	to := deposit ifTrue: [ bin ] ifFalse: [ pack ].
@@ -95,9 +95,9 @@ CIInventorySnapshotStore >> moveChestItem: identifier expected: expected amount:
 		ifFalse: [ to add: moved ].
 	next := bin asArray.
 	self saveAfter: [
-		super replaceRows: pack asArray forOwner: player.
+		player isArray ifTrue: [ storageByOwner at: player put: pack asArray ] ifFalse: [ super replaceRows: pack asArray forOwner: player ].
 		storageByOwner ifNil: [ storageByOwner := Dictionary new ].
-		storageByOwner at: key copy put: next ].
+		(next isEmpty and: [key size = 4]) ifTrue: [storageByOwner removeKey: key] ifFalse: [storageByOwner at: key copy put: next] ].
 	^ next
 ]
 
@@ -199,6 +199,50 @@ CIInventorySnapshotStore >> storageFor: device ownedBy: owner [
 		ifAbsent: [ {0.
 				''.
 				''} ]
+]
+
+{ #category : 'storage' }
+CIInventorySnapshotStore >> worldFor: device ownedBy: owner [
+	"Upgrade old world checkpoints once. Keep the original record for recovery. Player fixture packs never mint account items."
+	| record root players legacy updates imported |
+	record := self storageFor: device ownedBy: owner.
+	(record second isEmpty or: [ (device beginsWith: 'FirstPlanet/Workshop/') not ]) ifTrue: [ ^ record ].
+	root := STONJSON fromString: record second.
+	(root at: 'format') >= 6 ifTrue: [ ^ record ].
+	players := root at: 'players'.
+	legacy := root removeKey: 'items' ifAbsent: [ #() ].
+	updates := Dictionary new.
+	legacy ifNotEmpty: [
+		| host |
+		host := players at: owner ifAbsentPut: [Dictionary new at: 'access' put: 0; yourself].
+		host at: 'kit' ifAbsentPut: [ UUID new asString ] ].
+	players keysAndValuesDo: [:name :data |
+		| chest rows key bin |
+		data removeKey: 'items' ifAbsent: [].
+		data removeKey: 'requests' ifAbsent: [].
+		chest := data at: 'chest' ifAbsent: [Dictionary new].
+		rows := chest removeKey: 'items' ifAbsent: [ #() ].
+		name = owner ifTrue: [ rows := rows , legacy ].
+		rows ifNotEmpty: [
+			key := {owner. device. data at: 'kit'}.
+			bin := (self chestRowsAt: key) asOrderedCollection.
+			rows do: [:row |
+				| type count |
+				type := (row at: 'type') withoutPrefix: 'CIResource'.
+				count := row at: 'count'.
+				((#('Granite' 'Shale' 'Quartz' 'Flint') includes: type) and: [
+					count isInteger and: [count between: 1 and: 100]]) ifFalse: [self error: 'Invalid stored mineral'].
+				bin add: (CIInventoryResourceStackSummary stack: (row at: 'id') definition: type name: type count: count) ].
+			bin size > 4 ifTrue: [self error: 'Invalid chest capacity'].
+			updates at: key put: bin asArray ] ].
+	root at: 'format' put: 6.
+	root at: 'accessFormat' put: ((STONJSON fromString: record second) at: 'format').
+	imported := {record first + 1. STONJSON toString: root. UUID new asString}.
+	self saveAfter: [
+		storageByOwner at: {owner. device. #beforeCatalog} put: record.
+		updates keysAndValuesDo: [:k :v | storageByOwner at: k put: v].
+		storageByOwner at: {owner. device} put: imported ].
+	^ imported
 ]
 
 { #category : 'private' }

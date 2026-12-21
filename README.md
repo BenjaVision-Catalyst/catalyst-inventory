@@ -52,9 +52,8 @@ require an explicit migration before use with the current runtime.
 
 ### Host-owned storage checkpoints
 
-The Inventory service can store a device and the corresponding participant
-inventories together. The game host owns the checkpoint schema and access
-policy. The verified Gateway subject owns the namespace. Only a configured
+The Inventory service stores player and chest rows together. FirstPlanet
+checkpoints hold placement, kit identity, capacity and access rules. The verified Gateway subject owns the namespace. Only a configured
 snapshot store accepts these operations. The same Inventory lock protects
 checkout and save. A write replaces the whole snapshot by rename and restores
 the previous in-memory maps on failure. Keep one service per file.
@@ -69,10 +68,15 @@ Use a JSON array as the request body. All successful replies have status zero.
 | 121 | Ticket | The guest's verified ID as UTF-8, only for the intended host. An invalid ticket returns 403. |
 
 Writer tokens and guest tickets expire when the worker restarts. They are
-separate from inventory and saved-set identifiers. Inventory treats the
-checkpoint as an opaque document. The game host must validate it before
-restoring any device, enforce permissions and keep restricted rows off client
-channels. This supports a trusted listen host. A public economy needs a
+separate from inventory and saved-set identifiers. FirstPlanet uses operation 123 for item transfers. The host reads the
+catalog with `list`. The player requests a short-lived `intent` or `drop`
+ticket. The host supplies the current writer token to redeem it after
+checking range and access. A collector receives the dropped stack once
+through `collect`. Full Access viewers receive summaries and Drop Box
+viewers receive no contents. The Gateway checks the saved permissions and
+applies pickup stacking in the same snapshot write as the source debit.
+Format 6 replaces embedded ACF stacks with Inventory rows. The upgrade
+retains the old checkpoint for recovery. This supports a trusted listen host. A public economy needs a
 trusted server and independent admission controls.
 
 Run `CIStorageGatewayTest` in GT for ownership, ticket expiry on use,

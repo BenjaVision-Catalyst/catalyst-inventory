@@ -307,3 +307,28 @@ CIInventoryReadStoreTest >> testSavedSetsCaptureOnlyEquippedSlotsForTheirOwnerAn
 	self assertEmpty: (store equippedSlotsForOwner: 'user-b' outfit: false).
 	self assertEmpty: (store equippedSlotsForOwner: 'user-b' outfit: true)
 ]
+
+{ #category : 'tests' }
+CIInventoryReadStoreTest >> testWorldUpgradeAndDropCollection [
+	| path store world owner device rows kit before |
+	path := FileLocator temp asFileReference / UUID new asString.
+	[ store := CIInventorySnapshotStore at: path fullName.
+	owner := 'host'.
+	device := 'FirstPlanet/Workshop/FirstPlanet'.
+	kit := {owner. device. 'kit'}.
+	before := '{"format":5,"capacity":4,"players":{"host":{"kit":"kit","items":[],"requests":[],"chest":{"items":[{"type":"CIResourceGranite","id":"old","count":19}]}}},"items":[]}'.
+	store saveStorage: before for: device ownedBy: owner expected: 0 request: 'migrate'.
+	world := store worldFor: device ownedBy: owner.
+	self assert: world first equals: 2.
+	self deny: (world second includesSubstring: '"items"').
+	store := CIInventorySnapshotStore at: path fullName.
+	self assert: (store worldFor: device ownedBy: owner) equals: world.
+	self assert: (store chestRowsAt: kit) size equals: 1.
+	rows := store moveChestItem: 'old' expected: 19 amount: 19 depositing: false player: (kit copyWith: 'pickup') key: kit capacity: 4.
+	self assert: rows isEmpty.
+	self assert: (store allRowsForOwner: owner) isEmpty.
+	rows := store moveChestItem: 'old' expected: 19 amount: 19 depositing: false player: owner key: (kit copyWith: 'pickup') capacity: 1.
+	self assert: rows isEmpty.
+	self assert: (store allRowsForOwner: owner) first count equals: 19
+	] ensure: [path ensureDelete]
+]

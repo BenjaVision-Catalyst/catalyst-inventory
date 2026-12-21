@@ -42,7 +42,7 @@ CIInventoryService >> chestReply: fields forVerifiedUser: owner [
 		(fields isArray and: [ fields size = 6 or: [ fields size = 4 ] ]) ifFalse: [ ^ bad ].
 		now := DateAndTime now asSeconds.
 		storageTickets keys copy do: [ :k | (storageTickets at: k) third <= now ifTrue: [ storageTickets removeKey: k ] ].
-		fields first = 'intent' ifTrue: [
+		(#('intent' 'drop') includes: fields first) ifTrue: [
 			(fields size = 6 and: [ fields second isString and: [ fields third isString and: [
 				(fields third size between: 1 and: 256) and: [ fields fourth isInteger and: [
 					fields fifth isInteger and: [ fields sixth == true or: [ fields sixth == false ] ] ] ] ] ] ]) ifFalse: [ ^ bad ].
@@ -57,8 +57,15 @@ CIInventoryService >> chestReply: fields forVerifiedUser: owner [
 		placement := (root at: 'players') at: fields fourth.
 		key := {owner. fields second. placement at: 'kit'}.
 		placement := placement at: 'chest'.
+		(fields first = 'collect' and: [fields size = 6]) ifTrue: [
+			| pickup stack |
+			pickup := key copyWith: fields sixth.
+			stack := (readStore chestRowsAt: pickup) ifEmpty: [ ^ {#[]. 409} ] ifNotEmpty: [:items | items first].
+			rows := readStore moveChestItem: stack itemIdentifier expected: stack count amount: stack count
+				depositing: false player: fields fifth key: pickup capacity: 1.
+			^ rows ifNil: [{#[]. 409}] ifNotNil: [{#[]. 0}] ].
 		fields first = 'list' ifTrue: [ ^ self chestSummaryFor: (readStore chestRowsAt: key) ].
-		(fields first = 'move' and: [fields size = 6]) ifFalse: [ ^ bad ].
+		((fields first = 'move' or: [fields first beginsWith: 'drop:']) and: [fields size = 6]) ifFalse: [ ^ bad ].
 		player := fields fifth.
 		token := storageTickets removeKey: {#move. fields sixth} ifAbsent: [ ^ {#[]. 403} ].
 		request := token second.
@@ -70,8 +77,15 @@ CIInventoryService >> chestReply: fields forVerifiedUser: owner [
 			((readStore allRowsForOwner: player) anySatisfy: [:row |
 				row itemIdentifier = request third and: [row isKindOf: CIInventoryBuildingStackSummary]])
 				ifFalse: [ ^ {#[]. 403} ] ].
+		fields first = (request first = 'drop'
+			ifTrue: [ 'drop:' , request third , ':' , request fifth asString ]
+			ifFalse: [ 'move' ]) ifFalse: [ ^ bad ].
+		(request first = 'drop') ifTrue: [
+			(request sixth or: [ ((readStore chestRowsAt: key) anySatisfy: [:row |
+				row itemIdentifier = request third and: [ row isKindOf: CIInventoryResourceStackSummary ] ]) not ]) ifTrue: [ ^ bad ].
+			player := key copyWith: fields sixth ].
 		rows := readStore moveChestItem: request third expected: request fourth amount: request fifth
-			depositing: request sixth player: player key: key capacity: 4 - (placement at: 'items') size.
+			depositing: request sixth player: player key: key capacity: 4.
 		rows ifNil: [ ^ {#[]. 409} ].
 		self chestSummaryFor: rows ]
 ]
@@ -501,7 +515,7 @@ CIInventoryService >> storageReply: operation fields: fields forVerifiedUser: ow
 					^ {record first utf8Encoded.
 						0} ].
 			operation = 118
-				ifTrue: [ record := readStore storageFor: device ownedBy: owner.
+				ifTrue: [ record := readStore worldFor: device ownedBy: owner.
 					token := UUID new asString.
 					storageLeases at: key put: token.
 					^ {(STONJSON
