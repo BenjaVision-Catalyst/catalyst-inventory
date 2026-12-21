@@ -751,6 +751,25 @@ after spending one block. Repeating the last successful placement ID returns
 the same count. The depleted stack stays in the snapshot so reopening
 Inventory cannot refill it.
 
+### Player stack edits
+
+Operation 122 uses the verified player and the same locked Inventory rows as
+the resource pages and Architect. The JSON request is
+`[sourceId, expectedCount, quantity, destinations]`. An empty destination
+array splits a positive amount less than the source count into a new stack.
+For Join, send ordered `[stackId, expectedCount]` pairs for the compatible
+receivers visible in the player's loaded pages. Inventory enforces the
+definition, stack type and capacity of each receiver. When space runs out
+the remainder stays on the source.
+
+Success returns one `[destinationId, previousCount, moved]` row per transfer.
+A split has a previous count of zero. Malformed requests return 400.
+Stale balances, missing rows and incompatible combinations return 409
+without a partial write. On an unconfirmed edit, refresh instead of
+replaying the request. A fully merged building starter stays at zero so
+operation 116 cannot grant it again. This operation edits the player's
+resource stacks only. Chest transfers use their own authority and grant.
+
 The Gear inspector displays signs on attribute bonuses and penalties and
 uses one decimal place for percentages. Health and Gadget Health use whole
 points below 1,000 and one decimal place in thousands from 1,000 upward.

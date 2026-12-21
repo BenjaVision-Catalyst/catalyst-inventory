@@ -51,6 +51,72 @@ CIInventoryService >> deleteSavedSet: setIdentifier forVerifiedUser: identity [
 				forOwner: identity ]
 ]
 
+{ #category : 'resources' }
+CIInventoryService >> editStack: stack expected: expected quantity: amount destinations: destinations forVerifiedUser: owner [
+	"Only commit a complete, checked plan. Empty destinations requests a split."
+
+	^ savedSetsLock
+		critical: [ | rows source next changes moved remaining |
+			rows := readStore allRowsForOwner: owner.
+			source := rows
+					detect: [ :row | row itemIdentifier = stack ]
+					ifNone: [ ^ nil ].
+			((source isKindOf: CIInventoryResourceStackSummary)
+				and: [ source count = expected
+						and: [ source stackLimit > 1 and: [ amount between: 1 and: expected ] ] ])
+				ifFalse: [ ^ nil ].
+			next := rows asOrderedCollection.
+			changes := OrderedCollection new.
+			moved := 0.
+			destinations isEmpty
+				ifTrue: [ | newId |
+					(amount >= expected or: [ amount > source stackLimit ]) ifTrue: [ ^ nil ].
+					newId := UUID new asString.
+					next
+						add: (source class
+								stack: newId
+								definition: source definitionIdentifier
+								name: source displayName
+								count: amount)
+						after: source.
+					changes
+						add: {newId.
+								0.
+								amount}.
+					moved := amount ]
+				ifFalse: [ | seen |
+					seen := Set with: stack.
+					destinations
+						do: [ :entry |
+							| target units |
+							(seen includes: entry first) ifTrue: [ ^ nil ].
+							seen add: entry first.
+							target := rows
+									detect: [ :row | row itemIdentifier = entry first ]
+									ifNone: [ ^ nil ].
+							(target class = source class
+								and: [ target definitionIdentifier = source definitionIdentifier
+										and: [ target count = entry second and: [ target count > 0 ] ] ])
+								ifFalse: [ ^ nil ].
+							units := amount - moved min: source stackLimit - target count.
+							units > 0 ifFalse: [ ^ nil ].
+							next
+								at: (next indexOf: target)
+								put: (target copy initializeCount: target count + units).
+							changes
+								add: {target itemIdentifier.
+										target count.
+										units}.
+							moved := moved + units ] ].
+			remaining := expected - moved.
+			(remaining = 0
+				and: [ (source isKindOf: CIInventoryBuildingStackSummary) not ])
+				ifTrue: [ next remove: source ]
+				ifFalse: [ next at: (next indexOf: source) put: (source copy initializeCount: remaining) ].
+			readStore replaceRows: next asArray forOwner: owner.
+			(STONJSON toString: changes asArray) utf8Encoded ]
+]
+
 { #category : 'private' }
 CIInventoryService >> encodeProfileReply: graph [
 	^ CIInventoryProfileGraph encodeReply: graph

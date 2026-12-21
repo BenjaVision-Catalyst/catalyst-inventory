@@ -49,6 +49,21 @@ CIInventoryResourceStackSummary >> magritteDescription [
 ]
 
 { #category : 'accessing' }
+CIInventoryResourceStackSummary >> stackLimit [
+	(#('Credits' 'Tokens' 'Marks') includes: definitionIdentifier)
+		ifTrue: [ ^ 2147483647 ].
+	definitionIdentifier = 'RelayKey' ifTrue: [ ^ 1 ].
+	(#('DepotKey' 'Water' 'Rations' 'Fruit' 'Tea' 'Bread')
+		includes: definitionIdentifier) ifTrue: [ ^ 255 ].
+	(#('SandstoneBlock' 'GraniteBlock') includes: definitionIdentifier)
+		ifTrue: [ ^ 1000000000 ].
+	(CIInventoryProfileGraph resourceGroups
+		anySatisfy: [ :group | group third includes: definitionIdentifier ])
+		ifTrue: [ ^ 100 ].
+	^ 1
+]
+
+{ #category : 'accessing' }
 CIInventoryResourceStackSummary >> tierId [
 	^ nil
 ]

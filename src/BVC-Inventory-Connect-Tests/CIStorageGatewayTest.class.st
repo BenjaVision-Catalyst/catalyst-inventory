@@ -43,6 +43,35 @@ CIStorageGatewayTest >> tearDown [
 ]
 
 { #category : 'tests' }
+CIStorageGatewayTest >> testBulkBuildingSplitKeepsStarterGrant [
+	| reply split stock |
+	service starterBuildingStockForVerifiedUser: 'ada'.
+	reply := self
+			send: 122
+			fields: #('architect-starter-sandstone' 1000 640 #())
+			as: 'ada'.
+	self assert: reply second equals: 0.
+	split := (STONJSON fromString: reply first utf8Decoded) first first.
+	self
+		assert: (self
+				send: 122
+				fields: {'architect-starter-sandstone'.
+						360.
+						360.
+						{{split.
+								640}}}
+				as: 'ada') second
+		equals: 0.
+	self restart.
+	stock := STONJSON
+			fromString: (service starterBuildingStockForVerifiedUser: 'ada') utf8Decoded.
+	self
+		assert: (stock detect: [ :row | row first = 'architect-starter-sandstone' ]) last
+		equals: 0.
+	self assert: (stock detect: [ :row | row first = split ]) last equals: 1000
+]
+
+{ #category : 'tests' }
 CIStorageGatewayTest >> testCheckpointAfterRestartAndStaleWriter [
 	| open save retry |
 	service starterBuildingStockForVerifiedUser: 'ada'.
@@ -116,6 +145,120 @@ CIStorageGatewayTest >> testCheckpointAfterRestartAndStaleWriter [
 				fields: save
 				as: 'ada') second
 		equals: 409
+]
+
+{ #category : 'tests' }
+CIStorageGatewayTest >> testResourceSplitJoinAfterRestart [
+	| send reply split |
+	service
+		replaceReadRows: {CIInventoryResourceStackSummary
+					stack: 'a'
+					definition: 'Granite'
+					name: 'Granite'
+					count: 90.
+				CIInventoryResourceStackSummary
+					stack: 'b'
+					definition: 'Granite'
+					name: 'Granite'
+					count: 97.
+				CIInventoryResourceStackSummary
+					stack: 'c'
+					definition: 'Shale'
+					name: 'Shale'
+					count: 10}
+		forOwner: 'ada'.
+	send := [ :fields |
+		self
+			send: 122
+			fields: fields
+			as: 'ada' ].
+	self assert: (send value: #('a' 90 7)) second equals: 400.
+	self
+		assert: (self
+				send: 122
+				fields: #('a' 90 7 #())
+				as: 'guest') second
+		equals: 409.
+	self assert: (send value: #('a' 90 90 #())) second equals: 409.
+	reply := send value: #('a' 90 7 #()).
+	self assert: reply second equals: 0.
+	split := (STONJSON fromString: reply first utf8Decoded) first first.
+	self restart.
+	self assert: (send value: #('a' 90 7 #())) second equals: 409.
+	self
+		assert: (send
+				value: {split.
+						7.
+						7.
+						#(#('b' 97) #('c' 10))}) second
+		equals: 409.
+	self
+		assert: (send
+				value: {split.
+						7.
+						7.
+						#(#('b' 97) #('b' 97))}) second
+		equals: 409.
+	reply := send
+			value: {split.
+					7.
+					7.
+					#(#('b' 97) #('a' 83))}.
+	self assert: reply second equals: 0.
+	self
+		assert: (STONJSON fromString: reply first utf8Decoded)
+		equals: #(#('b' 97 3) #('a' 83 4)).
+	self restart.
+	self
+		assert: (send
+				value: {split.
+						7.
+						7.
+						#(#('a' 87))}) second
+		equals: 409.
+	self assert: (send value: #('a' 87 1 #())) second equals: 0
+]
+
+{ #category : 'tests' }
+CIStorageGatewayTest >> testStackLimitsAndPartialJoin [
+	| send reply |
+	service
+		replaceReadRows: {CIInventoryResourceStackSummary
+					stack: 'money'
+					definition: 'Credits'
+					name: 'Credits'
+					count: 2000.
+				CIInventoryResourceStackSummary
+					stack: 'other'
+					definition: 'Credits'
+					name: 'Credits'
+					count: 2147483640.
+				CIInventoryResourceStackSummary
+					stack: 'rock'
+					definition: 'Granite'
+					name: 'Granite'
+					count: 100.
+				CIInventoryResourceStackSummary
+					stack: 'full'
+					definition: 'Granite'
+					name: 'Granite'
+					count: 100}
+		forOwner: 'ada'.
+	send := [ :fields |
+		self
+			send: 122
+			fields: fields
+			as: 'ada' ].
+	self assert: (send value: #('rock' 100 2 #(#('full' 100)))) second equals: 409.
+	self assert: (send value: #('rock' 100 2 #(#('full' 99)))) second equals: 409.
+	self assert: (send value: #('money' 2000 0 #())) second equals: 409.
+	reply := send value: #('money' 2000 500 #(#('other' 2147483640))).
+	self assert: reply second equals: 0.
+	self
+		assert: (STONJSON fromString: reply first utf8Decoded)
+		equals: #(#('other' 2147483640 7)).
+	self restart.
+	self assert: (send value: #('money' 1993 500 #())) second equals: 0
 ]
 
 { #category : 'tests' }

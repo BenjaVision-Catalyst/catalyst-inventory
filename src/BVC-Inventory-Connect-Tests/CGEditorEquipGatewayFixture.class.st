@@ -75,7 +75,7 @@ CGEditorEquipGatewayFixture class >> pagedRows [
 					stack: 'paged-stack-' , (index + 1000) asString allButFirst
 					definition: 'Granite'
 					name: 'Granite'
-					count: index ].
+					count: (index min: 100) ].
 	^ {self starterItem.
 		self alternateChestItem.
 		self modRow} , weapons , resources

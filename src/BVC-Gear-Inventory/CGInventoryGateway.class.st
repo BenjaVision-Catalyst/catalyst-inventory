@@ -19,7 +19,7 @@ CGInventoryGateway class >> on: service [
 { #category : 'operations' }
 CGInventoryGateway class >> operations [
 	^ CIInventorySavedSetGateway operations
-		, #(109 110 111 112 113 114 115 116 117 118 119 120 121)
+		, #(109 110 111 112 113 114 115 116 117 118 119 120 121 122)
 ]
 
 { #category : 'operations' }
@@ -100,6 +100,7 @@ CGInventoryGateway >> initializeOn: service [
 { #category : 'operations' }
 CGInventoryGateway >> replyToOperation: operation body: body forVerifiedUser: identity [
 	| fields item reply |
+	operation = 122 ifTrue: [ ^ self stackReply: body forVerifiedUser: identity ].
 	(#(118 119 120 121) includes: operation)
 		ifTrue: [ ^ self
 				storageReply: operation
@@ -151,6 +152,37 @@ CGInventoryGateway >> replyToOperation: operation body: body forVerifiedUser: id
 					forVerifiedUser: identity
 					openingOnly: operation = 115 ].
 	^ self equipmentReplyFor: reply
+]
+
+{ #category : 'operations' }
+CGInventoryGateway >> stackReply: body forVerifiedUser: identity [
+	| fields invalid reply |
+	invalid := {#[].
+			400}.
+	fields := [ STONJSON fromString: body utf8Decoded ]
+			on: Error
+			do: [ :e | ^ invalid ].
+	(fields isArray and: [ fields size = 4 ]) ifFalse: [ ^ invalid ].
+	(fields first isString and: [ fields first isNotEmpty ]) ifFalse: [ ^ invalid ].
+	(fields second isInteger
+		and: [ fields third isInteger and: [ fields fourth isArray ] ])
+		ifFalse: [ ^ invalid ].
+	(fields fourth
+		allSatisfy: [ :pair |
+			pair isArray
+				and: [ pair size = 2 and: [ pair first isString and: [ pair second isInteger ] ] ] ])
+		ifFalse: [ ^ invalid ].
+	reply := inventory
+			editStack: fields first
+			expected: fields second
+			quantity: fields third
+			destinations: fields fourth
+			forVerifiedUser: identity.
+	^ reply
+		ifNil: [ {#[].
+				409} ]
+		ifNotNil: [ {reply.
+				0} ]
 ]
 
 { #category : 'storage' }
