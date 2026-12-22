@@ -301,6 +301,42 @@ CIStorageGatewayTest >> testFinisherTwoPasses [
 ]
 
 { #category : 'tests' }
+CIStorageGatewayTest >> testManufacturingDefinitions [
+	| machine recipe levels |
+	machine := STONJSON fromString: (self send: 123 fields: #('machineDefinition' 'Finisher') as: 'guest') first utf8Decoded.
+	self assert: (machine at: 'queueCapacity') equals: 8.
+	self assert: (machine at: 'operations') equals: #('Refine' 'Polish').
+	self assert: (machine at: 'recipes') size equals: 2.
+	recipe := CIManufacturingCatalog offer: 'RefineGranite.v2' on: machine.
+	levels := recipe at: 'levels'.
+	self assert: (levels collect: [:each | each at: 'seconds']) equals: #(12 120 1200).
+	self assert: (CIManufacturingCatalog offer: 'RefineGranite.v1' on: machine) isNil.
+	self assert: (self send: 123 fields: #('machineDefinition' 'Unknown') as: 'host') second equals: 400.
+	self should: [CIManufacturingCatalog machine: 'Test' label: 'Test' operations: #('Polish') queue: 1 recipes: {recipe}] raise: AssertionFailure.
+	levels second at: 'output' put: 3.
+	self should: [CIManufacturingCatalog validateRecipe: recipe] raise: AssertionFailure
+]
+
+{ #category : 'tests' }
+CIStorageGatewayTest >> testManufacturingInputRatios [
+	"An isolated fixture, not a playable recipe."
+	| recipe level inventory storage |
+	recipe := CIManufacturingCatalog refineGranite.
+	level := CIManufacturingCatalog level: 'Bulk' output: 10 seconds: 60 energy: 70 wear: 5 abrasive: 0
+		inputs: #(('Mix' 'Graded mix' 90) ('Binder' 'Binder' 2)).
+	(recipe at: 'levels') at: 2 put: level.
+	CIManufacturingCatalog validateRecipe: recipe.
+	storage := Dictionary newFromPairs: #('Mix' 40 'Binder' 1).
+	inventory := Dictionary newFromPairs: #('Mix' 52).
+	self assert: (CIManufacturingCatalog allocationFor: level storage: storage inventory: inventory) isNil.
+	inventory at: 'Binder' put: 1.
+	self assert: (CIManufacturingCatalog allocationFor: level storage: storage inventory: inventory)
+		equals: #(('Mix' 40 50) ('Binder' 1 1)).
+	(level at: 'inputs') second at: 'id' put: 'Mix'.
+	self should: [CIManufacturingCatalog validateRecipe: recipe] raise: AssertionFailure
+]
+
+{ #category : 'tests' }
 CIStorageGatewayTest >> testRecipeProficiency [
 	| progress store bin start result |
 	progress := [:user | STONJSON fromString: (self send: 123 fields: #('recipeProgress') as: user) first utf8Decoded].

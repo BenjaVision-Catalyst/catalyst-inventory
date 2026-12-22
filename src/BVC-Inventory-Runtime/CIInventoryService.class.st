@@ -39,6 +39,11 @@ CIInventoryService >> chestReply: fields forVerifiedUser: owner [
 		| now token checkpoint root placement key player request rights rows bad |
 		bad := {#[]. 400}.
 		(readStore isKindOf: CIInventorySnapshotStore) ifFalse: [ ^ {#[]. 503} ].
+		(fields isArray and: [fields size = 2 and: [fields first = 'machineDefinition']]) ifTrue: [
+			| machine |
+			machine := CIManufacturingCatalog machineNamed: fields second.
+			machine ifNil: [ ^ bad ].
+			^ {(STONJSON toString: machine) utf8Encoded. 0} ].
 		fields = #('recipeProgress') ifTrue: [
 			^ {(STONJSON toString: (readStore recipeProgressFor: owner)) utf8Encoded. 0} ].
 		(fields isArray and: [ fields size = 6 or: [ fields size = 4 ] ]) ifFalse: [ ^ bad ].

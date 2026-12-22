@@ -61,6 +61,33 @@ CIInventorySnapshotStore >> advanceFinisherAt: key time: now [
 			storageByOwner at: key put: feed ] ]
 ]
 
+{ #category : 'manufacturing' }
+CIInventorySnapshotStore >> buildingRows: rows reserving: bill column: index [
+	| remaining |
+	remaining := Dictionary new.
+	bill do: [:entry | remaining at: entry first put: (entry at: index)].
+	^ rows collect: [:row |
+		| need |
+		need := (row isKindOf: CIInventoryBuildingStackSummary)
+			ifTrue: [remaining at: row definitionIdentifier ifAbsent: [0]] ifFalse: [0].
+		need > 0
+			ifTrue: [ | take |
+				take := need min: row count.
+				remaining at: row definitionIdentifier put: need - take.
+				row copy initializeCount: row count - take ]
+			ifFalse: [row] ]
+]
+
+{ #category : 'manufacturing' }
+CIInventorySnapshotStore >> buildingTotalsIn: rows [
+	| totals |
+	totals := Dictionary new.
+	rows do: [:row |
+		(row isKindOf: CIInventoryBuildingStackSummary) ifTrue: [
+			totals at: row definitionIdentifier update: [:count | count + row count] initial: [row count]]].
+	^ totals
+]
+
 { #category : 'storage' }
 CIInventorySnapshotStore >> chestRowsAt: key [
 	"Device contents share the same atomic snapshot as player rows. Three-part keys are distinct from world checkpoints."
@@ -107,7 +134,7 @@ CIInventorySnapshotStore >> finisherAt: key request: request player: player time
 	amount := request fifth.
 	amount isInteger ifFalse: [ ^ nil ].
 	request first = 'activate' ifTrue: [
-		((request third beginsWith: 'first:') or: [request third endsWith: '.v2']) ifTrue: [
+		((request third beginsWith: 'first:') or: [(CIManufacturingCatalog offer: request third on: self finisherDefinition) notNil]) ifTrue: [
 			^ self finisherOrderAt: key request: request player: player state: state time: now ].
 		(request sixth or: [state isEmpty or: [state second ~= 'loaded']]) ifTrue: [ ^ nil ].
 		item := state first.
@@ -149,7 +176,7 @@ CIInventorySnapshotStore >> finisherAt: key time: now [
 	job ifNil: [
 		recipe := self finisherRecipeFor: input definitionIdentifier.
 		level := self resourceLevelFor: recipe input: input count.
-		level ifNil: [ ^ {input. 'stock'. recipe first. 0. #('Stock' 0 0 0 0 0 0)} ].
+		level ifNil: [ ^ {input. 'stock'. (recipe ifNil: [''] ifNotNil: [recipe first]). 0. #('Stock' 0 0 0 0 0 0)} ].
 		^ {input. 'loaded'. recipe first. level fourth. level} ].
 	job first = input itemIdentifier ifFalse: [self error: 'Finisher workpiece mismatch'].
 	level := job size >= 6 ifTrue: [job sixth] ifFalse: [#('Single' 1 1 12 0 0 0)].
@@ -168,6 +195,11 @@ CIInventorySnapshotStore >> finisherAt: key time: now [
 ]
 
 { #category : 'manufacturing' }
+CIInventorySnapshotStore >> finisherDefinition [
+	^ CIManufacturingCatalog machineNamed: 'Finisher'
+]
+
+{ #category : 'manufacturing' }
 CIInventorySnapshotStore >> finisherDetailsAt: key [
 	| feed queue |
 	feed := self chestRowsAt: (key copyWith: #feed).
@@ -179,8 +211,8 @@ CIInventorySnapshotStore >> finisherDetailsAt: key [
 
 { #category : 'manufacturing' }
 CIInventorySnapshotStore >> finisherOrderAt: key request: request player: player state: state time: now [
-	"Reserve whole inputs once. The tray may contain a job or stock, never both."
-	| definition recipe level busy feed queue required pack reserve order amount |
+	"Use the installed machine's exact offer. Keep the pinned bill alongside the workpiece."
+	| recipe level busy feed queue pack reserve order bill input terms |
 	request sixth ifTrue: [ ^ nil ].
 	queue := self chestRowsAt: (key copyWith: #orders).
 	(request third beginsWith: 'first:') ifTrue: [
@@ -188,29 +220,23 @@ CIInventorySnapshotStore >> finisherOrderAt: key request: request player: player
 		selected := queue detect: [:each | each first itemIdentifier = (request third allButFirst: 6)] ifNone: [ ^ nil ].
 		self saveAfter: [storageByOwner at: (key copyWith: #orders) put: {selected} , (queue copyWithout: selected)].
 		^ state ].
-	definition := #('GraniteBlock' 'RefinedGraniteBlock') detect: [:id |
-		(self finisherRecipeFor: id) first = request third] ifNone: [ ^ nil ].
-	recipe := self finisherRecipeFor: definition.
-	level := recipe fourth detect: [:each | each second = request fifth] ifNone: [ ^ nil ].
+	recipe := CIManufacturingCatalog offer: request third on: self finisherDefinition.
+	recipe ifNil: [ ^ nil ].
+	level := (recipe at: 'levels') detect: [:each | (each at: 'output') = request fifth] ifNone: [ ^ nil ].
+	terms := CIManufacturingCatalog cycleTerms: level.
+	(CIInventoryBuildingStackSummary stack: 'capacity' definition: (recipe at: 'product') name: (recipe at: 'label') count: 1) stackLimit < terms second ifTrue: [ ^ nil ].
 	busy := state notEmpty and: [(#('stock' 'loaded') includes: state second) not].
 	queue size >= (self finisherQueueCapacityAt: key) ifTrue: [ ^ nil ].
 	feed := busy ifTrue: [self chestRowsAt: (key copyWith: #feed)] ifFalse: [self chestRowsAt: key].
-	amount := (feed notEmpty and: [feed first definitionIdentifier = definition]) ifTrue: [feed first count min: level third] ifFalse: [0].
-	amount = request fourth ifFalse: [ ^ nil ].
-	required := level third - amount.
-	pack := (self allRowsForOwner: player) collect: [:row |
-		(required > 0 and: [(row isKindOf: CIInventoryBuildingStackSummary) and: [row definitionIdentifier = definition]])
-			ifTrue: [ | take |
-				take := required min: row count.
-				required := required - take.
-				row copy initializeCount: row count - take ]
-			ifFalse: [row] ].
-	required = 0 ifFalse: [ ^ nil ].
-	amount > 0 ifTrue: [
-		feed := amount = feed first count ifTrue: [#()] ifFalse: [{feed first copy initializeCount: feed first count - amount}] ].
-	reserve := CIInventoryBuildingStackSummary stack: UUID new asString definition: definition
-		name: (definition = 'GraniteBlock' ifTrue: ['Rough Granite Block'] ifFalse: ['Refined Granite Block']) count: level third.
-	order := {reserve. recipe first. recipe second. recipe third. level. player}.
+	pack := self allRowsForOwner: player.
+	bill := CIManufacturingCatalog allocationFor: level storage: (self buildingTotalsIn: feed) inventory: (self buildingTotalsIn: pack).
+	(bill isNil or: [(bill sum: #second) ~= request fourth]) ifTrue: [ ^ nil ].
+	pack := self buildingRows: pack reserving: bill column: 3.
+	feed := (self buildingRows: feed reserving: bill column: 2) reject: [:row | row count = 0].
+	input := (level at: 'inputs') first.
+	reserve := CIInventoryBuildingStackSummary stack: UUID new asString definition: (input at: 'id')
+		name: (input at: 'label') count: terms third.
+	order := {reserve. recipe at: 'offer'. recipe at: 'product'. recipe at: 'label'. terms. player. bill}.
 	self saveAfter: [
 		storageByOwner ifNil: [storageByOwner := Dictionary new].
 		super replaceRows: pack asArray forOwner: player.
@@ -224,18 +250,23 @@ CIInventorySnapshotStore >> finisherOrderAt: key request: request player: player
 CIInventorySnapshotStore >> finisherQueueCapacityAt: key [
 	"Waiting positions only. The active work bay and output tray never consume queue slots."
 	| base |
-	base := 8.
+	base := self finisherDefinition at: 'queueCapacity'.
 	^ storageByOwner ifNil: [base] ifNotNil: [base + (storageByOwner at: (key copyWith: #queueBonus) ifAbsent: [0])]
 ]
 
 { #category : 'manufacturing' }
 CIInventorySnapshotStore >> finisherRecipeFor: definition [
-	"Offer, product, label, levels. Each level specifies name, output, input, seconds, energy, wear and abrasive units."
-	definition = 'GraniteBlock' ifTrue: [ ^ #('RefineGranite.v2' 'RefinedGraniteBlock' 'Refined Granite Block'
-		#(#('Single' 1 1 12 100 50 10) #('Bulk' 10 10 120 950 480 96) #('Mass' 100 100 1200 9000 4600 920))) ].
-	definition = 'RefinedGraniteBlock' ifTrue: [ ^ #('PolishGranite.v2' 'PolishedGraniteBlock' 'Polished Granite Block'
-		#(#('Single' 1 1 12 120 40 10) #('Bulk' 10 10 120 1150 385 97) #('Mass' 100 100 1200 11100 3720 940))) ].
-	^ nil
+	"Only infer a recipe for the original single-material tray when the input is unambiguous."
+	| matches recipe |
+	matches := (self finisherDefinition at: 'recipes') select: [:candidate |
+		(candidate at: 'levels') allSatisfy: [:level |
+			| inputs |
+			inputs := level at: 'inputs'.
+			inputs size = 1 and: [(inputs first at: 'id') = definition]]].
+	matches size = 1 ifFalse: [ ^ nil ].
+	recipe := matches first.
+	^ {recipe at: 'offer'. recipe at: 'product'. recipe at: 'label'.
+		(recipe at: 'levels') collect: [:level | CIManufacturingCatalog cycleTerms: level]}
 ]
 
 { #category : 'writing' }
@@ -329,7 +360,7 @@ CIInventorySnapshotStore >> raiseFinisherQueueBonusAt: key to: bonus [
 	"Trusted progression hook under the service lock. An absolute award makes replay harmless.
 	No player command grants these slots."
 	| slot |
-	(bonus isInteger and: [bonus between: 1 and: 2147483639]) ifFalse: [ ^ false ].
+	(bonus isInteger and: [bonus between: 1 and: 2147483647 - (self finisherDefinition at: 'queueCapacity')]) ifFalse: [ ^ false ].
 	slot := key copyWith: #queueBonus.
 	(storageByOwner notNil and: [(storageByOwner at: slot ifAbsent: [0]) >= bonus]) ifTrue: [ ^ false ].
 	self saveAfter: [
@@ -340,11 +371,12 @@ CIInventorySnapshotStore >> raiseFinisherQueueBonusAt: key to: bonus [
 
 { #category : 'manufacturing' }
 CIInventorySnapshotStore >> recipeProgressFor: player [
-	"Stable recipe names span offer revisions. Proficiency is the only count-based milestone."
-	^ #('RefineGranite' 'PolishGranite') collect: [:id |
-		| count |
+	^ CIManufacturingCatalog recipes collect: [:recipe |
+		| count id threshold |
+		id := recipe at: 'id'.
+		threshold := recipe at: 'proficiency'.
 		count := storageByOwner ifNil: [0] ifNotNil: [storageByOwner at: {#recipeOutputs. player. id} ifAbsent: [0]].
-		{id. count. 10. count >= 10}]
+		{id. count. threshold. count >= threshold}]
 ]
 
 { #category : 'writing' }
@@ -418,7 +450,7 @@ CIInventorySnapshotStore >> saveStorage: payload for: device ownedBy: owner expe
 CIInventorySnapshotStore >> startFinisher: order at: key time: now [
 	storageByOwner at: key put: {order first}.
 	storageByOwner at: (key copyWith: #finisher) put:
-		{order first itemIdentifier. now + order fifth fourth. order second. order third. order fourth. order fifth. (order size >= 6 ifTrue: [order sixth] ifFalse: [nil])}
+		{order first itemIdentifier. now + order fifth fourth. order second. order third. order fourth. order fifth. (order size >= 6 ifTrue: [order sixth] ifFalse: [nil]). (order size >= 7 ifTrue: [order seventh] ifFalse: [#()])}
 ]
 
 { #category : 'storage' }
