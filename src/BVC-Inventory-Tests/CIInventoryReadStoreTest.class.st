@@ -149,6 +149,26 @@ CIInventoryReadStoreTest >> testChestStacksFillInDestinationOrder [
 ]
 
 { #category : 'tests' }
+CIInventoryReadStoreTest >> testDeviceMigrationKeepsPlacedAndUnspentKits [
+	| path store device old world data |
+	path := FileLocator temp asFileReference / UUID new asString.
+	[ store := CIInventorySnapshotStore at: path fullName.
+	device := 'FirstPlanet/Workshop/FirstPlanet'.
+	old := '{"format":6,"accessFormat":5,"capacity":4,"players":{"a":{"kit":"x","chest":{"globalAccess":1,"grants":{"b":2}}},"b":{"kit":"y"}}}'.
+	store saveStorage: old for: device ownedBy: 'a' expected: 0 request: 'old'.
+	world := store worldFor: device ownedBy: 'a'.
+	data := STONJSON fromString: world second.
+	self assert: (data at:'format') equals: 7.
+	self assert: (((data at:'devices') at:'x') at:'owner') equals: 'a'.
+	self assert: ((((data at:'devices') at:'x') at:'grants') at:'b') equals: 2.
+	self assert: (((data at:'players') at:'a') at:'kits') isEmpty.
+	self assert: (((data at:'players') at:'b') at:'kits') first first equals: 'y'.
+	store := CIInventorySnapshotStore at: path fullName.
+	self assert: (store worldFor: device ownedBy: 'a') equals: world
+	] ensure: [path ensureDelete]
+]
+
+{ #category : 'tests' }
 CIInventoryReadStoreTest >> testInvalidBoundsAndMissingOwnerRefuse [
 	self
 		should: [ store

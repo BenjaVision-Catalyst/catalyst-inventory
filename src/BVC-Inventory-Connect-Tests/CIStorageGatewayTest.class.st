@@ -305,3 +305,25 @@ CIStorageGatewayTest >> testTicketIsSingleUseAndScopedToHost [
 				as: 'ada') second
 		equals: 400
 ]
+
+{ #category : 'tests' }
+CIStorageGatewayTest >> testTwoDevicesOnePlacer [
+	| lease open root bin deposit ticket |
+	open := [ (STONJSON fromString: (self send: 118 fields: #('world') as: 'host') first utf8Decoded) third ].
+	lease := open value.
+	root := '{"format":7,"devices":{"a":{"owner":"host","capacity":1,"globalAccess":1,"grants":{}},"b":{"owner":"host","capacity":2,"globalAccess":0,"grants":{}}}}'.
+	self assert: (self send: 119 fields: {'world'.lease.0.'12345678123456781234567812345678'.root} as: 'host') second equals: 0.
+	service replaceReadRows: {CIInventoryResourceStackSummary stack: 'rock' definition: 'Granite' name: 'Granite' count: 100.
+		CIInventoryResourceStackSummary stack: 'soil' definition: 'Soil' name: 'Soil' count: 9} forOwner: 'guest'.
+	bin := [:id | STONJSON fromString: (self send: 123 fields: {'list'.'world'.lease.id} as: 'host') first utf8Decoded].
+	ticket := [:id :item :n | (self send: 123 fields: {'intent'.id.item.n.n.true} as: 'guest') first utf8Decoded].
+	deposit := [:id :proof | (self send: 123 fields: {'move'.'world'.lease.id.'guest'.proof} as: 'host') second].
+	self assert: (deposit value:'b' value:(ticket value:'a' value:'rock' value:100)) equals: 403.
+	self assert: (deposit value:'b' value:(ticket value:'b' value:'rock' value:100)) equals: 403.
+	self assert: (deposit value:'a' value:(ticket value:'a' value:'rock' value:100)) equals: 0.
+	self assert: (deposit value:'a' value:(ticket value:'a' value:'soil' value:9)) equals: 409.
+	self restart.
+	lease := open value.
+	self assert: (bin value:'a') first fourth equals: 100.
+	self assert: (bin value:'b') isEmpty
+]

@@ -227,13 +227,42 @@ CIInventorySnapshotStore >> storageFor: device ownedBy: owner [
 ]
 
 { #category : 'storage' }
+CIInventorySnapshotStore >> upgradeDevicesIn: root [
+	"Keep the original kit key so existing chest balances need no copying."
+	| devices |
+	devices := Dictionary new.
+	(root at: 'players') keysAndValuesDo: [:player :record |
+		| kit chest |
+		kit := record removeKey: 'kit' ifAbsent: [nil].
+		chest := record removeKey: 'chest' ifAbsent: [nil].
+		record at: 'issued' put: (kit ifNil: [0] ifNotNil: [1]).
+		record at: 'kits' put: #().
+		kit ifNotNil: [
+			chest ifNil: [record at: 'kits' put: {{kit. 'WorkshopChest'. 4. false}}]
+				ifNotNil: [
+					(devices includesKey: kit) ifTrue: [self error: 'Duplicate storage identity'].
+					chest at: 'owner' put: player; at: 'definition' put: 'WorkshopChest'; at: 'capacity' put: 4.
+					devices at: kit put: chest ] ] ].
+	root removeKey: 'capacity' ifAbsent: [].
+	root at: 'devices' put: devices; at: 'format' put: 7.
+	^ STONJSON toString: root
+]
+
+{ #category : 'storage' }
 CIInventorySnapshotStore >> worldFor: device ownedBy: owner [
 	"Upgrade old world checkpoints once. Keep the original record for recovery. Player fixture packs never mint account items."
 	| record root players legacy updates imported |
 	record := self storageFor: device ownedBy: owner.
 	(record second isEmpty or: [ (device beginsWith: 'FirstPlanet/Workshop/') not ]) ifTrue: [ ^ record ].
 	root := STONJSON fromString: record second.
-	(root at: 'format') >= 6 ifTrue: [ ^ record ].
+	(root at: 'format') >= 7 ifTrue: [ ^ record ].
+	(root at: 'format') = 6 ifTrue: [
+		| upgraded |
+		upgraded := {record first + 1. self upgradeDevicesIn: root. UUID new asString}.
+		self saveAfter: [
+			storageByOwner at: {owner. device. #beforeDevices} put: record.
+			storageByOwner at: {owner. device} put: upgraded ].
+		^ upgraded ].
 	players := root at: 'players'.
 	legacy := root removeKey: 'items' ifAbsent: [ #() ].
 	updates := Dictionary new.
@@ -262,7 +291,7 @@ CIInventorySnapshotStore >> worldFor: device ownedBy: owner [
 			updates at: key put: bin asArray ] ].
 	root at: 'format' put: 6.
 	root at: 'accessFormat' put: ((STONJSON fromString: record second) at: 'format').
-	imported := {record first + 1. STONJSON toString: root. UUID new asString}.
+	imported := {record first + 1. self upgradeDevicesIn: root. UUID new asString}.
 	self saveAfter: [
 		storageByOwner at: {owner. device. #beforeCatalog} put: record.
 		updates keysAndValuesDo: [:k :v | storageByOwner at: k put: v].

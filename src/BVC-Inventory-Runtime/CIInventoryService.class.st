@@ -68,10 +68,14 @@ CIInventoryService >> chestReply: fields forVerifiedUser: owner [
 			rows := (readStore allRowsForOwner: player) select: #isEquippedEquipment.
 			^ {self encodeProfileReply: (self openingGraphFor: player rows: rows savedSets: Dictionary new). 0} ].
 		checkpoint := readStore storageFor: fields second ownedBy: owner.
-		root := STONJSON fromString: checkpoint second.
-		placement := (root at: 'players') at: fields fourth.
-		key := {owner. fields second. placement at: 'kit'}.
-		placement := placement at: 'chest'.
+		"Index placement metadata once per world revision. Item moves retain the placement revision."
+		key := {#devices. owner. fields second}.
+		root := storageLeases at: key ifAbsent: [nil].
+		(root isNil or: [root first ~= checkpoint first]) ifTrue: [
+			root := {checkpoint first. (STONJSON fromString: checkpoint second) at: 'devices'}.
+			storageLeases at: key put: root ].
+		placement := root second at: fields fourth ifAbsent: [ ^ {#[]. 404} ].
+		key := {owner. fields second. fields fourth}.
 		(fields first = 'collect' and: [fields size = 6]) ifTrue: [
 			| pickup stack |
 			pickup := key copyWith: fields sixth.
@@ -85,7 +89,7 @@ CIInventoryService >> chestReply: fields forVerifiedUser: owner [
 		token := storageTickets removeKey: {#move. fields sixth} ifAbsent: [ ^ {#[]. 403} ].
 		request := token second.
 		(token first = player and: [ request second = key third ]) ifFalse: [ ^ {#[]. 403} ].
-		rights := fields fourth = player ifTrue: [ 3 ] ifFalse: [
+		rights := (placement at: 'owner') = player ifTrue: [ 3 ] ifFalse: [
 			(placement at: 'grants') at: player ifAbsent: [ placement at: 'globalAccess' ] ].
 		(rights = 3 or: [rights = 1 and: [request sixth]]) ifFalse: [ ^ {#[]. 403} ].
 		(request sixth and: [placement at: 'blocksOnly' ifAbsent: [false]]) ifTrue: [
@@ -100,7 +104,7 @@ CIInventoryService >> chestReply: fields forVerifiedUser: owner [
 				row itemIdentifier = request third and: [ row isKindOf: CIInventoryResourceStackSummary ] ]) not ]) ifTrue: [ ^ bad ].
 			player := key copyWith: fields sixth ].
 		rows := readStore moveChestItem: request third expected: request fourth amount: request fifth
-			depositing: request sixth player: player key: key capacity: 4.
+			depositing: request sixth player: player key: key capacity: (placement at: 'capacity').
 		rows ifNil: [ ^ {#[]. 409} ].
 		self chestSummaryFor: rows ]
 ]

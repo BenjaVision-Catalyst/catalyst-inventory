@@ -75,7 +75,11 @@ checking range and access. A collector receives the dropped stack once
 through `collect`. Full Access viewers receive summaries and Drop Box
 viewers receive no contents. The Gateway checks the saved permissions and
 applies pickup stacking in the same snapshot write as the source debit.
-Format 6 replaces embedded ACF stacks with Inventory rows. The upgrade
+Format 6 replaced embedded ACF stacks with Inventory rows. Format 7 keys
+placements by kit GUID, retaining existing stock identifiers. Player records
+track issued and unspent kits. A verified placer can own several devices
+with different limits and access rules. For operation 123, identify the
+device by its kit GUID for list, move, drop and collect. The upgrade
 retains the old checkpoint for recovery. This supports a trusted listen host. A public economy needs a
 trusted server and independent admission controls.
 
