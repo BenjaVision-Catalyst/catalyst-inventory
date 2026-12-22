@@ -36,16 +36,12 @@ CIInventoryService >> applySavedSet: savedSet forOwner: identity outfit: isOutfi
 CIInventoryService >> chestReply: fields forVerifiedUser: owner [
 	"Both the connected player and the current authoritative host must approve a move. Never accept a client-supplied item object."
 	^ savedSetsLock critical: [
-		| now token checkpoint root placement key player request rights rows bad |
+		| now token checkpoint root placement key player request rights rows bad device provider definition |
 		bad := {#[]. 400}.
 		(readStore isKindOf: CIInventorySnapshotStore) ifFalse: [ ^ {#[]. 503} ].
-		(fields isArray and: [fields size = 2 and: [fields first = 'machineDefinition']]) ifTrue: [
-			| machine |
-			machine := CIManufacturingCatalog machineNamed: fields second.
-			machine ifNil: [ ^ bad ].
-			^ {(STONJSON toString: machine) utf8Encoded. 0} ].
-		fields = #('recipeProgress') ifTrue: [
-			^ {(STONJSON toString: (readStore recipeProgressFor: owner)) utf8Encoded. 0} ].
+		provider := CIStorageDeviceProvider current.
+		provider ifNotNil: [
+			(provider query: fields user: owner store: readStore) ifNotNil: [:reply | ^ reply] ].
 		(fields isArray and: [ fields size = 6 or: [ fields size = 4 ] ]) ifFalse: [ ^ bad ].
 		now := DateAndTime now asSeconds.
 		storageTickets keys copy do: [ :k | (storageTickets at: k) third <= now ifTrue: [ storageTickets removeKey: k ] ].
@@ -90,9 +86,13 @@ CIInventoryService >> chestReply: fields forVerifiedUser: owner [
 			rows := readStore moveChestItem: stack itemIdentifier expected: stack count amount: stack count
 				depositing: false player: fields fifth key: pickup capacity: 1.
 			^ rows ifNil: [{#[]. 409}] ifNotNil: [{#[]. 0}] ].
+		definition := placement at: 'definition' ifAbsent: ['WorkshopChest'].
+		(#('WorkshopChest' 'MetalChest' 'StorageChest') includes: definition) ifFalse: [
+			device := provider ifNotNil: [provider device: definition in: readStore].
+			device ifNil: [ ^ {#[]. 503} ] ].
 		fields first = 'list' ifTrue: [
-			(placement at: 'definition' ifAbsent: ['']) = 'Finisher' ifTrue: [
-				^ self finisherReplyFor: (readStore finisherAt: key time: now) at: key ].
+			device ifNotNil: [
+				^ device listAt: key time: now ].
 			^ self chestSummaryFor: (readStore chestRowsAt: key) ].
 		(((#('move' 'start') includes: fields first) or: [fields first beginsWith: 'drop:']) and: [fields size = 6]) ifFalse: [ ^ bad ].
 		player := fields fifth.
@@ -102,9 +102,9 @@ CIInventoryService >> chestReply: fields forVerifiedUser: owner [
 		rights := (placement at: 'owner') = player ifTrue: [ 3 ] ifFalse: [
 			(placement at: 'grants') at: player ifAbsent: [ placement at: 'globalAccess' ] ].
 		(rights = 3 or: [rights = 1 and: [request sixth]]) ifFalse: [ ^ {#[]. 403} ].
-		(placement at: 'definition' ifAbsent: ['']) = 'Finisher' ifTrue: [
+		device ifNotNil: [
 			fields first = (request first = 'activate' ifTrue: ['start'] ifFalse: ['move']) ifFalse: [ ^ bad ].
-			^ self finisherReplyFor: (readStore finisherAt: key request: request player: player time: now) at: key ].
+			^ device applyAt: key request: request player: player time: now ].
 		(request first = 'activate' or: [fields first = 'start']) ifTrue: [ ^ bad ].
 		(request sixth and: [placement at: 'blocksOnly' ifAbsent: [false]]) ifTrue: [
 			((readStore allRowsForOwner: player) anySatisfy: [:row |
@@ -253,23 +253,6 @@ CIInventoryService >> equipSavedSet: setIdentifier forVerifiedUser: identity [
 				forOwner: identity
 				outfit: section = 'apparel'
 				sets: sets ]
-]
-
-{ #category : 'storage' }
-CIInventoryService >> finisherReplyFor: state at: key [
-	^ self finisherSummaryFor: ((state isNil or: [state isEmpty])
-		ifTrue: [state]
-		ifFalse: [state copyWith: (readStore finisherDetailsAt: key)])
-]
-
-{ #category : 'manufacturing' }
-CIInventoryService >> finisherSummaryFor: state [
-	| item |
-	state ifNil: [ ^ {#[]. 409} ].
-	state isEmpty ifTrue: [ ^ self chestSummaryFor: #() ].
-	item := state first.
-	^ {(STONJSON toString: {{item itemIdentifier. item definitionIdentifier. item displayName. item count.
-		'Resources'. state second. state third. state fourth. state fifth. state sixth}}) utf8Encoded. 0}
 ]
 
 { #category : 'reading' }
