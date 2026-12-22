@@ -51,6 +51,31 @@ CIInventorySnapshotStore >> chestRowsAt: key [
 	^ storageByOwner ifNil: [ #() ] ifNotNil: [ (storageByOwner at: key ifAbsent: [ #() ]) copy ]
 ]
 
+{ #category : 'storage' }
+CIInventorySnapshotStore >> collectMiningDrops: ids for: player device: device ownedBy: owner expected: version [
+	"Consume persisted units and credit their collector in the same snapshot."
+	| checkpoint root loose definition pack stack request |
+	checkpoint := self storageFor: device ownedBy: owner.
+	request := {'mining'. player. version. ids}.
+	checkpoint third = request ifTrue: [ ^ checkpoint first ].
+	(checkpoint first = version and: [version > 0]) ifFalse: [ ^ nil ].
+	root := STONJSON fromString: checkpoint second.
+	((root at: 'players') includesKey: player) ifFalse: [ ^ nil ].
+	loose := root at: 'loose' ifAbsent: [ ^ nil ].
+	ids do: [ :id | | row |
+		row := loose removeKey: id ifAbsent: [ ^ nil ].
+		definition ifNil: [ definition := row first ].
+		definition = row first ifFalse: [ ^ nil ] ].
+	(#('StrongRock' 'MixedRock' 'WeakRock' 'Rock' 'Scree' 'Soil' 'Alluvium' 'VolcanicAsh') includes: definition) ifFalse: [ ^ nil ].
+	pack := (self allRowsForOwner: player) asOrderedCollection.
+	stack := CIInventoryResourceStackSummary stack: UUID new asString definition: definition name: definition count: ids size.
+	(self addChestStack: stack to: pack capacity: nil) ifFalse: [ ^ nil ].
+	self saveAfter: [
+		super replaceRows: pack asArray forOwner: player.
+		storageByOwner at: {owner. device} put: {version + 1. STONJSON toString: root. request} ].
+	^ version + 1
+]
+
 { #category : 'writing' }
 CIInventorySnapshotStore >> modStorageAllowance: allowance forOwner: identity [
 	^ self saveAfter: [ super modStorageAllowance: allowance forOwner: identity ]

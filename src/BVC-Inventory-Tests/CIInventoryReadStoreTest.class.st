@@ -171,6 +171,27 @@ CIInventoryReadStoreTest >> testInvalidBoundsAndMissingOwnerRefuse [
 ]
 
 { #category : 'tests' }
+CIInventoryReadStoreTest >> testMinedPickupIsAtomicAcrossRestart [
+	| path store collect rows |
+	path := FileLocator temp asFileReference / UUID new asString.
+	[ store := CIInventorySnapshotStore at: path fullName.
+	store replaceRows: {CIInventoryResourceStackSummary stack: 'one' definition: 'Soil' name: 'Soil' count: 99} forOwner: 'guest'.
+	store saveStorage: '{"players":{"guest":{}},"loose":{"a":["Soil"],"b":["Soil"],"c":["Rock"]}}' for: 'world' ownedBy: 'host' expected: 0 request: 'save'.
+	collect := [:ids :user :rev | store collectMiningDrops: ids for: user device: 'world' ownedBy: 'host' expected: rev].
+	self assert: (collect value: #('a' 'a') value: 'guest' value: 1) isNil.
+	self assert: (collect value: #('a' 'c') value: 'guest' value: 1) isNil.
+	self assert: (collect value: #('a') value: 'unknown' value: 1) isNil.
+	self assert: (collect value: #('a' 'b') value: 'guest' value: 1) equals: 2.
+	store := CIInventorySnapshotStore at: path fullName.
+	self assert: (collect value: #('a' 'b') value: 'guest' value: 1) equals: 2.
+	self assert: (collect value: #('a') value: 'guest' value: 2) isNil.
+	rows := store allRowsForOwner: 'guest'.
+	self assert: (rows asArray collect: #count) equals: #(100 1).
+	self assert: (collect value: #('c') value: 'guest' value: 2) equals: 3
+	] ensure: [path ensureDelete]
+]
+
+{ #category : 'tests' }
 CIInventoryReadStoreTest >> testOwnersSeeTheirOwnRows [
 	| boots coat |
 	boots := CIInventoryItemSummary

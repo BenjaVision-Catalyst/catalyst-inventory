@@ -50,6 +50,13 @@ CIInventoryService >> chestReply: fields forVerifiedUser: owner [
 			token := UUID new asString.
 			storageTickets at: {#move. token} put: {owner. fields. now + 30}.
 			^ {token utf8Encoded. 0} ].
+		fields first = 'harvest' ifTrue: [
+			(fields size = 6 and: [ (fields first: 4) allSatisfy: [ :f | f isString and: [f size between: 1 and: 256] ] ]) ifFalse: [ ^ bad ].
+			(fields fifth isInteger and: [ fields sixth isArray and: [ (fields sixth size between: 1 and: 1000) and: [
+				fields sixth allSatisfy: [:id | id isString and: [id size = 32]] ] ] ]) ifFalse: [ ^ bad ].
+			(storageLeases at: {owner. fields second} ifAbsent: [nil]) = fields third ifFalse: [ ^ {#[]. 409} ].
+			rows := readStore collectMiningDrops: fields sixth for: fields fourth device: fields second ownedBy: owner expected: fields fifth.
+			^ rows ifNil: [{#[]. 409}] ifNotNil: [{rows asString utf8Encoded. 0}] ].
 		(fields allSatisfy: [ :f | f isString and: [ f size between: 1 and: 256 ] ]) ifFalse: [ ^ bad ].
 		(storageLeases at: {owner. fields second} ifAbsent: [nil]) = fields third ifFalse: [ ^ {#[]. 409} ].
 		checkpoint := readStore storageFor: fields second ownedBy: owner.
