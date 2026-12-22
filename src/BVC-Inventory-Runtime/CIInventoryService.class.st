@@ -59,6 +59,14 @@ CIInventoryService >> chestReply: fields forVerifiedUser: owner [
 			^ rows ifNil: [{#[]. 409}] ifNotNil: [{rows asString utf8Encoded. 0}] ].
 		(fields allSatisfy: [ :f | f isString and: [ f size between: 1 and: 256 ] ]) ifFalse: [ ^ bad ].
 		(storageLeases at: {owner. fields second} ifAbsent: [nil]) = fields third ifFalse: [ ^ {#[]. 409} ].
+		(fields first = 'handhelds' and: [ fields size = 4 ]) ifTrue: [
+			"Only project equipped gear for the player who issued this fresh host-bound ticket."
+			token := storageTickets at: fields fourth ifAbsent: [ ^ {#[]. 403} ].
+			token second = owner ifFalse: [ ^ {#[]. 403} ].
+			storageTickets removeKey: fields fourth.
+			player := token first.
+			rows := (readStore allRowsForOwner: player) select: #isEquippedEquipment.
+			^ {self encodeProfileReply: (self openingGraphFor: player rows: rows savedSets: Dictionary new). 0} ].
 		checkpoint := readStore storageFor: fields second ownedBy: owner.
 		root := STONJSON fromString: checkpoint second.
 		placement := (root at: 'players') at: fields fourth.

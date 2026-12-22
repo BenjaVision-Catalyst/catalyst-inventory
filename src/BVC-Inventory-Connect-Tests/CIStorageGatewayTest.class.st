@@ -148,6 +148,18 @@ CIStorageGatewayTest >> testCheckpointAfterRestartAndStaleWriter [
 ]
 
 { #category : 'tests' }
+CIStorageGatewayTest >> testEquippedProjectionNeedsFreshGuestTicket [
+	| lease ticket request |
+	lease := [:host | (STONJSON fromString: (self send: 118 fields: #('world') as: host) first utf8Decoded) third].
+	ticket := (self send: 120 fields: #('ada') as: 'grace') first utf8Decoded.
+	request := [:host :key | self send: 123 fields: {'handhelds'. 'world'. key. ticket} as: host].
+	self assert: (request value: 'eve' value: (lease value: 'eve')) second equals: 403.
+	self assert: (request value: 'ada' value: 'expired') second equals: 409.
+	self assert: (request value: 'ada' value: (lease value: 'ada')) second equals: 0.
+	self assert: (request value: 'ada' value: (lease value: 'ada')) second equals: 403
+]
+
+{ #category : 'tests' }
 CIStorageGatewayTest >> testResourceSplitJoinAfterRestart [
 	| send reply split |
 	service
