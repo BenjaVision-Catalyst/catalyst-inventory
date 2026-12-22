@@ -39,6 +39,8 @@ CIInventoryService >> chestReply: fields forVerifiedUser: owner [
 		| now token checkpoint root placement key player request rights rows bad |
 		bad := {#[]. 400}.
 		(readStore isKindOf: CIInventorySnapshotStore) ifFalse: [ ^ {#[]. 503} ].
+		fields = #('recipeProgress') ifTrue: [
+			^ {(STONJSON toString: (readStore recipeProgressFor: owner)) utf8Encoded. 0} ].
 		(fields isArray and: [ fields size = 6 or: [ fields size = 4 ] ]) ifFalse: [ ^ bad ].
 		now := DateAndTime now asSeconds.
 		storageTickets keys copy do: [ :k | (storageTickets at: k) third <= now ifTrue: [ storageTickets removeKey: k ] ].

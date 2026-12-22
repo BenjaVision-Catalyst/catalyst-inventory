@@ -207,6 +207,29 @@ CIStorageGatewayTest >> testFinisherMass [
 ]
 
 { #category : 'tests' }
+CIStorageGatewayTest >> testFinisherQueueCapacity [
+	| store bin start |
+	service starterBuildingStockForVerifiedUser: 'host'.
+	bin := #('host' 'world' 'mill').
+	store := service instVarNamed: 'readStore'.
+	start := [store finisherAt: bin request: #('activate' 'mill' 'RefineGranite.v2' 0 1 false) player: 'host' time: 1000].
+	self assert: (store finisherQueueCapacityAt: bin) equals: 8.
+	9 timesRepeat: [self assert: start value notNil].
+	self assert: start value isNil.
+	self assert: (STONJSON fromString: (service finisherReplyFor: (store finisherAt: bin time: 1001) at: bin) first utf8Decoded) first last second size equals: 8.
+	self assert: (store raiseFinisherQueueBonusAt: bin to: 1).
+	self deny: (store raiseFinisherQueueBonusAt: bin to: 1).
+	self restart.
+	store := service instVarNamed: 'readStore'.
+	self assert: (store finisherDetailsAt: bin) third equals: 9.
+	self assert: (store finisherQueueCapacityAt: #('host' 'world' 'other')) equals: 8.
+	self assert: start value notNil.
+	self assert: start value isNil.
+	self assert: (store finisherDetailsAt: bin) second size equals: 9.
+	self assert: ((store allRowsForOwner: 'host') detect: [:i| i itemIdentifier = 'architect-starter-granite']) count equals: 90
+]
+
+{ #category : 'tests' }
 CIStorageGatewayTest >> testFinisherStockAndOrders [
 	| bin store command first queue id |
 	service starterBuildingStockForVerifiedUser: 'host'.
@@ -275,6 +298,29 @@ CIStorageGatewayTest >> testFinisherTwoPasses [
 	id := page value first first.
 	self assert: (action valueWithArguments: {'host'. 'intent'. id. 1. false}) equals: 0.
 	self assert: (action valueWithArguments: {'host'. 'intent'. id. 1. true}) equals: 409
+]
+
+{ #category : 'tests' }
+CIStorageGatewayTest >> testRecipeProficiency [
+	| progress store bin start result |
+	progress := [:user | STONJSON fromString: (self send: 123 fields: #('recipeProgress') as: user) first utf8Decoded].
+	service starterBuildingStockForVerifiedUser: 'guest'.
+	store := service instVarNamed: 'readStore'.
+	bin := #('host' 'world' 'mill').
+	start := [:n | store finisherAt: bin request: {'activate'. 'mill'. 'RefineGranite.v2'. 0. n. false} player: 'guest' time: 1000].
+	start value: 1.
+	start value: 10.
+	self assert: (progress value: 'guest') first equals: #('RefineGranite' 0 10 false).
+	result := store finisherAt: bin time: 1012.
+	self assert: (progress value: 'guest') first equals: #('RefineGranite' 1 10 false).
+	store finisherAt: bin request: {'intent'. 'mill'. result first itemIdentifier. 1. 1. false} player: 'host' time: 1012.
+	self restart.
+	store := service instVarNamed: 'readStore'.
+	2 timesRepeat: [store finisherAt: bin time: 1132].
+	self restart.
+	self assert: (progress value: 'guest') first equals: #('RefineGranite' 11 10 true).
+	self assert: (progress value: 'guest') second equals: #('PolishGranite' 0 10 false).
+	self assert: (progress value: 'host') first equals: #('RefineGranite' 0 10 false)
 ]
 
 { #category : 'tests' }
