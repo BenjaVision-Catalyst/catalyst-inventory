@@ -588,7 +588,7 @@ CIInventoryProfileGraph class >> resourceGroupFor: row [
 
 { #category : 'projection' }
 CIInventoryProfileGraph class >> resourceGroups [
-	^ #(#('currencies' 'Currencies' #('Credits' 'Tokens' 'Marks')) #('keys' 'Keys' #('DepotKey' 'RelayKey')) #('foodDrink' 'Food / Drink' #('Water' 'Rations' 'Fruit' 'Tea' 'Bread')) #('rock' 'Rock' #('Granite' 'Shale' 'Quartz' 'Flint' 'StrongRock' 'MixedRock' 'WeakRock' 'Rock' 'Scree' 'Soil' 'Alluvium' 'VolcanicAsh')) #('wood' 'Wood' #('Oak' 'Birch' 'Pine')) #('garden' 'Garden' #('Seeds' 'Compost' 'Sprouts')) #('building' 'Building' #('Bricks' 'Panels' 'Fasteners' 'Glass' 'SandstoneBlock' 'GraniteBlock')))
+	^ #(#('currencies' 'Currencies' #('Credits' 'Tokens' 'Marks')) #('keys' 'Keys' #('DepotKey' 'RelayKey')) #('foodDrink' 'Food / Drink' #('Water' 'Rations' 'Fruit' 'Tea' 'Bread')) #('rock' 'Rock' #('Granite' 'Shale' 'Quartz' 'Flint' 'StrongRock' 'MixedRock' 'WeakRock' 'Rock' 'Scree' 'Soil' 'Alluvium' 'VolcanicAsh')) #('wood' 'Wood' #('Oak' 'Birch' 'Pine')) #('garden' 'Garden' #('Seeds' 'Compost' 'Sprouts')) #('building' 'Building' #('Bricks' 'Panels' 'Fasteners' 'Glass' 'SandstoneBlock' 'GraniteBlock' 'RefinedGraniteBlock' 'PolishedGraniteBlock')))
 ]
 
 { #category : 'projection' }

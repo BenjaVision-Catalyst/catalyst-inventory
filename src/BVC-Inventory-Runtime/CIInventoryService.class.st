@@ -42,7 +42,7 @@ CIInventoryService >> chestReply: fields forVerifiedUser: owner [
 		(fields isArray and: [ fields size = 6 or: [ fields size = 4 ] ]) ifFalse: [ ^ bad ].
 		now := DateAndTime now asSeconds.
 		storageTickets keys copy do: [ :k | (storageTickets at: k) third <= now ifTrue: [ storageTickets removeKey: k ] ].
-		(#('intent' 'drop') includes: fields first) ifTrue: [
+		(#('intent' 'drop' 'activate') includes: fields first) ifTrue: [
 			(fields size = 6 and: [ fields second isString and: [ fields third isString and: [
 				(fields third size between: 1 and: 256) and: [ fields fourth isInteger and: [
 					fields fifth isInteger and: [ fields sixth == true or: [ fields sixth == false ] ] ] ] ] ] ]) ifFalse: [ ^ bad ].
@@ -83,8 +83,11 @@ CIInventoryService >> chestReply: fields forVerifiedUser: owner [
 			rows := readStore moveChestItem: stack itemIdentifier expected: stack count amount: stack count
 				depositing: false player: fields fifth key: pickup capacity: 1.
 			^ rows ifNil: [{#[]. 409}] ifNotNil: [{#[]. 0}] ].
-		fields first = 'list' ifTrue: [ ^ self chestSummaryFor: (readStore chestRowsAt: key) ].
-		((fields first = 'move' or: [fields first beginsWith: 'drop:']) and: [fields size = 6]) ifFalse: [ ^ bad ].
+		fields first = 'list' ifTrue: [
+			(placement at: 'definition' ifAbsent: ['']) = 'Finisher' ifTrue: [
+				^ self finisherSummaryFor: (readStore finisherAt: key time: now) ].
+			^ self chestSummaryFor: (readStore chestRowsAt: key) ].
+		(((#('move' 'start') includes: fields first) or: [fields first beginsWith: 'drop:']) and: [fields size = 6]) ifFalse: [ ^ bad ].
 		player := fields fifth.
 		token := storageTickets removeKey: {#move. fields sixth} ifAbsent: [ ^ {#[]. 403} ].
 		request := token second.
@@ -92,6 +95,10 @@ CIInventoryService >> chestReply: fields forVerifiedUser: owner [
 		rights := (placement at: 'owner') = player ifTrue: [ 3 ] ifFalse: [
 			(placement at: 'grants') at: player ifAbsent: [ placement at: 'globalAccess' ] ].
 		(rights = 3 or: [rights = 1 and: [request sixth]]) ifFalse: [ ^ {#[]. 403} ].
+		(placement at: 'definition' ifAbsent: ['']) = 'Finisher' ifTrue: [
+			fields first = (request first = 'activate' ifTrue: ['start'] ifFalse: ['move']) ifFalse: [ ^ bad ].
+			^ self finisherSummaryFor: (readStore finisherAt: key request: request player: player time: now) ].
+		(request first = 'activate' or: [fields first = 'start']) ifTrue: [ ^ bad ].
 		(request sixth and: [placement at: 'blocksOnly' ifAbsent: [false]]) ifTrue: [
 			((readStore allRowsForOwner: player) anySatisfy: [:row |
 				row itemIdentifier = request third and: [row isKindOf: CIInventoryBuildingStackSummary]])
@@ -239,6 +246,16 @@ CIInventoryService >> equipSavedSet: setIdentifier forVerifiedUser: identity [
 				forOwner: identity
 				outfit: section = 'apparel'
 				sets: sets ]
+]
+
+{ #category : 'manufacturing' }
+CIInventoryService >> finisherSummaryFor: state [
+	| item |
+	state ifNil: [ ^ {#[]. 409} ].
+	state isEmpty ifTrue: [ ^ self chestSummaryFor: #() ].
+	item := state first.
+	^ {(STONJSON toString: {{item itemIdentifier. item definitionIdentifier. item displayName. item count.
+		'Resources'. state second. state third. state fourth}}) utf8Encoded. 0}
 ]
 
 { #category : 'reading' }

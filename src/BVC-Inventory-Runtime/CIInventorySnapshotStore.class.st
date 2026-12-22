@@ -76,6 +76,64 @@ CIInventorySnapshotStore >> collectMiningDrops: ids for: player device: device o
 	^ version + 1
 ]
 
+{ #category : 'manufacturing' }
+CIInventorySnapshotStore >> finisherAt: key request: request player: player time: now [
+	"One workpiece, one reserved output. Reloading a withdrawn product is a new request."
+	| state item recipe |
+	state := self finisherAt: key time: now.
+	request fifth = 1 ifFalse: [ ^ nil ].
+	request first = 'activate' ifTrue: [
+		(request sixth or: [state isEmpty or: [state second ~= 'loaded']]) ifTrue: [ ^ nil ].
+		item := state first.
+		(item itemIdentifier = request third and: [item count = request fourth]) ifFalse: [ ^ nil ].
+		recipe := self finisherRecipeFor: item definitionIdentifier.
+		self saveAfter: [
+			storageByOwner at: (key copyWith: #finisher) put:
+				{item itemIdentifier. now + recipe fourth. recipe first. recipe second. recipe third} ].
+		^ self finisherAt: key time: now ].
+	request first = 'intent' ifFalse: [ ^ nil ].
+	request sixth
+		ifTrue: [
+			state isEmpty ifFalse: [ ^ nil ].
+			item := (self allRowsForOwner: player) detect: [:row | row itemIdentifier = request third] ifNone: [ ^ nil ].
+			((item isKindOf: CIInventoryBuildingStackSummary) and: [
+				(self finisherRecipeFor: item definitionIdentifier) notNil]) ifFalse: [ ^ nil ] ]
+		ifFalse: [ (state isEmpty or: [state second = 'running']) ifTrue: [ ^ nil ] ].
+	(self moveChestItem: request third expected: request fourth amount: 1 depositing: request sixth
+		player: player key: key capacity: 1) ifNil: [ ^ nil ].
+	^ self finisherAt: key time: now
+]
+
+{ #category : 'manufacturing' }
+CIInventorySnapshotStore >> finisherAt: key time: now [
+	"Called under the service lock. A job fixes its product at activation. Settle on observation, including after restart."
+	| bin jobKey job input recipe output |
+	bin := self chestRowsAt: key.
+	bin isEmpty ifTrue: [ ^ #() ].
+	input := bin first.
+	jobKey := key copyWith: #finisher.
+	job := storageByOwner at: jobKey ifAbsent: [nil].
+	job ifNil: [
+		recipe := self finisherRecipeFor: input definitionIdentifier.
+		^ {input. 'loaded'. recipe first. recipe fourth} ].
+	job first = input itemIdentifier ifFalse: [self error: 'Finisher workpiece mismatch'].
+	job second > now ifTrue: [ ^ {input. 'running'. job third. job second - now} ].
+	job second = 0 ifTrue: [ ^ {input. 'ready'. job third. 0} ].
+	output := CIInventoryBuildingStackSummary stack: UUID new asString definition: job fourth name: job fifth count: 1.
+	self saveAfter: [
+		storageByOwner at: key put: {output}.
+		storageByOwner at: jobKey put: {output itemIdentifier. 0. job third} ].
+	^ {output. 'ready'. job third. 0}
+]
+
+{ #category : 'manufacturing' }
+CIInventorySnapshotStore >> finisherRecipeFor: definition [
+	"Versioned offer, product, label and seconds. The trial machine has both heads installed."
+	definition = 'GraniteBlock' ifTrue: [ ^ #('RefineGranite.v1' 'RefinedGraniteBlock' 'Refined Granite Block' 12) ].
+	definition = 'RefinedGraniteBlock' ifTrue: [ ^ #('PolishGranite.v1' 'PolishedGraniteBlock' 'Polished Granite Block' 12) ].
+	^ nil
+]
+
 { #category : 'writing' }
 CIInventorySnapshotStore >> modStorageAllowance: allowance forOwner: identity [
 	^ self saveAfter: [ super modStorageAllowance: allowance forOwner: identity ]
@@ -122,6 +180,7 @@ CIInventorySnapshotStore >> moveChestItem: identifier expected: expected amount:
 	self saveAfter: [
 		player isArray ifTrue: [ storageByOwner at: player put: pack asArray ] ifFalse: [ super replaceRows: pack asArray forOwner: player ].
 		storageByOwner ifNil: [ storageByOwner := Dictionary new ].
+		(next isEmpty and: [key size = 3]) ifTrue: [storageByOwner removeKey: (key copyWith: #finisher) ifAbsent: []].
 		(next isEmpty and: [key size = 4]) ifTrue: [storageByOwner removeKey: key] ifFalse: [storageByOwner at: key copy put: next] ].
 	^ next
 ]
