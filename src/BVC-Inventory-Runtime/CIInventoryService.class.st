@@ -255,7 +255,7 @@ CIInventoryService >> finisherSummaryFor: state [
 	state isEmpty ifTrue: [ ^ self chestSummaryFor: #() ].
 	item := state first.
 	^ {(STONJSON toString: {{item itemIdentifier. item definitionIdentifier. item displayName. item count.
-		'Resources'. state second. state third. state fourth}}) utf8Encoded. 0}
+		'Resources'. state second. state third. state fourth. state fifth}}) utf8Encoded. 0}
 ]
 
 { #category : 'reading' }

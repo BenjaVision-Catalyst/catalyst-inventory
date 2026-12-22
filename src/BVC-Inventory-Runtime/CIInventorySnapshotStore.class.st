@@ -78,36 +78,40 @@ CIInventorySnapshotStore >> collectMiningDrops: ids for: player device: device o
 
 { #category : 'manufacturing' }
 CIInventorySnapshotStore >> finisherAt: key request: request player: player time: now [
-	"One workpiece, one reserved output. Reloading a withdrawn product is a new request."
-	| state item recipe |
+	| state item recipe amount level |
 	state := self finisherAt: key time: now.
-	request fifth = 1 ifFalse: [ ^ nil ].
+	amount := request fifth.
+	amount isInteger ifFalse: [ ^ nil ].
 	request first = 'activate' ifTrue: [
 		(request sixth or: [state isEmpty or: [state second ~= 'loaded']]) ifTrue: [ ^ nil ].
 		item := state first.
-		(item itemIdentifier = request third and: [item count = request fourth]) ifFalse: [ ^ nil ].
+		(item itemIdentifier = request third and: [item count = request fourth and: [amount = item count]]) ifFalse: [ ^ nil ].
 		recipe := self finisherRecipeFor: item definitionIdentifier.
+		level := state fifth.
 		self saveAfter: [
 			storageByOwner at: (key copyWith: #finisher) put:
-				{item itemIdentifier. now + recipe fourth. recipe first. recipe second. recipe third} ].
+				{item itemIdentifier. now + level fourth. recipe first. recipe second. recipe third. level} ].
 		^ self finisherAt: key time: now ].
 	request first = 'intent' ifFalse: [ ^ nil ].
 	request sixth
 		ifTrue: [
 			state isEmpty ifFalse: [ ^ nil ].
 			item := (self allRowsForOwner: player) detect: [:row | row itemIdentifier = request third] ifNone: [ ^ nil ].
-			((item isKindOf: CIInventoryBuildingStackSummary) and: [
-				(self finisherRecipeFor: item definitionIdentifier) notNil]) ifFalse: [ ^ nil ] ]
-		ifFalse: [ (state isEmpty or: [state second = 'running']) ifTrue: [ ^ nil ] ].
-	(self moveChestItem: request third expected: request fourth amount: 1 depositing: request sixth
+			((item isKindOf: CIInventoryBuildingStackSummary) and: [amount <= item stackLimit]) ifFalse: [ ^ nil ].
+			recipe := self finisherRecipeFor: item definitionIdentifier.
+			level := self resourceLevelFor: recipe input: amount.
+			level ifNil: [ ^ nil ].
+			(CIInventoryBuildingStackSummary stack: 'capacity' definition: recipe second name: recipe third count: 1) stackLimit < level second ifTrue: [ ^ nil ] ]
+		ifFalse: [ (state isEmpty or: [state second = 'running' or: [amount ~= state first count]]) ifTrue: [ ^ nil ] ].
+	(self moveChestItem: request third expected: request fourth amount: amount depositing: request sixth
 		player: player key: key capacity: 1) ifNil: [ ^ nil ].
 	^ self finisherAt: key time: now
 ]
 
 { #category : 'manufacturing' }
 CIInventorySnapshotStore >> finisherAt: key time: now [
-	"Called under the service lock. A job fixes its product at activation. Settle on observation, including after restart."
-	| bin jobKey job input recipe output |
+	"Settle product and usage together under the service lock. Pre-level jobs have no usage quote."
+	| bin jobKey job input recipe output level usageKey usage |
 	bin := self chestRowsAt: key.
 	bin isEmpty ifTrue: [ ^ #() ].
 	input := bin first.
@@ -115,22 +119,29 @@ CIInventorySnapshotStore >> finisherAt: key time: now [
 	job := storageByOwner at: jobKey ifAbsent: [nil].
 	job ifNil: [
 		recipe := self finisherRecipeFor: input definitionIdentifier.
-		^ {input. 'loaded'. recipe first. recipe fourth} ].
+		level := self resourceLevelFor: recipe input: input count.
+		^ {input. 'loaded'. recipe first. level fourth. level} ].
 	job first = input itemIdentifier ifFalse: [self error: 'Finisher workpiece mismatch'].
-	job second > now ifTrue: [ ^ {input. 'running'. job third. job second - now} ].
-	job second = 0 ifTrue: [ ^ {input. 'ready'. job third. 0} ].
-	output := CIInventoryBuildingStackSummary stack: UUID new asString definition: job fourth name: job fifth count: 1.
+	level := job size = 6 ifTrue: [job sixth] ifFalse: [#('Single' 1 1 12 0 0 0)].
+	job second > now ifTrue: [ ^ {input. 'running'. job third. job second - now. level} ].
+	job second = 0 ifTrue: [ ^ {input. 'ready'. job third. 0. level} ].
+	output := CIInventoryBuildingStackSummary stack: UUID new asString definition: job fourth name: job fifth count: level second.
+	usageKey := key copyWith: #finisherUsage.
+	usage := storageByOwner at: usageKey ifAbsent: [#(0 0 0)].
 	self saveAfter: [
 		storageByOwner at: key put: {output}.
-		storageByOwner at: jobKey put: {output itemIdentifier. 0. job third} ].
-	^ {output. 'ready'. job third. 0}
+		storageByOwner at: usageKey put: (usage with: (level copyFrom: 5 to: 7) collect: [:total :cost | total + cost]).
+		storageByOwner at: jobKey put: {output itemIdentifier. 0. job third. job fourth. job fifth. level} ].
+	^ {output. 'ready'. job third. 0. level}
 ]
 
 { #category : 'manufacturing' }
 CIInventorySnapshotStore >> finisherRecipeFor: definition [
-	"Versioned offer, product, label and seconds. The trial machine has both heads installed."
-	definition = 'GraniteBlock' ifTrue: [ ^ #('RefineGranite.v1' 'RefinedGraniteBlock' 'Refined Granite Block' 12) ].
-	definition = 'RefinedGraniteBlock' ifTrue: [ ^ #('PolishGranite.v1' 'PolishedGraniteBlock' 'Polished Granite Block' 12) ].
+	"Offer, product, label, levels. Each level specifies name, output, input, seconds, energy, wear and abrasive units."
+	definition = 'GraniteBlock' ifTrue: [ ^ #('RefineGranite.v2' 'RefinedGraniteBlock' 'Refined Granite Block'
+		#(#('Single' 1 1 12 100 50 10) #('Bulk' 10 10 120 950 480 96) #('Mass' 100 100 1200 9000 4600 920))) ].
+	definition = 'RefinedGraniteBlock' ifTrue: [ ^ #('PolishGranite.v2' 'PolishedGraniteBlock' 'Polished Granite Block'
+		#(#('Single' 1 1 12 120 40 10) #('Bulk' 10 10 120 1150 385 97) #('Mass' 100 100 1200 11100 3720 940))) ].
 	^ nil
 ]
 
@@ -228,6 +239,21 @@ CIInventorySnapshotStore >> replaceRows: aCollection forOwner: identity [
 { #category : 'writing' }
 CIInventorySnapshotStore >> replaceSavedSets: sets forOwner: identity [
 	^ self saveAfter: [ super replaceSavedSets: sets forOwner: identity ]
+]
+
+{ #category : 'manufacturing' }
+CIInventorySnapshotStore >> resourceLevelFor: recipe input: count [
+	"The loaded quantity must identify exactly one authored run."
+	| levels previous |
+	recipe ifNil: [ ^ nil ].
+	levels := recipe fourth.
+	(levels collect: #first) = #('Single' 'Bulk' 'Mass') ifFalse: [ ^ nil ].
+	(levels collect: #second) = #(1 10 100) ifFalse: [ ^ nil ].
+	previous := 0.
+	levels do: [:level |
+		(level size = 7 and: [level third > previous and: [level allButFirst allSatisfy: [:n | n isInteger and: [n positive]]]]) ifFalse: [ ^ nil ].
+		previous := level third ].
+	^ levels detect: [:level | level third = count] ifNone: [nil]
 ]
 
 { #category : 'private' }

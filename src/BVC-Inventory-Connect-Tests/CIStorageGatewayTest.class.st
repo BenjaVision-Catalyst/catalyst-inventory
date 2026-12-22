@@ -10,6 +10,43 @@ Class {
 	#package : 'BVC-Inventory-Connect-Tests'
 }
 
+{ #category : 'support' }
+CIStorageGatewayTest >> checkFinisherBatch: quantity usage: totals [
+	| bin store act source count time |
+	service starterBuildingStockForVerifiedUser: 'host'.
+	bin := #('host' 'world' 'mill').
+	store := service instVarNamed: 'readStore'.
+	time := 1000.
+	act := [:verb :id :expected :amount :deposit |
+		store finisherAt: bin request: {verb. 'mill'. id. expected. amount. deposit} player: 'host' time: time ].
+	source := 'architect-starter-granite'.
+	count := 100.
+	self assert: (act valueWithArguments: {'intent'. source. count. 5. true}) isNil.
+	#('RefinedGraniteBlock' 'PolishedGraniteBlock') do: [:product |
+		| loaded id running ready |
+		loaded := act valueWithArguments: {'intent'. source. count. quantity. true}.
+		self assert: loaded first count equals: quantity.
+		id := loaded first itemIdentifier.
+		self assert: (act valueWithArguments: {'activate'. id. quantity. 1. false}) isNil.
+		running := act valueWithArguments: {'activate'. id. quantity. quantity. false}.
+		self assert: running fourth equals: 12 * quantity.
+		self restart.
+		store := service instVarNamed: 'readStore'.
+		time := time + running fourth.
+		self assert: (store finisherAt: bin time: time - 1) second equals: 'running'.
+		ready := store finisherAt: bin time: time.
+		self assert: ready first definitionIdentifier equals: product.
+		self assert: ready first count equals: quantity.
+		source := ready first itemIdentifier.
+		count := quantity.
+		self restart.
+		store := service instVarNamed: 'readStore'.
+		self assert: (store finisherAt: bin time: time) first itemIdentifier equals: source.
+		self assert: (act valueWithArguments: {'intent'. source. count. 1. false}) isNil.
+		self assert: (act valueWithArguments: {'intent'. source. count. quantity. false}) isEmpty ].
+	self assert: ((store instVarNamed: 'storageByOwner') at: (bin copyWith: #finisherUsage)) equals: totals
+]
+
 { #category : 'running' }
 CIStorageGatewayTest >> restart [
 	service ifNotNil: [ service stop ].
@@ -157,6 +194,16 @@ CIStorageGatewayTest >> testEquippedProjectionNeedsFreshGuestTicket [
 	self assert: (request value: 'ada' value: 'expired') second equals: 409.
 	self assert: (request value: 'ada' value: (lease value: 'ada')) second equals: 0.
 	self assert: (request value: 'ada' value: (lease value: 'ada')) second equals: 403
+]
+
+{ #category : 'tests' }
+CIStorageGatewayTest >> testFinisherBulk [
+	self checkFinisherBatch: 10 usage: #(2100 865 193)
+]
+
+{ #category : 'tests' }
+CIStorageGatewayTest >> testFinisherMass [
+	self checkFinisherBatch: 100 usage: #(20100 8320 1860)
 ]
 
 { #category : 'tests' }
