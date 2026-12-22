@@ -45,6 +45,22 @@ CIInventorySnapshotStore >> addChestStack: stack to: rows capacity: capacity [
 	^ true
 ]
 
+{ #category : 'manufacturing' }
+CIInventorySnapshotStore >> advanceFinisherAt: key time: now [
+	"An empty tray releases the next prepaid order. Recover between unload and promotion on first read."
+	| queue feed |
+	queue := self chestRowsAt: (key copyWith: #orders).
+	queue notEmpty ifTrue: [
+		^ self saveAfter: [
+			storageByOwner at: (key copyWith: #orders) put: queue allButFirst.
+			self startFinisher: queue first at: key time: now ] ].
+	feed := self chestRowsAt: (key copyWith: #feed).
+	feed notEmpty ifTrue: [
+		self saveAfter: [
+			storageByOwner removeKey: (key copyWith: #feed).
+			storageByOwner at: key put: feed ] ]
+]
+
 { #category : 'storage' }
 CIInventorySnapshotStore >> chestRowsAt: key [
 	"Device contents share the same atomic snapshot as player rows. Three-part keys are distinct from world checkpoints."
@@ -83,6 +99,8 @@ CIInventorySnapshotStore >> finisherAt: key request: request player: player time
 	amount := request fifth.
 	amount isInteger ifFalse: [ ^ nil ].
 	request first = 'activate' ifTrue: [
+		((request third beginsWith: 'first:') or: [request third endsWith: '.v2']) ifTrue: [
+			^ self finisherOrderAt: key request: request player: player state: state time: now ].
 		(request sixth or: [state isEmpty or: [state second ~= 'loaded']]) ifTrue: [ ^ nil ].
 		item := state first.
 		(item itemIdentifier = request third and: [item count = request fourth and: [amount = item count]]) ifFalse: [ ^ nil ].
@@ -113,13 +131,17 @@ CIInventorySnapshotStore >> finisherAt: key time: now [
 	"Settle product and usage together under the service lock. Pre-level jobs have no usage quote."
 	| bin jobKey job input recipe output level usageKey usage |
 	bin := self chestRowsAt: key.
-	bin isEmpty ifTrue: [ ^ #() ].
+	bin isEmpty ifTrue: [
+		self advanceFinisherAt: key time: now.
+		bin := self chestRowsAt: key.
+		bin isEmpty ifTrue: [ ^ #() ] ].
 	input := bin first.
 	jobKey := key copyWith: #finisher.
 	job := storageByOwner at: jobKey ifAbsent: [nil].
 	job ifNil: [
 		recipe := self finisherRecipeFor: input definitionIdentifier.
 		level := self resourceLevelFor: recipe input: input count.
+		level ifNil: [ ^ {input. 'stock'. recipe first. 0. #('Stock' 0 0 0 0 0 0)} ].
 		^ {input. 'loaded'. recipe first. level fourth. level} ].
 	job first = input itemIdentifier ifFalse: [self error: 'Finisher workpiece mismatch'].
 	level := job size = 6 ifTrue: [job sixth] ifFalse: [#('Single' 1 1 12 0 0 0)].
@@ -133,6 +155,58 @@ CIInventorySnapshotStore >> finisherAt: key time: now [
 		storageByOwner at: usageKey put: (usage with: (level copyFrom: 5 to: 7) collect: [:total :cost | total + cost]).
 		storageByOwner at: jobKey put: {output itemIdentifier. 0. job third. job fourth. job fifth. level} ].
 	^ {output. 'ready'. job third. 0. level}
+]
+
+{ #category : 'manufacturing' }
+CIInventorySnapshotStore >> finisherDetailsAt: key [
+	| feed queue |
+	feed := self chestRowsAt: (key copyWith: #feed).
+	queue := self chestRowsAt: (key copyWith: #orders).
+	^ {feed isEmpty ifTrue: [#()] ifFalse: [{feed first definitionIdentifier. feed first count}].
+		queue collect: [:order | {order first itemIdentifier. order second. order fifth}]}
+]
+
+{ #category : 'manufacturing' }
+CIInventorySnapshotStore >> finisherOrderAt: key request: request player: player state: state time: now [
+	"Reserve whole inputs once. The tray may contain a job or stock, never both."
+	| definition recipe level busy feed queue required pack reserve order amount |
+	request sixth ifTrue: [ ^ nil ].
+	queue := self chestRowsAt: (key copyWith: #orders).
+	(request third beginsWith: 'first:') ifTrue: [
+		| selected |
+		selected := queue detect: [:each | each first itemIdentifier = (request third allButFirst: 6)] ifNone: [ ^ nil ].
+		self saveAfter: [storageByOwner at: (key copyWith: #orders) put: {selected} , (queue copyWithout: selected)].
+		^ state ].
+	definition := #('GraniteBlock' 'RefinedGraniteBlock') detect: [:id |
+		(self finisherRecipeFor: id) first = request third] ifNone: [ ^ nil ].
+	recipe := self finisherRecipeFor: definition.
+	level := recipe fourth detect: [:each | each second = request fifth] ifNone: [ ^ nil ].
+	busy := state notEmpty and: [(#('stock' 'loaded') includes: state second) not].
+	queue size >= 8 ifTrue: [ ^ nil ].
+	feed := busy ifTrue: [self chestRowsAt: (key copyWith: #feed)] ifFalse: [self chestRowsAt: key].
+	amount := (feed notEmpty and: [feed first definitionIdentifier = definition]) ifTrue: [feed first count min: level third] ifFalse: [0].
+	amount = request fourth ifFalse: [ ^ nil ].
+	required := level third - amount.
+	pack := (self allRowsForOwner: player) collect: [:row |
+		(required > 0 and: [(row isKindOf: CIInventoryBuildingStackSummary) and: [row definitionIdentifier = definition]])
+			ifTrue: [ | take |
+				take := required min: row count.
+				required := required - take.
+				row copy initializeCount: row count - take ]
+			ifFalse: [row] ].
+	required = 0 ifFalse: [ ^ nil ].
+	amount > 0 ifTrue: [
+		feed := amount = feed first count ifTrue: [#()] ifFalse: [{feed first copy initializeCount: feed first count - amount}] ].
+	reserve := CIInventoryBuildingStackSummary stack: UUID new asString definition: definition
+		name: (definition = 'GraniteBlock' ifTrue: ['Rough Granite Block'] ifFalse: ['Refined Granite Block']) count: level third.
+	order := {reserve. recipe first. recipe second. recipe third. level}.
+	self saveAfter: [
+		storageByOwner ifNil: [storageByOwner := Dictionary new].
+		super replaceRows: pack asArray forOwner: player.
+		storageByOwner at: (key copyWith: #feed) put: feed.
+		busy ifTrue: [storageByOwner at: (key copyWith: #orders) put: (queue copyWith: order)]
+			ifFalse: [self startFinisher: order at: key time: now] ].
+	^ self finisherAt: key time: now
 ]
 
 { #category : 'manufacturing' }
@@ -296,6 +370,13 @@ CIInventorySnapshotStore >> saveStorage: payload for: device ownedBy: owner expe
 						payload copy.
 						request copy} ].
 	^ version + 1
+]
+
+{ #category : 'manufacturing' }
+CIInventorySnapshotStore >> startFinisher: order at: key time: now [
+	storageByOwner at: key put: {order first}.
+	storageByOwner at: (key copyWith: #finisher) put:
+		{order first itemIdentifier. now + order fifth fourth. order second. order third. order fourth. order fifth}
 ]
 
 { #category : 'storage' }

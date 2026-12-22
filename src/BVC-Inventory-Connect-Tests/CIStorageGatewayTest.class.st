@@ -207,6 +207,34 @@ CIStorageGatewayTest >> testFinisherMass [
 ]
 
 { #category : 'tests' }
+CIStorageGatewayTest >> testFinisherStockAndOrders [
+	| bin store command first queue id |
+	service starterBuildingStockForVerifiedUser: 'host'.
+	bin := #('host' 'world' 'mill').
+	store := service instVarNamed: 'readStore'.
+	command := [:verb :item :expected :quantity :deposit |
+		store finisherAt: bin request: {verb. 'mill'. item. expected. quantity. deposit} player: 'host' time: 1000 ].
+	command valueWithArguments: {'intent'. 'architect-starter-granite'. 100. 1. true}.
+	self assert: (command valueWithArguments: {'activate'. 'RefineGranite.v2'. 0. 10. false}) isNil.
+	first := command valueWithArguments: {'activate'. 'RefineGranite.v2'. 1. 10. false}.
+	self assert: first first count equals: 10.
+	self assert: (command valueWithArguments: {'activate'. 'RefineGranite.v2'. 0. 100. false}) isNil.
+	command valueWithArguments: {'activate'. 'RefineGranite.v2'. 0. 1. false}.
+	command valueWithArguments: {'activate'. 'RefineGranite.v2'. 0. 10. false}.
+	queue := (store finisherDetailsAt: bin) second.
+	self assert: queue size equals: 2.
+	command valueWithArguments: {'activate'. 'first:' , queue last first. 0. 1. false}.
+	self restart.
+	store := service instVarNamed: 'readStore'.
+	self assert: ((store allRowsForOwner: 'host') detect: [:i| i itemIdentifier = 'architect-starter-granite']) count equals: 79.
+	id := (store finisherAt: bin time: 1200) first itemIdentifier.
+	first := store finisherAt: bin request: {'intent'. 'mill'. id. 10. 10. false} player: 'host' time: 1200.
+	self assert: first second equals: 'running'.
+	self assert: first first itemIdentifier equals: queue last first.
+	self assert: (store finisherDetailsAt: bin) second size equals: 1
+]
+
+{ #category : 'tests' }
 CIStorageGatewayTest >> testFinisherTwoPasses [
 	| lease open root action page id bin first clock |
 	open := [ (STONJSON fromString: (self send: 118 fields: #('world') as: 'host') first utf8Decoded) third ].

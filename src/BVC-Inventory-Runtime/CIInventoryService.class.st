@@ -85,7 +85,7 @@ CIInventoryService >> chestReply: fields forVerifiedUser: owner [
 			^ rows ifNil: [{#[]. 409}] ifNotNil: [{#[]. 0}] ].
 		fields first = 'list' ifTrue: [
 			(placement at: 'definition' ifAbsent: ['']) = 'Finisher' ifTrue: [
-				^ self finisherSummaryFor: (readStore finisherAt: key time: now) ].
+				^ self finisherReplyFor: (readStore finisherAt: key time: now) at: key ].
 			^ self chestSummaryFor: (readStore chestRowsAt: key) ].
 		(((#('move' 'start') includes: fields first) or: [fields first beginsWith: 'drop:']) and: [fields size = 6]) ifFalse: [ ^ bad ].
 		player := fields fifth.
@@ -97,7 +97,7 @@ CIInventoryService >> chestReply: fields forVerifiedUser: owner [
 		(rights = 3 or: [rights = 1 and: [request sixth]]) ifFalse: [ ^ {#[]. 403} ].
 		(placement at: 'definition' ifAbsent: ['']) = 'Finisher' ifTrue: [
 			fields first = (request first = 'activate' ifTrue: ['start'] ifFalse: ['move']) ifFalse: [ ^ bad ].
-			^ self finisherSummaryFor: (readStore finisherAt: key request: request player: player time: now) ].
+			^ self finisherReplyFor: (readStore finisherAt: key request: request player: player time: now) at: key ].
 		(request first = 'activate' or: [fields first = 'start']) ifTrue: [ ^ bad ].
 		(request sixth and: [placement at: 'blocksOnly' ifAbsent: [false]]) ifTrue: [
 			((readStore allRowsForOwner: player) anySatisfy: [:row |
@@ -248,6 +248,13 @@ CIInventoryService >> equipSavedSet: setIdentifier forVerifiedUser: identity [
 				sets: sets ]
 ]
 
+{ #category : 'storage' }
+CIInventoryService >> finisherReplyFor: state at: key [
+	^ self finisherSummaryFor: ((state isNil or: [state isEmpty])
+		ifTrue: [state]
+		ifFalse: [state copyWith: (readStore finisherDetailsAt: key)])
+]
+
 { #category : 'manufacturing' }
 CIInventoryService >> finisherSummaryFor: state [
 	| item |
@@ -255,7 +262,7 @@ CIInventoryService >> finisherSummaryFor: state [
 	state isEmpty ifTrue: [ ^ self chestSummaryFor: #() ].
 	item := state first.
 	^ {(STONJSON toString: {{item itemIdentifier. item definitionIdentifier. item displayName. item count.
-		'Resources'. state second. state third. state fourth. state fifth}}) utf8Encoded. 0}
+		'Resources'. state second. state third. state fourth. state fifth. state sixth}}) utf8Encoded. 0}
 ]
 
 { #category : 'reading' }
