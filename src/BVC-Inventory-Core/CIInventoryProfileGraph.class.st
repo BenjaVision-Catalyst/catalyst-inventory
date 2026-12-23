@@ -642,7 +642,7 @@ CIInventoryProfileGraph class >> resourceGroups [
 		{'rock'. 'Rock'. #('Granite' 'Shale') , loose}.
 		#('wood' 'Wood' #('Oak' 'Birch' 'Pine')).
 		#('garden' 'Garden' #('Seeds' 'Compost' 'Sprouts')).
-		{'building'. 'Building'. #('Bricks' 'Panels' 'Fasteners' 'Glass') , blocks , #('RefinedGraniteBlock' 'PolishedGraniteBlock')}}
+		{'building'. 'Building'. #('Bricks' 'Panels' 'Fasteners' 'Glass') , blocks , #('RefinedGraniteBlock' 'PolishedGraniteBlock' 'RefinedMarbleBlock' 'PolishedMarbleBlock')}}
 ]
 
 { #category : 'projection' }
