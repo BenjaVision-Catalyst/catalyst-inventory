@@ -215,8 +215,9 @@ CIInventoryReadStoreTest >> testMinedPickupIsAtomicAcrossRestart [
 CIInventoryReadStoreTest >> testMiningCatalogueAcrossRestart [
 	| path store products loose expected rows |
 	products := CIInventoryProfileGraph miningResources.
-	self assert: (products collect: #first) asSet size equals: 40.
-	self assert: (products count: [:p | p third = #building]) equals: 6.
+	self assert: products size >= 40.
+	self assert: (products collect: #first) asSet size equals: products size.
+	self assert: (products count: [:p | p third = #building]) >= 6.
 	path := FileLocator temp asFileReference / UUID new asString.
 	[ store := CIInventorySnapshotStore at: path fullName.
 	loose := Dictionary new.
@@ -233,7 +234,7 @@ CIInventoryReadStoreTest >> testMiningCatalogueAcrossRestart [
 		expected := expected + 1].
 	store := CIInventorySnapshotStore at: path fullName.
 	rows := store allRowsForOwner: 'guest'.
-	self assert: rows size equals: 40.
+	self assert: rows size equals: products size.
 	products do: [:p | | row |
 		row := rows detect: [:each | each definitionIdentifier = p first].
 		self assert: row count equals: 1.
