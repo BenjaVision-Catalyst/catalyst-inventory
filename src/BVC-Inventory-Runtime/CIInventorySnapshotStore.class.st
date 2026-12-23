@@ -54,7 +54,7 @@ CIInventorySnapshotStore >> chestRowsAt: key [
 { #category : 'storage' }
 CIInventorySnapshotStore >> collectMiningDrops: ids for: player device: device ownedBy: owner expected: version [
 	"Consume persisted units and credit their collector in the same snapshot."
-	| checkpoint root loose definition pack stack request |
+	| checkpoint root loose definition pack stack request product kind |
 	checkpoint := self storageFor: device ownedBy: owner.
 	request := {'mining'. player. version. ids}.
 	checkpoint third = request ifTrue: [ ^ checkpoint first ].
@@ -64,11 +64,16 @@ CIInventorySnapshotStore >> collectMiningDrops: ids for: player device: device o
 	loose := root at: 'loose' ifAbsent: [ ^ nil ].
 	ids do: [ :id | | row |
 		row := loose removeKey: id ifAbsent: [ ^ nil ].
+		(row isArray and: [ row size = 4 ]) ifFalse: [ ^ nil ].
 		definition ifNil: [ definition := row first ].
 		definition = row first ifFalse: [ ^ nil ] ].
-	(#('StrongRock' 'MixedRock' 'WeakRock' 'Rock' 'Scree' 'Soil' 'Alluvium' 'VolcanicAsh') includes: definition) ifFalse: [ ^ nil ].
+	product := CIInventoryProfileGraph miningResources
+		detect: [ :each | each first = definition ] ifNone: [ ^ nil ].
+	kind := product third = #building
+		ifTrue: [ CIInventoryBuildingStackSummary ]
+		ifFalse: [ CIInventoryResourceStackSummary ].
 	pack := (self allRowsForOwner: player) asOrderedCollection.
-	stack := CIInventoryResourceStackSummary stack: UUID new asString definition: definition name: definition count: ids size.
+	stack := kind stack: UUID new asString definition: definition name: product second count: ids size.
 	(self addChestStack: stack to: pack capacity: nil) ifFalse: [ ^ nil ].
 	self saveAfter: [
 		super replaceRows: pack asArray forOwner: player.

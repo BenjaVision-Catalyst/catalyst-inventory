@@ -195,8 +195,8 @@ CIInventoryReadStoreTest >> testMinedPickupIsAtomicAcrossRestart [
 	| path store collect rows |
 	path := FileLocator temp asFileReference / UUID new asString.
 	[ store := CIInventorySnapshotStore at: path fullName.
-	store replaceRows: {CIInventoryResourceStackSummary stack: 'one' definition: 'Soil' name: 'Soil' count: 99} forOwner: 'guest'.
-	store saveStorage: '{"players":{"guest":{}},"loose":{"a":["Soil"],"b":["Soil"],"c":["Rock"]}}' for: 'world' ownedBy: 'host' expected: 0 request: 'save'.
+	store replaceRows: {CIInventoryResourceStackSummary stack: 'one' definition: 'Sand' name: 'Sand' count: 99} forOwner: 'guest'.
+	store saveStorage: '{"players":{"guest":{}},"loose":{"a":["Sand",[],"Alluvium",1],"b":["Sand",[],"Alluvium",1],"c":["GraniteBlock",[],"StrongRock",1]}}' for: 'world' ownedBy: 'host' expected: 0 request: 'save'.
 	collect := [:ids :user :rev | store collectMiningDrops: ids for: user device: 'world' ownedBy: 'host' expected: rev].
 	self assert: (collect value: #('a' 'a') value: 'guest' value: 1) isNil.
 	self assert: (collect value: #('a' 'c') value: 'guest' value: 1) isNil.
@@ -208,6 +208,38 @@ CIInventoryReadStoreTest >> testMinedPickupIsAtomicAcrossRestart [
 	rows := store allRowsForOwner: 'guest'.
 	self assert: (rows asArray collect: #count) equals: #(100 1).
 	self assert: (collect value: #('c') value: 'guest' value: 2) equals: 3
+	] ensure: [path ensureDelete]
+]
+
+{ #category : 'tests' }
+CIInventoryReadStoreTest >> testMiningCatalogueAcrossRestart [
+	| path store products loose expected rows |
+	products := CIInventoryProfileGraph miningResources.
+	self assert: (products collect: #first) asSet size equals: 40.
+	self assert: (products count: [:p | p third = #building]) equals: 6.
+	path := FileLocator temp asFileReference / UUID new asString.
+	[ store := CIInventorySnapshotStore at: path fullName.
+	loose := Dictionary new.
+	products do: [:p | loose at: p first put: {p first. {1}. 'SharedArt'. 1} ].
+	loose at: 'invalid' put: #('StrongRock' #() 'StrongRock' 1).
+	store saveStorage: (STONJSON toString: (Dictionary new
+		at: 'players' put: (Dictionary new at: 'guest' put: Dictionary new; yourself);
+		at: 'loose' put: loose; yourself))
+		for: 'world' ownedBy: 'host' expected: 0 request: 'save'.
+	self assert: (store collectMiningDrops: #('invalid') for: 'guest' device: 'world' ownedBy: 'host' expected: 1) isNil.
+	expected := 1.
+	products do: [:p |
+		self assert: (store collectMiningDrops: {p first} for: 'guest' device: 'world' ownedBy: 'host' expected: expected) equals: expected + 1.
+		expected := expected + 1].
+	store := CIInventorySnapshotStore at: path fullName.
+	rows := store allRowsForOwner: 'guest'.
+	self assert: rows size equals: 40.
+	products do: [:p | | row |
+		row := rows detect: [:each | each definitionIdentifier = p first].
+		self assert: row count equals: 1.
+		self assert: row displayName equals: p second.
+		self assert: (CIInventoryProfileGraph resourceGroupFor: row) equals: p third asString.
+		self assert: (row isKindOf: CIInventoryBuildingStackSummary) equals: (p third = #building)]
 	] ensure: [path ensureDelete]
 ]
 

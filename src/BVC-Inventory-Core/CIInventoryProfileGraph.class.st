@@ -467,6 +467,51 @@ CIInventoryProfileGraph class >> inventoryDescription [
 ]
 
 { #category : 'projection' }
+CIInventoryProfileGraph class >> miningResources [
+	"Definition, display name and destination for identified quarry products and loose lots."
+	^ #(#('GraniteRubble' 'Granite Rubble' rock)
+		#('GraniteBlock' 'Granite Block' building)
+		#('SandstoneRubble' 'Sandstone Rubble' rock)
+		#('SandstoneBlock' 'Sandstone Block' building)
+		#('LimestoneRubble' 'Limestone Rubble' rock)
+		#('LimestoneBlock' 'Limestone Block' building)
+		#('SlateChips' 'Slate Chips' rock)
+		#('SlateBlock' 'Slate Block' building)
+		#('MarbleRubble' 'Marble Rubble' rock)
+		#('MarbleBlock' 'Marble Block' building)
+		#('QuartziteRubble' 'Quartzite Rubble' rock)
+		#('BasaltRubble' 'Basalt Rubble' rock)
+		#('BasaltBlock' 'Basalt Block' building)
+		#('Loam' 'Loam' rock)
+		#('Sand' 'Sand' rock)
+		#('Gravel' 'Gravel' rock)
+		#('PottersClay' 'Potter''s Clay' rock)
+		#('Flint' 'Flint' rock)
+		#('FireClay' 'Fire Clay' rock)
+		#('QuartzSand' 'Quartz Sand' rock)
+		#('Quartz' 'Quartz' rock)
+		#('Cassiterite' 'Cassiterite' rock)
+		#('Garnet' 'Garnet' rock)
+		#('Graphite' 'Graphite' rock)
+		#('Pumice' 'Pumice' rock)
+		#('NativeCopper' 'Native Copper' rock)
+		#('Lodestone' 'Lodestone' rock)
+		#('Hematite' 'Hematite' rock)
+		#('Ochre' 'Ochre' rock)
+		#('Malachite' 'Malachite' rock)
+		#('Pyrolusite' 'Pyrolusite' rock)
+		#('Halite' 'Halite' rock)
+		#('Borax' 'Borax' rock)
+		#('Bauxite' 'Bauxite' rock)
+		#('Chromite' 'Chromite' rock)
+		#('Pentlandite' 'Pentlandite' rock)
+		#('Sphalerite' 'Sphalerite' rock)
+		#('Fluorite' 'Fluorite' rock)
+		#('Apatite' 'Apatite' rock)
+		#('Spodumene' 'Spodumene' rock))
+]
+
+{ #category : 'projection' }
 CIInventoryProfileGraph class >> modSlotReferences: slots for: id objects: objects [
 	| refs |
 	refs := slots
@@ -588,7 +633,16 @@ CIInventoryProfileGraph class >> resourceGroupFor: row [
 
 { #category : 'projection' }
 CIInventoryProfileGraph class >> resourceGroups [
-	^ #(#('currencies' 'Currencies' #('Credits' 'Tokens' 'Marks')) #('keys' 'Keys' #('DepotKey' 'RelayKey')) #('foodDrink' 'Food / Drink' #('Water' 'Rations' 'Fruit' 'Tea' 'Bread')) #('rock' 'Rock' #('Granite' 'Shale' 'Quartz' 'Flint' 'StrongRock' 'MixedRock' 'WeakRock' 'Rock' 'Scree' 'Soil' 'Alluvium' 'VolcanicAsh')) #('wood' 'Wood' #('Oak' 'Birch' 'Pine')) #('garden' 'Garden' #('Seeds' 'Compost' 'Sprouts')) #('building' 'Building' #('Bricks' 'Panels' 'Fasteners' 'Glass' 'SandstoneBlock' 'GraniteBlock' 'RefinedGraniteBlock' 'PolishedGraniteBlock')))
+	| loose blocks |
+	loose := (self miningResources select: [ :each | each third = #rock ]) collect: #first.
+	blocks := (self miningResources select: [ :each | each third = #building ]) collect: #first.
+	^ {#('currencies' 'Currencies' #('Credits' 'Tokens' 'Marks')).
+		#('keys' 'Keys' #('DepotKey' 'RelayKey')).
+		#('foodDrink' 'Food / Drink' #('Water' 'Rations' 'Fruit' 'Tea' 'Bread')).
+		{'rock'. 'Rock'. #('Granite' 'Shale') , loose}.
+		#('wood' 'Wood' #('Oak' 'Birch' 'Pine')).
+		#('garden' 'Garden' #('Seeds' 'Compost' 'Sprouts')).
+		{'building'. 'Building'. #('Bricks' 'Panels' 'Fasteners' 'Glass') , blocks , #('RefinedGraniteBlock' 'PolishedGraniteBlock')}}
 ]
 
 { #category : 'projection' }
