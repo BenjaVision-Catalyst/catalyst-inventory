@@ -16,6 +16,16 @@ Class {
 	#package : 'BVC-Inventory-Core'
 }
 
+{ #category : 'equipment' }
+CIInventoryGearSummary class >> wearableSlotFor: row [
+	| slot |
+	(row isKindOf: CIInventoryGearSummary) ifFalse: [ ^ nil ].
+	slot := row gearSlotIdentifier.
+	((#('Mask' 'Backpack' 'Chest' 'Gloves' 'KneePads') includes: slot)
+		and: [ row permitsCapturedEquipmentSlot: slot ]) ifFalse: [ ^ nil ].
+	^ slot
+]
+
 { #category : 'accessing' }
 CIInventoryGearSummary >> brandName [
 	^ brandName copy

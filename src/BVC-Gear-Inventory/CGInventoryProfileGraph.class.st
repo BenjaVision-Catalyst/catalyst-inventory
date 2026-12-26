@@ -458,10 +458,5 @@ CGInventoryProfileGraph class >> weaponSlotsFor: row [
 
 { #category : 'projection' }
 CGInventoryProfileGraph class >> wearableSlotFor: row [
-	| slot |
-	(row isKindOf: CIInventoryGearSummary) ifFalse: [ ^ nil ].
-	slot := row gearSlotIdentifier.
-	((#('Mask' 'Backpack' 'Chest' 'Gloves' 'KneePads') includes: slot)
-		and: [ row permitsCapturedEquipmentSlot: slot ]) ifFalse: [ ^ nil ].
-	^ slot
+	^ CIInventoryGearSummary wearableSlotFor: row
 ]
