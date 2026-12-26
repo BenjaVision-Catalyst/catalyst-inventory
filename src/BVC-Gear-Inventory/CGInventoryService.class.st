@@ -46,21 +46,21 @@ CGInventoryService >> encodeProfileReply: graph [
 ]
 
 { #category : 'gear loadout' }
-CGInventoryService >> equipItem: identifier inSlot: slot forVerifiedUser: identity [
+CGInventoryService >> equipItem: itemId inSlot: slot forVerifiedUser: identity [
 	^ self
-		equipItem: identifier
+		equipItem: itemId
 		inSlot: slot
 		forVerifiedUser: identity
 		openingOnly: false
 ]
 
 { #category : 'gear loadout' }
-CGInventoryService >> equipItem: identifier inSlot: slot forVerifiedUser: identity openingOnly: openingOnlyFlag [
+CGInventoryService >> equipItem: itemId inSlot: slot forVerifiedUser: identity openingOnly: openingOnlyFlag [
 	^ savedSetsLock
 		critical: [ | rows item wearable changed reply |
 			rows := readStore allRowsForOwner: identity.
 			item := rows
-					detect: [ :row | row itemIdentifier = identifier ]
+					detect: [ :row | row itemIdentifier = itemId ]
 					ifNone: [ ^ nil ].
 			wearable := self wearableSlotFor: item.
 			(wearable = slot
@@ -70,7 +70,7 @@ CGInventoryService >> equipItem: identifier inSlot: slot forVerifiedUser: identi
 					ifTrue: [ rows ]
 					ifFalse: [ readStore
 							rowsAfterEquipping: {{slot.
-										identifier}}
+										itemId}}
 							forOwner: identity
 							outfit: false ].
 			reply := self
@@ -89,12 +89,12 @@ CGInventoryService >> equipItem: identifier inSlot: slot forVerifiedUser: identi
 ]
 
 { #category : 'gear loadout' }
-CGInventoryService >> equipWearableItem: identifier forVerifiedUser: identity [
+CGInventoryService >> equipWearableItem: itemId forVerifiedUser: identity [
 	^ savedSetsLock
 		critical: [ | rows item slot changed reply |
 			rows := readStore allRowsForOwner: identity.
 			item := rows
-					detect: [ :row | row itemIdentifier = identifier ]
+					detect: [ :row | row itemIdentifier = itemId ]
 					ifNone: [ ^ nil ].
 			slot := self wearableSlotFor: item.
 			slot ifNil: [ ^ nil ].
@@ -102,7 +102,7 @@ CGInventoryService >> equipWearableItem: identifier forVerifiedUser: identity [
 				ifTrue: [ ^ self wearableLoadoutReplyForRows: rows ].
 			changed := readStore
 					rowsAfterEquipping: {{slot.
-								identifier}}
+								itemId}}
 					forOwner: identity
 					outfit: false.
 			reply := self wearableLoadoutReplyForRows: changed.

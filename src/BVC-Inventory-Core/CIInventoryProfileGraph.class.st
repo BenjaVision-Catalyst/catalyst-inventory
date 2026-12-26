@@ -170,7 +170,11 @@ CIInventoryProfileGraph class >> descriptionForField: field [
 { #category : 'projection' }
 CIInventoryProfileGraph class >> encodeReply: graph [
 	| bytes result stream size |
-	bytes := (STONJSON toString: graph) utf8Encoded.
+	"JSON has no object references. Shared description arrays must be expanded on both VMs."
+	bytes := (String streamContents: [ :out |
+		(STONWriter on: out) jsonMode: true; referencePolicy: #ignore; nextPut: graph ]) utf8Encoded.
+	"The Inventory decoder accepts raw UTF-8 when the VM has no zlib stream."
+	(Smalltalk globals at: #ZLibWriteStream ifAbsent: [ nil ]) ifNil: [ ^ bytes ].
 	size := bytes size.
 	result := ByteArray new writeStream.
 	result nextPutAll: 'ZLIB' utf8Encoded.
@@ -448,21 +452,17 @@ CIInventoryProfileGraph class >> groupsFor: section owned: items [
 				owned: gear}}
 ]
 
-{ #category : 'projection' }
+{ #category : 'describing' }
 CIInventoryProfileGraph class >> inventoryDescription [
 	| description |
 	description := MAPriorityContainer new.
 	#(#(apparel 'Apparel' shirt 10) #(gear 'Gear' helmetSafety 20) #(resources 'Resources' cubes 30) #(stats 'Stats' chartSimple 40))
-		do: [ :section |
-			description
-				add: (MAToOneRelationDescription new
-						accessor: section first;
-						label: section second;
-						icon: section third;
-						priority: section fourth;
-						classes: {MAAdaptiveModel};
-						beReadOnly;
-						yourself) ].
+		do: [ :section | | field |
+			field := MAToOneRelationDescription new
+				accessor: section first; label: section second; icon: section third;
+				priority: section fourth; classes: { MAAdaptiveModel }; yourself.
+			(field respondsTo: #beReadOnly) ifTrue: [ field beReadOnly ] ifFalse: [ field readonly: true ].
+			description add: field ].
 	^ description
 ]
 

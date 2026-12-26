@@ -193,13 +193,13 @@ CIInventorySnapshotStore >> replaceSavedSets: sets forOwner: identity [
 CIInventorySnapshotStore >> saveAfter: mutation [
 	| previousRows previousAllowances previousSets previousStorage result |
 	previousStorage := storageByOwner.
-	storageByOwner := previousStorage ifNotNil: #copy.
+	storageByOwner := previousStorage ifNotNil: [ previousStorage copy ].
 	previousRows := rowsByOwner.
 	previousAllowances := modStorageAllowancesByOwner.
 	previousSets := savedSetsByOwner.
 	rowsByOwner := previousRows copy.
-	modStorageAllowancesByOwner := previousAllowances ifNotNil: #copy.
-	savedSetsByOwner := previousSets ifNotNil: #copy.
+	modStorageAllowancesByOwner := previousAllowances ifNotNil: [ previousAllowances copy ].
+	savedSetsByOwner := previousSets ifNotNil: [ previousSets copy ].
 	[ result := mutation value.
 	self writeSnapshot ]
 		ifCurtailed: [ storageByOwner := previousStorage.

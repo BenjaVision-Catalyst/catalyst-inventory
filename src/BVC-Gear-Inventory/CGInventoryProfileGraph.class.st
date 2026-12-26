@@ -378,10 +378,19 @@ CGInventoryProfileGraph class >> forVerifiedUser: identity summaryRows: visibleR
 	^ graph
 ]
 
+{ #category : 'presentation' }
+CGInventoryProfileGraph class >> presentationFor: row [
+	| captured |
+	captured := row carriedObject.
+	captured ifNil: [ ^ CGInventoryCapturedPresentation new ].
+	(captured isKindOf: CGInventoryCapturedPresentation) ifTrue: [ ^ captured ].
+	^ CGInventoryItemPresentation on: row
+]
+
 { #category : 'projection' }
 CGInventoryProfileGraph class >> presentationValuesFor: row id: itemId descriptions: descriptions objects: objects [
 	| presentation fields sections |
-	presentation := CGInventoryItemPresentation on: row.
+	presentation := self presentationFor: row.
 	presentation isAvailable ifFalse: [ ^ Dictionary new ].
 	fields := presentation tileFields.
 	fields addAll: presentation identityFields.
@@ -419,7 +428,7 @@ CGInventoryProfileGraph class >> recordFieldsFor: kind [
 { #category : 'projection' }
 CGInventoryProfileGraph class >> summaryValuesFor: row id: itemId objects: objects [
 	| presentation fields |
-	presentation := CGInventoryItemPresentation on: row.
+	presentation := self presentationFor: row.
 	presentation isAvailable ifFalse: [ ^ Dictionary new ].
 	fields := presentation tileFields.
 	fields addAll: presentation identityFields.
@@ -440,6 +449,11 @@ CGInventoryProfileGraph class >> weaponSlotsFor: row [
 	| instance item slots |
 	(row isKindOf: CIInventoryEquipmentSummary) ifFalse: [ ^ #() ].
 	instance := row carriedObject.
+	instance ifNil: [
+		^ (row isKindOf: CIInventoryWeaponToolSummary)
+			ifTrue: [ #('MeleeWeapon' 'LeftHandWeapon' 'RangedWeapon') select: [ :slot | row permitsCapturedEquipmentSlot: slot ] ]
+			ifFalse: [ #() ] ].
+	(instance isKindOf: CGInventoryCapturedPresentation) ifTrue: [ ^ instance weaponSlots ].
 	(instance isKindOf: CGItemInstance) ifFalse: [ ^ #() ].
 	item := instance item.
 	row presentationKind = 'tool'
