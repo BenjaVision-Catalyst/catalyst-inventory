@@ -13,6 +13,7 @@ CGTGBuildingTools >> surveyProjector [
 		label: 'Survey Projector';
 		comment: 'Projects construction guides onto a surface.';
 		type: #surveyProjectorType;
+		addFixed: #optimalRange magnitude: 100;
 		configure: [ :tool | tool catalogKey: #'tool.building.surveyProjector' ];
 		yourself
 ]

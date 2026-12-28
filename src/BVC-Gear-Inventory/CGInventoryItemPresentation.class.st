@@ -295,7 +295,12 @@ CGInventoryItemPresentation >> identityFields [
 				ifNotNil: [ :path | result at: 'weaponModelAsset' put: path ] ].
 	((item isKindOf: CGTool)
 		and: [ item isWeapon not and: [ item catalogKey notNil ] ])
-		ifTrue: [ result at: 'handheldToolId' put: item catalogKey asString ].
+		ifTrue: [
+			result at: 'handheldToolId' put: item catalogKey asString.
+			instance fixedAttributes
+				detect: [ :value | value attribute statIdentityKey = #optimalRange
+					and: [ value attribute unit = #metres ] ]
+				ifFound: [ :range | result at: 'optimalRangeMetres' put: range magnitude asFloat ] ].
 	^ result
 ]
 

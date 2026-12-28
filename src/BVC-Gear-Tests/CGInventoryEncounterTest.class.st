@@ -795,6 +795,9 @@ CGInventoryEncounterTest >> testSurveyProjectorUsesAuxiliarySlot [
 		assert: ((CGInventoryItemPresentation on: row) identityFields at: 'handheldToolId')
 		equals: key.
 	self
+		assert: ((CGInventoryItemPresentation on: row) identityFields at: 'optimalRangeMetres')
+		equals: 100.0.
+	self
 		assert: (CGInventoryProfileGraph weaponSlotsFor: row)
 		equals: #('RangedWeapon').
 	store := CIInventoryReadStore new.
