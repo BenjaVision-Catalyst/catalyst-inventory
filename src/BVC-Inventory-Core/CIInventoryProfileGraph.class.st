@@ -643,7 +643,8 @@ CIInventoryProfileGraph class >> resourceGroups [
 		#('wood' 'Wood' #('Oak' 'Birch' 'Pine')).
 		#('garden' 'Garden' #('Seeds' 'Compost' 'Sprouts')).
 		{'building'. 'Building'. #('Bricks' 'Panels' 'Fasteners' 'Glass') , blocks , #('RefinedGraniteBlock' 'PolishedGraniteBlock' 'RefinedMarbleBlock' 'PolishedMarbleBlock' 'GlassBlock'
-		'AmberGlassBlock' 'LagoonGlassBlock' 'DamaskGlassBlock' 'GoldLeafGlassBlock')}}
+		'AmberGlassBlock' 'LagoonGlassBlock' 'DamaskGlassBlock' 'GoldLeafGlassBlock'
+		'GlassPane' 'AmberGlassPane' 'LagoonGlassPane' 'DamaskGlassPane' 'GoldLeafGlassPane')}}
 ]
 
 { #category : 'projection' }
