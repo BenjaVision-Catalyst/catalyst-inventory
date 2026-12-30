@@ -618,6 +618,11 @@ CIInventoryProfileGraph class >> pageFor: rows kind: kind keyedBy: key details: 
 		yourself
 ]
 
+{ #category : 'fixtures' }
+CIInventoryProfileGraph class >> pocketDoors [
+	^ #('GlassPocketDoor' 'PolishedGraniteFramedGlassPocketDoor')
+]
+
 { #category : 'projection' }
 CIInventoryProfileGraph class >> recordFieldsFor: aKind [
 	aKind = 'savedSet' ifTrue: [ ^ #(itemIdentifier displayName) ].
@@ -656,7 +661,7 @@ CIInventoryProfileGraph class >> resourceGroups [
 		#('garden' 'Garden' #('Seeds' 'Compost' 'Sprouts')).
 		{'building'. 'Building'. #('Bricks' 'Panels' 'Fasteners' 'Glass') , blocks , #('RefinedGraniteBlock' 'PolishedGraniteBlock' 'RefinedMarbleBlock' 'PolishedMarbleBlock' 'GlassBlock'
 		'AmberGlassBlock' 'LagoonGlassBlock' 'DamaskGlassBlock' 'GoldLeafGlassBlock'
-		'GlassPane' 'AmberGlassPane' 'LagoonGlassPane' 'DamaskGlassPane' 'GoldLeafGlassPane') , self framedGlassPanes , self swingDoors}}
+		'GlassPane' 'AmberGlassPane' 'LagoonGlassPane' 'DamaskGlassPane' 'GoldLeafGlassPane') , self framedGlassPanes , self swingDoors , self pocketDoors}}
 ]
 
 { #category : 'projection' }
