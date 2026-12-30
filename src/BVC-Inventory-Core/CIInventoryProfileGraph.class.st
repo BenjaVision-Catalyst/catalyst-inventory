@@ -390,6 +390,18 @@ CIInventoryProfileGraph class >> forVerifiedUser: identity rows: items savedSets
 ]
 
 { #category : 'projection' }
+CIInventoryProfileGraph class >> framedGlassPanes [
+	"Crafted stock. Each definition keeps its finish and frame together."
+	^ #('SandstoneFramedGlassPane' 'SandstoneFramedAmberGlassPane' 'SandstoneFramedLagoonGlassPane' 'SandstoneFramedDamaskGlassPane' 'SandstoneFramedGoldLeafGlassPane'
+'GraniteFramedGlassPane' 'GraniteFramedAmberGlassPane' 'GraniteFramedLagoonGlassPane' 'GraniteFramedDamaskGlassPane' 'GraniteFramedGoldLeafGlassPane'
+'RefinedGraniteFramedGlassPane' 'RefinedGraniteFramedAmberGlassPane' 'RefinedGraniteFramedLagoonGlassPane' 'RefinedGraniteFramedDamaskGlassPane' 'RefinedGraniteFramedGoldLeafGlassPane'
+'PolishedGraniteFramedGlassPane' 'PolishedGraniteFramedAmberGlassPane' 'PolishedGraniteFramedLagoonGlassPane' 'PolishedGraniteFramedDamaskGlassPane' 'PolishedGraniteFramedGoldLeafGlassPane'
+'MarbleFramedGlassPane' 'MarbleFramedAmberGlassPane' 'MarbleFramedLagoonGlassPane' 'MarbleFramedDamaskGlassPane' 'MarbleFramedGoldLeafGlassPane'
+'RefinedMarbleFramedGlassPane' 'RefinedMarbleFramedAmberGlassPane' 'RefinedMarbleFramedLagoonGlassPane' 'RefinedMarbleFramedDamaskGlassPane' 'RefinedMarbleFramedGoldLeafGlassPane'
+'PolishedMarbleFramedGlassPane' 'PolishedMarbleFramedAmberGlassPane' 'PolishedMarbleFramedLagoonGlassPane' 'PolishedMarbleFramedDamaskGlassPane' 'PolishedMarbleFramedGoldLeafGlassPane')
+]
+
+{ #category : 'projection' }
 CIInventoryProfileGraph class >> groupsFor: section owned: items [
 	| gear |
 	section = 'apparel'
@@ -644,7 +656,7 @@ CIInventoryProfileGraph class >> resourceGroups [
 		#('garden' 'Garden' #('Seeds' 'Compost' 'Sprouts')).
 		{'building'. 'Building'. #('Bricks' 'Panels' 'Fasteners' 'Glass') , blocks , #('RefinedGraniteBlock' 'PolishedGraniteBlock' 'RefinedMarbleBlock' 'PolishedMarbleBlock' 'GlassBlock'
 		'AmberGlassBlock' 'LagoonGlassBlock' 'DamaskGlassBlock' 'GoldLeafGlassBlock'
-		'GlassPane' 'AmberGlassPane' 'LagoonGlassPane' 'DamaskGlassPane' 'GoldLeafGlassPane')}}
+		'GlassPane' 'AmberGlassPane' 'LagoonGlassPane' 'DamaskGlassPane' 'GoldLeafGlassPane') , self framedGlassPanes}}
 ]
 
 { #category : 'projection' }
