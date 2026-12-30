@@ -656,7 +656,7 @@ CIInventoryProfileGraph class >> resourceGroups [
 		#('garden' 'Garden' #('Seeds' 'Compost' 'Sprouts')).
 		{'building'. 'Building'. #('Bricks' 'Panels' 'Fasteners' 'Glass') , blocks , #('RefinedGraniteBlock' 'PolishedGraniteBlock' 'RefinedMarbleBlock' 'PolishedMarbleBlock' 'GlassBlock'
 		'AmberGlassBlock' 'LagoonGlassBlock' 'DamaskGlassBlock' 'GoldLeafGlassBlock'
-		'GlassPane' 'AmberGlassPane' 'LagoonGlassPane' 'DamaskGlassPane' 'GoldLeafGlassPane') , self framedGlassPanes}}
+		'GlassPane' 'AmberGlassPane' 'LagoonGlassPane' 'DamaskGlassPane' 'GoldLeafGlassPane') , self framedGlassPanes , self swingDoors}}
 ]
 
 { #category : 'projection' }
@@ -665,6 +665,12 @@ CIInventoryProfileGraph class >> savedSetValuesFor: entry [
 		at: 'itemIdentifier' put: (entry at: 'itemIdentifier');
 		at: 'displayName' put: (entry at: 'displayName');
 		yourself
+]
+
+{ #category : 'fixtures' }
+CIInventoryProfileGraph class >> swingDoors [
+	"Finished stock. The frame, when present, is part of each unit."
+	^ #('GlassDoor' 'PolishedGraniteFramedGlassDoor')
 ]
 
 { #category : 'projection' }
