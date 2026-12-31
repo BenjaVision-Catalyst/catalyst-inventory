@@ -661,7 +661,20 @@ CIInventoryProfileGraph class >> resourceGroups [
 		#('garden' 'Garden' #('Seeds' 'Compost' 'Sprouts')).
 		{'building'. 'Building'. #('Bricks' 'Panels' 'Fasteners' 'Glass') , blocks , #('RefinedGraniteBlock' 'PolishedGraniteBlock' 'RefinedMarbleBlock' 'PolishedMarbleBlock' 'GlassBlock'
 		'AmberGlassBlock' 'LagoonGlassBlock' 'DamaskGlassBlock' 'GoldLeafGlassBlock'
-		'GlassPane' 'AmberGlassPane' 'LagoonGlassPane' 'DamaskGlassPane' 'GoldLeafGlassPane') , self framedGlassPanes , self swingDoors , self pocketDoors}}
+		'GlassPane' 'AmberGlassPane' 'LagoonGlassPane' 'DamaskGlassPane' 'GoldLeafGlassPane') , self framedGlassPanes , self swingDoors , self pocketDoors , CIInventoryProfileGraph sandstoneFinishes}}
+]
+
+{ #category : 'fixtures' }
+CIInventoryProfileGraph class >> sandstoneFinishes [
+	"Eight additions. SandstoneBlock remains rough Buff at wire index zero."
+	^ #('RainbowSandstoneBlock'
+		'RefinedRainbowSandstoneBlock'
+		'PolishedRainbowSandstoneBlock'
+		'WoodlandSandstoneBlock'
+		'RefinedWoodlandSandstoneBlock'
+		'PolishedWoodlandSandstoneBlock'
+		'RefinedBuffSandstoneBlock'
+		'PolishedBuffSandstoneBlock')
 ]
 
 { #category : 'projection' }
