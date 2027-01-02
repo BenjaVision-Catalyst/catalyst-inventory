@@ -437,7 +437,7 @@ CIInventoryProfileGraph class >> groupsFor: section owned: items [
 						(items
 							select: [ :item |
 								(item isKindOf: CIInventoryResourceStackSummary)
-									and: [ item count > 0 and: [ (group third includes: item definitionIdentifier) or: [ group first = 'building' and: [ self isCrystalBlock: item definitionIdentifier ] ] ] ] ])
+									and: [ item count > 0 and: [ (group third includes: item definitionIdentifier) or: [ group first = 'building' and: [ self isBuildingProduct: item definitionIdentifier ] ] ] ] ])
 							collect: [ :item | self valuesFor: item fields: (self recordFieldsFor: 'resourceStack') ]} ] ].
 	section = 'gear' ifFalse: [ ^ #() ].
 	gear := items select: [ :item | item isKindOf: CIInventoryEquipmentSummary ].
@@ -476,6 +476,28 @@ CIInventoryProfileGraph class >> inventoryDescription [
 			(field respondsTo: #beReadOnly) ifTrue: [ field beReadOnly ] ifFalse: [ field readonly: true ].
 			description add: field ].
 	^ description
+]
+
+{ #category : 'fixtures' }
+CIInventoryProfileGraph class >> isBuildingProduct: id [
+	"Only the crafted stock key is accepted. Label bytes encode printable ASCII
+	so case-insensitive engine names preserve the exact lettering."
+	| parts label |
+	(id isString and: [ id size <= 96 ]) ifFalse: [ ^ false ].
+	(self isCrystalBlock: id) ifTrue: [ ^ true ].
+	(#('LightDimmer' 'DisplaySign' 'GroundPlinth' 'RaisedPlinth') includes: id) ifTrue: [ ^ true ].
+	(id includes: $_) ifFalse: [ ^ false ].
+	parts := id findTokens: '_'.
+	('_' join: parts) = id ifFalse: [ ^ false ].
+	parts size = 3 ifTrue: [
+		^ parts first = 'MarbleInlay' and: [
+			(#('Fluted' 'Circuit' 'Halos' 'Orbit') includes: parts second) and: [
+				self metalBlocks includes: 'Polished', parts third, 'Block' ] ] ].
+	(parts size = 2 and: [ #('DisplaySign' 'GroundPlinth' 'RaisedPlinth') includes: parts first ]) ifFalse: [ ^ false ].
+	label := parts second.
+	((label size between: 2 and: 64) and: [ label size even and: [
+		label allSatisfy: [ :ch | '0123456789ABCDEF' includes: ch ] ] ]) ifFalse: [ ^ false ].
+	^ (ByteArray readHexFrom: label) allSatisfy: [ :ch | ch between: 32 and: 126 ]
 ]
 
 { #category : 'fixtures' }
@@ -701,7 +723,7 @@ CIInventoryProfileGraph class >> relation: id from: description to: target [
 
 { #category : 'projection' }
 CIInventoryProfileGraph class >> resourceGroupFor: row [
-	(self isCrystalBlock: row definitionIdentifier) ifTrue: [ ^ 'building' ].
+	(self isBuildingProduct: row definitionIdentifier) ifTrue: [ ^ 'building' ].
 	^ (self resourceGroups
 		detect: [ :group | group third includes: row definitionIdentifier ]
 		ifNone: [ #('otherResources' 'Other resources' #()) ]) first
