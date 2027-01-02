@@ -57,6 +57,7 @@ CIInventoryResourceStackSummary >> stackLimit [
 		includes: definitionIdentifier) ifTrue: [ ^ 255 ].
 	(#('SandstoneBlock' 'GraniteBlock') includes: definitionIdentifier)
 		ifTrue: [ ^ 1000000000 ].
+	(CIInventoryProfileGraph isCrystalBlock: definitionIdentifier) ifTrue: [ ^ 100 ].
 	(CIInventoryProfileGraph resourceGroups
 		anySatisfy: [ :group | group third includes: definitionIdentifier ])
 		ifTrue: [ ^ 100 ].

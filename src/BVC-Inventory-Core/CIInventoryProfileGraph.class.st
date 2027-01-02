@@ -437,7 +437,7 @@ CIInventoryProfileGraph class >> groupsFor: section owned: items [
 						(items
 							select: [ :item |
 								(item isKindOf: CIInventoryResourceStackSummary)
-									and: [ item count > 0 and: [ group third includes: item definitionIdentifier ] ] ])
+									and: [ item count > 0 and: [ (group third includes: item definitionIdentifier) or: [ group first = 'building' and: [ self isCrystalBlock: item definitionIdentifier ] ] ] ] ])
 							collect: [ :item | self valuesFor: item fields: (self recordFieldsFor: 'resourceStack') ]} ] ].
 	section = 'gear' ifFalse: [ ^ #() ].
 	gear := items select: [ :item | item isKindOf: CIInventoryEquipmentSummary ].
@@ -476,6 +476,24 @@ CIInventoryProfileGraph class >> inventoryDescription [
 			(field respondsTo: #beReadOnly) ifTrue: [ field beReadOnly ] ifFalse: [ field readonly: true ].
 			description add: field ].
 	^ description
+]
+
+{ #category : 'fixtures' }
+CIInventoryProfileGraph class >> isCrystalBlock: id [
+	"Crafted stock uses the complete key, including host finish for an inset."
+	| fields shade host |
+	(id isString and: [ id size <= 96 and: [ id beginsWith: 'Crystal_' ] ]) ifFalse: [ ^ false ].
+	fields := id findTokens: '_'.
+	((#(3 5) includes: fields size) and: [ ('_' join: fields) = id ]) ifFalse: [ ^ false ].
+	shade := fields second.
+	(shade size > 3 and: [ (#('100' '200' '300' '400' '500' '600' '700' '800' '900') includes: (shade last: 3))
+		and: [ #('Frost' 'CoolGrey' 'WarmGrey' 'Linen' 'Sand' 'Clay' 'Umber' 'Russet' 'Ember' 'Apricot' 'Honey' 'Citron' 'Lichen' 'Olive' 'Fern' 'Clover' 'Pine' 'Jade' 'Lagoon' 'Tide' 'Glacier' 'Sky' 'Cobalt' 'Ink' 'Iris' 'Violet' 'Orchid' 'Plum' 'Berry' 'Rose' 'Poppy' 'Coral') includes: (shade allButLast: 3) ] ]) ifFalse: [ ^ false ].
+	(#('Glow' 'Soft' 'Standard' 'Bright' 'Brilliant') includes: fields third) ifFalse: [ ^ false ].
+	fields size = 3 ifTrue: [ ^ true ].
+	(#('Band' 'FineLine' 'Twin' 'Vertical' 'Frame' 'Edge' 'Cross' 'Panel') includes: fields fourth) ifFalse: [ ^ false ].
+	host := fields fifth.
+	^ (#('SandstoneBlock' 'GraniteBlock' 'RefinedGraniteBlock' 'PolishedGraniteBlock' 'MarbleBlock' 'RefinedMarbleBlock' 'PolishedMarbleBlock' 'GlassBlock' 'AmberGlassBlock' 'LagoonGlassBlock' 'DamaskGlassBlock' 'GoldLeafGlassBlock') includes: host)
+		or: [ (self sandstoneFinishes includes: host) or: [ self metalBlocks includes: host ] ]
 ]
 
 { #category : 'fixtures' }
@@ -683,6 +701,7 @@ CIInventoryProfileGraph class >> relation: id from: description to: target [
 
 { #category : 'projection' }
 CIInventoryProfileGraph class >> resourceGroupFor: row [
+	(self isCrystalBlock: row definitionIdentifier) ifTrue: [ ^ 'building' ].
 	^ (self resourceGroups
 		detect: [ :group | group third includes: row definitionIdentifier ]
 		ifNone: [ #('otherResources' 'Other resources' #()) ]) first
